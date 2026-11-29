@@ -93,6 +93,22 @@ def test_combo_members_filters_by_name_and_falls_back_to_model_prefix(
     assert adm.combo_members("free-best") == set()
 
 
+def test_combo_models_lists_the_combo_in_priority_order(
+    admin: tuple[api.Admin, Net],
+) -> None:
+    adm, net = admin
+    combos = [
+        {"name": "other", "models": [{"model": "zzz/x"}]},
+        {
+            "name": "free-best",
+            "models": [{"model": "nv/a"}, "not-a-dict", {"model": "or/b"}],
+        },
+    ]
+    net.replies = [{"combos": combos}, []]
+    assert adm.combo_models() == ["nv/a", "or/b"]
+    assert adm.combo_models() == []
+
+
 def test_reactivate_puts_active(admin: tuple[api.Admin, Net]) -> None:
     adm, net = admin
     net.replies = [{}]

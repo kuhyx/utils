@@ -1,7 +1,8 @@
 """omniroute-gateway: keep the local OmniRoute gateway up, checked and current.
 
   start   (re)create the container on the pinned image and wait for its API
-  health  real chat probe + fix ladder (systemd timer, every 10 min)
+  health  real chat probe + fix ladder, then free-best re-synced to the live logins
+          (systemd timer, every 10 min)
   update  backup + newest stable tag with rollback (systemd timer, weekly)
   backup  stop, tar the data volume, start
   combo   rebuild free-best from ~/.config/omniroute/order.tsv
@@ -39,6 +40,14 @@ def _backup(cfg: Config) -> int:
     return 0
 
 
+def _health(cfg: Config) -> int:
+    code = health.run(cfg)
+    combo.keep_live(
+        cfg
+    )  # a provider whose login died leaves free-best, a reconnected one comes back
+    return code
+
+
 def _combo(cfg: Config) -> int:
     return 0 if combo.refresh(cfg) else 1
 
@@ -57,7 +66,7 @@ def main(argv: list[str] | None = None) -> int:
     cfg = Config.from_env()
     actions: dict[str, Callable[[Config], int]] = {
         "start": _start,
-        "health": health.run,
+        "health": _health,
         "update": update.run,
         "backup": _backup,
         "combo": _combo,

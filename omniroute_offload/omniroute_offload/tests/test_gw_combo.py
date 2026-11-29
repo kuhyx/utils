@@ -9,6 +9,7 @@ import pytest
 from omniroute_offload import _gw_api as api
 from omniroute_offload import _gw_combo as combo
 from omniroute_offload import _gw_config as gwc
+from omniroute_offload import _gw_notify as note
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -38,10 +39,20 @@ def cfg(tmp_path: Path) -> gwc.Config:
     return made
 
 
+CONNS: list[dict[str, Any]] = []
+CURRENT: list[str] = []
+
+
 class FakeAdmin:
     def __init__(self, cfg: gwc.Config, password: str) -> None:
         self.pw = password
         self.upserts: list[tuple[str, list[str]]] = []
+
+    def providers(self) -> list[dict[str, Any]]:
+        return CONNS
+
+    def combo_models(self, name: str = api.COMBO) -> list[str]:
+        return CURRENT
 
     def upsert_combo(self, name: str, models: list[str]) -> None:
         self.upserts.append((name, models))
@@ -50,6 +61,8 @@ class FakeAdmin:
 @pytest.fixture
 def admins(monkeypatch: pytest.MonkeyPatch) -> list[FakeAdmin]:
     made: list[FakeAdmin] = []
+    CONNS.clear()
+    CURRENT.clear()
 
     def factory(cfg: gwc.Config, password: str) -> FakeAdmin:
         made.append(FakeAdmin(cfg, password))
@@ -118,3 +131,107 @@ def test_refresh_keeps_combo_when_nothing_passes(
     assert combo.refresh(cfg) is False
     assert admins == []
     assert "passes the filter" in capsys.readouterr().err
+
+
+def _conn(
+    provider: str, status: str = "active", *, active: bool = True
+) -> dict[str, Any]:
+    return {"provider": provider, "testStatus": status, "isActive": active}
+
+
+def test_dead_providers_are_those_with_no_usable_connection() -> None:
+    conns = [
+        _conn("kilo", "expired"),
+        _conn("two", "expired"),
+        _conn("two"),
+        _conn("off", active=False),
+        _conn("nope", "unauthorized"),
+        _conn(
+            "cool", "unavailable"
+        ),  # cooling down: the ladder reactivates it, it stays
+    ]
+    assert combo.dead_providers(conns) == {"kilo", "off", "nope"}
+
+
+def test_refresh_leaves_out_a_provider_whose_login_expired(
+    cfg: gwc.Config, admins: list[FakeAdmin], capsys: pytest.CaptureFixture[str]
+) -> None:
+    _write(
+        cfg,
+        HEADER
+        + "nv/a\tyes\t1.0\t128000\n"
+        + "kilo/auto\tyes\t1.0\t128000\n"
+        + "or/b\tyes\t0.9\t64000\n",
+    )
+    CONNS.extend([_conn("nv"), _conn("kilo", "expired"), _conn("or")])
+    assert combo.refresh(cfg) is True
+    assert admins[0].upserts == [(api.COMBO, ["nv/a", "or/b"])]
+    assert "left out, no live login: kilo" in capsys.readouterr().err
+
+
+def test_refresh_keeps_the_combo_when_every_ranked_provider_is_dead(
+    cfg: gwc.Config, admins: list[FakeAdmin]
+) -> None:
+    _write(cfg, HEADER + "kilo/auto\tyes\t1.0\t128000\n")
+    CONNS.append(_conn("kilo", "expired"))
+    assert combo.refresh(cfg) is False
+    assert admins[0].upserts == []
+
+
+@pytest.fixture
+def notices(monkeypatch: pytest.MonkeyPatch) -> list[str]:
+    sent: list[str] = []
+    monkeypatch.setattr(
+        note, "notify", lambda _cfg, text, urgency="normal": sent.append(text) or True
+    )
+    return sent
+
+
+def test_keep_live_drops_a_dead_member_and_says_so_once(
+    cfg: gwc.Config, admins: list[FakeAdmin], notices: list[str]
+) -> None:
+    _write(cfg, HEADER + "nv/a\tyes\t1.0\t128000\nkilo/auto\tyes\t1.0\t128000\n")
+    CONNS.extend([_conn("nv"), _conn("kilo", "expired")])
+    CURRENT.extend(["nv/a", "kilo/auto"])
+    assert combo.keep_live(cfg) is True
+    assert admins[-1].upserts == [(api.COMBO, ["nv/a"])]
+    assert notices == [
+        "free-best re-synced; no live login: kilo (reconnect in the dashboard)"
+    ]
+    CURRENT[:] = ["nv/a"]
+    assert combo.keep_live(cfg) is False  # in sync: nothing sent again
+    assert len(notices) == 1
+
+
+def test_keep_live_brings_a_reconnected_provider_back(
+    cfg: gwc.Config, admins: list[FakeAdmin], notices: list[str]
+) -> None:
+    _write(cfg, HEADER + "nv/a\tyes\t1.0\t128000\nkilo/auto\tyes\t1.0\t128000\n")
+    CONNS.extend([_conn("nv"), _conn("kilo")])
+    CURRENT.append("nv/a")
+    assert combo.keep_live(cfg) is True
+    assert admins[-1].upserts == [(api.COMBO, ["nv/a", "kilo/auto"])]
+    assert notices == ["free-best re-synced: every provider is back"]
+
+
+def test_keep_live_does_nothing_while_an_update_holds_the_lock(
+    cfg: gwc.Config, admins: list[FakeAdmin]
+) -> None:
+    _write(cfg, HEADER + "nv/a\tyes\t1.0\t128000\n")
+    with gwc.locked(cfg, blocking=True):
+        assert combo.keep_live(cfg) is False
+    assert admins == []
+
+
+def test_keep_live_survives_an_unreachable_api(
+    cfg: gwc.Config, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    _write(cfg, HEADER + "nv/a\tyes\t1.0\t128000\n")
+
+    def refused(_cfg: gwc.Config, _pw: str) -> FakeAdmin:
+        msg = "refused"
+        raise api.ApiError(msg)
+
+    monkeypatch.setattr(api, "Admin", refused)
+    assert combo.keep_live(cfg) is False
+    assert "combo sync skipped: refused" in capsys.readouterr().err
