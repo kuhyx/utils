@@ -41,7 +41,9 @@ MIN_CONTEXT = 32_000
 DEAD = frozenset({"expired", "unauthorized"})
 # state_dir file of logins seen dead; one stays out until a real request answers
 DEAD_FILE = "dead_logins.json"
-PROBE_TOKENS = 20
+# Room for a reasoning model's thinking before its text: kilo-auto/free spent all of 20 on reasoning and
+# answered no text, so a working login read as still dead (2026-11-29 15:02).
+PROBE_TOKENS = 300
 
 
 def _logged_out(conn: dict[str, Any]) -> bool:
@@ -98,6 +100,8 @@ def _answers(cfg: Config, model: str) -> bool:
     try:
         api.chat(cfg, health.secret(cfg, "api_key"), model, PROBE_TOKENS)
     except (api.ApiError, OSError) as err:
+        if str(err) == api.EMPTY:  # it answered 200: the login works, only the text ran out of room
+            return True
         print(f"still out: {model}: {err}", file=sys.stderr)
         return False
     return True

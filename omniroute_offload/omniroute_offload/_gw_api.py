@@ -69,6 +69,9 @@ def alive(cfg: Config) -> bool:
     return True
 
 
+EMPTY = "empty completion"  # a 200 with no text: a reasoning model out of max_tokens, or a bad answer
+
+
 def chat(cfg: Config, key: str, model: str = COMBO, max_tokens: int = 300) -> str:
     """One real completion through the combo (or one model); its text, or ApiError."""
     reply = call(
@@ -87,8 +90,7 @@ def chat(cfg: Config, key: str, model: str = COMBO, max_tokens: int = 300) -> st
         msg = f"unexpected reply: {str(reply)[:200]}"
         raise ApiError(msg) from err
     if not text:
-        msg = "empty completion"
-        raise ApiError(msg)
+        raise ApiError(EMPTY)
     return text
 
 

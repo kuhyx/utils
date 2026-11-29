@@ -298,6 +298,34 @@ def test_keep_live_takes_a_dead_login_back_once_a_real_request_answers(
     assert combo._remembered(cfg) == {}
 
 
+def test_keep_live_takes_back_a_login_whose_reasoning_model_answers_no_text(
+    cfg: gwc.Config,
+    admins: list[FakeAdmin],
+    notices: list[str],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """kilo-auto/free spent the probe's tokens on reasoning: a 200 with no text is a working login."""
+    _write(cfg, HEADER + "nv/a\tyes\t1.0\t128000\nkilo/auto\tyes\t1.0\t128000\n")
+    (cfg.conf_dir / "api_key").write_text("k\n")
+    CONNS.extend([_conn("nv"), _conn("kilo", "expired")])
+    CURRENT.extend(["nv/a", "kilo/auto"])
+    assert combo.keep_live(cfg) is True
+    CURRENT[:] = ["nv/a"]
+    CONNS[1] = _conn("kilo")  # kuhy signed it in from the board
+    asked: list[int] = []
+
+    def empty(_cfg: gwc.Config, _key: str, _model: str = api.COMBO, max_tokens: int = 0) -> str:
+        asked.append(max_tokens)
+        raise api.ApiError(api.EMPTY)
+
+    monkeypatch.setattr(api, "chat", empty)
+    assert combo.keep_live(cfg) is True
+    assert admins[-1].upserts == [(api.COMBO, ["nv/a", "kilo/auto"])]
+    assert combo._remembered(cfg) == {}
+    assert asked == [combo.PROBE_TOKENS]
+    assert combo.PROBE_TOKENS >= 200
+
+
 def test_keep_live_does_nothing_while_an_update_holds_the_lock(
     cfg: gwc.Config, admins: list[FakeAdmin]
 ) -> None:
