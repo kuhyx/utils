@@ -158,6 +158,28 @@ def test_dead_providers_are_those_with_no_usable_connection() -> None:
     assert combo.dead_providers(conns) == {"kilo", "off", "nope"}
 
 
+def test_a_login_stays_dead_when_omniroute_resets_its_test_status() -> None:
+    """Live 2026-11-29 12:37: testStatus read active, the next kilo request got 401."""
+    health = {"primary": {"status": "invalid", "lastSuccess": "2026-11-29T11:01"}}
+    invalid = {**_conn("kilo"), "providerSpecificData": {"apiKeyHealth": health}}
+    errored = {
+        **_conn("err"),
+        "lastErrorType": "unauthorized",
+        "lastErrorAt": "2026-11-29T11:37",
+    }
+    ok_key = {"primary": {"status": "active", "lastSuccess": "2026-11-29T12:00"}}
+    fixed = {
+        **errored,
+        "provider": "fixed",
+        "providerSpecificData": {"apiKeyHealth": ok_key},
+    }
+    limited = {**_conn("busy"), "lastErrorType": "rate_limited", "lastErrorAt": "9"}
+    odd = {**_conn("odd"), "providerSpecificData": {"apiKeyHealth": "?"}}
+    conns = [invalid, errored, fixed, limited, odd]
+    # reconnected since its 401, or only rate limited: both stay
+    assert combo.dead_providers(conns) == {"kilo", "err"}
+
+
 def test_refresh_leaves_out_a_provider_whose_login_expired(
     cfg: gwc.Config, admins: list[FakeAdmin], capsys: pytest.CaptureFixture[str]
 ) -> None:
