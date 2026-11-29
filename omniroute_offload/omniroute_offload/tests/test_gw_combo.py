@@ -267,24 +267,32 @@ def test_keep_live_survives_an_unreachable_api(
 def test_refresh_leaves_out_a_model_under_the_context_floor(
     cfg: gwc.Config, admins: list[FakeAdmin], capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """OmniRoute caps a combo at its smallest member: a 32k one failed 35k turns."""
+    """OmniRoute caps a combo at its smallest member; board turns fit 32k (T2631)."""
     _write(
         cfg,
         HEADER
         + "nv/big\tyes\t1.0\t128000\n"
         + "sea/small\tyes\t0.9\t128000\n"
+        + "sea/tiny\tyes\t0.9\t128000\n"
         + "groq/measured\tyes\t0.9\t16000\n"
         + "or/unknown\tyes\t0.9\t128000\n",
     )
-    CONTEXTS.update({"nv/big": 128000, "sea/small": 32768, "groq/measured": 400000})
+    CONTEXTS.update(
+        {
+            "nv/big": 128000,
+            "sea/small": 32768,
+            "sea/tiny": 16384,
+            "groq/measured": 400000,
+        }
+    )
     assert combo.refresh(cfg) is True
-    assert admins[0].upserts == [(api.COMBO, ["nv/big", "or/unknown"])]
+    assert admins[0].upserts == [(api.COMBO, ["nv/big", "sea/small", "or/unknown"])]
 
 
 def test_refresh_keeps_the_combo_when_no_model_is_big_enough(
     cfg: gwc.Config, admins: list[FakeAdmin], capsys: pytest.CaptureFixture[str]
 ) -> None:
-    _write(cfg, HEADER + "sea/small\tyes\t0.9\t32000\n")
+    _write(cfg, HEADER + "sea/small\tyes\t0.9\t30000\n")
     assert combo.refresh(cfg) is False
     assert admins[0].upserts == []
     assert "dead: none" in capsys.readouterr().err
