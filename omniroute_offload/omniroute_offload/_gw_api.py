@@ -124,6 +124,18 @@ class Admin:
             if isinstance(m, dict)
         }
 
+    def combo_models(self, name: str = COMBO) -> list[str]:
+        """Return the combo's models in priority order (empty when it is missing)."""
+        got = self._call("/api/combos")
+        combos = got.get("combos", got) if isinstance(got, dict) else got
+        return [
+            str(m.get("model", ""))
+            for c in combos
+            if c.get("name") == name
+            for m in c.get("models", [])
+            if isinstance(m, dict)
+        ]
+
     def reactivate(self, conn_id: str) -> None:
         """Mark a connection active again (the PUT merges; keys are kept)."""
         self._call(f"/api/providers/{conn_id}", {"testStatus": "active"}, "PUT")
