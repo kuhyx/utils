@@ -69,13 +69,13 @@ def alive(cfg: Config) -> bool:
     return True
 
 
-def chat(cfg: Config, key: str) -> str:
-    """One real completion through the combo; returns its text or raises ApiError."""
+def chat(cfg: Config, key: str, model: str = COMBO, max_tokens: int = 300) -> str:
+    """One real completion through the combo (or one model); its text, or ApiError."""
     reply = call(
         f"{cfg.base_url}/v1/chat/completions",
         {
-            "model": COMBO,
-            "max_tokens": 300,
+            "model": model,
+            "max_tokens": max_tokens,
             "messages": [{"role": "user", "content": "Reply with exactly: OK"}],
         },
         headers={"authorization": f"Bearer {key}"},

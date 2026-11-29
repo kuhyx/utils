@@ -241,6 +241,63 @@ def test_keep_live_brings_a_reconnected_provider_back(
     assert notices == ["free-best re-synced: every provider is back"]
 
 
+@pytest.fixture
+def probes(cfg: gwc.Config, monkeypatch: pytest.MonkeyPatch) -> dict[str, bool]:
+    """Model -> whether a real completion through it answers; records each probe."""
+    (cfg.conf_dir / "api_key").write_text("k\n")
+    answers: dict[str, bool] = {}
+
+    def chat(_cfg: gwc.Config, key: str, model: str = api.COMBO, _n: int = 0) -> str:
+        assert key == "k"
+        answers.setdefault(f"asked:{model}", True)
+        if not answers.get(model):
+            msg = "HTTP Error 401: Unauthorized"
+            raise api.ApiError(msg)
+        return "OK"
+
+    monkeypatch.setattr(api, "chat", chat)
+    return answers
+
+
+def test_keep_live_keeps_a_dead_login_out_when_omniroute_marks_it_active(
+    cfg: gwc.Config,
+    admins: list[FakeAdmin],
+    notices: list[str],
+    probes: dict[str, bool],
+) -> None:
+    """OmniRoute's test revived a logged-out kilo-gateway; its next request was 401."""
+    _write(cfg, HEADER + "nv/a\tyes\t1.0\t128000\nkilo/auto\tyes\t1.0\t128000\n")
+    CONNS.extend([_conn("nv"), _conn("kilo", "expired")])
+    CURRENT.extend(["nv/a", "kilo/auto"])
+    assert combo.keep_live(cfg) is True
+    CURRENT[:] = ["nv/a"]
+    CONNS[1] = _conn("kilo")  # OmniRoute's credential test reset it to "active"
+    assert combo.keep_live(cfg) is False
+    assert probes == {"asked:kilo/auto": True}
+    assert admins[-1].upserts == []
+    assert len(notices) == 1
+
+
+def test_keep_live_takes_a_dead_login_back_once_a_real_request_answers(
+    cfg: gwc.Config,
+    admins: list[FakeAdmin],
+    notices: list[str],
+    probes: dict[str, bool],
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    _write(cfg, HEADER + "nv/a\tyes\t1.0\t128000\nkilo/auto\tyes\t1.0\t128000\n")
+    CONNS.extend([_conn("nv"), _conn("kilo", "expired")])
+    CURRENT.extend(["nv/a", "kilo/auto"])
+    assert combo.keep_live(cfg) is True
+    CURRENT[:] = ["nv/a"]
+    CONNS[1] = _conn("kilo")  # kuhy reconnected it
+    probes["kilo/auto"] = True
+    assert combo.keep_live(cfg) is True
+    assert admins[-1].upserts == [(api.COMBO, ["nv/a", "kilo/auto"])]
+    assert "back in: kilo answered a real request" in capsys.readouterr().err
+    assert combo._remembered(cfg) == {}
+
+
 def test_keep_live_does_nothing_while_an_update_holds_the_lock(
     cfg: gwc.Config, admins: list[FakeAdmin]
 ) -> None:
