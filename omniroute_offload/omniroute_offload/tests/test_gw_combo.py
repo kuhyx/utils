@@ -41,6 +41,7 @@ def cfg(tmp_path: Path) -> gwc.Config:
 
 CONNS: list[dict[str, Any]] = []
 CURRENT: list[str] = []
+CONTEXTS: dict[str, int] = {}
 
 
 class FakeAdmin:
@@ -54,6 +55,9 @@ class FakeAdmin:
     def combo_models(self, name: str = api.COMBO) -> list[str]:
         return CURRENT
 
+    def contexts(self) -> dict[str, int]:
+        return CONTEXTS
+
     def upsert_combo(self, name: str, models: list[str]) -> None:
         self.upserts.append((name, models))
 
@@ -63,6 +67,7 @@ def admins(monkeypatch: pytest.MonkeyPatch) -> list[FakeAdmin]:
     made: list[FakeAdmin] = []
     CONNS.clear()
     CURRENT.clear()
+    CONTEXTS.clear()
 
     def factory(cfg: gwc.Config, password: str) -> FakeAdmin:
         made.append(FakeAdmin(cfg, password))
@@ -101,7 +106,7 @@ def test_ranked_models_without_tetris_column_keeps_nothing(tmp_path: Path) -> No
 def test_refresh_upserts_filtered_combo(
     cfg: gwc.Config, admins: list[FakeAdmin], capsys: pytest.CaptureFixture[str]
 ) -> None:
-    _write(cfg, HEADER + "x/one\tyes\t0.9\t20000\nx/two\tno\t0.9\t20000\n")
+    _write(cfg, HEADER + "x/one\tyes\t0.9\t128000\nx/two\tno\t0.9\t128000\n")
     assert combo.refresh(cfg) is True
     assert admins[0].pw == "pw"
     assert admins[0].upserts == [(api.COMBO, ["x/one"])]
@@ -161,7 +166,7 @@ def test_refresh_leaves_out_a_provider_whose_login_expired(
         HEADER
         + "nv/a\tyes\t1.0\t128000\n"
         + "kilo/auto\tyes\t1.0\t128000\n"
-        + "or/b\tyes\t0.9\t64000\n",
+        + "or/b\tyes\t0.9\t128000\n",
     )
     CONNS.extend([_conn("nv"), _conn("kilo", "expired"), _conn("or")])
     assert combo.refresh(cfg) is True
@@ -235,3 +240,29 @@ def test_keep_live_survives_an_unreachable_api(
     monkeypatch.setattr(api, "Admin", refused)
     assert combo.keep_live(cfg) is False
     assert "combo sync skipped: refused" in capsys.readouterr().err
+
+
+def test_refresh_leaves_out_a_model_under_the_context_floor(
+    cfg: gwc.Config, admins: list[FakeAdmin], capsys: pytest.CaptureFixture[str]
+) -> None:
+    """OmniRoute caps a combo at its smallest member: a 32k one failed 35k turns."""
+    _write(
+        cfg,
+        HEADER
+        + "nv/big\tyes\t1.0\t128000\n"
+        + "sea/small\tyes\t0.9\t128000\n"
+        + "groq/measured\tyes\t0.9\t16000\n"
+        + "or/unknown\tyes\t0.9\t128000\n",
+    )
+    CONTEXTS.update({"nv/big": 128000, "sea/small": 32768, "groq/measured": 400000})
+    assert combo.refresh(cfg) is True
+    assert admins[0].upserts == [(api.COMBO, ["nv/big", "or/unknown"])]
+
+
+def test_refresh_keeps_the_combo_when_no_model_is_big_enough(
+    cfg: gwc.Config, admins: list[FakeAdmin], capsys: pytest.CaptureFixture[str]
+) -> None:
+    _write(cfg, HEADER + "sea/small\tyes\t0.9\t32000\n")
+    assert combo.refresh(cfg) is False
+    assert admins[0].upserts == []
+    assert "dead: none" in capsys.readouterr().err
