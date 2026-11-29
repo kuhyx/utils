@@ -33,15 +33,40 @@ MIN_TETRIS = 0.85
 # 35k+ tokens and grows, so one 32k member failed every turn with "Input exceeds
 # context window" (todoImplementer T2628).
 MIN_CONTEXT = 100_000
-# testStatus of a login that is gone: kuhy reconnects it
+# testStatus (or lastErrorType) of a login that is gone: kuhy reconnects it
 DEAD = frozenset({"expired", "unauthorized"})
+
+
+def _logged_out(conn: dict[str, Any]) -> bool:
+    """Say whether a connection's login is gone, by the marks OmniRoute does not reset.
+
+    OmniRoute sets testStatus back from "expired" now and then; a sync then took the
+    dead kilo-gateway back, and its very next request answered 401 (2026-11-29
+    12:37). Its last error ("unauthorized", newer than its last success) and an
+    "invalid" key stay until kuhy reconnects.
+    """
+    if conn.get("testStatus") in DEAD:
+        return True
+    data = conn.get("providerSpecificData")
+    keys = data.get("apiKeyHealth") if isinstance(data, dict) else None
+    keys = list(keys.values()) if isinstance(keys, dict) else []
+    success = max(
+        (str(k.get("lastSuccess") or "") for k in keys if isinstance(k, dict)),
+        default="",
+    )
+    if keys and all(isinstance(k, dict) and k.get("status") == "invalid" for k in keys):
+        return True
+    return (
+        conn.get("lastErrorType") in DEAD
+        and str(conn.get("lastErrorAt") or "") > success
+    )
 
 
 def dead_providers(conns: Iterable[dict[str, Any]]) -> set[str]:
     """Return providers with connections but none usable (inactive or logged out)."""
     usable: dict[str, bool] = {}
     for conn in conns:
-        live = bool(conn.get("isActive")) and conn.get("testStatus") not in DEAD
+        live = bool(conn.get("isActive")) and not _logged_out(conn)
         name = str(conn.get("provider"))
         usable[name] = usable.get(name, False) or live
     return {name for name, live in usable.items() if not live}
