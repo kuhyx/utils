@@ -109,6 +109,20 @@ def test_combo_models_lists_the_combo_in_priority_order(
     assert adm.combo_models() == []
 
 
+def test_contexts_reads_each_models_input_limit(admin: tuple[api.Admin, Net]) -> None:
+    adm, net = admin
+    rows = [
+        {"id": "nv/a", "context_length": 128000},
+        {"id": "sea/b", "context_length": 128000, "max_input_tokens": 32768},
+        {"id": "x/none"},
+        {"id": "x/flag", "context_length": True},
+        {"context_length": 5},
+    ]
+    net.replies = [{"data": rows}, []]
+    assert adm.contexts() == {"nv/a": 128000, "sea/b": 32768}
+    assert adm.contexts() == {}
+
+
 def test_reactivate_puts_active(admin: tuple[api.Admin, Net]) -> None:
     adm, net = admin
     net.replies = [{}]

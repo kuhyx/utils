@@ -112,6 +112,17 @@ class Admin:
         got = self._call("/api/providers")
         return list(got.get("connections", got) if isinstance(got, dict) else got)
 
+    def contexts(self) -> dict[str, int]:
+        """Return each model's input limit as OmniRoute's registry knows it."""
+        got = self._call("/v1/models")
+        rows = got.get("data", []) if isinstance(got, dict) else got
+        found: dict[str, int] = {}
+        for row in rows:
+            limit = row.get("max_input_tokens") or row.get("context_length")
+            if isinstance(limit, int) and not isinstance(limit, bool) and row.get("id"):
+                found[str(row["id"])] = limit
+        return found
+
     def combo_members(self, name: str = COMBO) -> set[str]:
         """Return provider ids the combo routes to (empty when it is missing)."""
         got = self._call("/api/combos")

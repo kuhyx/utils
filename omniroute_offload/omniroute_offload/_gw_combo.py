@@ -12,6 +12,7 @@ set changes, so a reconnected provider comes back by itself.
 from __future__ import annotations
 
 import csv
+import math
 import sys
 from typing import TYPE_CHECKING, Any
 
@@ -21,13 +22,17 @@ from omniroute_offload import _gw_health as health
 from omniroute_offload import _gw_notify as note
 
 if TYPE_CHECKING:
-    from collections.abc import Iterable
+    from collections.abc import Iterable, Mapping
     from pathlib import Path
 
     from omniroute_offload._gw_config import Config
 
 MIN_PROMPT = 16_000
 MIN_TETRIS = 0.85
+# OmniRoute caps a combo's input at its smallest member's limit; a board turn sends
+# 35k+ tokens and grows, so one 32k member failed every turn with "Input exceeds
+# context window" (todoImplementer T2628).
+MIN_CONTEXT = 100_000
 # testStatus of a login that is gone: kuhy reconnects it
 DEAD = frozenset({"expired", "unauthorized"})
 
@@ -42,9 +47,17 @@ def dead_providers(conns: Iterable[dict[str, Any]]) -> set[str]:
     return {name for name, live in usable.items() if not live}
 
 
-def ranked_models(order: Path, dead: Iterable[str] = ()) -> list[str]:
-    """Return agent-capable models from order.tsv that pass the filters, best first."""
-    gone = set(dead)
+def ranked_models(
+    order: Path,
+    dead: Iterable[str] = (),
+    contexts: Mapping[str, int] | None = None,
+    floor: int = MIN_PROMPT,
+) -> list[str]:
+    """Return agent-capable models from order.tsv that pass the filters, best first.
+
+    A model's input limit: the smaller of order.tsv's measured one and OmniRoute's.
+    """
+    gone, known = set(dead), contexts or {}
     with order.open(newline="") as handle:
         rows = list(csv.DictReader(handle, delimiter="\t"))
     return [
@@ -53,7 +66,8 @@ def ranked_models(order: Path, dead: Iterable[str] = ()) -> list[str]:
         if row.get("tools") == "yes"
         and row.get("tetris", "-") != "-"
         and float(row["tetris"]) >= MIN_TETRIS
-        and float(row.get("max_prompt") or 0) >= MIN_PROMPT
+        and min(float(row.get("max_prompt") or 0), known.get(row["model"], math.inf))
+        >= floor
         and row["model"].split("/", 1)[0] not in gone
     ]
 
@@ -73,11 +87,13 @@ def _ranked(cfg: Config) -> bool:
 def _wanted(cfg: Config, admin: api.Admin) -> tuple[list[str], set[str]] | None:
     """Return the combo and the dead providers left out; None (logged) if all dead."""
     dead = dead_providers(admin.providers())
-    models = ranked_models(cfg.conf_dir / "order.tsv", dead)
+    models = ranked_models(
+        cfg.conf_dir / "order.tsv", dead, admin.contexts(), MIN_CONTEXT
+    )
     if not models:
         print(
-            "combo kept: no ranked provider has a live login"
-            f" ({', '.join(sorted(dead))})",
+            f"combo kept: no ranked model has a live login and {MIN_CONTEXT} input"
+            f" tokens (dead: {', '.join(sorted(dead)) or 'none'})",
             file=sys.stderr,
         )
         return None
