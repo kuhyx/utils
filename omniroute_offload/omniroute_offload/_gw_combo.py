@@ -29,10 +29,10 @@ if TYPE_CHECKING:
 
 MIN_PROMPT = 16_000
 MIN_TETRIS = 0.85
-# OmniRoute caps a combo's input at its smallest member's limit; a board turn sends
-# 35k+ tokens and grows, so one 32k member failed every turn with "Input exceeds
-# context window" (todoImplementer T2628).
-MIN_CONTEXT = 100_000
+# OmniRoute caps a combo's input at its smallest member's limit. A board turn once
+# sent 35k+ tokens and grew, so one 32k member failed every turn (T2628); since T2631
+# the board's pi turns fit a 32k window (piturn.WINDOW), so 32k members are in again.
+MIN_CONTEXT = 32_000
 # testStatus (or lastErrorType) of a login that is gone: kuhy reconnects it
 DEAD = frozenset({"expired", "unauthorized"})
 

@@ -1,7 +1,8 @@
 """Fail-closed checks on what may be sent to free (logging, maybe training) providers.
 
-A file may go out only if it lives in a PUBLIC GitHub repo, or under /tmp or
-/var/log, and is not a secret-shaped file. Every text is scanned for credential
+A file may go out only if it lives in a PUBLIC GitHub repo, or under /tmp,
+/var/log or the system temp dir ($TMPDIR, /var/disktmp on kuhy's PC), and is
+not a secret-shaped file. Every text is scanned for credential
 patterns; that scan has no override.
 """
 
@@ -11,13 +12,14 @@ import json
 import re
 import subprocess
 import sys
+import tempfile
 import time
 from fnmatch import fnmatch
 from pathlib import Path
 
 CACHE = Path.home() / ".cache/omniroute_offload/visibility.json"
 CACHE_TTL_S = 86400
-SCRATCH_ROOTS = (Path("/tmp"), Path("/var/log"))
+SCRATCH_ROOTS = (Path("/tmp"), Path("/var/log"), Path(tempfile.gettempdir()))
 DENIED_HOME_DIRS = (".ssh", ".config", ".gnupg", ".aws", ".claude")
 DENIED_NAMES = (
     ".env",
@@ -58,7 +60,7 @@ def path_refusal(path: Path, *, home: Path) -> str | None:
             return f"{path}: under ~/{sub}"
     if _repo_root(path) or any(path.is_relative_to(root) for root in SCRATCH_ROOTS):
         return None
-    return f"{path}: not in a public repo, /tmp or /var/log"
+    return f"{path}: not in a public repo, /tmp, /var/log or the temp dir"
 
 
 def file_refusal(path: Path, *, home: Path) -> str | None:
