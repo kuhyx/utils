@@ -5,15 +5,19 @@ the file's rank order (the combo is a priority chain), and drops every model of
 a provider whose connections are all inactive or logged out: OmniRoute hands
 such a member's 401 to the caller instead of the next model's answer (a
 kilo-gateway login expired on 2026-11-29 and failed a third of the board's free
-turns). `keep_live` runs after each health tick and re-syncs the combo when that
-set changes, so a reconnected provider comes back by itself.
+turns). OmniRoute's own test revives such a login now and then, so one seen dead
+is remembered (DEAD_FILE) until a real completion through it answers. `keep_live`
+runs after each health tick and re-syncs the combo when that set changes, so a
+reconnected provider comes back by itself.
 """
 
 from __future__ import annotations
 
 import csv
+import json
 import math
 import sys
+from datetime import UTC, datetime
 from typing import TYPE_CHECKING, Any
 
 from omniroute_offload import _gw_api as api
@@ -35,6 +39,9 @@ MIN_TETRIS = 0.85
 MIN_CONTEXT = 32_000
 # testStatus (or lastErrorType) of a login that is gone: kuhy reconnects it
 DEAD = frozenset({"expired", "unauthorized"})
+# state_dir file of logins seen dead; one stays out until a real request answers
+DEAD_FILE = "dead_logins.json"
+PROBE_TOKENS = 20
 
 
 def _logged_out(conn: dict[str, Any]) -> bool:
@@ -72,15 +79,64 @@ def dead_providers(conns: Iterable[dict[str, Any]]) -> set[str]:
     return {name for name, live in usable.items() if not live}
 
 
+def _remembered(cfg: Config) -> dict[str, str]:
+    """Return the logins seen dead (provider -> first seen), kept across ticks."""
+    try:
+        data = json.loads((cfg.state_dir / DEAD_FILE).read_text())
+    except OSError, json.JSONDecodeError:
+        return {}
+    return {str(k): str(v) for k, v in data.items()} if isinstance(data, dict) else {}
+
+
+def _remember(cfg: Config, dead: dict[str, str]) -> None:
+    cfg.state_dir.mkdir(parents=True, exist_ok=True)
+    (cfg.state_dir / DEAD_FILE).write_text(json.dumps(dead, sort_keys=True))
+
+
+def _answers(cfg: Config, model: str) -> bool:
+    """Say whether one real completion through `model` (not the combo) answers."""
+    try:
+        api.chat(cfg, health.secret(cfg, "api_key"), model, PROBE_TOKENS)
+    except (api.ApiError, OSError) as err:
+        print(f"still out: {model}: {err}", file=sys.stderr)
+        return False
+    return True
+
+
+def still_dead(cfg: Config, seen: set[str], order: Path) -> set[str]:
+    """Return providers to leave out: dead now, or seen dead and not yet answering.
+
+    OmniRoute's own credential test passes a logged-out kilo-gateway every few
+    minutes (it marks it "active" and clears its last error), so a sync took it
+    back and the board's next free turn answered 401 (2026-11-29 12:56). A login
+    seen dead stays out until a real completion through one of its models answers.
+    """
+    dead = _remembered(cfg)
+    now = datetime.now(UTC).isoformat()
+    for name in seen:
+        dead.setdefault(name, now)
+    for name in sorted(set(dead) - seen):
+        probe = next(iter(ranked_models(order, only=name)), None)
+        if probe is None:  # no ranked model left: nothing of it can join the combo
+            del dead[name]
+        elif _answers(cfg, probe):
+            del dead[name]
+            print(f"back in: {name} answered a real request", file=sys.stderr)
+    _remember(cfg, dead)
+    return set(dead)
+
+
 def ranked_models(
     order: Path,
     dead: Iterable[str] = (),
     contexts: Mapping[str, int] | None = None,
     floor: int = MIN_PROMPT,
+    only: str | None = None,
 ) -> list[str]:
     """Return agent-capable models from order.tsv that pass the filters, best first.
 
     A model's input limit: the smaller of order.tsv's measured one and OmniRoute's.
+    `only` keeps one provider's models.
     """
     gone, known = set(dead), contexts or {}
     with order.open(newline="") as handle:
@@ -94,6 +150,7 @@ def ranked_models(
         and min(float(row.get("max_prompt") or 0), known.get(row["model"], math.inf))
         >= floor
         and row["model"].split("/", 1)[0] not in gone
+        and only in (None, row["model"].split("/", 1)[0])
     ]
 
 
@@ -111,7 +168,8 @@ def _ranked(cfg: Config) -> bool:
 
 def _wanted(cfg: Config, admin: api.Admin) -> tuple[list[str], set[str]] | None:
     """Return the combo and the dead providers left out; None (logged) if all dead."""
-    dead = dead_providers(admin.providers())
+    order = cfg.conf_dir / "order.tsv"
+    dead = still_dead(cfg, dead_providers(admin.providers()), order)
     models = ranked_models(
         cfg.conf_dir / "order.tsv", dead, admin.contexts(), MIN_CONTEXT
     )
