@@ -9,7 +9,7 @@
     "node": ">=24",
     "pnpm": ">=10"
   },
-  "packageManager": "pnpm@12.21.0+sha512.66fd8278ee28935ce951792d34367ff3af5c432a2756445823029533835b8da529bbe0be5130afd56ed0713fb8789e47bad82d93bd5ae2fe54b15562d6276ef0",
+  "packageManager": "pnpm@12.23.0+sha512.02da94ffaf133f46074322afe552f90d40b5f71ae259aefbccdacc5085b1d617e98d65e0131f5748b9b67445978ee5055d7d59a473f1eef0d504854fefcd5975",
   "files": [
     "dist",
     "src/*.astro"
@@ -33,7 +33,7 @@
     "coverage": "vitest run --coverage"
   },
   "peerDependencies": {
-    "astro": "7.4.12"
+    "astro": "7.4.13"
   },
   "devDependencies": {
     "@astrojs/check": "0.9.12",
@@ -41,15 +41,15 @@
     "@eslint/js": "10.0.1",
     "@kuhyx/ts-config": "link:../ts_config",
     "@testing-library/dom": "10.4.2",
-    "@testing-library/jest-dom": "7.0.1",
-    "@testing-library/user-event": "14.6.12",
-    "@types/node": "26.6.6",
-    "@vitest/coverage-v8": "5.1.1",
-    "astro": "7.4.12",
-    "eslint": "10.15.0",
+    "@testing-library/jest-dom": "8.0.0",
+    "@testing-library/user-event": "14.6.13",
+    "@types/node": "26.6.11",
+    "@vitest/coverage-v8": "5.1.2",
+    "astro": "7.4.13",
+    "eslint": "10.16.0",
     "jsdom": "31.0.1",
     "typescript": "6.0.3",
-    "typescript-eslint": "8.73.0",
-    "vitest": "5.1.1"
+    "typescript-eslint": "8.74.0",
+    "vitest": "5.1.2"
   }
 }
