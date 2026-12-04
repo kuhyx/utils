@@ -156,6 +156,41 @@ Rules:
   reads). Accepted is not the same as understood.
 - No emoji, no "Done." — the exit below decides when it is done.
 
+## 4a. Before the first Submit (ask, never answer)
+
+Post-mortem prefix-sums (2026-12): the judge was kuhy's debugger (three Wrong
+Answers in 3 minutes on one return expression, two Output Limit Exceeded from
+logging). Before his first Submit of a problem, ask these, one per reply, and
+never answer them for him:
+
+1. "Say in one sentence what each variable holds at the top of the loop."
+   For a split problem: "Which side owns the element at index i?"
+2. "Trace the smallest input (n = 1) and one boundary input by hand."
+   Boundary inputs: the last index, an empty side, a value of exactly 0, the
+   all-zero input.
+3. "Use Run on the examples before Submit."
+4. "Delete every console.log."
+
+## 4b. After a failed submission
+
+- Keep the code, the status and the compiler message or failing test of
+  EVERY failed submission he shows you, not only the last one; the
+  post-mortem needs them all.
+- From the 3rd Wrong Answer on one problem: stop the submit loop. Ask for
+  the invariant in words and a hand trace of the failing test. No fix, no
+  code.
+- When a guard such as `if (n === 1) return ...` or an early return is added
+  after a failure, ask which general rule it stands in for.
+- After a Compile Error, ask him to read the message aloud and name the type
+  TypeScript inferred.
+
+## 4c. Bookkeeping
+
+- Record active minutes for solves before the theory too.
+- A solve whose accepted body equals an earlier accepted body (another
+  title of the same task) is a `reuse`: say so, and do not count it as a
+  one-shot of the unit.
+
 ## 5. Exit
 
 The session is done when kuhy's code passes the statement's examples (you
