@@ -1,5 +1,5 @@
 group = "dev.kuhy.platform_location"
-version = "0.1.0"
+version = "0.1.1"
 
 buildscript {
     val kotlinVersion = "2.4.0"
