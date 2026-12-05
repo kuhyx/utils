@@ -1,10 +1,12 @@
 [build-system]
-requires = ["setuptools>=61"]
+requires = ["setuptools>=77"]  # PEP 639 license / license-files
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "kuhy-credit"
-version = "0.3.3"
+version = "0.3.4"
+license = "MIT"
+license-files = ["LICENSE"]
 description = "The shared 'Created by kuhy' logo credit: Tkinter widget and terminal line"
 requires-python = ">=3.14"
 dependencies = []  # pure stdlib: tkinter and webbrowser ship with Python
