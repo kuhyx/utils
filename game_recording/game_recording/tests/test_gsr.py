@@ -31,6 +31,10 @@ def test_the_first_frame_time_is_written_for_the_timeline() -> None:
     assert ("-write-first-frame-ts", "yes") in _pairs()
 
 
+def test_without_a_hardware_encoder_it_encodes_on_the_cpu_instead_of_refusing() -> None:
+    assert ("-fallback-cpu-encoding", "yes") in _pairs()
+
+
 def test_constant_frame_rate_without_the_cursor_and_quiet() -> None:
     pairs = _pairs()
     for pair in (("-fm", "cfr"), ("-cursor", "no"), ("-v", "no"), ("-q", "very_high")):

@@ -8,7 +8,9 @@ game's telemetry moments onto the video as events and MKV chapters.
 
 - Starts the game as a child process, finds its X11 window by pid (`xdotool`),
   records it with `gpu-screen-recorder` (else `ffmpeg` x11grab) plus the audio
-  monitor, and stops the recorder with SIGINT when the game exits.
+  monitor, and stops the recorder with SIGINT when the game exits. Without a
+  hardware H.264 encoder (NVENC or VA-API) both encode on the CPU: gsr by its
+  `-fallback-cpu-encoding`, x11grab with libx264.
 - A window that goes away and returns (an i3 workspace switch) starts a new
   part file; every part sits on one timeline.
 - `finalize` writes `<session>.events.json` next to the video and remuxes
@@ -21,7 +23,7 @@ Needs `ffmpeg`, `ffprobe`, `xdotool` and, optionally, `gpu-screen-recorder`.
 
 Consume via:
 ```
-game_recording @ git+https://github.com/kuhyx/utils@game-recording-v0.1.2#subdirectory=game_recording
+game_recording @ git+https://github.com/kuhyx/utils@game-recording-v0.1.3#subdirectory=game_recording
 ```
 
 ## Configure it for a game
@@ -88,4 +90,4 @@ python -m pytest --cov=game_recording        # 100 % branch coverage required
 pre-commit run --config game_recording/.pre-commit-config.yaml --all-files   # from the utils root
 ```
 
-Version 0.1.2; the tag is `game-recording-v0.1.2`.
+Version 0.1.3; the tag is `game-recording-v0.1.3`.
