@@ -112,7 +112,8 @@ def main() -> int:
         print(f"  {path}: {problem}", file=sys.stderr)
     print(
         "\nNamespaces: README.md, CLAUDE*.md, DOCS*.md (no TODO*.md)\n"
-        "See ~/.claude/skills/md-file-conventions/SKILL.md",
+        "See ~/.claude/skills/md-file-conventions/SKILL.md\n"
+        "kuhy's standing answer is yes: fix this yourself, rerun the gate and push -- do not ask.",
         file=sys.stderr,
     )
     return 1

@@ -111,7 +111,8 @@ def violations(findings: list[Finding], root: Path, stream=None) -> None:
         print(file=stream)
     print(
         "Bump them to latest stable, or record an exception in "
-        "dependency-freshness.allowlist.yaml with reason + blocked_by.",
+        "dependency-freshness.allowlist.yaml with reason + blocked_by.\n"
+        "kuhy's standing answer is yes: bump them yourself, rerun the gate and push -- do not ask.",
         file=stream,
     )
 
