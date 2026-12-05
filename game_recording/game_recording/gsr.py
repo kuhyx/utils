@@ -5,6 +5,10 @@ x11grab makes the X server read every frame of the window back from the GPU into
 system RAM (about 2 GB/s at 4K60), which slows the game. gsr captures the window
 on the GPU (XComposite) and encodes with NVENC without that read-back; ffmpeg's
 x11grab (encoder.py) stays as the fallback when gsr is missing or fails at start.
+Without a hardware H.264 encoder (NVK on the RTX 3090: no NVENC, no VA-API encode) gsr
+encodes on the CPU (-fallback-cpu-encoding) instead of refusing to start. On NVK the
+window capture itself fails too ("failed to get window texture", 2026-12-05), so there
+the session goes on with x11grab + libx264.
 
 Timeline: gsr's file starts at 0 with its first frame, and
 `-write-first-frame-ts yes` writes `<out>.ts` ("monotonic_microsec<TAB>realtime_microsec"
@@ -57,8 +61,8 @@ def command(spec: encoder.Spec) -> list[str]:
     audio = "default_output" if spec.audio == "default" else f"device:{spec.audio}"
     return [
         GSR, "-w", str(spec.window_id), "-f", str(spec.fps), "-fm", "cfr", "-k", "h264", "-q", "very_high",
-        "-c", "mkv", "-cursor", "no", "-a", audio, "-ac", "opus", "-write-first-frame-ts", "yes",
-        "-v", "no", "-o", spec.out,
+        "-fallback-cpu-encoding", "yes", "-c", "mkv", "-cursor", "no", "-a", audio, "-ac", "opus",
+        "-write-first-frame-ts", "yes", "-v", "no", "-o", spec.out,
     ]  # fmt: skip
 
 

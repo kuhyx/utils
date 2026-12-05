@@ -30,6 +30,7 @@ NVENC_P7_MAX_PIXELS = 2560 * 1440
 # Measured: x11grab frames are stamped 1..2 frame periods after their content.
 GRAB_LATENCY_FRAMES = 1.5
 DEFAULT_MONITOR = "@DEFAULT_MONITOR@"
+SHORTEST_BUF_S = 1  # seconds -shortest may hold back; a stop loses at most this much (see command)
 # A silent source for tests only: stamped with the wall clock like pulse is.
 LAVFI_AUDIO = "anullsrc=r=48000:cl=stereo"
 LAVFI_STAMP = "asetpts='RTCTIME/(1000000*TB)'"
@@ -100,19 +101,22 @@ def _audio_input(audio: str) -> tuple[list[str], list[str]]:
     if audio == "lavfi":
         return ["-f", "lavfi", "-i", LAVFI_AUDIO], ["-af", LAVFI_STAMP]
     source = DEFAULT_MONITOR if audio == "default" else audio
-    return ["-thread_queue_size", "1024", "-f", "pulse", "-i", source], []
+    return ["-f", "pulse", "-i", source], []
 
 
 def command(spec: Spec, codec: str) -> list[str]:
     """The ffmpeg argv. SIGINT makes it finalize the file.
 
     -shortest ends it when x11grab dies (window unmapped, resized or gone), which the launcher
-    takes as the cue for a new part.
+    takes as the cue for a new part. Its sync queue holds SHORTEST_BUF_S of frames, and a
+    SIGINT drops what it holds: at ffmpeg's default 10 s every stopped part lost its last 10 s
+    (measured 2026-12-05 on 9.0.2 and 9.1: 20 s recorded, 9.6 s in the file; 19.2 s at 1 s).
+    No -thread_queue_size: ffmpeg 9.1 rejects it as an input option and the part never starts.
     """
     audio_in, audio_filter = _audio_input(spec.audio)
     return [
         "ffmpeg", "-hide_banner", "-loglevel", "warning", "-nostdin", "-y",
-        "-thread_queue_size", "1024", "-use_wallclock_as_timestamps", "1",
+        "-use_wallclock_as_timestamps", "1",
         "-itsoffset", f"{-GRAB_LATENCY_FRAMES / spec.fps:.6f}", "-f", "x11grab", "-window_id", f"0x{spec.window_id:x}",
         "-framerate", str(spec.fps), "-draw_mouse", "0", "-i", spec.display,
         *audio_in,
@@ -120,5 +124,5 @@ def command(spec: Spec, codec: str) -> list[str]:
         *_even_crop(spec),
         *_video_codec(codec, spec.width, spec.height),
         "-c:a", "flac", *audio_filter,
-        "-shortest", "-f", "matroska", spec.out,
+        "-shortest", "-shortest_buf_duration", str(SHORTEST_BUF_S), "-f", "matroska", spec.out,
     ]  # fmt: skip
