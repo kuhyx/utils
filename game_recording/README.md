@@ -23,7 +23,7 @@ Needs `ffmpeg`, `ffprobe`, `xdotool` and, optionally, `gpu-screen-recorder`.
 
 Consume via:
 ```
-game_recording @ git+https://github.com/kuhyx/utils@game-recording-v0.1.3#subdirectory=game_recording
+game_recording @ git+https://github.com/kuhyx/utils@game-recording-v0.1.4#subdirectory=game_recording
 ```
 
 ## Configure it for a game
@@ -90,4 +90,4 @@ python -m pytest --cov=game_recording        # 100 % branch coverage required
 pre-commit run --config game_recording/.pre-commit-config.yaml --all-files   # from the utils root
 ```
 
-Version 0.1.3; the tag is `game-recording-v0.1.3`.
+Version 0.1.4; the tag is `game-recording-v0.1.4`.
