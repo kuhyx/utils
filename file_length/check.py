@@ -188,7 +188,11 @@ def main() -> int:
     for path, lines in sorted(violations, key=lambda item: -item[1]):
         over = lines - MAX_LINES
         print(f"  {path}: {lines} lines (over by {over})", file=sys.stderr)
-    print("\nSplit them, or see TODO-file-length-250.md in this repo.", file=sys.stderr)
+    print(
+        "\nSplit them, or see TODO-file-length-250.md in this repo.\n"
+        "kuhy's standing answer is yes: fix this yourself, rerun the gate and push -- do not ask.",
+        file=sys.stderr,
+    )
     return 1
 
 
