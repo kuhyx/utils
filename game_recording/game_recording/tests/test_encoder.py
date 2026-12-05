@@ -89,6 +89,10 @@ def test_a_stop_loses_at_most_a_second_held_by_shortest() -> None:
     assert ("-shortest_buf_duration", "1") in _pairs(encoder.command(SPEC, "h264_nvenc"))
 
 
+def test_the_silent_test_source_keeps_ffmpegs_shortest_buffer() -> None:
+    assert "-shortest_buf_duration" not in encoder.command(replace(SPEC, audio="lavfi"), "h264_nvenc")
+
+
 def test_no_input_thread_queue_size_because_ffmpeg_9_1_rejects_it() -> None:
     assert "-thread_queue_size" not in encoder.command(SPEC, "h264_nvenc")
 

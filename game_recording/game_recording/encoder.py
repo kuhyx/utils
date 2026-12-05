@@ -30,7 +30,7 @@ NVENC_P7_MAX_PIXELS = 2560 * 1440
 # Measured: x11grab frames are stamped 1..2 frame periods after their content.
 GRAB_LATENCY_FRAMES = 1.5
 DEFAULT_MONITOR = "@DEFAULT_MONITOR@"
-SHORTEST_BUF_S = 1  # seconds -shortest may hold back; a stop loses at most this much (see command)
+SHORTEST_BUF_S = 1  # seconds -shortest may hold back with pulse audio; a stop loses about this much (see command)
 # A silent source for tests only: stamped with the wall clock like pulse is.
 LAVFI_AUDIO = "anullsrc=r=48000:cl=stereo"
 LAVFI_STAMP = "asetpts='RTCTIME/(1000000*TB)'"
@@ -104,14 +104,23 @@ def _audio_input(audio: str) -> tuple[list[str], list[str]]:
     return ["-f", "pulse", "-i", source], []
 
 
+def _shortest_buffer(audio: str) -> list[str]:
+    """-shortest's buffer: SHORTEST_BUF_S with a real-time pulse source, ffmpeg's default with lavfi (see command)."""
+    return [] if audio == "lavfi" else ["-shortest_buf_duration", str(SHORTEST_BUF_S)]
+
+
 def command(spec: Spec, codec: str) -> list[str]:
     """The ffmpeg argv. SIGINT makes it finalize the file.
 
     -shortest ends it when x11grab dies (window unmapped, resized or gone), which the launcher
-    takes as the cue for a new part. Its sync queue holds SHORTEST_BUF_S of frames, and a
-    SIGINT drops what it holds: at ffmpeg's default 10 s every stopped part lost its last 10 s
-    (measured 2026-12-05 on 9.0.2 and 9.1: 20 s recorded, 9.6 s in the file; 19.2 s at 1 s).
-    No -thread_queue_size: ffmpeg 9.1 rejects it as an input option and the part never starts.
+    takes as the cue for a new part. With pulse audio its sync queue holds up to
+    -shortest_buf_duration of frames and a SIGINT (the game's exit) drops them: at ffmpeg's
+    default 10 s a part lost its last 10 s (2026-12-05, ffmpeg 9.0.2 and 9.1: 20 s recorded,
+    9.6 s kept; Xvfb 6 s: 10 frames kept of 180). At SHORTEST_BUF_S 19.2 s and 161 frames
+    are kept, and a dying window still ends the part at once. The silent lavfi source runs
+    ahead of real time, so there the small buffer cost 40% of the frames instead and it
+    keeps the default. No -thread_queue_size: ffmpeg 9.1 rejects it as an input option and
+    the part never starts.
     """
     audio_in, audio_filter = _audio_input(spec.audio)
     return [
@@ -124,5 +133,5 @@ def command(spec: Spec, codec: str) -> list[str]:
         *_even_crop(spec),
         *_video_codec(codec, spec.width, spec.height),
         "-c:a", "flac", *audio_filter,
-        "-shortest", "-shortest_buf_duration", str(SHORTEST_BUF_S), "-f", "matroska", spec.out,
+        "-shortest", *_shortest_buffer(spec.audio), "-f", "matroska", spec.out,
     ]  # fmt: skip
