@@ -9,7 +9,7 @@ Each line must pass four rules.
 
 | `words` | In English, each word has one syllable and sits in the top `10k` list. |
 | --- | --- |
-| `words` | In Polish, each word has two syllables at most and sits in that list. |
+| `words` | In Polish, each word has three syllables at most and sits in that list. |
 | `length` | Each line has less than 15 words. |
 | `passive` | No line puts the thing that gets the act first. |
 | `svo` | Each line has a subject, a verb, and an object. |

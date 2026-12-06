@@ -1,6 +1,6 @@
 # Wspólny polski słownik plain-docs.
 #
-# Polish rules: each word is a form of a top-10k word and has at most two
+# Polish rules: each word is a form of a top-10k word and has at most three
 # syllables. The words below may be longer, but each keeps ONE meaning: the
 # "means" line. Keys and forms are base forms (lemmas), so one entry covers
 # every case ending ("plik", "pliku", "plikami").
