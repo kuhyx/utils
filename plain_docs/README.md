@@ -61,15 +61,25 @@ It links the tool into `~/.local/bin`.
 
 ```sh
 ./install.sh
-plain-docs README.md            # it lists each line that fails
-plain-docs --all README.md      # it lists each line, pass or fail
-plain-docs --lang pl README.md  # it reads each line as Polish
+plain-docs README.md              # it lists each line that fails
+plain-docs                        # it checks each doc in this folder
+plain-docs --changed README.md    # it checks the lines you changed since HEAD
+plain-docs --staged README.md     # it checks the lines that your commit adds
+plain-docs --show-pass README.md  # it lists each line, pass or fail
+plain-docs --lang pl README.md    # it reads each line as Polish
 ```
 
 The tool gives back three codes.
 `0` means that each line passed.
 `1` means that at least one line failed.
 `2` means bad flags.
+
+## The tool skips docs for bots
+
+You read a `README.md` or a `docs/` page.
+A bot reads `CLAUDE.md`, `AGENTS.md`, a skill, or a prompt.
+The tool skips the docs for bots and the code from other repos.
+A repo can skip more files with an `exclude:` list in `.plain-docs.yaml`.
 
 ## These steps run the tests
 
@@ -79,18 +89,21 @@ cd ~/src/utils/plain_docs
 .venv/bin/python scripts/check_glossary.py en pl
 ```
 
-## A hook can run it on each commit
+## Two hooks keep the rules in force
 
-You may add the hook, but you do not have to.
-No repo runs it now.
-This block in `.pre-commit-config.yaml` turns it on for a repo.
+The two hooks check new lines and skip old ones.
+So an old doc can't block your work, but each new line must pass.
 
-```yaml
-  - repo: local
-    hooks:
-      - id: plain-docs
-        name: plain docs
-        entry: plain-docs
-        language: system
-        files: ^README\.md$
-```
+The Claude hook calls `plain-docs-hook` on each doc that Claude writes.
+It checks the lines that changed since the last commit.
+If a line fails, the hook stops Claude and lists the bad lines.
+Then Claude must fix them.
+The hook skips files that git does not track.
+
+The commit hook runs `scripts/check_plain_docs.sh` in this repo.
+It checks the lines that each commit adds.
+CI skips it, since the `spaCy` models live on your PC.
+A repo turns it on with two files from `repo_contract/templates/`.
+
+- The repo gets a copy of `check_plain_docs.shim.sh` as `scripts/check_plain_docs.sh`.
+- `plain-docs-hook.yaml` holds the block for `.pre-commit-config.yaml`.

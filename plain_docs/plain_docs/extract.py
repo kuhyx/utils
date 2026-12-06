@@ -45,11 +45,21 @@ _HTML_COMMENT = re.compile(r"<!--.*?-->", re.DOTALL)
 
 @dataclass(frozen=True)
 class Unit:
-    """One prose unit and where it starts in the file."""
+    """One prose unit and the lines it spans in the file."""
 
     kind: str
     text: str
     line: int
+    end: int = 0  # last line; 0 means the unit sits on one line
+
+    @property
+    def last(self) -> int:
+        """Return the last line of the unit."""
+        return self.end or self.line
+
+    def touches(self, lines: set[int]) -> bool:
+        """Tell whether any line of the unit is in the set."""
+        return any(n in lines for n in range(self.line, self.last + 1))
 
 
 def clean_inline(line: str) -> str:
@@ -76,20 +86,24 @@ class _Reader:
         self.units: list[Unit] = []
         self.para: list[str] = []
         self.para_line = 0
+        self.para_end = 0
 
-    def add(self, kind: str, text: str, line: int) -> None:
+    def add(self, kind: str, text: str, line: int, end: int = 0) -> None:
         if has_prose(text):
-            self.units.append(Unit(kind, text.strip(), line))
+            self.units.append(Unit(kind, text.strip(), line, end))
 
     def flush(self) -> None:
+        # A sentence keeps the span of its whole paragraph: a change to any
+        # line of the paragraph re-checks each sentence in it.
         if self.para:
             for sentence in _split(" ".join(self.para)):
-                self.add("sentence", sentence, self.para_line)
+                self.add("sentence", sentence, self.para_line, self.para_end)
         self.para = []
 
     def push(self, text: str, line: int) -> None:
         if not self.para:
             self.para_line = line
+        self.para_end = line
         self.para.append(text)
 
     def prose_line(self, raw: str, number: int) -> None:
