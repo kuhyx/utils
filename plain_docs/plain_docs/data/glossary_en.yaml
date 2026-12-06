@@ -1,0 +1,263 @@
+# Shared English glossary for plain-docs.
+#
+# Each term below may appear in any doc, even though it has more than one
+# syllable or sits past the top 10k. In return, it keeps ONE meaning: the
+# "means" line. If you need a second sense, pick a new word or add a repo
+# term in .plain-docs.yaml.
+#
+# Each "means" line follows the plain rules itself (tests check this).
+lang: en
+
+terms:
+  # --- Logic, time, and place: small words that carry exact sense ---------
+  only:
+    means: This word keeps a claim to the named thing and no more.
+  never:
+    means: This word says that the thing does not take place at all.
+  after:
+    means: This word says that the main step comes once the named step ends.
+  before:
+    means: This word says that the main step ends first, then the named step comes.
+  until:
+    means: This word says that a state lasts up to a point and then stops.
+  nothing:
+    means: This word names no thing at all.
+  any:
+    means: This word lets you pick one or more, and it does not care which.
+  into:
+    means: This word marks a move that ends in a place or a thing.
+  without:
+    means: This word says that a thing lacks the named part.
+  cannot:
+    forms: [cannot, can't]
+    means: This word says that a thing has no way to do the act.
+  already:
+    means: This word says that the thing took place in the past, not just now.
+  other:
+    forms: [other, others]
+    means: This word picks a thing that is not the one just named.
+  because:
+    means: This word links a fact to its cause.
+  also:
+    means: This word adds one more fact to the facts just named.
+  again:
+    means: This word says that a thing takes place one more time.
+  instead:
+    means: This word puts the named thing in the place of the first one.
+  below:
+    means: This word marks text that comes later on this page.
+  above:
+    means: This word marks text that comes first on this page.
+  about:
+    means: This word names the theme of a text or a talk.
+  exact:
+    forms: [exact, exactly]
+    means: An exact match has the same parts in the same form, with no change.
+  empty:
+    means: An empty thing holds no data at all.
+  always:
+    means: This word says that a thing takes place each time, in each case.
+  unless:
+    means: This word sets a rule that holds in each case but the named one.
+  between:
+    means: This word marks the range from one point to the next.
+  later:
+    means: This word puts a thing at a time past now.
+  optional:
+    means: You may skip an optional part, and the tool still does its job.
+  default:
+    forms: [default, defaults]
+    means: The tool picks the default value when you set none.
+
+  # --- Tech words ----------------------------------------------------------
+  program:
+    forms: [program, programs]
+    means: A program holds code that a PC or phone can run.
+  repo:
+    forms: [repo, repos]
+    means: A repo holds the code and full git log of one app.
+  session:
+    forms: [session, sessions]
+    means: A session holds one stretch of work by one user or agent.
+  server:
+    forms: [server, servers]
+    means: A server takes requests and sends back what they ask for.
+  client:
+    forms: [client, clients]
+    means: A client sends requests to a server and reads what comes back.
+  request:
+    forms: [request, requests]
+    means: A request asks a server for data or for an act.
+  device:
+    forms: [device, devices]
+    means: A device runs code for one user, like a phone or a PC.
+  desktop:
+    means: The desktop means your PC, not your phone.
+  model:
+    forms: [model, models]
+    means: A model takes in text and writes new text, like Claude.
+  agent:
+    forms: [agent, agents]
+    means: An agent runs a model in a loop and lets it use tools.
+  window:
+    forms: [window, windows]
+    means: A window shows one app in its own box on the screen.
+  button:
+    forms: [button, buttons]
+    means: A button runs one act when you press it on the screen.
+  user:
+    forms: [user, users]
+    means: A user runs the app and reads what it shows.
+  design:
+    means: A design sets how a thing looks and how it works.
+  data:
+    means: Data names the facts and values that code stores and reads.
+  value:
+    forms: [value, values]
+    means: A value fills one field, key, or slot.
+  command:
+    forms: [command, commands]
+    means: A command starts a program from the shell, with its flags.
+  package:
+    forms: [package, packages]
+    means: A package holds code that you install with a tool like `pip`.
+  module:
+    forms: [module, modules]
+    means: A module holds code in one file or folder that other code can load.
+  error:
+    forms: [error, errors]
+    means: An error tells you that a step failed and why.
+  entry:
+    forms: [entry, entries]
+    means: An entry holds one line or row in a list, log, or table.
+  install:
+    forms: [install, installs, installed]
+    means: To install a program, you put it on a PC or phone to run.
+  commit:
+    forms: [commit, commits]
+    means: A commit saves one step of work in the git log.
+  copy:
+    forms: [copy, copies]
+    means: A copy holds the same data as the source.
+  exit:
+    forms: [exit, exits]
+    means: An exit ends a run and hands back a code to the shell.
+  deploy:
+    forms: [deploy, deploys]
+    means: To deploy, you put a new build where its users can reach it.
+  event:
+    forms: [event, events]
+    means: An event marks a thing that took place, and code can act on it.
+  browser:
+    forms: [browser, browsers]
+    means: A browser shows web sites to the user.
+  message:
+    forms: [message, messages]
+    means: A message brings text from one user or tool to the next.
+  minute:
+    forms: [minute, minutes]
+    means: 60 minutes make one hour.
+  second:
+    forms: [second, seconds]
+    means: 60 seconds make one minute.
+  pixel:
+    forms: [pixel, pixels]
+    means: A pixel holds one dot of light on the screen.
+  image:
+    forms: [image, images]
+    means: An image file holds one still view, like a screenshot.
+  screenshot:
+    forms: [screenshot, screenshots]
+    means: A screenshot saves what the screen shows in an image file.
+  table:
+    forms: [table, tables]
+    means: A table lays out data in a grid of rows.
+  cache:
+    forms: [cache, caches]
+    means: A cache keeps a copy of data close at hand for speed.
+  edit:
+    forms: [edit, edits]
+    means: To edit a file, you change its text.
+  network:
+    means: A network links PCs and phones so they can trade data.
+  coverage:
+    means: Test coverage counts the share of code lines that tests run.
+  process:
+    forms: [process, processes]
+    means: A process runs one program on a PC or phone.
+  version:
+    forms: [version, versions]
+    means: A version marks one state of a program, with its own tag.
+  folder:
+    forms: [folder, folders]
+    means: A folder holds files and more folders on a disk.
+  config:
+    forms: [config, configs]
+    means: A config file holds the flags and keys that shape how a program runs.
+  backup:
+    forms: [backup, backups]
+    means: A backup keeps a copy of data so you can get it back.
+  password:
+    forms: [password, passwords]
+    means: A password proves who you are when you sign in.
+  local:
+    means: A local tool keeps its data on this PC, not on a server.
+  public:
+    means: A public page lets all users see it.
+  private:
+    means: A private thing lets just its own user see it.
+  offline:
+    means: An offline app does its job with no network link.
+  online:
+    means: An online app needs a live link to a network.
+  email:
+    forms: [email, emails]
+    means: An email sends a message to a mail box.
+
+names:
+  PC: You keep a PC on your desk and a phone in your hand.
+  AI: AI lets code learn from data.
+  API: An API lists the calls that one program gives to other code.
+  CLI: A CLI lets you run a tool from the shell.
+  MCP: MCP lets an agent call tools.
+  URL: A URL gives the place of a site on the web.
+  HTTP: HTTP moves data on the web.
+  JSON: A JSON file keeps data as text in a strict form.
+  PNG: A PNG file keeps an image with no loss.
+  PDF: A PDF file keeps a page the way a print would show it.
+  SQL: SQL asks a store of data for rows.
+  CRDT: A CRDT lets two devices join their data with no clash.
+  Python: Python runs scripts and apps.
+  Flutter: Flutter builds apps for phones, PCs, and the web from one code base.
+  Dart: Flutter apps run Dart code.
+  Android: Android runs apps on most phones.
+  Linux: Linux runs this PC.
+  Git: Git keeps a log of each change in a repo.
+  GitHub: GitHub keeps git repos on the web.
+  Google: Google runs search, mail, and Firebase.
+  Firebase: Firebase keeps data for apps in the cloud.
+  Godot: Godot builds games.
+  Claude: Claude reads text and writes code for you.
+
+avoid:
+  every: {use: each, why: Each says the same thing in one syllable.}
+  over: {use: "more than / past / on top of", why: Over has three senses.}
+  under: {use: in, why: Under has more than one sense.}
+  against: {use: "say what tests what", why: Against has more than one sense.}
+  rather: {use: instead, why: Instead says it with one sense.}
+  within: {use: in, why: In says the same thing.}
+  directory: {use: folder, why: One word per thing.}
+  dir: {use: folder, why: One word per thing.}
+  status: {use: state, why: State says it in one syllable.}
+  failure: {use: "fail / fails", why: The verb says it in one syllable.}
+  project: {use: "repo / app", why: Name the real thing.}
+  login: {use: sign in, why: Sign in says it in short words.}
+  number: {use: "count / code / tag", why: Name what the digits stand for.}
+  section: {use: part, why: Part says it in one syllable.}
+  anything: {use: "each thing / all", why: Short words say it.}
+  everything: {use: all, why: All says it in one syllable.}
+  something: {use: a thing, why: Short words say it.}
+  even: {use: "(drop it)", why: Even adds tone, not sense.}
+  token: {use: "key / word", why: Token has two senses; name the one you mean.}
+  unit: {use: "test / part", why: Unit has more than one sense.}
+  memory: {use: "RAM / notes", why: Memory has two senses here.}
