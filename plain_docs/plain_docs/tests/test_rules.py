@@ -49,7 +49,8 @@ def test_english(text: str, expected: list[str]) -> None:
         ("Ten skrypt usuwa stare pliki z dysku.", []),
         ("Słowo mówi nam, że rzecz przyjdzie później.", []),
         ("Przeprowadzona konsultacja psychologiczna.", ["words", "svo"]),
-        ("Aplikacja daje dwa sposoby pracy z tą listą.", ["words"]),  # "listą" by stem; "sposoby" has 3 syllables
+        ("Aplikacja daje dwa sposoby pracy z tą listą.", []),  # "listą" by stem; "sposoby" has 3 syllables
+        ("Aplikacja przechowuje listę.", ["words"]),  # "przechowuje" has 4 syllables
     ],
 )
 def test_polish(text: str, expected: list[str]) -> None:

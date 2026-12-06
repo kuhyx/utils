@@ -2,8 +2,9 @@
 
 1. WORDS    English: a one-syllable form of a top-10k word ("wait" is in
             the top 10k, so "waits" passes too).
-            Polish: a form of a top-10k word with at most two syllables.
-            Polish verbs almost never fit in one syllable.
+            Polish: a form of a top-10k word with at most three syllables.
+            Polish verbs almost never fit in one syllable, and two made
+            common words like "pytanie" and "zasady" fail (kuhy, 2026-12-06).
             Glossary terms and names pass in both, at any length.
 2. LENGTH   fewer than 15 words.
 3. PASSIVE  no passive voice, read from the parser's labels.
@@ -27,7 +28,7 @@ if TYPE_CHECKING:
     from plain_docs.glossary import Glossary
 
 MAX_WORDS = 14
-MAX_SYLLABLES = {"en": 1, "pl": 2}
+MAX_SYLLABLES = {"en": 1, "pl": 3}
 MODELS = {"en": "en_core_web_lg", "pl": "pl_core_news_md"}
 RULES = ("words", "length", "passive", "svo")
 
