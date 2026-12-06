@@ -1,0 +1,8 @@
+# Added under `repos: - repo: local: hooks:` in each repo whose README has been
+# rewritten to the plain rules (~/src/utils/plain_docs). Only the lines a commit
+# adds to a human doc are checked; the checker skips CLAUDE.md, skills, prompts.
+      - id: plain-docs
+        name: plain docs (short words, short lines, active voice, S-V-O)
+        entry: scripts/check_plain_docs.sh
+        language: system
+        files: \.(md|markdown|mdx|rst)$

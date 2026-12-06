@@ -43,6 +43,15 @@ repos:
         language: system
         files: \.(md|markdown)$
 
+      # Prose a human reads follows the plain rules (plain_docs/README.md).
+      # Only the lines a commit adds count, so old docs do not block; CI skips
+      # it (the spaCy models are local only).
+      - id: plain-docs
+        name: plain docs (short words, short lines, active voice, S-V-O)
+        entry: scripts/check_plain_docs.sh
+        language: system
+        files: \.(md|markdown|mdx|rst)$
+
       # Every dependency on its ecosystem's newest STABLE release, exact-pinned
       # so the question is mechanically answerable at all.
       #

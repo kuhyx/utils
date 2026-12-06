@@ -140,6 +140,8 @@ class RepoConfig:
 
     lang: str = "auto"
     extra: dict[str, Glossary] = field(default_factory=dict)
+    root: Path | None = None  # the folder that holds the config
+    exclude: list[str] = field(default_factory=list)  # globs, from root
 
 
 def load_config(path: Path | None) -> RepoConfig:
@@ -147,7 +149,11 @@ def load_config(path: Path | None) -> RepoConfig:
     if path is None:
         return RepoConfig()
     raw = cast("dict[str, object]", yaml.safe_load(path.read_text(encoding="utf-8")) or {})
-    config = RepoConfig(lang=str(raw.get("lang", "auto")))
+    config = RepoConfig(
+        lang=str(raw.get("lang", "auto")),
+        root=path.parent,
+        exclude=[str(g) for g in cast("list[object]", raw.get("exclude") or [])],
+    )
     shared = _parse(raw)
     for lang in ("en", "pl"):
         per_lang = cast("dict[str, object]", raw.get(lang) or {})

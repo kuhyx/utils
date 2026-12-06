@@ -234,6 +234,7 @@ names:
   Linux: Linux runs this PC.
   Git: Git keeps a log of each change in a repo.
   GitHub: GitHub keeps git repos on the web.
+  CI: CI runs the tests and checks on each push.
   Google: Google runs search, mail, and Firebase.
   Firebase: Firebase keeps data for apps in the cloud.
   Godot: Godot builds games.
