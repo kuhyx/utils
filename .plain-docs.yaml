@@ -1,0 +1,10 @@
+lang: en
+names:
+  kuhyx: kuhyx owns these repos on GitHub.
+  kuhy: kuhy writes the code in these repos.
+terms:
+  sync:
+    forms: [sync, syncs]
+    means: A sync sends the new data from one copy to the next.
+  tamper:
+    means: To tamper, a user tries to change a file to get past a lock.

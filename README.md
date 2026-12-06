@@ -1,18 +1,25 @@
-# utils
+# This repo holds the code that my apps share
 
-Shared libraries used across kuhyx's other projects. Each subdirectory is a
-formerly-standalone repo, folded in here with full commit history preserved
-(see each subdirectory's own `git log` for its pre-merge history).
+kuhyx's apps share the code in these `libs`.
+Each sub folder once had its own repo.
+I moved each one in here and kept its full commit log.
+Each sub folder's own `git log` shows its past from the days before the move.
 
-## crdt_sync_dart/
+## `crdt_sync_dart/` syncs the `Dart` apps
 
-Dart/Flutter CRDT sync library (pub package name: `crdt_sync`, not published
-to pub.dev — consumed via a git dependency). Mirrors `crdt-sync` (below)
-module-for-module and test-for-test. Consumed by `diet_guard`'s app,
-screen-locker's `workout_app`, `wake_alarm`'s `phone_app`, and `todo` (whose
-notes are stored in the v0.2.0 `LogStore`).
+This `Dart` and `Flutter` package syncs data as a `CRDT`.
+It has the `pub` name `crdt_sync`.
+I don't post it on `pub.dev`, so apps pull it as a `git` `dependency`.
+It holds the same `modules` and tests as `crdt-sync` (the `Python` package).
+These apps pull it in:
 
-Consume via:
+- The app of `diet_guard` pulls it in.
+- The `workout_app` of `screen-locker` pulls it in.
+- The `phone_app` of `wake_alarm` pulls it in.
+- `todo` pulls it in, and it keeps its notes in the `v0.2.0` `LogStore`.
+
+An app pulls it in like this:
+
 ```yaml
 dependencies:
   crdt_sync:
@@ -22,17 +29,23 @@ dependencies:
       path: crdt_sync_dart
 ```
 
-## sync_settings_ui/
+## `sync_settings_ui/` draws the sync screen
 
-Shared Flutter "Sync settings" screen (pub package name: `sync_settings_ui`,
-not published to pub.dev). Firebase sync (primary) plus an optional local
-backup slot — no GitHub mirror UI. Pure UI + a `FirebaseSyncController`
-service layer over injected closures (keystore/Google-plugin access stays
-in each consuming app, exactly as before this package existed). Consumed by
-`todo`, `diet_guard_app`, `workout_app`, `wake_alarm/phone_app`, and
-`home_inventory`'s dedicated "Sync settings" route.
+This package draws the shared `Flutter` `"Sync settings"` screen.
+It has the `pub` name `sync_settings_ui`, and I don't post it on `pub.dev`.
+It sends its main sync through `Firebase`.
+It adds an optional slot for a local backup.
+It has no `UI` for a `GitHub` `mirror`.
+It holds pure `UI` plus a `FirebaseSyncController` `service layer`.
+That code wraps the code that each app hands in.
+Each app still holds its own code for the `keystore`.
+Each app still holds its own code for the `Google` plug-in.
+That code does the same job as it did before this package came.
+These apps pull it in: `todo`, `diet_guard_app`, `workout_app`, and `wake_alarm/phone_app`.
+`home_inventory` pulls it in for its own `"Sync settings"` route.
 
-Consume via:
+An app pulls it in like this:
+
 ```yaml
 dependencies:
   sync_settings_ui:
@@ -42,12 +55,15 @@ dependencies:
       path: sync_settings_ui
 ```
 
-## google_account_token/
+## `google_account_token/` gets a `Google` key in one tap
 
-Flutter plugin (Android only; other platforms return null): one-tap Google ID
-token via `AccountManager`, replacing `google_sign_in` in the sync apps.
+This `Flutter` plug-in runs its code on `Android` and on no other `OS`.
+On each other `OS` it gives back `null`.
+It gets a `Google ID token` in one tap through `AccountManager`.
+In the sync apps, it takes the place of `google_sign_in`.
 
-Consume via:
+An app pulls it in like this:
+
 ```yaml
 dependencies:
   google_account_token:
@@ -57,14 +73,17 @@ dependencies:
       path: google_account_token
 ```
 
-## platform_location/
+## `platform_location/` finds where the phone is
 
-Flutter plugin (Android only): location through AOSP `LocationManager`
-(androidx `LocationManagerCompat`), replacing `geolocator`, whose Android
-side links non-free `play-services-location`. Used by umbrella and
-workout_app.
+This `Flutter` plug-in runs its code on `Android` and on no other `OS`.
+It finds where the phone is through the `AOSP` `LocationManager`.
+It calls that through the `androidx` `LocationManagerCompat`.
+It takes the place of `geolocator`.
+On `Android`, `geolocator` links `play-services-location`, which is not free code.
+Two apps pull it in: `umbrella` and `workout_app`.
 
-Consume via:
+An app pulls it in like this:
+
 ```yaml
 dependencies:
   platform_location:
@@ -74,89 +93,124 @@ dependencies:
       path: platform_location
 ```
 
-## crdt-sync/
+## `crdt-sync/` syncs the `Python` apps
 
-Python CRDT sync library (package: `crdt_sync`, not published to PyPI). Same
-design as `crdt_sync_dart` (HLC clocks, per-field LWW, sticky-delete
-tombstones). Consumed by `diet-guard` and `screen-locker`.
+This `Python` package syncs data as a `CRDT`.
+It has the package name `crdt_sync`, and I don't post it on `PyPI`.
+It has the same design as `crdt_sync_dart`.
+Both have `HLC` clocks and `LWW` for each field.
+Both keep a drop for good with `sticky-delete` `tombstones`.
+Two apps pull it in: `diet-guard` and `screen-locker`.
 
-Consume via:
+An app pulls it in like this:
+
 ```
 crdt-sync @ git+https://github.com/kuhyx/utils@crdt-sync-v0.2.0#subdirectory=crdt-sync
 ```
 
-## guard-lib/
+## `guard-lib/` makes it hard to tamper with files
 
-Bash tamper-resistance primitives (`guardctl`: chattr + bind-mount + systemd
-watcher + pacman hooks). Not a package — installed by running
-`guard-lib/install.sh` as root, which copies files onto the system
-(`/usr/local/bin`, `/usr/local/lib/guard-lib`, systemd units, pacman hooks).
-Consumed by `steam-backlog-enforcer` (expects a `guard-lib/install.sh`
-sibling clone) and referenced by `screen-locker`.
+This `Bash` code holds the base tools that make it hard to tamper.
+`guardctl` joins `chattr`, a `bind-mount`, a `systemd` watch, and `pacman` hooks.
+The repo does not ship it as a package.
+To install it, you run `guard-lib/install.sh` as root.
+That script puts its files on the PC.
+The script fills `/usr/local/bin` and `/usr/local/lib/guard-lib`.
+It adds the `systemd units` and the `pacman` hooks too.
+`steam-backlog-enforcer` pulls it in.
+That repo needs a `clone` of this repo next to it, with `guard-lib/install.sh`.
+The docs of `screen-locker` name it too.
 
-## app_errors/
+## `app_errors/` takes in the error logs from my apps
 
-The PC ingest of the shared app error and slow-wait reporting: RTDB and local
-spool reports in, todoImplementer board tickets out, on a systemd `--user`
-timer. The reporters live in `crdt_sync_flutter`, `gatelock` and
-`godot_dev_tools/addons/app_errors`. See [`DOCS-app-errors.md`](DOCS-app-errors.md).
+This code takes in the shared app error logs on the PC.
+It takes in the logs of slow waits too.
+It reads the logs from `RTDB` and from a local queue.
+It turns them into cards on the `todoImplementer` board.
+A `systemd` `--user` `timer` runs it.
+Three spots hold the code that sends the logs.
+Those spots have the names `crdt_sync_flutter`, `gatelock`, and `godot_dev_tools/addons/app_errors`.
+[`DOCS-app-errors.md`](DOCS-app-errors.md) gives the whole tale.
 
-## gatelock/
+## `gatelock/` locks a time slot and guards a log
 
-Python lock-window + HMAC log-integrity backend (package: `gatelock`, not
-published to PyPI). Consumed via pip by `screen-locker`, `diet-guard`, and
-`wake-alarm`:
+This `Python` package backs a lock on a time slot.
+It also guards a log with an `HMAC`.
+So no one can change that log and hide it.
+It has the package name `gatelock`, and I don't post it on `PyPI`.
+`screen-locker`, `diet-guard`, and `wake-alarm` pull it in through `pip`:
 
 ```
 gatelock @ git+https://github.com/kuhyx/utils@gatelock-v0.1.0#subdirectory=gatelock
 ```
 
-## music_theory/
+## `music_theory/` builds sound from first rules
 
-Music theory from first principles as typed Python (package: `music_theory`,
-not published to PyPI): pitch, tuning, scales, chords, progressions, a numpy
-synth and a `Recipe` → WAV composer with a `degrade` transform. Follows Luke
-Haas's "Music Theory for Programmers" section by section; `python -m
-music_theory demo all --out DIR` renders one WAV per section. Consumed by
-`roadside-assistance` for its three world-state music beds.
+This package builds `music theory` from first rules as typed `Python`.
+It has the package name `music_theory`, and I don't post it on `PyPI`.
+It holds `pitch`, `tuning`, `scales`, `chords`, and `progressions`.
+It holds a `numpy` `synth` too.
+It holds a `Recipe` to `WAV` tool with a `degrade` step.
+It tracks the book `"Music Theory for Programmers"` part by part.
+`Luke Haas` wrote that book.
+`python -m music_theory demo all --out DIR` writes one `WAV` for each part.
+`roadside-assistance` pulls it in for its three `music beds`.
+Each bed fits one state of that game's world.
 
-Consume via:
+An app pulls it in like this:
+
 ```
 music_theory @ git+https://github.com/kuhyx/utils@music-theory-v0.1.0#subdirectory=music_theory
 ```
 
-## game_recording/
+## `game_recording/` makes a film of a test run
 
-Session recorder for a game (package: `game_recording`, stdlib only, not
-published to PyPI): records a dev run from outside the game and stamps its
-telemetry moments onto the video. A game configures it with one `Config`.
+This package makes a film of one `session` of a game.
+It has the package name `game_recording`, and I don't post it on `PyPI`.
+It needs the `stdlib` and no more.
+It makes the film of a test run from the PC.
+The game does not host the code.
+It stamps the game's own log points on the film.
+A game sets it up with one `Config`.
 
-Consume via:
+An app pulls it in like this:
+
 ```
 game_recording @ git+https://github.com/kuhyx/utils@game-recording-v0.1.1#subdirectory=game_recording
 ```
 
-## unified-design-system/
+## `unified-design-system/` keeps each app's look the same
 
-Not a package — the frozen design tokens (colors, spacing, type, radius,
-shadow policy) and per-stack (Flutter/web/Tkinter) implementation patterns
-that keep every one of kuhy's repos visually identical, plus annotated
-component references (`components.html`, `button.html`). Read
-[`unified-design-system/README.md`](unified-design-system/README.md) and
-`DOCS-tokens.md` before touching any theme/CSS/style file in any repo. The
-`unified-design-system` Claude Code skill is a thin pointer here, not a
-duplicate.
+The repo does not ship this code as a package.
+It holds the fixed design `tokens` for `colors`, space, type, `radius`, and `shadow` rules.
+It holds the ways to build them for each stack: `Flutter`, web, and `Tkinter`.
+These rules make each of kuhy's repos look the same.
+It holds parts with notes too (`components.html`, `button.html`).
+You should read [`unified-design-system/README.md`](unified-design-system/README.md) first.
+You should read `DOCS-tokens.md` first as well.
+You need both of them before you touch a theme file in a repo.
+You need them before you touch a `CSS` file or a style file too.
+The `unified-design-system` skill in `Claude Code` just has a link to this folder.
+That skill does not hold a copy.
 
-## ts_config/
+## `ts_config/` sets one bar for each `TypeScript` repo
 
-`@kuhyx/ts-config` — the one lint / TypeScript bar every kuhyx TypeScript
-repo extends (pnpm only, like `ts_core` and `web_ui`). A strict
-`tsconfig.base.json`, ESLint flat-config presets (`defineConfig()` stacking
-base / react / vitest / playwright / layer `boundaries()`), a type-free
-`eslint/fast` subset for editor hooks, and Knip / jscpd / Stryker bases.
-Plain JS, no build step; the git tag is the release. Every plugin is a
-`dependency` of the package so consumers list none. A fixture repo with one
-planted violation per rule family proves each gate bites.
+`@kuhyx/ts-config` sets the one `lint` and `TypeScript` bar for kuhyx's repos.
+Each `TypeScript` repo pulls it in with `extends`.
+It needs `pnpm` and no other tool, just like `ts_core` and `web_ui`.
+It holds a strict `tsconfig.base.json`.
+It holds `ESLint` `flat-config` sets.
+`defineConfig()` stacks the sets `base`, `react`, `vitest`, `playwright`, and `boundaries()`.
+`boundaries()` checks the code's `layers`.
+It holds an `eslint/fast` set with no type checks.
+The hooks of your code tool run that set.
+It holds the base files for `Knip`, `jscpd`, and `Stryker`.
+It is plain `JS`, and it needs no build step.
+The `git` tag marks each new cut.
+The package lists each plug-in as a `dependency`.
+So the repos that pull it in don't list a plug-in.
+A test repo holds one break for each kind of rule.
+That test proves that each gate bites.
 
 ```jsonc
 "devDependencies": {
@@ -164,24 +218,33 @@ planted violation per rule family proves each gate bites.
 }
 ```
 
-## godot_dev_tools/
+## `godot_dev_tools/` sends your notes from a game
 
-Godot addon (`addons/dev_tools/`): the F12 dev feedback mode of kuhy's games
-(annotate the frozen frame, save a bundle that `feedback_inbox` turns into a
-task). A game mounts it at a pinned tag; the game's own code stays a small host
-object. Read [`godot_dev_tools/README.md`](godot_dev_tools/README.md).
+`addons/dev_tools/` holds this `Godot` add-on.
+It gives kuhy's games the `F12` `dev` mode for notes.
+In that mode, you draw notes on the still frame.
+Then you save a pack, and `feedback_inbox` turns it into a task.
+A game mounts it at a fixed tag.
+The game's own code stays a small host `object`.
+You should read [`godot_dev_tools/README.md`](godot_dev_tools/README.md).
 
-Consume via a shallow fetch of the tag, then mount the addon folder:
+A game grabs the tag with a `shallow` `git clone`.
+Then it mounts the add-on folder:
+
 ```
 git clone --depth 1 --branch godot-dev-tools-v0.1.1 https://github.com/kuhyx/utils
-# link or copy godot_dev_tools/addons/dev_tools to res://addons/dev_tools
+# then you link or copy `godot_dev_tools/addons/dev_tools` to `res://addons/dev_tools`
 ```
 
-## devstats/
+## `devstats/` counts my work
 
-`python -m devstats compare` (from the repo root, `PYTHONPATH=.`): kuhy's net
-LoC/day, commits and tags over 30/90/300 days across every repo in ~/src
-(worktrees and rewritten copies counted once, lockfiles/generated/vendored/data
-dropped by `devstats/excludes.py`), printed beside the figures from
-https://veszelovszki.com/a/tpe/. `--by-repo [N]` adds a top-N table (terminal
-only); `--write` regenerates [`devstats/DOCS-comparison.md`](devstats/DOCS-comparison.md).
+You run `python -m devstats compare` from the root of the repo, with `PYTHONPATH=.`.
+It counts kuhy's net lines of code per day, his commits, and his tags.
+It counts them on spans of 30, 90, and 300 days.
+It counts each repo in `~/src`.
+It counts a `worktree` or a copy with a new log as one repo.
+`devstats/excludes.py` drops lock files and files that a tool wrote.
+It drops code from other repos and data files too.
+It prints the counts next to the ones from [this page](https://veszelovszki.com/a/tpe/).
+`--by-repo [N]` adds a top `N` table, but just in the shell.
+The `--write` flag builds the file [`devstats/DOCS-comparison.md`](devstats/DOCS-comparison.md) from scratch.
