@@ -1,0 +1,21 @@
+# Words this README needs to talk about the rules themselves.
+lang: en
+terms:
+  glossary:
+    means: The glossary lists the long words that a doc may use.
+  syllable:
+    forms: [syllable, syllables]
+    means: Each syllable gives a word one beat of sound.
+  subject:
+    means: The subject names the one who acts in a line.
+  verb:
+    means: The verb names the act in a line.
+  object:
+    means: The object names the thing that gets the act.
+  passive:
+    means: A passive line puts the thing that gets the act first.
+names:
+  English: Most docs here use English.
+  Polish: Some docs here use Polish.
+  Markdown: Markdown marks up text for the web.
+  spaCy: spaCy splits text into words and tags them.

@@ -1,0 +1,46 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "plain-docs"
+version = "0.1.0"
+description = "Lint docs for plain English and Polish: short words, short sentences, active voice, subject-verb-object"
+requires-python = ">=3.14"
+# Exact pins, enforced by the shared dependency-freshness gate.
+dependencies = ["spacy==3.8.18", "pyyaml==6.0.4"]
+
+[project.optional-dependencies]
+dev = ["pytest==9.2.0", "pytest-cov==7.1.0"]
+
+[project.scripts]
+plain-docs = "plain_docs.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["plain_docs*"]
+
+[tool.setuptools.package-data]
+plain_docs = ["data/*.txt", "data/*.yaml"]
+
+[tool.ruff]
+target-version = "py314"
+line-length = 120
+exclude = [".git", ".venv", "__pycache__", "build", "dist", ".eggs"]
+
+[tool.ruff.lint]
+select = ["ALL"]
+ignore = ["D203", "D213", "COM812", "ISC001"]
+
+[tool.ruff.lint.per-file-ignores]
+"**/tests/**/*.py" = ["ARG", "D", "PLC0415", "PLR2004", "S101", "SLF001"]
+"scripts/*.py" = ["T201", "INP001"]
+"plain_docs/cli.py" = ["T201"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.pytest.ini_options]
+testpaths = ["plain_docs/tests"]
+python_files = ["test_*.py"]
+addopts = ["-q", "--strict-markers", "--strict-config", "-ra"]
+filterwarnings = ["error", "ignore::DeprecationWarning"]

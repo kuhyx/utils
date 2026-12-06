@@ -1,0 +1,112 @@
+# Wspólny polski słownik plain-docs.
+#
+# Polish rules: each word is a form of a top-10k word and has at most two
+# syllables. The words below may be longer, but each keeps ONE meaning: the
+# "means" line. Keys and forms are base forms (lemmas), so one entry covers
+# every case ending ("plik", "pliku", "plikami").
+#
+# Each "means" line follows the Polish rules itself (tests check this).
+lang: pl
+
+terms:
+  aplikacja:
+    means: Aplikacja robi jedną rzecz dla ludzi na telefonie albo komputerze.
+  komputer:
+    means: Komputer liczy dane i ma duży ekran.
+  telefon:
+    means: Telefon łączy ludzi i ma mały ekran.
+  ekran:
+    means: Ekran pokazuje obraz z komputera albo telefonu.
+  plik:
+    means: Plik trzyma dane na dysku pod jedną nazwą.
+  skrypt:
+    means: Skrypt robi kilka kroków za ciebie, jeden po drugim.
+  serwer:
+    means: Serwer bierze prośby i zwraca to, o co proszą.
+  wiadomość:
+    means: Wiadomość niesie tekst od ciebie do kogoś, kto ją czyta.
+  usuwać:
+    forms: [usuwać, usunąć]
+    means: Gdy ktoś usuwa plik, dysk nie ma go już.
+  pokazywać:
+    forms: [pokazywać, pokazać]
+    means: Gdy program coś pokazuje, ty widzisz to na ekranie.
+  zapisywać:
+    forms: [zapisywać, zapisać]
+    means: Gdy program zapisuje dane, dysk trzyma je na potem.
+  wysyłać:
+    forms: [wysyłać, wysłać]
+    means: Gdy ktoś wysyła wiadomość, sieć niesie ją dalej.
+  otwierać:
+    forms: [otwierać, otworzyć]
+    means: Gdy ktoś otwiera plik, program czyta go dla niego.
+  klikać:
+    forms: [klikać, kliknąć]
+    means: Gdy ktoś klika przycisk, program robi jedną rzecz.
+  przeglądarka:
+    means: Przeglądarka pokazuje strony z sieci.
+  przycisk:
+    means: Przycisk robi jedną rzecz na ekranie.
+  katalog:
+    means: Katalog trzyma pliki i inne katalogi.
+  narzędzie:
+    means: Narzędzie robi jedną pracę dla ciebie.
+  polecenie:
+    means: Polecenie mówi narzędziu, co ma zrobić.
+  używać:
+    forms: [używać, użyć]
+    means: Gdy ktoś używa narzędzia, ono robi dla niego pracę.
+  użytkownik:
+    means: Użytkownik ma konto w aplikacji i robi w niej swoje rzeczy.
+  urządzenie:
+    means: Urządzenie liczy dane dla ciebie, jak telefon albo komputer.
+  repo:
+    means: Repo trzyma kod jednej aplikacji i każdą jego zmianę.
+  notatka:
+    means: Notatka trzyma krótki tekst, który chcesz mieć pod ręką.
+  administrator:
+    means: Administrator ma wszystkie prawa w aplikacji.
+  adres:
+    means: Adres mówi ci, gdzie leży strona w sieci.
+  publiczny:
+    means: Każdy widzi publiczną stronę.
+  prywatny:
+    means: Tylko ty widzisz prywatną rzecz.
+  formularz:
+    means: Formularz zbiera dane od ludzi na stronie.
+  tabela:
+    means: Tabela dzieli dane na pola.
+  komunikat:
+    means: Komunikat mówi ci, co się stało.
+  wymagać:
+    means: Gdy krok wymaga pliku, ty musisz dać mu ten plik.
+  dostępny:
+    means: Ty możesz wziąć dostępną rzecz od razu.
+  widoczny:
+    means: Ty widzisz widoczną rzecz na ekranie.
+  aktualny:
+    means: Aktualna wersja ma wszystkie nowe zmiany.
+  dokładnie:
+    means: Słowo mówi nam, że kopia nie ma żadnej zmiany.
+  dopiero:
+    means: Słowo mówi nam, że rzecz przyjdzie później.
+  backup:
+    means: Backup trzyma kopię danych, gdy dysk padnie.
+  domena:
+    means: Domena daje stronie jej nazwę w sieci.
+  logować:
+    forms: [logować, zalogować]
+    means: Gdy ktoś się loguje, aplikacja sprawdza jego hasło.
+
+names:
+  Google: Google daje ludziom pocztę i mapy.
+  GitHub: GitHub trzyma repo w sieci.
+  Firebase: Firebase trzyma dane aplikacji w chmurze.
+  Python: Python czyta skrypty i robi, co każą.
+  API: API daje innym narzędziom dostęp do danych.
+
+avoid:
+  komenda: {use: polecenie, why: Jedno słowo na jedną rzecz.}
+  informacja: {use: "dane / wiadomość", why: Nazwij rzecz wprost.}
+  wyłącznie: {use: tylko, why: Tylko mówi to samo krócej.}
+  repozytorium: {use: repo, why: Repo mówi to samo krócej.}
