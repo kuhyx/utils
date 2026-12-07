@@ -144,7 +144,33 @@ def test_upsert_combo_updates_existing(admin: tuple[api.Admin, Net]) -> None:
         "name": "free-best",
         "models": ["a/x", "b/y"],
         "strategy": "priority",
+        "config": api.LATENCY,
     }
+
+
+def test_upsert_combo_keeps_dashboard_config_and_turns_hedging_on(
+    admin: tuple[api.Admin, Net],
+) -> None:
+    # a hung member held every pi call 224 s before the next answered (2026-12-07)
+    adm, net = admin
+    old = {"id": "c1", "name": "free-best", "config": {"maxRetries": 0, "hedging": False}}
+    net.replies = [{"combos": [old]}, {}]
+    adm.upsert_combo("free-best", ["a/x"])
+    assert net.bodies()[-1]["config"] == {"maxRetries": 0, **api.LATENCY}
+    assert api.LATENCY["hedging"] is True
+    assert api.HEDGE_MS < 30_000  # two hung members still answer inside 60 s
+
+
+def test_combo_config_reads_the_named_combo(admin: tuple[api.Admin, Net]) -> None:
+    adm, net = admin
+    net.replies = [
+        {"combos": [{"name": "other", "config": {"x": 1}}, {"name": "free-best", "config": {"y": 2}}]},
+        [{"name": "free-best", "config": None}],
+        [],
+    ]
+    assert adm.combo_config() == {"y": 2}
+    assert adm.combo_config() == {}
+    assert adm.combo_config() == {}
 
 
 def test_upsert_combo_creates_when_missing(admin: tuple[api.Admin, Net]) -> None:

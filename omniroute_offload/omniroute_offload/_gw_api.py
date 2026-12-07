@@ -16,6 +16,18 @@ type Json = Any
 
 COMBO = "free-best"
 CHAT_TIMEOUT_S = 90
+# Hedge a combo member that has not answered: after HEDGE_MS OmniRoute starts the next
+# member too and keeps whichever answers first. Without it a member that hangs holds the
+# request for its 110 s fetch timeout twice (one retry), 224 s, before the next member's
+# 2 s answer: the board's pi turns sat quiet that long (todoImplementer stall-model,
+# 2026-12-07). 15 s is past the first member's p99 (19.8 s at p99, 1.4 s at p50), so
+# about 1 call in 70 is hedged, and two hung members still answer in about 33 s.
+HEDGE_MS = 15_000
+LATENCY = {
+    "zeroLatencyOptimizationsEnabled": True,
+    "hedging": True,
+    "hedgeDelayMs": HEDGE_MS,
+}
 
 
 class ApiError(RuntimeError):
@@ -149,16 +161,31 @@ class Admin:
             if isinstance(m, dict)
         ]
 
+    def combo_config(self, name: str = COMBO) -> dict[str, Any]:
+        """Return the combo's config (empty when it is missing or has none)."""
+        got = self._call("/api/combos")
+        combos = got.get("combos", got) if isinstance(got, dict) else got
+        for c in combos:
+            if c.get("name") == name and isinstance(c.get("config"), dict):
+                return dict(c["config"])
+        return {}
+
     def reactivate(self, conn_id: str) -> None:
         """Mark a connection active again (the PUT merges; keys are kept)."""
         self._call(f"/api/providers/{conn_id}", {"testStatus": "active"}, "PUT")
 
     def upsert_combo(self, name: str, models: list[str]) -> None:
-        """Create or replace a priority combo."""
+        """Create or replace a priority combo that hedges a slow member (LATENCY).
+
+        The combo's other config keys (set in the dashboard) are kept.
+        """
         got = self._call("/api/combos")
         combos = got.get("combos", got) if isinstance(got, dict) else got
-        body = {"name": name, "models": models, "strategy": "priority"}
-        ids = [c["id"] for c in combos if c.get("name") == name]
+        found = [c for c in combos if c.get("name") == name]
+        old = found[0].get("config") if found else None
+        config = {**(old if isinstance(old, dict) else {}), **LATENCY}
+        body = {"name": name, "models": models, "strategy": "priority", "config": config}
+        ids = [c["id"] for c in found]
         if ids:
             self._call(f"/api/combos/{ids[0]}", body, "PUT")
         else:

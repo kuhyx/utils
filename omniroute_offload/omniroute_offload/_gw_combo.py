@@ -205,7 +205,9 @@ def refresh(cfg: Config) -> bool:
 def keep_live(cfg: Config) -> bool:
     """Re-sync the combo when a provider login died or came back; True if it changed.
 
-    Skips while an update holds the instance lock; an unreachable API changes nothing.
+    Also puts the hedging config (api.LATENCY) back when the combo lost it (an
+    update or the dashboard), quietly: no member changed. Skips while an update
+    holds the instance lock; an unreachable API changes nothing.
     """
     with gwc.locked(cfg, blocking=False) as got:
         if not got or not _ranked(cfg):
@@ -213,13 +215,19 @@ def keep_live(cfg: Config) -> bool:
         try:
             admin = api.Admin(cfg, health.secret(cfg, "admin_password"))
             wanted = _wanted(cfg, admin)
-            if wanted is None or wanted[0] == admin.combo_models():
+            if wanted is None:
                 return False
             models, dead = wanted
+            same = models == admin.combo_models()
+            if same and api.LATENCY.items() <= admin.combo_config().items():
+                return False
             admin.upsert_combo(api.COMBO, models)
         except (api.ApiError, OSError) as err:
             print(f"combo sync skipped: {err}", file=sys.stderr)
             return False
+    if same:
+        print(f"combo hedging restored: {api.LATENCY}", file=sys.stderr)
+        return True
     left_out = (
         f"; no live login: {', '.join(sorted(dead))} (reconnect in the dashboard)"
         if dead
