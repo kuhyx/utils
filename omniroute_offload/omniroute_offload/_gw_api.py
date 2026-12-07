@@ -20,8 +20,9 @@ CHAT_TIMEOUT_S = 90
 # member too and keeps whichever answers first. Without it a member that hangs holds the
 # request for its 110 s fetch timeout twice (one retry), 224 s, before the next member's
 # 2 s answer: the board's pi turns sat quiet that long (todoImplementer stall-model,
-# 2026-12-07). 15 s is past the first member's p99 (19.8 s at p99, 1.4 s at p50), so
-# about 1 call in 70 is hedged, and two hung members still answer in about 33 s.
+# 2026-12-07). 15 s is past the first member's p95 (5.6 s; p50 1.4 s, p99 19.8 s over
+# 25,744 answers), so 1 to 2 calls in 100 are hedged, and two hung members still
+# answer in about 33 s.
 HEDGE_MS = 15_000
 LATENCY = {
     "zeroLatencyOptimizationsEnabled": True,
