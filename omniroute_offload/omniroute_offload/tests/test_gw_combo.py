@@ -42,6 +42,7 @@ def cfg(tmp_path: Path) -> gwc.Config:
 CONNS: list[dict[str, Any]] = []
 CURRENT: list[str] = []
 CONTEXTS: dict[str, int] = {}
+CONFIG: dict[str, Any] = {}
 
 
 class FakeAdmin:
@@ -58,8 +59,12 @@ class FakeAdmin:
     def contexts(self) -> dict[str, int]:
         return CONTEXTS
 
+    def combo_config(self, name: str = api.COMBO) -> dict[str, Any]:
+        return CONFIG
+
     def upsert_combo(self, name: str, models: list[str]) -> None:
         self.upserts.append((name, models))
+        CONFIG.update(api.LATENCY)
 
 
 @pytest.fixture
@@ -68,6 +73,8 @@ def admins(monkeypatch: pytest.MonkeyPatch) -> list[FakeAdmin]:
     CONNS.clear()
     CURRENT.clear()
     CONTEXTS.clear()
+    CONFIG.clear()
+    CONFIG.update(api.LATENCY)
 
     def factory(cfg: gwc.Config, password: str) -> FakeAdmin:
         made.append(FakeAdmin(cfg, password))
@@ -212,6 +219,20 @@ def notices(monkeypatch: pytest.MonkeyPatch) -> list[str]:
         note, "notify", lambda _cfg, text, urgency="normal": sent.append(text) or True
     )
     return sent
+
+
+def test_keep_live_puts_back_lost_hedging_quietly(
+    cfg: gwc.Config, admins: list[FakeAdmin], notices: list[str]
+) -> None:
+    # 2026-12-07: with no hedging a hung first member held each pi call 224 s
+    _write(cfg, HEADER + "nv/a\tyes\t1.0\t128000\n")
+    CONNS.append(_conn("nv"))
+    CURRENT.append("nv/a")
+    CONFIG.clear()
+    assert combo.keep_live(cfg) is True
+    assert admins[-1].upserts == [(api.COMBO, ["nv/a"])]
+    assert notices == []
+    assert combo.keep_live(cfg) is False  # restored: nothing sent again
 
 
 def test_keep_live_drops_a_dead_member_and_says_so_once(
