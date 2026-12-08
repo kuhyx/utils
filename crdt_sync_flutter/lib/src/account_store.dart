@@ -16,6 +16,7 @@ import 'dart:developer';
 
 import 'package:crdt_sync/crdt_sync.dart';
 import 'package:crdt_sync_flutter/src/keystore.dart';
+import 'package:crdt_sync_flutter/src/login_mirror.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
 
@@ -54,6 +55,9 @@ Future<FirebaseAccount?> loadAccount({
   FlutterSecureStorage storage = kSecureStorage,
 }) async {
   try {
+    // A reinstalled app has an empty keystore; this refills it from the
+    // /sdcard mirror before anything below decides "not configured".
+    await syncLoginMirror(storage: storage);
     final stored = FirebaseAccount.tryParse(
       await storage.read(key: kAccountKey),
     );
@@ -117,9 +121,8 @@ Future<FirebaseAccount?> _adoptSeededSession(
         body['expires_at'] is! String) {
       return null;
     }
-    await keystoreCredentialStore(
-      storage: storage,
-    ).save(FirebaseCredentials.fromJson(body));
+    await keystoreCredentialStore(storage: storage)
+        .save(FirebaseCredentials.fromJson(body));
     final email = body['email'];
     final account = FirebaseAccount(
       email: email is String ? email : '',
@@ -143,17 +146,23 @@ Future<FirebaseAccount?> storedAccount({
   FlutterSecureStorage storage = kSecureStorage,
 }) async => FirebaseAccount.tryParse(await storage.read(key: kAccountKey));
 
-/// Stores the per-device account. Keystore only -- never prefs, never source.
+/// Stores the per-device account. Keystore (plus the login mirror, see
+/// `login_mirror.dart`) -- never prefs, never source.
 Future<void> saveAccount(
   FirebaseAccount account, {
   FlutterSecureStorage storage = kSecureStorage,
-}) => storage.write(key: kAccountKey, value: account.toJsonString());
+}) async {
+  final json = account.toJsonString();
+  await storage.write(key: kAccountKey, value: json);
+  mirrorLoginEntry(kAccountKey, json);
+}
 
 /// Forgets the account and any cached session, and suppresses re-adoption.
 Future<void> clearAccount({
   FlutterSecureStorage storage = kSecureStorage,
 }) async {
   await storage.delete(key: kAccountKey);
+  mirrorLoginEntry(kAccountKey, null);
   await storage.write(key: kOptOutKey, value: 'true');
   await keystoreCredentialStore(storage: storage).clear();
 }
@@ -165,4 +174,7 @@ Future<void> clearAccount({
 /// sign-in.
 Future<void> clearAccountMarkerOnly({
   FlutterSecureStorage storage = kSecureStorage,
-}) => storage.delete(key: kAccountKey);
+}) async {
+  await storage.delete(key: kAccountKey);
+  mirrorLoginEntry(kAccountKey, null);
+}

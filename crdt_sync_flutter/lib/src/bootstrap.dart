@@ -11,6 +11,7 @@ import 'dart:developer';
 import 'package:crdt_sync/crdt_sync.dart';
 import 'package:crdt_sync_flutter/src/account_store.dart';
 import 'package:crdt_sync_flutter/src/keystore.dart';
+import 'package:crdt_sync_flutter/src/login_mirror.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
 
@@ -135,6 +136,7 @@ Future<bool> isSyncConfigured(
   FlutterSecureStorage storage = kSecureStorage,
 }) async {
   try {
+    await syncLoginMirror(storage: storage);
     final auth = FirebaseTokenProvider(
       apiKey: app.project.apiKey,
       store: keystoreCredentialStore(storage: storage),

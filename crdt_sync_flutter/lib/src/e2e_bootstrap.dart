@@ -6,6 +6,7 @@ import 'dart:convert';
 
 import 'package:crdt_sync/crdt_sync.dart';
 import 'package:crdt_sync_flutter/src/keystore.dart';
+import 'package:crdt_sync_flutter/src/login_mirror.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 /// Keystore key holding the shared crdt-sync passphrase.
@@ -19,6 +20,7 @@ Future<void> saveE2ePassphrase(
 }) async {
   await _dropCachedKeys(storage);
   await storage.write(key: kE2ePassphraseKey, value: passphrase);
+  mirrorLoginEntry(kE2ePassphraseKey, passphrase);
 }
 
 Future<void> _dropCachedKeys(FlutterSecureStorage storage) async {
@@ -36,6 +38,7 @@ Future<void> clearE2ePassphrase({
   FlutterSecureStorage storage = kSecureStorage,
 }) async {
   await storage.delete(key: kE2ePassphraseKey);
+  mirrorLoginEntry(kE2ePassphraseKey, null);
   await _dropCachedKeys(storage);
 }
 
@@ -67,11 +70,16 @@ Future<E2eState> openEncryptedStoreFromKeystore({
   FlutterSecureStorage storage = kSecureStorage,
   Argon2Params params = Argon2Params.recommended,
   void Function()? onDerive,
-}) => openEncryptedStore(
-  store: store,
-  oldPrefix: oldPrefix,
-  readPassphrase: () => storage.read(key: kE2ePassphraseKey),
-  params: params,
-  keyCache: keystoreKeyCache(oldPrefix, storage: storage),
-  onDerive: onDerive,
-);
+}) async {
+  // A reinstalled app has no passphrase in the keystore; refill it from the
+  // /sdcard mirror so the user is not asked to type it again.
+  await syncLoginMirror(storage: storage);
+  return await openEncryptedStore(
+    store: store,
+    oldPrefix: oldPrefix,
+    readPassphrase: () => storage.read(key: kE2ePassphraseKey),
+    params: params,
+    keyCache: keystoreKeyCache(oldPrefix, storage: storage),
+    onDerive: onDerive,
+  );
+}

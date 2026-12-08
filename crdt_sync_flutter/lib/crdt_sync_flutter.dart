@@ -30,3 +30,4 @@ export 'src/google_desktop_sign_in.dart';
 export 'src/google_pkce.dart';
 export 'src/google_sign_in.dart';
 export 'src/keystore.dart';
+export 'src/login_mirror.dart';

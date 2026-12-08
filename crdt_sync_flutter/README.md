@@ -92,10 +92,11 @@ sign-in instead.
 
 ## Signing in
 
-There is no way to make a fresh install sync with zero interaction, and that
-is deliberate: these repos are public, so the account's email and password
-cannot be committed. The best achievable is **install → sign in once →
-syncing forever**, and the refresh token then lives in the OS keystore.
+A first-ever install on a phone needs one Google sign-in tap and the passphrase:
+these repos are public, so no login can be committed. After that the login is
+kept in the OS keystore **and mirrored to `/sdcard/kuhy-sync/login.json`**, so
+an uninstall and reinstall of any app comes back signed in with the passphrase
+restored, nothing re-typed (see [Surviving an uninstall](#surviving-an-uninstall)).
 
 Use [`sync_settings_ui`](../sync_settings_ui) for that screen rather than
 building one; it takes the closures this package provides:
@@ -239,3 +240,41 @@ carry their own copies and stay pinned to `crdt_sync_dart-v0.10.0`. That is
 deliberate — those fallbacks are load-bearing and the migration is forward-only
 — but it means **a fix made here does not reach them**. Converging them is a
 separate task; see the drift note above for what each copy is missing.
+
+
+## Surviving an uninstall
+
+The Keystore is wiped with the app's data on uninstall, taking the Firebase
+refresh token and the E2E passphrase with it. So `login_mirror.dart` copies
+three keystore entries (`firebase.account`, `firebase.credentials`,
+`crdt_sync_e2e_passphrase`) into one file, `/sdcard/kuhy-sync/login.json`,
+shared by every app on the phone (they use the same Firebase account and
+passphrase, so a brand-new app comes back signed in too).
+
+- **When it runs.** Every write goes through the mirror (`saveAccount`,
+  `saveE2ePassphrase`, the credential store `openSync` / `signInWithGoogle`
+  use). `loadAccount`, `isSyncConfigured`, `openSync` and
+  `openEncryptedStoreFromKeystore` first call `syncLoginMirror()`, which
+  restores whatever the keystore lacks and mirrors what the file lacks (so an
+  app already signed in is mirrored on its first launch after the update). Call
+  `syncLoginMirror()` yourself at startup to restore before the first screen.
+- **Never overwrites.** The keystore wins while it holds a value; an empty
+  value is never written to the file; only an explicit disconnect
+  (`clearAccount`, `clearE2ePassphrase`) removes entries. After a disconnect an
+  uninstall does not bring the account back (the opt-out flag is gone with the
+  keystore, but so is the file entry).
+- **Setup per app.** Declare
+  `<uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE"/>`
+  in the manifest. A fresh install is not granted it: grant it at install with
+  `adb shell appops set <package> MANAGE_EXTERNAL_STORAGE allow`, or from
+  Settings → All files access. Without the grant nothing is mirrored or
+  restored and the calls log a warning (`syncLoginMirror()` returns
+  `LoginMirrorResult.unavailable`).
+- **Exposure trade-off (kuhy decides).** The refresh token and the passphrase
+  sit in plain text on shared storage. Any app on the phone holding all-files
+  access, and any PC the phone is plugged into, can read them: the token gives
+  access to kuhy's synced data and the passphrase decrypts it. Gain: a
+  reinstall is hands-free. Same trade-off workout_app accepted for its GitHub
+  token. To turn it off, set `LoginMirror.directory = null` before the first
+  call and delete `/sdcard/kuhy-sync`.
+- Off Android the mirror is off by default (`LoginMirror.directory` is null).
