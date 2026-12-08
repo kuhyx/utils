@@ -61,7 +61,7 @@ class ErrorUploader {
   StreamSubscription<ErrorEntry>? _sub;
   Timer? _timer;
   Duration _backoff = minBackoff;
-  Future<bool> _tail = Future.value(true);
+  Future<bool> _tail = Future.syncValue(true);
 
   /// Flushes [debounce] after each append.
   void start() => _sub ??= queue.added.listen((_) => schedule());

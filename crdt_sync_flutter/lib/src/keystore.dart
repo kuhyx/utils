@@ -10,6 +10,7 @@
 library;
 
 import 'package:crdt_sync/crdt_sync.dart';
+import 'package:crdt_sync_flutter/src/login_mirror.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 /// Storage options shared with the GitHub token these apps already keep.
@@ -29,11 +30,20 @@ const String kOptOutKey = kSyncAccountOptOutKey;
 
 /// A [FirebaseCredentialStore] over the platform keystore.
 ///
+/// Every write and delete is copied to the login mirror (`login_mirror.dart`)
+/// so the session survives an uninstall.
+///
 /// Pass [storage] only in tests; production uses [kSecureStorage].
 FirebaseCredentialStore keystoreCredentialStore({
   FlutterSecureStorage storage = kSecureStorage,
 }) => SecureCredentialStore(
   read: (key) => storage.read(key: key),
-  write: (key, value) => storage.write(key: key, value: value),
-  delete: (key) => storage.delete(key: key),
+  write: (key, value) async {
+    await storage.write(key: key, value: value);
+    mirrorLoginEntry(key, value);
+  },
+  delete: (key) async {
+    await storage.delete(key: key);
+    mirrorLoginEntry(key, null);
+  },
 );
