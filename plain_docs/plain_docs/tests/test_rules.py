@@ -104,6 +104,27 @@ def test_extract_kinds_and_code() -> None:
     ]
 
 
+def test_extract_fence_closes_only_on_its_own_kind() -> None:
+    # CommonMark: a fence closes on the same char, at least as long, with no
+    # info string. A ```bash line inside a ```` block is code, not a toggle;
+    # treating it as one turned the rest of that block into "prose".
+    text = (
+        "Intro here.\n\n````\n```bash\nsudo ~/x/install.sh  # we run it\n```\n"
+        "still code\n````\n\n~~~\n```\n~~~\n\nOut here.\n"
+    )
+    got = [(u.kind, u.text) for u in extract.units(text)]
+    assert got == [
+        ("sentence", "Intro here."),
+        ("code comment", "we run it"),
+        ("sentence", "Out here."),
+    ]
+
+
+def test_extract_unclosed_fence_runs_to_the_end() -> None:
+    got = [(u.kind, u.text) for u in extract.units("Top line.\n\n```\nno close\n")]
+    assert got == [("sentence", "Top line.")]
+
+
 def test_extract_paths_and_curly_quotes() -> None:
     assert extract.clean_inline("Edit ~/x/y.json and don’t stop") == "Edit Bob and don't stop"
 
