@@ -89,10 +89,15 @@ class Result:
     hints: dict[str, str] = field(default_factory=dict)
     passive: bool = False
     svo: bool = True
+    # A table cell with no end mark (PASS, none, a tech name) is a label, not a
+    # sentence: only the length rule applies to it.
+    label: bool = False
 
     @property
     def failed(self) -> list[str]:
         """Names of the rules this unit breaks."""
+        if self.label:
+            return [] if self.words <= MAX_WORDS else ["length"]
         checks = {
             "words": not self.bad_words,
             "length": self.words <= MAX_WORDS,
