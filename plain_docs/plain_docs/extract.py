@@ -33,7 +33,9 @@ _INLINE = (
     (re.compile(r"(?<![\w*])(\*\*|__|\*|_)(?=\S)(.+?)(?<=\S)\1(?![\w*])"), r"\2"),  # emphasis
 )
 _SENTENCE_SPLIT = re.compile(r"(?<=[.!?])\s+(?=[\"(\[*_A-ZĄĆĘŁŃÓŚŹŻ0-9]|" + PLACEHOLDER + ")")
-_CODE_FENCE = re.compile(r"\s*(```|~~~)")
+# Fences: any indent (lists nest them), then 3+ backticks or tildes. A block
+# closes only on the same char, at least as long, with nothing after it.
+_CODE_FENCE = re.compile(r"\s*(`{3,}|~{3,})(.*)$")
 _CODE_COMMENT = re.compile(r"(?:^|\s)(?:#|//|--)\s+(.*)$")
 _HEADING = re.compile(r"#{1,6}\s")
 _LIST_ITEM = re.compile(r"([-*+]|\d+[.)])\s+")
@@ -127,17 +129,26 @@ class _Reader:
             self.push(stripped, number)
 
 
+def _closes(match: re.Match[str], fence: str) -> bool:
+    """Whether a fence line closes the block that ``fence`` opened."""
+    run = match.group(1)
+    return run[0] == fence[0] and len(run) >= len(fence) and not match.group(2).strip()
+
+
 def units(text: str) -> list[Unit]:
     """Return every prose unit of a markdown or rst file, in order."""
     text = _FRONT_MATTER.sub(lambda m: "\n" * m.group(0).count("\n"), text)
     text = _HTML_COMMENT.sub(lambda m: "\n" * m.group(0).count("\n"), text)
     reader = _Reader()
-    in_code = False
+    fence = ""  # the open block's fence run; empty outside code
     for number, raw in enumerate(text.splitlines(), start=1):
-        if _CODE_FENCE.match(raw):
+        match = _CODE_FENCE.match(raw)
+        if match and not fence and not (match.group(1)[0] == "`" and "`" in match.group(2)):
             reader.flush()
-            in_code = not in_code
-        elif in_code:
+            fence = match.group(1)
+        elif match and fence and _closes(match, fence):
+            fence = ""
+        elif fence:
             match = _CODE_COMMENT.search(raw)
             if match:
                 reader.add("code comment", clean_inline(match.group(1)), number)
