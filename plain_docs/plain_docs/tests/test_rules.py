@@ -160,3 +160,23 @@ def test_own_repo_terms_pass() -> None:
     lines = [t["means"] for t in data["terms"].values()] + list(data["names"].values())
     results = rules.check_texts(lines, merged, "en")
     assert [(line, r.failed) for line, r in zip(lines, results, strict=True) if r.failed] == []
+
+
+def test_table_label_cells_skip_the_sentence_rules(tmp_path: Path) -> None:
+    # A cell with no end mark is a label (PASS, none, a long tech name), not a
+    # sentence: only the length rule holds. Before this, no row of a status
+    # table could be edited, since PASS has no subject and no object.
+    (tmp_path / ".git").mkdir()
+    doc = tmp_path / "README.md"
+    doc.write_text(
+        "| app | state |\n|---|---|\n"
+        "| crdt_sync request queue | PASS |\n"
+        "| the data was synchronised by it. | none |\n"
+        "| " + "one " * 15 + "| none |\n"
+    )
+    _, fails = cli.failures(doc)
+    got = [(f.unit.text, f.result.failed) for f in fails]
+    assert got == [
+        ("the data was synchronised by it.", ["words", "passive", "svo"]),
+        ("one " * 14 + "one", ["length"]),
+    ]

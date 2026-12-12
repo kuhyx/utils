@@ -60,6 +60,8 @@ def check_file(
     if lines is not None:
         units = [u for u in units if u.touches(lines)]
     results = rules.check_texts([u.text for u in units], glossaries, lang if lang != "auto" else repo_lang)
+    for unit, result in zip(units, results, strict=True):
+        result.label = unit.kind == "table cell" and not unit.text.rstrip().endswith((".", "!", "?"))
     return units, results
 
 

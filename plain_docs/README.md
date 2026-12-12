@@ -3,6 +3,7 @@
 `plain-docs` reads a Markdown file and tests each line of text.
 It knows English and Polish.
 It splits the text into lines, list points, table cells, and code notes.
+Only the length rule checks a cell with no stop at the end.
 Each line must pass four rules.
 
 ## Each line must pass four rules
