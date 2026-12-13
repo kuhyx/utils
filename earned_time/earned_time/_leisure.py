@@ -20,14 +20,12 @@ passes ``leisure_active(gaming_day)`` instead of trusting the calendar day.
 from __future__ import annotations
 
 from datetime import date
-import os
 from pathlib import Path
-import re
-import stat
 from typing import Final
 
 from earned_time._gaming import gaming_enforced
 from earned_time._policy import GAMING_BASE_MINUTES, GAMING_CEILING_MINUTES
+from earned_time._switch import switch_day
 
 # Parked far ahead: the switch file moves it, never a same-day cut (2026-09-26).
 LEISURE_FROM: Final = date(2027, 1, 1)
@@ -36,27 +34,6 @@ LEISURE_FROM_PATH: Final = Path("/etc/leisure-watch/leisure_from")
 # From the first leisure day: 7 h base, 10 h cap (+2 h each).
 LEISURE_BASE_MINUTES: Final = 7 * 60
 LEISURE_CEILING_MINUTES: Final = 10 * 60
-
-_MAX_BYTES: Final = 64
-# Checked before fromisoformat, which also takes "20261020" and "2026-W43-2".
-_ISO_DAY: Final = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}\n?")
-# NONBLOCK: a FIFO planted there must not hang the root daemon on open().
-_OPEN_FLAGS: Final = os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW | os.O_CLOEXEC
-
-
-def _read_day(path: Path) -> date | None:
-    """The date in ``path`` if it is a small regular file holding one; else None."""
-    fd = os.open(path, _OPEN_FLAGS)
-    try:
-        if not stat.S_ISREG(os.fstat(fd).st_mode):
-            return None
-        raw = os.read(fd, _MAX_BYTES + 1)
-    finally:
-        os.close(fd)
-    text = raw.decode("ascii")
-    if len(raw) > _MAX_BYTES or not _ISO_DAY.fullmatch(text):
-        return None
-    return date.fromisoformat(text.rstrip("\n"))
 
 
 def leisure_from(path: Path = LEISURE_FROM_PATH) -> date:
@@ -68,11 +45,7 @@ def leisure_from(path: Path = LEISURE_FROM_PATH) -> date:
     unreadable, garbage, an impossible date -- is the parked ``LEISURE_FROM``.
     Never raises.
     """
-    try:
-        day = _read_day(path)
-    except OSError, ValueError:  # UnicodeDecodeError is a ValueError
-        return LEISURE_FROM
-    return LEISURE_FROM if day is None else day
+    return switch_day(path, LEISURE_FROM)
 
 
 def leisure_active(day: date, path: Path = LEISURE_FROM_PATH) -> bool:

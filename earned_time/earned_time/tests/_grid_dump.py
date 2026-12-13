@@ -109,16 +109,28 @@ def dump(**extra: object) -> dict[str, str]:
     ``extra`` is passed to every ``resolve`` (the new ``progress=``).
     """
     digests: dict[str, str] = {}
+    # 0.25.0 pulls the ceiling earlier from EARLY_FROM on purpose; held at
+    # 0.23.0's 23:00 here so every other answer still compares bit for bit
+    # (``test_earlier_ceiling`` owns the new ceiling). 0.23.0 has no such name.
+    ladder = sys.modules["earned_time._ladder"]
+    early = getattr(ladder, "EARLY_FROM", None)
     with TemporaryDirectory() as tmp:
         earned_time._leisure.LEISURE_FROM_PATH = Path(tmp) / "missing"
-        for mode in ("default", "legacy", "tutor", "focus"):
-            sys.modules["focus_project"] = SimpleNamespace(
-                active=lambda _d, on=mode == "focus": FOCUS if on else None
-            )
-            for day in DAYS:
-                name = "default" if mode == "focus" else mode
-                body = "\n".join(_lines(name, day, extra))
-                digests[f"{mode}|{day}"] = hashlib.sha256(body.encode()).hexdigest()
+        if early is not None:
+            ladder.EARLY_FROM = date.max
+        try:
+            for mode in ("default", "legacy", "tutor", "focus"):
+                sys.modules["focus_project"] = SimpleNamespace(
+                    active=lambda _d, on=mode == "focus": FOCUS if on else None
+                )
+                for day in DAYS:
+                    name = "default" if mode == "focus" else mode
+                    body = "\n".join(_lines(name, day, extra))
+                    digest = hashlib.sha256(body.encode()).hexdigest()
+                    digests[f"{mode}|{day}"] = digest
+        finally:
+            if early is not None:
+                ladder.EARLY_FROM = early
     return digests
 
 
