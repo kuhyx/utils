@@ -25,6 +25,15 @@
 #                      under the 60 s per-command cap:
 #                        for id in $(gate_stamp.sh full --list); do
 #                            gate_stamp.sh step "$id"; done   # one per call
+#   steps [-j N]       run every id not yet recorded for HEAD's tree, as
+#                      `step` would, but side by side: the first id from
+#                      `full --list` alone (by convention it builds what the
+#                      rest share, e.g. the clean venv), then the rest N at a
+#                      time (default: all at once). Logs go to
+#                      $GIT_DIR/gate-logs/<id>.log; a summary with each id's
+#                      time and the tail of every failure's log is printed.
+#                      Whole run takes as long as the slowest step, so run
+#                      it in the background where a 60 s cap applies.
 #
 # Manual-stage ids come from scripts/gate_stamp_hooks.py (PyYAML under
 # /usr/bin/python3), which parses .pre-commit-config.yaml.
@@ -41,9 +50,12 @@ readonly SCRIPT_NAME
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 readonly SCRIPT_DIR
 readonly HOOKS_HELPER="$SCRIPT_DIR/gate_stamp_hooks.py"
+# `steps` re-runs this file as `step <id>` once per id.
+SELF="$SCRIPT_DIR/$(basename "${BASH_SOURCE[0]}")"
+readonly SELF
 
 usage() {
-    echo "Usage: $SCRIPT_NAME check | write [--dirty-ok] | full [--list] | step <hook-id>"
+    echo "Usage: $SCRIPT_NAME check | write [--dirty-ok] | full [--list] | step <hook-id> | steps [-j N]"
     exit 2
 }
 
@@ -93,6 +105,8 @@ cmd_check() {
         echo "  or:     scripts/check_gate_stamp.sh full --list   (manual-stage hook ids), then"
         echo "          scripts/check_gate_stamp.sh step <id>     once per id, one call each;"
         echo "          the last passing step stamps the tree, then push again"
+        echo "  or:     scripts/check_gate_stamp.sh steps [-j N]  (all missing ids side by side;"
+        echo "          as long as the slowest step, so run it in the background)"
     } >&2
     exit 1
 }
@@ -151,6 +165,12 @@ cmd_step() {
     pre-commit run --hook-stage manual "$hook" --all-files
     [[ -z "$(git status --porcelain --untracked-files=no)" && "$(tree_of HEAD)" == "$tree" ]] \
         || step_refuse "'$hook' passed but the tree changed while it ran; not recorded."
+    # `steps` runs several of these at once: without the lock two records
+    # race on gate-steps.tmp and one is lost, or both see "missing" and
+    # neither writes the stamp. Held until this process exits.
+    local lock_fd
+    exec {lock_fd}>"$(steps_path).lock"
+    flock "$lock_fd"
     record_step "$tree" "$hook"
     local missing id
     missing="$(missing_steps "$tree" "$ids")"
@@ -185,6 +205,102 @@ missing_steps() {
     done <<<"$ids"
 }
 
+# One `step` in a child process; never fails, so `wait -n` under set -e
+# cannot end the run early. Result: "<exit code> <seconds>" in <id>.rc.
+run_step_logged() {
+    local hook="$1" logdir="$2" start=$SECONDS rc=0
+    bash "$SELF" step "$hook" >"$logdir/$hook.log" 2>&1 || rc=$?
+    printf '%s %s\n' "$rc" "$((SECONDS - start))" >"$logdir/$hook.rc"
+}
+
+cmd_steps() {
+    local max_jobs=0
+    while [[ $# -gt 0 ]]; do
+        case "$1" in
+            -j | --jobs)
+                [[ $# -ge 2 && "$2" =~ ^[1-9][0-9]*$ ]] || usage
+                max_jobs="$2"
+                shift 2
+                ;;
+            *) usage ;;
+        esac
+    done
+    [[ -z "$(git status --porcelain --untracked-files=no)" ]] \
+        || step_refuse "working tree differs from HEAD — commit first, then run steps."
+    local tree ids missing first
+    tree="$(tree_of HEAD)"
+    ids="$(manual_ids)"
+    missing="$(missing_steps "$tree" "$ids")"
+    if [[ -z "$missing" ]]; then
+        echo "gate-stamp: every manual-stage hook already passed on tree ${tree:0:12}"
+        cmd_write
+        return 0
+    fi
+    local -a todo rest=()
+    mapfile -t todo <<<"$missing"
+    first="$(head -n 1 <<<"$ids")"
+    local logdir id
+    logdir="$(dirname "$(steps_path)")/gate-logs"
+    mkdir -p "$logdir"
+    for id in "${todo[@]}"; do
+        rm -f "$logdir/$id.rc"
+        [[ "$id" == "$first" ]] || rest+=("$id")
+    done
+    local start=$SECONDS
+    if [[ "${todo[0]}" == "$first" ]]; then
+        echo "gate-stamp: $first (alone: the rest may share what it builds)"
+        run_step_logged "$first" "$logdir"
+        if [[ "$(cut -d' ' -f1 "$logdir/$first.rc")" != 0 ]]; then
+            rest=()
+        fi
+    fi
+    if ((${#rest[@]} > 0)); then
+        ((max_jobs > 0)) || max_jobs=${#rest[@]}
+        echo "gate-stamp: ${#rest[@]} step(s), $max_jobs at a time"
+        for id in "${rest[@]}"; do
+            while (($(jobs -rp | wc -l) >= max_jobs)); do
+                wait -n || true
+            done
+            run_step_logged "$id" "$logdir" &
+        done
+        wait
+    fi
+    summarize_steps "$logdir" "$((SECONDS - start))" "${todo[@]}"
+}
+
+# Every id's result and time; each failure's log tail; exit 1 unless all passed.
+summarize_steps() {
+    local logdir="$1" total="$2" id rc secs failed=0
+    shift 2
+    for id in "$@"; do
+        if [[ ! -f "$logdir/$id.rc" ]]; then
+            printf '  %-6s %5s  %s\n' "SKIP" "-" "$id (the first step failed)"
+            failed=1
+            continue
+        fi
+        read -r rc secs <"$logdir/$id.rc"
+        if [[ "$rc" == 0 ]]; then
+            printf '  %-6s %4ss  %s\n' "ok" "$secs" "$id"
+        else
+            printf '  %-6s %4ss  %s\n' "FAIL" "$secs" "$id"
+            failed=1
+        fi
+    done
+    for id in "$@"; do
+        [[ -f "$logdir/$id.rc" ]] || continue
+        read -r rc _ <"$logdir/$id.rc"
+        [[ "$rc" == 0 ]] && continue
+        echo "---- $id (exit $rc): last lines of $logdir/$id.log"
+        tail -n 20 "$logdir/$id.log"
+    done
+    if ((failed)); then
+        echo "gate-stamp: steps FAILED after ${total}s; tree not stamped"
+        return 1
+    fi
+    echo "gate-stamp: every step passed in ${total}s"
+    cmd_check
+}
+
 main() {
     local cmd="${1:-}"
     [[ -n "$cmd" ]] || usage
@@ -195,6 +311,7 @@ main() {
         write) cmd_write "$@" ;;
         full)  cmd_full "$@" ;;
         step)  cmd_step "$@" ;;
+        steps) cmd_steps "$@" ;;
         *) usage ;;
     esac
 }
