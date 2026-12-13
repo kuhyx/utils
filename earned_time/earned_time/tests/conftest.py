@@ -24,6 +24,14 @@ def _no_real_switch_file(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Non
 
 
 @pytest.fixture(autouse=True)
+def _no_real_seven_file(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Point the 07:00 switch file at a missing path, never the real /etc one."""
+    monkeypatch.setattr(
+        "earned_time._seven.SEVEN_FROM_PATH", tmp_path / "no_seven_from"
+    )
+
+
+@pytest.fixture(autouse=True)
 def _no_real_focus_project(monkeypatch: pytest.MonkeyPatch) -> None:
     """Never read the real projects.json: no project is active unless a test says."""
     monkeypatch.setitem(

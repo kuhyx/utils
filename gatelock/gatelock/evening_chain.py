@@ -45,6 +45,7 @@ from gatelock._evening_state import (
     MAX_FAILURES_IN_A_ROW,
     Sources,
     Verdict,
+    cutoff_for,
     evaluate,
     production_sources,
 )
@@ -60,6 +61,7 @@ __all__ = [
     "GATE_COMMANDS",
     "Sources",
     "Verdict",
+    "cutoff_for",
     "evaluate",
     "main",
     "pending",
@@ -117,14 +119,14 @@ def subprocess_runner(cmd: Sequence[str], timeout_s: float) -> int | None:
 
 
 def _seconds_to_cutoff(now: datetime) -> float:
-    cutoff = datetime.combine(now.date(), CUTOFF, now.tzinfo)
+    cutoff = datetime.combine(now.date(), cutoff_for(now.date()), now.tzinfo)
     return max((cutoff - now).total_seconds(), 1.0)
 
 
 def _stop_code(rung: str, code: int | None) -> int | None:
     """The run's own exit code when ``code`` ends the chain, else None."""
     if code is None:
-        _logger.warning("%s gate still up at %s; stopping", rung, CUTOFF)
+        _logger.warning("%s gate still up at the cutoff; stopping", rung)
         return EXIT_OK
     return {EXIT_END_EVENING: EXIT_OK, EXIT_NO_X: EXIT_NO_X}.get(code)
 

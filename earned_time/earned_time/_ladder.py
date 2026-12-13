@@ -1,12 +1,13 @@
 # Copyright (c) 2026 Krzysztof Rudnicki
 """The shutdown ladder: from ``LADDER_FROM``, shutdown is read down from sleep.
 
-The ceiling is ``WAKE_MINUTES`` minus eight hours (23:00 for a 07:00 wake);
-the floor is that ceiling minus every earner's first-unit :class:`Rung`, so
-doing everything lands exactly on the ceiling. Move the alarm and the whole
-ladder moves with it. Days before ``LADDER_FROM`` keep their own values and a
-frozen ceiling, so the switch never rewrites how an old day resolved. Gaming
-is not on the ladder.
+The ceiling is ``WAKE_MINUTES`` minus eight hours (23:00 for a 07:00 wake),
+pulled earlier by :func:`earlier_by` (22:30 from ``EARLY_FROM``, 22:00 from
+the 07:00 switch); the floor is that ceiling minus every earner's first-unit
+:class:`Rung`, so doing everything lands exactly on the ceiling. Move the
+ceiling and the whole ladder moves with it. Days before ``LADDER_FROM`` keep
+their own values and a frozen ceiling, so the switch never rewrites how an
+old day resolved. Gaming is not on the ladder.
 
 From ``TUTOR_FROM`` the rungs are :data:`TUTOR_LADDER`: Anki is retired and
 its 25 minutes fold into the tutor's, paid per active minute. From
@@ -20,6 +21,8 @@ from dataclasses import dataclass
 from datetime import date
 from types import MappingProxyType
 from typing import TYPE_CHECKING, Final
+
+from earned_time._seven import seven_from
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
@@ -60,6 +63,15 @@ UNIFIED_FROM: Final = date(2026, 10, 18)
 # pay, so it lands the day after the release (2026-11-23), never on it. Before
 # it the review pays exactly as in 0.23.0, a row or not.
 REVIEW_PROGRESS_FROM: Final = date(2026, 11, 24)
+# From this day the ceiling is half an hour earlier: 22:30, the first half
+# of the hour kuhy asked back on 2026-12-13. A date, never a same-day cut, so
+# it lands the day after the ask. Doing nothing drops 18:00 -> 17:30.
+EARLY_FROM: Final = date(2026, 12, 14)
+EARLY_MINUTES: Final = 30
+# From ``seven_from()`` (the first day the alarm rings at 07:00) the full
+# hour: 22:00, eight hours before 06:00, the final wake the ramp then walks
+# down to. The ceiling does not move again after that.
+SEVEN_MINUTES: Final = 60
 _SLEEP_MINUTES: Final = 8 * 60
 _DAY_MINUTES: Final = 24 * 60
 
@@ -182,8 +194,20 @@ def shutdown_units_minutes(item: Earner, units: int, day: date) -> int:
     return item.shutdown_minutes + (units - 1) * item.extra_shutdown_minutes
 
 
+def earlier_by(day: date) -> int:
+    """How many minutes before ``WAKE_MINUTES - 8 h`` the ceiling is on ``day``.
+
+    ``0`` before ``EARLY_FROM`` (the switch file is not even read, so no date
+    in it can rewrite an older day), ``SEVEN_MINUTES`` from ``seven_from()``
+    (never raises), else ``EARLY_MINUTES``.
+    """
+    if day < EARLY_FROM:
+        return 0
+    return SEVEN_MINUTES if day >= seven_from() else EARLY_MINUTES
+
+
 def shutdown_ceiling_for(day: date) -> int:
     """The latest shutdown ``day`` can earn, minutes after its midnight."""
     if on_ladder(day):
-        return _DAY_MINUTES + WAKE_MINUTES - _SLEEP_MINUTES
+        return _DAY_MINUTES + WAKE_MINUTES - _SLEEP_MINUTES - earlier_by(day)
     return SHUTDOWN_CEILING_MINUTES

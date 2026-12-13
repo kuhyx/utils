@@ -43,7 +43,7 @@ EXIT_END_EVENING: Final = 10
 
 CHAIN: Final = ("reading", "tutor", "leetcode")
 CUTOFF: Final = time(23, 0)
-"""The only hard time: from here no gate runs and nothing is pending."""
+"""The hard bound on :func:`cutoff_for`: never later than this, whatever the day."""
 MAX_FAILURES_IN_A_ROW: Final = 2
 
 _PYTHON: Final = "/usr/bin/python3"
@@ -131,10 +131,27 @@ def _paid(rung: str, earner: _Earner, sources: Sources, now: datetime) -> bool |
         return None
 
 
+def cutoff_for(day: date) -> time:
+    """The only hard time on ``day``: from here no gate runs, nothing is pending.
+
+    The day's shutdown ceiling (``earned_time.shutdown_ceiling_for``: 22:30
+    from 2026-12-14, 22:00 from the 07:00 switch), never later than
+    :data:`CUTOFF`. A lookup that fails falls back to :data:`CUTOFF`, logged.
+    """
+    try:
+        minutes = int(earned_time.shutdown_ceiling_for(day))
+    except AttributeError, ArithmeticError, LookupError, TypeError, ValueError:
+        _logger.exception("No shutdown ceiling for %s; cutoff %s", day, CUTOFF)
+        return CUTOFF
+    if not 0 <= minutes < CUTOFF.hour * 60 + CUTOFF.minute:
+        return CUTOFF
+    return time(minutes // 60, minutes % 60)
+
+
 def evaluate(now: datetime, sources: Sources) -> Verdict:
     """Which rungs are unpaid at ``now``; free/sick/late days stand down."""
     now = now.astimezone()
-    if now.time() >= CUTOFF:
+    if now.time() >= cutoff_for(now.date()):
         return Verdict(stood_down="late")
     day = now.date()
     if freedays.is_free_day(day, log_path=sources.free_log):
