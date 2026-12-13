@@ -199,3 +199,92 @@ def test_check_failure_mentions_list_and_step(repo: Path) -> None:
     assert res.returncode == 1
     assert "full --list" in res.stderr
     assert "step <id>" in res.stderr
+
+
+# N hooks that only sleep: side by side the run must finish far below
+# N * sleep, and every one of the N concurrent records must survive (without
+# the flock in `step`, two records racing on gate-steps.tmp lose one).
+def _slow_config(n: int, sleep: float = 0.6) -> str:
+    hooks = "".join(
+        f"""\
+      - id: slow-{i}
+        name: slow {i}
+        entry: sleep {sleep}
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [manual]
+"""
+        for i in range(n)
+    )
+    return f"default_stages: [pre-commit]\nrepos:\n  - repo: local\n    hooks:\n{hooks}"
+
+
+def test_steps_runs_in_parallel_and_stamps(tmp_path: Path) -> None:
+    import time
+
+    r = _make_repo(tmp_path / "par", _slow_config(8))
+    t0 = time.monotonic()
+    res = _gate(r, "steps")
+    elapsed = time.monotonic() - t0
+    assert res.returncode == 0, res.stdout + res.stderr
+    # slow-0 alone, then 7 at once: ~2 sleeps (+ pre-commit start-up), not 8.
+    assert elapsed < 8 * 0.6, elapsed
+    steps = (_git_dir(r) / "gate-steps").read_text(encoding="utf-8").splitlines()
+    assert sorted(steps) == sorted(f"{_tree(r)} slow-{i}" for i in range(8))
+    assert (_git_dir(r) / "gate-stamp").read_text(encoding="utf-8").split()[0] == _tree(r)
+    assert "every step passed" in res.stdout
+    assert _gate(r, "check").returncode == 0
+
+
+def test_steps_job_cap_is_respected(tmp_path: Path) -> None:
+    r = _make_repo(tmp_path / "cap", _slow_config(4, 0.1))
+    res = _gate(r, "steps", "-j", "1")
+    assert res.returncode == 0, res.stdout + res.stderr
+    assert "3 step(s), 1 at a time" in res.stdout
+
+
+def test_steps_reports_failure_with_log_tail(repo: Path) -> None:
+    res = _gate(repo, "steps")
+    assert res.returncode == 1
+    assert "FAIL" in res.stdout
+    assert "---- bad (exit 1)" in res.stdout
+    assert (_git_dir(repo) / "gate-logs" / "bad.log").exists()
+    assert not (_git_dir(repo) / "gate-stamp").exists()
+    steps = (_git_dir(repo) / "gate-steps").read_text(encoding="utf-8")
+    assert f"{_tree(repo)} ok-b" in steps.splitlines()
+
+
+def test_steps_skips_the_rest_when_the_first_fails(tmp_path: Path) -> None:
+    config = CONFIG.replace('entry: "true"', 'entry: "false"', 1)
+    r = _make_repo(tmp_path / "firstbad", config)
+    res = _gate(r, "steps")
+    assert res.returncode == 1
+    assert "SKIP" in res.stdout
+    assert not (_git_dir(r) / "gate-logs" / "ok-b.log").exists()
+
+
+def test_steps_reruns_only_missing_ids(repo: Path) -> None:
+    assert _gate(repo, "step", "ok-a").returncode == 0
+    res = _gate(repo, "steps")
+    assert "ok-a" not in res.stdout
+    assert "2 step(s)" in res.stdout
+
+
+def test_steps_when_all_recorded_writes_the_stamp(tmp_path: Path) -> None:
+    r = _make_repo(tmp_path / "done", _slow_config(2, 0))
+    assert _gate(r, "steps").returncode == 0
+    (_git_dir(r) / "gate-stamp").unlink()
+    res = _gate(r, "steps")
+    assert res.returncode == 0, res.stdout + res.stderr
+    assert "already passed" in res.stdout
+    assert (_git_dir(r) / "gate-stamp").exists()
+
+
+def test_steps_refuses_a_dirty_tree_and_bad_flags(repo: Path) -> None:
+    assert _gate(repo, "steps", "-j", "0").returncode == 2
+    assert _gate(repo, "steps", "--bogus").returncode == 2
+    (repo / "f.txt").write_text("changed\n", encoding="utf-8")
+    res = _gate(repo, "steps")
+    assert res.returncode == 2
+    assert "differs from HEAD" in res.stderr
