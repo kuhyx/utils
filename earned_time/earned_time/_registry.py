@@ -15,7 +15,8 @@ import sys
 from typing import TYPE_CHECKING, Final
 
 from earned_time._focus import FOCUS_WATCH, with_focus
-from earned_time._ladder import ANKI_WAIVED_FROM, TUTOR_FROM
+from earned_time._policy import CS2
+from earned_time._ladder import ANKI_WAIVED_FROM, CS2_FROM, TUTOR_FROM
 from earned_time._review import REVIEW, REVIEW_FROM
 
 if TYPE_CHECKING:
@@ -43,15 +44,23 @@ def earners_for(day: date | None = None) -> tuple[Earner, ...]:
     Anki and the anki-backed Automation: neither penalised nor paid. From
     ``TUTOR_FROM`` an active focus project swaps its replaced earners for one
     ``focus`` earner (:mod:`earned_time._focus`, 0.19.0). From
-    ``REVIEW_FROM`` the review top-up joins it (0.23.0).
+    ``REVIEW_FROM`` the review top-up joins it (0.23.0). From ``CS2_FROM``
+    CS2 practice joins before it (0.27.0).
     """
     target = day or datetime.now(tz=UTC).astimezone().date()
     before, tutor = registries()
     if target >= TUTOR_FROM:
-        return with_focus(_with_review(tutor, target), target)
+        return with_focus(_with_review(_with_cs2(tutor, target), target), target)
     if target >= ANKI_WAIVED_FROM:
         return _without_waived(before)
     return before
+
+
+def _with_cs2(registry: tuple[Earner, ...], day: date) -> tuple[Earner, ...]:
+    """``registry`` plus ``CS2`` from ``CS2_FROM``, never twice."""
+    if day < CS2_FROM or CS2 in registry:
+        return registry
+    return (*registry, CS2)
 
 
 def _with_review(registry: tuple[Earner, ...], day: date) -> tuple[Earner, ...]:
@@ -76,6 +85,7 @@ def all_earners() -> tuple[Earner, ...]:
     seen: dict[Earner, None] = {}
     for registry in registries():
         seen.update(dict.fromkeys(registry))
+    seen[CS2] = None
     seen[REVIEW] = None
     seen[FOCUS_WATCH] = None
     return tuple(seen)

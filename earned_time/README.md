@@ -133,6 +133,15 @@ pays only by its row (`20 * done // target`), and with no verified row pays 0.
 One earner's pay for a day is `term_for(earner, day, *, answer, progress=None)`,
 the code `resolve` itself uses: consumers never re-derive a share.
 
+## Game drills pay time (0.27.0)
+
+Each day of game drills pays you time from 2026-12-15.
+A full day of drills adds 45 minutes of play.
+It also moves the end of your day 45 minutes later.
+A day with no drills costs you 45 minutes.
+You pay that cost from the day after your first paid drill.
+The code in `_policy.py`, `_match.py` and `_quota.py` holds the rest.
+
 ## Gate maturity (0.6.0)
 
 How far to trust a gate, computed from its ledger by `maturity()`, is in
