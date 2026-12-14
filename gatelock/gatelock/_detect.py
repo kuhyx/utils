@@ -40,6 +40,18 @@ _SELECT_TIMEOUT_S = 0.5
 """How long the RandR thread blocks before re-checking the stop flag."""
 
 
+def _failures() -> tuple[type[BaseException], ...]:
+    """What a python-xlib connection can raise; OSError/ValueError without it.
+
+    python-xlib's ConnectionClosedError (the X server went away, as at logout
+    or when Xorg restarts) is not an OSError.
+    """
+    loaded = load_xlib("Xlib.error")
+    if loaded is None:
+        return (OSError, ValueError)
+    return xlib_failures(loaded[0])
+
+
 class _RandrEventSource:
     """Watches RandR notifications on a private X connection.
 
@@ -90,12 +102,7 @@ class _RandrEventSource:
 
     def _run(self) -> None:
         """Drain X events until stopped. Touches nothing but the queue."""
-        failures: tuple[type[BaseException], ...] = (OSError, ValueError)
-        loaded = load_xlib("Xlib.error")
-        if loaded is not None:
-            # python-xlib's ConnectionClosedError (the X server went away, as at
-            # logout or when Xorg restarts) is not an OSError.
-            failures = xlib_failures(loaded[0])
+        failures = _failures()
         try:
             self._loop()
         except failures as exc:
@@ -133,7 +140,10 @@ class _RandrEventSource:
         """Drop the private X connection."""
         if self._display is None:
             return
-        with contextlib.suppress(OSError, ValueError, AttributeError):
+        # Closing a connection the server already dropped raises the same
+        # ConnectionClosedError again; from ``_run``'s finally that escaped the
+        # thread (screen-locker:8ef7b7e5cf). The connection is gone either way.
+        with contextlib.suppress(*_failures(), AttributeError):
             self._display.close()
         self._display = None
 

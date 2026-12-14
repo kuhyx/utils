@@ -186,6 +186,10 @@ class TestRandrEventSource:
         display.pending_events.side_effect = ConnectionClosedError(
             "Display connection closed by server"
         )
+        # Real python-xlib raises again when the dead connection is closed.
+        display.close.side_effect = ConnectionClosedError(
+            "Display connection closed by server"
+        )
         source = _RandrEventSource(queue.Queue())
         source._display = display
         with (
