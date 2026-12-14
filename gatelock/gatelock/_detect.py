@@ -32,7 +32,7 @@ import threading
 import tkinter as tk
 from typing import Any
 
-from gatelock._xlib import load_xlib
+from gatelock._xlib import load_xlib, xlib_failures
 
 _logger = logging.getLogger(__name__)
 
@@ -90,10 +90,20 @@ class _RandrEventSource:
 
     def _run(self) -> None:
         """Drain X events until stopped. Touches nothing but the queue."""
+        failures: tuple[type[BaseException], ...] = (OSError, ValueError)
+        loaded = load_xlib("Xlib.error")
+        if loaded is not None:
+            # python-xlib's ConnectionClosedError (the X server went away, as at
+            # logout or when Xorg restarts) is not an OSError.
+            failures = xlib_failures(loaded[0])
         try:
             self._loop()
-        except (OSError, ValueError) as exc:  # pragma: no cover - thread teardown
-            _logger.debug("RandR watch thread ended: %s", exc)
+        except failures as exc:
+            _logger.warning(
+                "X display went away; RandR watching stopped (%s: %s)",
+                type(exc).__name__,
+                exc,
+            )
         finally:
             self._close()
 
