@@ -1,5 +1,5 @@
 # Copyright (c) 2026 Krzysztof Rudnicki
-"""The tutor's year pace (0.26.0): 250 h a year, a day's ask is its full reward."""
+"""The tutor's year pace (0.26.1): 250 h a year, a day's ask is its full reward."""
 
 from __future__ import annotations
 
@@ -25,7 +25,8 @@ if TYPE_CHECKING:
     from pathlib import Path
 
 KEY = b"pace-key"
-TUE = PACE_FROM  # 2026-12-15, a Tuesday
+MON = PACE_FROM  # 2026-12-14, a Monday
+TUE = MON + timedelta(days=1)
 WED = TUE + timedelta(days=1)
 THU = TUE + timedelta(days=2)
 
@@ -59,43 +60,45 @@ def _ledger(tmp_path: Path, rows: list[dict[str, object]]) -> tuple[Path, Path]:
 
 
 def test_weights_follow_the_old_weekday_quotas() -> None:
-    assert [weight(TUE + timedelta(days=n)) for n in range(7)] == [
-        15, 15, 15, 30, 50, 50, 30,
+    assert [weight(MON + timedelta(days=n)) for n in range(7)] == [
+        30, 15, 15, 15, 30, 50, 50,
     ]  # fmt: skip
 
 
 def test_year_target_starts_at_pace_from() -> None:
     assert year_target(2025) == 0
-    assert year_target(2026) == 639  # the weighted share of 15-31 December
+    assert year_target(2026) == 681  # the weighted share of 14-31 December
     assert year_target(2027) == YEAR_TARGET_MINUTES == 15_000
 
 
 def test_nothing_before_pace_from() -> None:
-    assert year_asks({}, TUE - timedelta(days=1)) == {}
-    assert ask_on({}, TUE - timedelta(days=1)) is None
+    assert year_asks({}, MON - timedelta(days=1)) == {}
+    assert ask_on({}, MON - timedelta(days=1)) is None
 
 
 def test_first_days_split_the_share_by_weight() -> None:
     asks = year_asks({}, THU)
-    assert asks == {TUE: 22, WED: 22, THU: 23}
+    assert asks == {MON: 43, TUE: 23, WED: 24, THU: 25}
 
 
 def test_a_short_day_is_spread_over_the_rest_of_the_year() -> None:
-    sat = TUE + timedelta(days=4)
-    rest = {WED.isoformat(): 22, THU.isoformat(): 22, "2026-12-18": 46}
-    paid = year_asks({TUE.isoformat(): 22, **rest}, sat)
-    short = year_asks({TUE.isoformat(): 0, **rest}, sat)
+    sat = MON + timedelta(days=5)
+    rest = {TUE.isoformat(): 22, WED.isoformat(): 21, THU.isoformat(): 21}
+    rest["2026-12-18"] = 42
+    paid = year_asks({MON.isoformat(): 43, **rest}, sat)
+    short = year_asks({MON.isoformat(): 0, **rest}, sat)
     assert paid[sat] == 70
-    assert short[sat] == 73  # Tuesday's 22, spread by weight on 13 days
+    assert short[sat] == 76  # Monday's 43, spread by weight on 13 days
 
 
 def test_extra_minutes_do_not_lower_the_next_ask() -> None:
     """Past the ask, minutes are the carry bank's: they pay as carry rows."""
-    assert year_asks({TUE.isoformat(): 500}, WED)[WED] == 22
+    assert year_asks({MON.isoformat(): 500}, TUE)[TUE] == 22
+    assert year_asks({MON.isoformat(): 43}, TUE)[TUE] == 22
 
 
 def test_met_from_assumes_each_day_pays_its_ask() -> None:
-    planned = year_asks({}, date(2026, 12, 31), met_from=TUE)
+    planned = year_asks({}, date(2026, 12, 31), met_from=MON)
     assert sum(planned.values()) == year_target(2026)
     assert max(planned.values()) < ASK_CAP_MINUTES
 
@@ -107,10 +110,10 @@ def test_no_ask_passes_the_daily_cap() -> None:
 
 def test_a_year_owes_its_shortfall_to_the_next() -> None:
     jan1 = date(2027, 1, 1)
-    met = year_asks({}, date(2026, 12, 31), met_from=TUE)
+    met = year_asks({}, date(2026, 12, 31), met_from=MON)
     totals = {day.isoformat(): ask for day, ask in met.items()}
     assert year_asks(totals, jan1)[jan1] == 43
-    assert year_asks({}, jan1)[jan1] == 44  # the unpaid 639 move in
+    assert year_asks({}, jan1)[jan1] == 45  # the unpaid 681 move in
 
 
 # --- the ledger read -----------------------------------------------------
@@ -140,16 +143,16 @@ def test_daily_minutes_unreadable_is_none(tmp_path: Path) -> None:
 
 def test_quota_before_pace_from_is_the_weekday_quota(tmp_path: Path) -> None:
     ledger, key = _ledger(tmp_path, [])
-    assert tutor_quota_on(ledger, key, date(2026, 12, 14)) == 30  # a Monday
+    assert tutor_quota_on(ledger, key, date(2026, 12, 13)) == 50  # a Sunday
 
 
 def test_quota_follows_the_ledger(tmp_path: Path) -> None:
-    ledger, key = _ledger(tmp_path, [_row(TUE, "s-m22", 22), _row(WED, "t-m22", 22)])
-    assert tutor_quota_on(ledger, key, TUE) == 22
-    assert tutor_quota_on(ledger, key, THU) == 21  # on pace, the early ceilings paid ahead
+    ledger, key = _ledger(tmp_path, [_row(MON, "s-m43", 43), _row(TUE, "t-m22", 22)])
+    assert tutor_quota_on(ledger, key, MON) == 43
+    assert tutor_quota_on(ledger, key, WED) == 21  # on pace, the early ceilings paid ahead
     (tmp_path / "empty").mkdir()
     empty, _ = _ledger(tmp_path / "empty", [])
-    assert tutor_quota_on(empty, key, THU) == 23  # two days left unfilled
+    assert tutor_quota_on(empty, key, THU) == 25  # three days left unfilled
     assert tutor_quota_on(ledger, tmp_path / "no.key", THU) is None
 
 
@@ -157,18 +160,18 @@ def test_quota_follows_the_ledger(tmp_path: Path) -> None:
 
 
 def test_the_ask_pays_the_full_reward(tmp_path: Path) -> None:
-    ledger, key = _ledger(tmp_path, [_row(TUE, "s-m22", 22)])
-    assert credit_units(TUTOR, ledger, key, TUE) == 60
+    ledger, key = _ledger(tmp_path, [_row(MON, "s-m43", 43)])
+    assert credit_units(TUTOR, ledger, key, MON) == 60
 
 
 def test_part_of_the_ask_pays_its_share(tmp_path: Path) -> None:
-    ledger, key = _ledger(tmp_path, [_row(TUE, "s-m11", 11)])
-    assert credit_units(TUTOR, ledger, key, TUE) == 30
+    ledger, key = _ledger(tmp_path, [_row(MON, "s-m21", 21)])
+    assert credit_units(TUTOR, ledger, key, MON) == 29  # 21 * 60 // 43
 
 
 def test_a_short_day_raises_the_next_days_price(tmp_path: Path) -> None:
     ledger, key = _ledger(tmp_path, [_row(THU, "u-m22", 22)])
-    assert credit_units(TUTOR, ledger, key, THU) == 57  # 22 * 60 // 23
+    assert credit_units(TUTOR, ledger, key, THU) == 52  # 22 * 60 // 25
 
 
 def test_a_zero_ask_pays_in_full(

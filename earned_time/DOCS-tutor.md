@@ -30,9 +30,10 @@ Days before `TUTOR_FROM` resolve on `EARNERS` exactly as before. Consumers must
 iterate `earners_for(day)`, never `EARNERS`; `resolve`/`base_for` default to
 it, and ignore answers for an earner of another day's registry.
 
-## The year pace sets the ask (0.26.0)
+## The year pace sets the ask (0.26.1)
 
 - From `PACE_FROM`, the day's ask sets the full pay.
+- `PACE_FROM` is `2026-12-14`, the day kuhy set the pace.
 - The year asks `15,000` minutes.
 - Each dawn, `ceil(owed * weight / rest)` sets the ask.
 - `owed` holds what the year still needs.
