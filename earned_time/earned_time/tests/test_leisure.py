@@ -47,8 +47,12 @@ def test_base_and_ceiling_switch_on_leisure_from() -> None:
 
 
 def test_enforced_days_before_leisure_from_are_unchanged() -> None:
+    assert base_for(UNIFIED_FROM).gaming_minutes == 180
+    # From CS2_FROM (0.27.0) CS2 practice's penalty_from takes 45 more off a
+    # base asked without first credits; the consumers pass them.
+    assert base_for(EVE).gaming_minutes == 180 - 45
+    assert base_for(EVE, first_credits={"cs2": None}).gaming_minutes == 180
     for day in (UNIFIED_FROM, EVE):
-        assert base_for(day).gaming_minutes == 180
         assert _gaming(day, NONE) == 180
         assert _gaming(day, FULL) == 180 + 300 == 480
         assert _gaming(day, FULL, leisure=False) == 480

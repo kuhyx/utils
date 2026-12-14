@@ -58,6 +58,7 @@ def test_table(home: Path, capsys: pytest.CaptureFixture[str]) -> None:
         "anki",
         "automation",
         "tutor",
+        "cs2",
         "review",
     }
     assert rows["leetcode"].split()[1:5] == ["maturing", "1", str(DAY), str(DAY)]
@@ -99,6 +100,7 @@ def test_default_day_and_unregistered_earners(
         "workout",
         "reading",
         "tutor",
+        "cs2",
         "review",
     ]
 
@@ -146,4 +148,4 @@ def test_a_name_shared_across_registries_gets_its_ledger_dir(
     monkeypatch.setattr(earned_time, "TUTOR_EARNERS", (new,))
     assert cli.main(["maturity", "--day", DAY.isoformat()]) == 0
     rows = [line.split()[0] for line in capsys.readouterr().out.splitlines()[2:-1]]
-    assert rows == ["twin:a", "twin:b", "review"]
+    assert rows == ["twin:a", "twin:b", "cs2", "review"]

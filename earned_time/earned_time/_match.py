@@ -191,6 +191,33 @@ def focus_match(row: dict[str, object], window: Window) -> bool:
     return row.get("day") == local.date().isoformat()
 
 
+def cs2_minutes(row: dict[str, object]) -> int | None:
+    """Verified CS2 minutes a cs2-coach row pays (``detail.active_min``).
+
+    A positive int, else ``None``. Never ``detail.minutes``: that is the
+    drill's planned length, not what the game verified.
+    """
+    detail = row.get("detail")
+    raw = detail.get("active_min") if isinstance(detail, dict) else None
+    if isinstance(raw, bool) or not isinstance(raw, int) or raw < 1:
+        return None
+    return raw
+
+
+def cs2_match(row: dict[str, object], window: Window) -> bool:
+    """A CS2 credit counts on its ``day`` key: the day the session started.
+
+    cs2-guard sums a day's rows by the same key (``minutes_on``), so the lock
+    and the reward agree even for a session that runs past midnight. A row
+    whose ``active_min`` is not a positive int counts for nothing, logged.
+    """
+    if cs2_minutes(row) is None:
+        _logger.warning("cs2 credit %r has bad active_min", row.get("entry_id"))
+        return False
+    local = datetime.fromtimestamp(window[0], tz=UTC).astimezone()
+    return row.get("day") == local.date().isoformat()
+
+
 # The ``detail`` field each matcher decides on: the unix second the work
 # happened, which :func:`earned_time._credits.credit_time` reports. A matcher
 # without one (Anki's day key) falls back to the row's ``created_at``.
@@ -201,14 +228,22 @@ CREDIT_STAMPS: Final[Mapping[CreditMatch, str]] = MappingProxyType(
         workout_match: "completed_at",
         tutor_match: "ended_at",
         focus_match: "ended_at",
+        cs2_match: "ended_at",
     }
 )
 # How many units one counting row pays, per matcher; a matcher without an
-# entry pays 1 per row (the workout). Only the tutor's rows carry their own
-# count (``detail.minutes``): book-guard's ``detail.minutes`` is a string
-# and means something else, so this is never read generically.
+# entry pays 1 per row (the workout). Only the tutor's and focus rows carry
+# their own count (``detail.minutes``), and CS2's (``detail.active_min``):
+# book-guard's ``detail.minutes`` is a string and means something else, so
+# this is never read generically.
 ROW_UNITS: Final[Mapping[CreditMatch, Callable[[dict[str, object]], int | None]]] = (
-    MappingProxyType({tutor_match: tutor_minutes, focus_match: focus_minutes})
+    MappingProxyType(
+        {
+            tutor_match: tutor_minutes,
+            focus_match: focus_minutes,
+            cs2_match: cs2_minutes,
+        }
+    )
 )
 # Which ledger row kinds each matcher is shown; a matcher without an entry
 # sees only ``credit`` rows. LeetCode also sees ``charge`` rows, so a day

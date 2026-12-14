@@ -57,6 +57,8 @@ from earned_time._focus import FOCUS_LEDGER, FocusEarner
 from earned_time._gaming import GAMING_UNLIMITED_FROM, gaming_enforced
 from earned_time._ladder import (
     ANKI_WAIVED_FROM,
+    CS2_FROM,
+    CS2_LADDER,
     EARLY_FROM,
     EARLY_MINUTES,
     LADDER,
@@ -100,6 +102,7 @@ from earned_time._maturity import (
 from earned_time._policy import (
     ANKI,
     AUTOMATION,
+    CS2,
     EARNERS,
     GAMING_BASE_MINUTES,
     GAMING_CEILING_MINUTES,
@@ -113,7 +116,13 @@ from earned_time._policy import (
     earner,
 )
 from earned_time._progress import Progress, progress_map, read_progress
-from earned_time._quota import TUTOR_QUOTA_FROM, TUTOR_QUOTA_MINUTES, tutor_quota_for
+from earned_time._quota import (
+    CS2_QUOTA_MINUTES,
+    TUTOR_QUOTA_FROM,
+    TUTOR_QUOTA_MINUTES,
+    cs2_quota_for,
+    tutor_quota_for,
+)
 from earned_time._year_pace import (
     PACE_FROM,
     YEAR_TARGET_HOURS,
@@ -143,6 +152,10 @@ __all__ = [
     "ANKI",
     "ANKI_WAIVED_FROM",
     "AUTOMATION",
+    "CS2",
+    "CS2_FROM",
+    "CS2_LADDER",
+    "CS2_QUOTA_MINUTES",
     "EARLY_FROM",
     "EARLY_MINUTES",
     "EARNERS",
@@ -199,6 +212,7 @@ __all__ = [
     "base_for",
     "confirmed_start",
     "credit_units",
+    "cs2_quota_for",
     "daily_minutes",
     "day_window",
     "done_today",

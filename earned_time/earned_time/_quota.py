@@ -8,6 +8,10 @@ workday, 30 on Monday and Friday, 50 at the weekend. A day pays
 minutes, never per row, so flooring loses at most one unit a day. Every quota
 is at most ``max_units``, so the switch only ever raises what a day pays
 (may land on its deploy day). Earlier days pay one unit per minute, as before.
+
+CS2 practice (0.27.0) is scaled the same way on cs2-guard's own quota
+(:data:`CS2_QUOTA_MINUTES`): 40 minutes on a workday, 80 on Monday and Friday,
+130 at the weekend pay all 45 units.
 """
 
 from __future__ import annotations
@@ -16,7 +20,7 @@ from datetime import date
 from types import MappingProxyType
 from typing import TYPE_CHECKING, Final
 
-from earned_time._match import tutor_match
+from earned_time._match import cs2_match, tutor_match
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Mapping
@@ -35,6 +39,11 @@ WEEKEND: Final[frozenset[int]] = frozenset({5, 6})
 # Minutes of tutoring the full reward takes, per weekday class.
 TUTOR_QUOTA_MINUTES: Final[Mapping[frozenset[int], int]] = MappingProxyType(
     {WORKDAYS: 15, EDGE_DAYS: 30, WEEKEND: 50}
+)
+# Verified CS2 minutes the full reward takes, per weekday class: a copy of
+# cs2-guard's ``QUOTA_MINUTES`` (~/cs2-coach/guard), the minutes its lock asks.
+CS2_QUOTA_MINUTES: Final[Mapping[frozenset[int], int]] = MappingProxyType(
+    {WORKDAYS: 40, EDGE_DAYS: 80, WEEKEND: 130}
 )
 
 
@@ -60,8 +69,20 @@ def tutor_day_units(earner: Earner, minutes: int, day: date) -> int:
     return earner.capped(minutes * most // quota)
 
 
+def cs2_quota_for(day: date) -> int:
+    """Verified CS2 minutes the full reward takes on ``day``."""
+    weekday = day.weekday()
+    return next(q for days, q in CS2_QUOTA_MINUTES.items() if weekday in days)
+
+
+def cs2_day_units(earner: Earner, minutes: int, day: date) -> int:
+    """Units ``minutes`` of CS2 pay on ``day``: ``max_units`` at the quota."""
+    most = earner.max_units or 1
+    return earner.capped(minutes * most // cs2_quota_for(day))
+
+
 # How a day's summed row units become the units it pays, per matcher; a
 # matcher without an entry pays its sum unchanged.
 DAY_UNITS: Final[Mapping[CreditMatch, Callable[[Earner, int, date], int]]] = (
-    MappingProxyType({tutor_match: tutor_day_units})
+    MappingProxyType({tutor_match: tutor_day_units, cs2_match: cs2_day_units})
 )

@@ -23,9 +23,10 @@ from dataclasses import dataclass
 from datetime import UTC, date, datetime
 from typing import TYPE_CHECKING, Final, Literal
 
-from earned_time._ladder import TUTOR_FROM, shutdown_units_minutes
+from earned_time._ladder import CS2_FROM, TUTOR_FROM, shutdown_units_minutes
 from earned_time._match import (
     anki_match,
+    cs2_match,
     leetcode_match,
     reading_match,
     tutor_match,
@@ -217,6 +218,28 @@ TUTOR: Final = Earner(
     # Confirmed 2026-10-10 before any block paid; dated a day early so the -60
     # penalty applies on TUTOR_FROM itself (it starts at confirmed_on + 1).
     confirmed_on=date(2026, 10, 9),
+)
+
+# From ``CS2_FROM``: verified CS2 practice (cs2-coach writes the rows,
+# cs2-guard locks on them), counted like the tutor: a day's minutes scaled to
+# cs2-guard's quota pay up to 45 units, 1 gaming and 1 shutdown minute each.
+# No ``confirmed_on`` yet: the -45 starts the day after the first real credit,
+# never before the gate has paid (``penalty_start``). kuhy accepted the cost
+# on 2026-12-14: a skipped day shuts the PC down 45 minutes earlier.
+CS2: Final = Earner(
+    name="cs2",
+    label="CS2 practice",
+    gaming_minutes=1,
+    extra_gaming_minutes=1,
+    max_units=45,
+    # Pre-ladder values, unused: the ladder pays 1 per unit.
+    shutdown_minutes=1,
+    extra_shutdown_minutes=1,
+    kind="counted",
+    penalty_from=CS2_FROM,
+    ledger=".local/share/cs2_guard/ledger.json",
+    match=cs2_match,
+    missing_ledger_is_no=True,
 )
 
 # The registry of every day before ``TUTOR_FROM``. Order is the order of

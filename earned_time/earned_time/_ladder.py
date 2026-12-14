@@ -12,7 +12,7 @@ old day resolved. Gaming is not on the ladder.
 From ``TUTOR_FROM`` the rungs are :data:`TUTOR_LADDER`: Anki is retired and
 its 25 minutes fold into the tutor's, paid per active minute. From
 ``UNIFIED_FROM`` they are :data:`UNIFIED_LADDER`: each rung equals its
-earner's gaming pay.
+earner's gaming pay. From ``CS2_FROM`` :data:`CS2_LADDER` adds CS2 practice.
 """
 
 from __future__ import annotations
@@ -72,6 +72,12 @@ EARLY_MINUTES: Final = 30
 # hour: 22:00, eight hours before 06:00, the final wake the ramp then walks
 # down to. The ceiling does not move again after that.
 SEVEN_MINUTES: Final = 60
+# From this day CS2 practice (cs2-guard's verified minutes) is an earner: up
+# to 45 gaming and 45 shutdown minutes, its penalty from the day after its
+# first real credit (0.27.0). kuhy's call on 2026-12-14 ("yes make it earn
+# time"); the day after the release, never on it, and the day cs2-guard
+# first locks (its ``JUDGE_FROM``).
+CS2_FROM: Final = date(2026, 12, 15)
 _SLEEP_MINUTES: Final = 8 * 60
 _DAY_MINUTES: Final = 24 * 60
 
@@ -147,6 +153,14 @@ UNIFIED_LADDER: Final[Mapping[str, Rung]] = MappingProxyType(
 )
 
 
+# From ``CS2_FROM``: the unified rungs plus CS2, 1 per unit up to 45. Its
+# rung only lowers the floor once its penalty is in force (``shutdown_floor``):
+# then doing nothing is 45 minutes earlier, doing everything still the ceiling.
+CS2_LADDER: Final[Mapping[str, Rung]] = MappingProxyType(
+    {**UNIFIED_LADDER, "cs2": Rung(1, extra=1)}
+)
+
+
 def on_ladder(day: date) -> bool:
     """Whether ``day`` resolves shutdown on the sleep ladder."""
     return day >= LADDER_FROM
@@ -156,6 +170,8 @@ def ladder_for(day: date) -> Mapping[str, Rung] | None:
     """The rungs in force on ``day``; ``None`` before the ladder."""
     if not on_ladder(day):
         return None
+    if day >= CS2_FROM:
+        return CS2_LADDER
     if day >= UNIFIED_FROM:
         return UNIFIED_LADDER
     return TUTOR_LADDER if day >= TUTOR_FROM else LADDER
