@@ -27,13 +27,15 @@ LOCKERS: Final = {  # gatelock app -> rank; see each repo's DOCS-lock-order.md
     "diet_guard": 130,
     "focus_guard": 128,
     "leetcode_guard": 125,
+    "cs2_guard": 120,
 }
-REQUIRED_ORDER: Final = (  # kuhy's order: workout, book, tutor, diet, leetcode
+REQUIRED_ORDER: Final = (  # kuhy's order: workout, book, tutor, diet, leetcode, cs2
     "screen_locker",
     "book_guard",
     "tutor_gate",
     "diet_guard",
     "leetcode_guard",
+    "cs2_guard",
 )
 SOURCES: Final = {  # app -> (module, constant) holding its real rank
     "screen_locker": ("gatelock", "RANK_SCREEN_LOCKER"),
@@ -42,6 +44,7 @@ SOURCES: Final = {  # app -> (module, constant) holding its real rank
     "diet_guard": ("diet_guard._constants", "RANK_DIET_GUARD"),
     "focus_guard": ("focus_guard._constants", "RANK_FOCUS_GUARD"),
     "leetcode_guard": ("leetcode_guard._constants", "RANK_LEETCODE_GUARD"),
+    "cs2_guard": ("cs2_guard._constants", "RANK_CS2_GUARD"),
 }
 
 
