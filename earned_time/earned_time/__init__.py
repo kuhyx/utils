@@ -47,8 +47,10 @@ from __future__ import annotations
 
 from earned_time._credits import (
     credit_units,
+    daily_minutes,
     day_window,
     first_credit_at,
+    tutor_quota_on,
 )
 from earned_time._evidence import real_credit
 from earned_time._focus import FOCUS_LEDGER, FocusEarner
@@ -112,6 +114,12 @@ from earned_time._policy import (
 )
 from earned_time._progress import Progress, progress_map, read_progress
 from earned_time._quota import TUTOR_QUOTA_FROM, TUTOR_QUOTA_MINUTES, tutor_quota_for
+from earned_time._year_pace import (
+    PACE_FROM,
+    YEAR_TARGET_HOURS,
+    YEAR_TARGET_MINUTES,
+    year_asks,
+)
 from earned_time._registry import all_earners, earners_for, registries
 from earned_time._resolve import Base, Resolution, Term, base_for, resolve
 from earned_time._review import (
@@ -152,6 +160,7 @@ __all__ = [
     "LEISURE_FROM_PATH",
     "MATURE_MIN_AGE_DAYS",
     "MATURE_MIN_CREDIT_DAYS",
+    "PACE_FROM",
     "READING",
     "REVIEW",
     "REVIEW_FROM",
@@ -175,6 +184,8 @@ __all__ = [
     "UNIFIED_LADDER",
     "WAKE_MINUTES",
     "WORKOUT",
+    "YEAR_TARGET_HOURS",
+    "YEAR_TARGET_MINUTES",
     "Base",
     "Earner",
     "FocusEarner",
@@ -188,6 +199,7 @@ __all__ = [
     "base_for",
     "confirmed_start",
     "credit_units",
+    "daily_minutes",
     "day_window",
     "done_today",
     "earlier_by",
@@ -220,5 +232,7 @@ __all__ = [
     "term_for",
     "today_window",
     "tutor_quota_for",
+    "tutor_quota_on",
+    "year_asks",
     "verified",
 ]

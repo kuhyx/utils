@@ -10,15 +10,18 @@ earner's units). The same rules hold: paths are passed in, and ``None`` is
 
 from __future__ import annotations
 
-from datetime import date, datetime, time
+from datetime import UTC, date, datetime, time, timedelta
 import logging
 from typing import TYPE_CHECKING, Final
 
 from earned_time._ledger import counting_rows
-from earned_time._match import CREDIT_STAMPS, ROW_UNITS
-from earned_time._quota import DAY_UNITS
+from earned_time._match import CREDIT_STAMPS, ROW_UNITS, tutor_match
+from earned_time._policy import TUTOR
+from earned_time._quota import DAY_UNITS, tutor_quota_for
+from earned_time._year_pace import PACE_FROM, ask_on
 
 if TYPE_CHECKING:
+    from collections.abc import Iterable
     from pathlib import Path
 
     from earned_time._policy import Earner, Window
@@ -139,15 +142,69 @@ def credit_units(
     rows = counting_rows(earner, ledger, key_file, day_window(day), gate_off=gate_off)
     if rows is None:
         return None
-    by_id: dict[object, int] = {}
-    anonymous = 0
-    for row in rows:
-        units = row_units(earner, row)
-        entry_id = row.get("entry_id")
-        if entry_id is None:
-            anonymous += units
-        else:
-            by_id[entry_id] = min(units, by_id.get(entry_id, units))
-    total = anonymous + sum(by_id.values())
+    total = sum(_once_per_id(earner, rows).values())
+    if earner.match is tutor_match and day >= PACE_FROM:
+        quota = tutor_quota_on(ledger, key_file, day)
+        if quota is None:
+            return None
+        most = earner.max_units or 1
+        return most if quota == 0 else earner.capped(total * most // quota)
     scale = DAY_UNITS.get(earner.match) if earner.match is not None else None
     return total if scale is None else scale(earner, total, day)
+
+
+def _once_per_id(
+    earner: Earner, rows: Iterable[dict[str, object]]
+) -> dict[object, int]:
+    """Each row's units, keyed by ``entry_id``; a repeated id pays its smallest.
+
+    A row with no ``entry_id`` gets its own key: each one pays.
+    """
+    by_id: dict[object, int] = {}
+    for n, row in enumerate(rows):
+        units = row_units(earner, row)
+        entry_id = row.get("entry_id")
+        key = ("anonymous", n) if entry_id is None else entry_id
+        by_id[key] = min(units, by_id.get(key, units))
+    return by_id
+
+
+def daily_minutes(
+    earner: Earner, ledger: Path, key_file: Path, start: date, end: date
+) -> dict[str, int] | None:
+    """``earner``'s units per local day (ISO) from ``start`` through ``end``.
+
+    The rows :func:`credit_units` sums for each day, unscaled (for the tutor:
+    minutes, carry rows included); a day with none is absent. ``None`` when
+    the ledger or key could not be read.
+    """
+    window = (day_window(start)[0], day_window(end)[1])
+    rows = counting_rows(earner, ledger, key_file, window)
+    if rows is None:
+        return None
+    by_day: dict[str, list[dict[str, object]]] = {}
+    for row in rows:
+        # ``match`` took the row on its stamp, so ``credit_time`` reads it.
+        stamp = credit_time(earner, row) or 0.0
+        iso = datetime.fromtimestamp(stamp, tz=UTC).astimezone().date().isoformat()
+        by_day.setdefault(iso, []).append(row)
+    return {
+        iso: sum(_once_per_id(earner, found).values())
+        for iso, found in by_day.items()
+    }
+
+
+def tutor_quota_on(ledger: Path, key_file: Path, day: date) -> int | None:
+    """Minutes the tutor's full reward takes on ``day``.
+
+    From ``PACE_FROM``: the year pace's ask (:mod:`earned_time._year_pace`),
+    read from the ledger's earlier days; ``None`` when it cannot be read.
+    Before it: the weekday quota (:func:`tutor_quota_for`; ``None`` before
+    ``TUTOR_QUOTA_FROM``).
+    """
+    if day < PACE_FROM:
+        return tutor_quota_for(day)
+    if day == PACE_FROM:
+        return ask_on({}, day)
+    totals = daily_minutes(TUTOR, ledger, key_file, PACE_FROM, day - timedelta(days=1))
+    return None if totals is None else ask_on(totals, day)
