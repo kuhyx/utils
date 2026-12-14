@@ -1,5 +1,5 @@
 # Copyright (c) 2026 Krzysztof Rudnicki
-"""The tutor's year pace (0.26.0): N hours a year, split day by day.
+"""The tutor's year pace (0.26.1): N hours a year, split day by day.
 
 Like book-guard's yearly pages. From ``PACE_FROM`` the tutor's full reward
 takes the day's *ask* instead of the weekday quota. Each dawn the ask is
@@ -24,8 +24,8 @@ from typing import TYPE_CHECKING, Final
 if TYPE_CHECKING:
     from collections.abc import Mapping
 
-# First day the year pace sets the tutor's quota (kuhy, 2026-12-14).
-PACE_FROM: Final = date(2026, 12, 15)
+# First day the year pace sets the tutor's quota: today, not tomorrow (kuhy, 2026-12-14).
+PACE_FROM: Final = date(2026, 12, 14)
 # kuhy, 2026-12-14: 250 h a year (about 41 minutes a day).
 YEAR_TARGET_HOURS: Final = 250
 YEAR_TARGET_MINUTES: Final = YEAR_TARGET_HOURS * 60
