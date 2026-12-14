@@ -3,9 +3,13 @@
 
 from __future__ import annotations
 
+import logging
 import queue
 import tkinter as tk
+import types
 from unittest.mock import MagicMock, patch
+
+import pytest
 
 from gatelock._detect import OutputChangeDetector, _RandrEventSource
 
@@ -161,6 +165,48 @@ class TestRandrEventSource:
         source = _RandrEventSource(queue.Queue())
         source._display = MagicMock()
         with patch.object(source, "_loop"):
+            source._run()
+        assert source._display is None
+
+    def test_run_survives_x_server_going_away(
+        self, caplog: pytest.LogCaptureFixture
+    ) -> None:
+        """python-xlib's ConnectionClosedError (not an OSError) ends the thread cleanly."""
+
+        class ConnectionClosedError(Exception):
+            """Stand-in for Xlib.error.ConnectionClosedError."""
+
+        xerror = types.SimpleNamespace(
+            DisplayError=type("DisplayError", (Exception,), {}),
+            XauthError=type("XauthError", (Exception,), {}),
+            ConnectionClosedError=ConnectionClosedError,
+            XError=type("XError", (Exception,), {}),
+        )
+        display = MagicMock()
+        display.pending_events.side_effect = ConnectionClosedError(
+            "Display connection closed by server"
+        )
+        source = _RandrEventSource(queue.Queue())
+        source._display = display
+        with (
+            patch.dict("sys.modules", {"Xlib": MagicMock(), "Xlib.error": xerror}),
+            patch("gatelock._detect.select.select", return_value=([1], [], [])),
+            caplog.at_level(logging.WARNING, logger="gatelock._detect"),
+        ):
+            source._run()
+        assert source._display is None
+        display.close.assert_called_once()
+        assert "X display went away" in caplog.text
+        assert "ConnectionClosedError" in caplog.text
+
+    def test_run_survives_socket_error_without_xlib(self) -> None:
+        """Without python-xlib an OSError still ends the thread cleanly."""
+        source = _RandrEventSource(queue.Queue())
+        source._display = MagicMock()
+        with (
+            patch.dict("sys.modules", {"Xlib": None}),
+            patch.object(source, "_loop", side_effect=OSError("reset")),
+        ):
             source._run()
         assert source._display is None
 
