@@ -29,3 +29,20 @@ per-matcher reader `_match.ROW_UNITS`):
 Days before `TUTOR_FROM` resolve on `EARNERS` exactly as before. Consumers must
 iterate `earners_for(day)`, never `EARNERS`; `resolve`/`base_for` default to
 it, and ignore answers for an earner of another day's registry.
+
+## The year pace sets the ask (0.26.0)
+
+- From `PACE_FROM`, the day's ask sets the full pay.
+- The year asks `15,000` minutes.
+- Each dawn, `ceil(owed * weight / rest)` sets the ask.
+- `owed` holds what the year still needs.
+- `rest` sums the weights of the days left, this day too.
+- Each day keeps its old weight: 15, 30 or 50.
+- A day puts in at most its ask.
+- The bank keeps the rest.
+- When a day falls short, the next dawns spread the gap.
+- No day asks more than 160 minutes.
+- What a year still owes moves to the next year.
+- `tutor_quota_on` gives the ask.
+- `credit_units` takes that ask to scale the day.
+- `_year_pace.py` holds the code.
