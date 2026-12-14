@@ -5,7 +5,7 @@ description: >-
   persisted per-install device id, and a one-call bootstrap. Removes the
   ~150 lines of firebase_backend.dart every consuming app was copying.
 publish_to: 'none'
-version: 0.10.0
+version: 0.10.1
 
 environment:
   sdk: ^3.12.2
@@ -14,7 +14,7 @@ dependencies:
   crdt_sync:
     git:
       url: https://github.com/kuhyx/utils
-      ref: crdt_sync_dart-v0.14.2
+      ref: crdt_sync_dart-v0.14.3
       path: crdt_sync_dart
   crypto: 3.0.8
   flutter:
@@ -33,7 +33,7 @@ dependencies:
       url: https://github.com/kuhyx/utils
       ref: google_account_token-v0.1.0
       path: google_account_token
-  http: 1.6.0
+  http: 1.7.0
   # Flutter 3.50 deprecates package:flutter/material.dart. An app on
   # material_ui gives flutter/material dialogs no MaterialLocalizations.
   material_ui: 1.13.0
@@ -43,7 +43,7 @@ dependencies:
   shared_preferences: 2.5.6
   # Opens the system browser for the desktop loopback sign-in.
   url_launcher: 6.3.3
-  uuid: 4.6.0
+  uuid: 4.7.0
 
 dev_dependencies:
   very_good_analysis: ^11.1.0
