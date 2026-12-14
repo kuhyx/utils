@@ -4,11 +4,11 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "focus_project"
-version = "0.10.3"
+version = "0.10.4"
 description = "Time-boxed focus projects: replace chosen gates, pay a daily-minutes gate"
 requires-python = ">=3.14"
 # Stdlib only on purpose: guards import it from the system python.
-dependencies = ["earned-time @ git+https://github.com/kuhyx/utils@earned-time-v0.26.0#subdirectory=earned_time"]
+dependencies = ["earned-time @ git+https://github.com/kuhyx/utils@earned-time-v0.26.1#subdirectory=earned_time"]
 
 [tool.setuptools.packages.find]
 include = ["focus_project*"]
