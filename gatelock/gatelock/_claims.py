@@ -5,7 +5,6 @@ Split from :mod:`gatelock._arbiter`, which keeps the arbiter itself. A claim
 is a small JSON document under the runtime dir, held open with an advisory
 lock for as long as its process lives -- so "is this claim live?" is answered
 by trying to take that lock, not by trusting the file's contents.
-
 Re-exported from :mod:`gatelock._arbiter`, so existing imports keep working.
 """
 
@@ -60,9 +59,12 @@ class Claim:
     grab_held: bool = False
     """Whether the X grab is ACTUALLY held now (false before it lands and while
     released, e.g. leetcode-guard study mode). See :mod:`gatelock._claimfile`."""
+    released: str = ""
+    """An agent release only: the instance id of the lock it lets go of."""
 
     def to_json(self) -> str:
-        """Serialise this claim for its on-disk file."""
+        """Serialise this claim for its on-disk file (``released`` only when set)."""
+        doc: dict[str, object] = {"released": self.released} if self.released else {}
         return json.dumps(
             {
                 "app": self.app,
@@ -74,6 +76,7 @@ class Claim:
                 "instance_id": self.instance_id,
                 "grab_held": self.grab_held,
             }
+            | doc
         )
 
     @classmethod
@@ -101,6 +104,7 @@ class Claim:
                 instance_id=str(raw["instance_id"]),
                 # A pre-0.11 writer never wrote the key: trust its declared grab.
                 grab_held=bool(raw.get("grab_held", grab != "none")),
+                released=str(raw.get("released", "")),
             )
         except KeyError, TypeError, ValueError:
             return None
