@@ -27,20 +27,19 @@ import logging
 import time
 from typing import TYPE_CHECKING, Final
 
+from gatelock._agent_proof import honoured
+
 _logger: Final = logging.getLogger(__name__)
 
 QUEUE_POLL_SECONDS: Final = 2.0
 # After publishing, wait this long before the FIRST turn check, so lockers that
-# start together see each other's claims. Without it a weaker locker whose
-# check ran before a stronger one had published armed alone, and the stronger
-# then armed on top: two windows, the weaker holding the grab, the visible one
-# unclickable. Read at call time (tests set it to 0).
+# start together see each other's claims (else a weaker one that checked before a
+# stronger one published arms alone, and the stronger arms on top: two windows,
+# the visible one unclickable). Read at call time (tests set it to 0).
 STARTUP_GRACE_SECONDS: Final = 1.5
 QUEUE_DEADLINE_SECONDS: Final = 6 * 60 * 60
-# How often to re-state a still-blocked wait at WARNING. A long wait used
-# to produce exactly one INFO line at the moment it started and nothing
-# else until it ended: on 2026-08-30 screen_locker sat behind wake_alarm
-# for 2h58m and `systemctl status` showed a healthy, active, silent unit.
+# How often to re-state a still-blocked wait at WARNING (on 2026-08-30 one INFO
+# line, then 2h58m of silence behind wake_alarm: `systemctl status` looked fine).
 QUEUE_HEARTBEAT_SECONDS: Final = 300.0
 
 if TYPE_CHECKING:
@@ -73,12 +72,13 @@ def stronger_claims(arbiter: Arbiter) -> tuple[Claim, ...]:
     Rank alone, deliberately -- not gatelock's strength comparison. We are
     *queueing*, not standing down: a higher-ranked app owns the screen right
     now whether or not it grabs as hard as we would, and drawing over it is
-    the behaviour this module exists to remove.
+    the behaviour this module exists to remove. An agent release counts only
+    while :func:`gatelock._agent_proof.honoured` says it is a Claude test run.
     """
     mine = arbiter.claim.instance_id
     return tuple(
         claim
-        for claim in arbiter.live_claims()
+        for claim in honoured(arbiter.live_claims())
         if claim.instance_id != mine and claim.rank > arbiter.claim.rank
     )
 
