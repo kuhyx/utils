@@ -7,7 +7,7 @@ or nested (screen-locker's workout_app):
 1. the launcher name (`launcher_label.py`);
 2. every tracked `*.desktop` file's `[Desktop Entry] Name=` meets the same rule;
 3. a suffixed variant stays off the launcher (`android_manifest.py`);
-4. `assets/icon/icon_foreground.png` fills the family ink circle
+4. `assets/icon/icon_foreground.png` exists and fills the family ink circle
    (`png_ink.py`), unless the app's `repo-contract.toml` declares
 
        [launcher_icon]
@@ -27,6 +27,13 @@ from repo_contract.stacks import PRUNE
 CONFIG = Path("repo-contract.toml")
 TABLE = "launcher_icon"
 ICON = Path("assets/icon/icon_foreground.png")
+# Every app ships a family icon (kuhy, 2026-12-18): a missing one fails too.
+# The message is the whole rulebook pointer, so no prompt has to carry it.
+MISSING = (
+    f"{ICON} missing: every app needs a family icon, see"
+    " ~/src/testsAndMisc/python_pkg/app_icons/README.md"
+    f' (or [{TABLE}] skip = "<why>" in {CONFIG})'
+)
 _SDK = re.compile(r"^\s+sdk:\s*flutter\s*$")
 
 
@@ -159,7 +166,7 @@ def _icon(app: Path) -> list[str]:
     except ConfigError as exc:
         return [f"{CONFIG}: {exc}"]
     if not (app / ICON).is_file():
-        return []
+        return [MISSING]
     return png_ink.icon_problems(app / ICON, str(ICON))
 
 
