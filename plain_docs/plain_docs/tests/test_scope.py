@@ -92,6 +92,25 @@ def test_added_lines(repo: Path) -> None:
     assert scope.added_lines(new, staged=False) is None
 
 
+def test_added_lines_in_a_hook_with_relative_git_env(repo: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    # A worktree commit runs its hook at the root with GIT_DIR (and GIT_WORK_TREE=.).
+    (repo / "docs").mkdir()
+    doc = repo / "docs" / "D.md"
+    doc.write_text(GOOD, encoding="utf-8")
+    git(repo, "add", "docs/D.md")
+    git(repo, "commit", "-qm", "doc")
+    doc.write_text(GOOD + "\nThe cat ate the fish.\n", encoding="utf-8")
+    git(repo, "add", "docs/D.md")
+    added = scope.added_lines(doc, staged=True)
+    assert added
+    monkeypatch.chdir(repo)
+    monkeypatch.setenv("GIT_DIR", str(repo / ".git"))
+    assert scope.added_lines(doc, staged=True) == added  # git's own hook env
+    monkeypatch.setenv("GIT_DIR", ".git")
+    monkeypatch.setenv("GIT_WORK_TREE", ".")
+    assert scope.added_lines(doc, staged=True) == added
+
+
 def test_old_lines_do_not_block_new_ones_do(repo: Path) -> None:
     readme = repo / "README.md"
     readme.write_text(BAD + "\n" + GOOD + "\nThe cat ate the fish.\n", encoding="utf-8")
