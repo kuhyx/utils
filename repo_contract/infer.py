@@ -6,6 +6,7 @@ import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from repo_contract import launcher
 from repo_contract.contract import KEYS, is_verbose
 from repo_contract.sources import (
     MAKE_TARGETS,
@@ -18,6 +19,8 @@ from repo_contract.sources import (
     read_text,
 )
 from repo_contract.stacks import has_tests
+
+FLUTTER_TEST = "flutter test --reporter=compact"
 
 TEST_CHANGED = "scripts/test_changed.sh"
 NO_TESTS = "n/a: no automated tests yet"
@@ -98,8 +101,27 @@ def _godot_defaults(repo: Path) -> dict[str, str]:
     return out
 
 
+def nested_flutter_apps(repo: Path) -> list[str]:
+    """Flutter apps below the repo root (`app`, `apps/app`), as posix paths.
+
+    The stack is read at the root only, so a Python or script repo with its
+    Flutter app in `app/` got an n/a `run:` and a test_changed.sh that never
+    ran the app's tests (app-store, cs2-coach, ksiegowosc, pacman-yay-gui).
+    """
+    apps = launcher.flutter_apps(repo, launcher.PLATFORMS)
+    rels = [a.relative_to(repo).as_posix() for a in apps]
+    return [r for r in rels if r != "."]
+
+
 def _run_default(repo: Path, stack: str) -> str:
     """Best guess for `run`, or an n/a with reason."""
+    guess = _stack_run_default(repo, stack)
+    apps = nested_flutter_apps(repo) if guess.startswith("n/a") else []
+    return f"cd {apps[0]} && flutter run" if apps else guess
+
+
+def _stack_run_default(repo: Path, stack: str) -> str:
+    """The stack's own guess for `run`, or an n/a with reason."""
     if stack == "python":
         for name in ("main.py", "__main__.py", "app.py"):
             if (repo / name).is_file():
@@ -140,6 +162,8 @@ def _pick(
     helper = repo / "scripts" / f"{key}.sh"
     if helper.is_file():
         return f"scripts/{key}.sh", "scripts/"
+    if key == "run" and (repo / "run.sh").is_file():
+        return "./run.sh", "run.sh"
     scripts = package_scripts(repo) if stack == "node" else {}
     for name in NPM_SCRIPTS.get(key, ()):
         if name in scripts:
@@ -167,6 +191,9 @@ def propose(repo: Path, stacks: list[str]) -> Proposal:
         prop.notes.append("no tests detected: test chain proposed as n/a")
         return _order(prop)
     test, src = _pick(repo, "test", stack, doc, ci)
+    apps = [] if test else nested_flutter_apps(repo)
+    if apps:
+        test, src = f"cd {apps[0]} && {FLUTTER_TEST}", f"Flutter app in {apps[0]}/"
     prop.values["test"] = _fmt(test, prop, "test", src)
     prop.values["test-changed"] = f"`{TEST_CHANGED}`"
     if not tested:

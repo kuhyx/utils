@@ -8,7 +8,6 @@ scripts/test_changed.sh is only created when absent.
 from __future__ import annotations
 
 import argparse
-import shutil
 import sys
 from pathlib import Path
 
@@ -16,7 +15,13 @@ if __package__ in (None, ""):  # pragma: no cover - plain-script import path
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from repo_contract.contract import HEADING, has_section, parse_entries
-from repo_contract.infer import TEST_CHANGED, Proposal, propose
+from repo_contract.infer import (
+    FLUTTER_TEST,
+    TEST_CHANGED,
+    Proposal,
+    nested_flutter_apps,
+    propose,
+)
 from repo_contract.stacks import detect_stacks
 
 TEMPLATES = Path(__file__).resolve().parent / "templates"
@@ -65,7 +70,43 @@ def script_plan(repo: Path, prop: Proposal) -> Path | None:
     if not wants or (repo / TEST_CHANGED).exists():
         return None
     template = TEMPLATES / f"{prop.stack}.sh"
+    if not template.is_file() and nested_flutter_apps(repo):
+        template = TEMPLATES / "shell.sh"  # the Flutter step does the work
     return template if template.is_file() else None
+
+
+_CHANGED_DONE = "done < <({ git diff --name-only HEAD"
+NESTED_FLUTTER = """
+# Flutter apps in subfolders (added by repo_contract bootstrap): a change under
+# one runs that app's tests; the rest of this script sees only the other files.
+for app in {apps}; do
+    rest=()
+    hit=0
+    for f in "${{CHANGED[@]}}"; do
+        if [[ "$f" == "$app/"* ]]; then hit=1; else rest+=("$f"); fi
+    done
+    if [[ $hit -eq 1 ]]; then
+        echo "$app: {test}"
+        (cd "$app" && {test})
+    fi
+    CHANGED=("${{rest[@]}}")
+done
+"""
+
+
+def with_nested_flutter(script: str, repo: Path) -> str:
+    """`script` plus a Flutter step for each app below the root, if any.
+
+    The step goes right after the template collects CHANGED, so it runs before
+    any of the template's early exits.
+    """
+    apps = nested_flutter_apps(repo)
+    if not apps:
+        return script
+    block = NESTED_FLUTTER.format(apps=" ".join(apps), test=FLUTTER_TEST)
+    lines = script.splitlines(keepends=True)
+    at = next(i for i, ln in enumerate(lines) if ln.startswith(_CHANGED_DONE))
+    return "".join(lines[: at + 1]) + block + "".join(lines[at + 1 :])
 
 
 def apply(
@@ -82,7 +123,10 @@ def apply(
     if script is not None:
         target = repo / TEST_CHANGED
         target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(script, target)
+        target.write_text(
+            with_nested_flutter(script.read_text(encoding="utf-8"), repo),
+            encoding="utf-8",
+        )
         target.chmod(0o755)
         done.append(f"created {TEST_CHANGED} from {script.name}")
     return done

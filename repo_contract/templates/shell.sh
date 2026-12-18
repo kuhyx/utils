@@ -41,6 +41,9 @@ run_tests() {
 
 if [[ ${#CHANGED[@]} -eq 0 ]]; then echo "no changes vs HEAD: nothing to test"; exit 0; fi
 if [[ ${#tests[@]} -gt 0 ]]; then run_tests "${tests[@]}"; exit $?; fi
+if ! printf '%s\n' "${CHANGED[@]}" | grep -E '\.(sh|bats)$' >/dev/null; then
+    echo "no shell changes: nothing to test"; exit 0
+fi
 mapfile -t all < <(git ls-files 'tests/*.bats' 'test/*.bats' 'tests/test_*.sh' 'test/test_*.sh')
 if [[ ${#all[@]} -eq 0 ]]; then echo "no shell tests found"; exit 1; fi
 echo "no mapped tests: running full suite"
