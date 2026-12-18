@@ -13,6 +13,7 @@ always meets the rules.
 from __future__ import annotations
 
 from fnmatch import fnmatch
+import os
 from pathlib import Path
 import re
 import subprocess
@@ -79,12 +80,37 @@ def find_docs(folder: Path) -> list[Path]:
     return found
 
 
+# A hook runs at the repo root with GIT_DIR set (a worktree commit) and maybe
+# GIT_WORK_TREE=.: git reads both from the current folder, and ``git -C`` would
+# read them from the doc's folder instead. Pin them as full paths.
+_GIT_PATH_VARS = ("GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE")
+
+
+def _git_env() -> dict[str, str]:
+    env = dict(os.environ)
+    for name in _GIT_PATH_VARS:
+        if env.get(name):
+            env[name] = os.path.abspath(env[name])  # noqa: PTH100  (keeps the path as given)
+    if env.get("GIT_DIR") and not env.get("GIT_WORK_TREE"):
+        top = subprocess.run(
+            ["git", "rev-parse", "--show-toplevel"],  # noqa: S607
+            capture_output=True,
+            text=True,
+            check=False,
+            env=env,
+        ).stdout.strip()
+        if top:
+            env["GIT_WORK_TREE"] = top
+    return env
+
+
 def _git(path: Path, *args: str) -> subprocess.CompletedProcess[str]:
     return subprocess.run(  # noqa: S603  (fixed argv, no shell)
         ["git", "-C", str(path.parent), *args],  # noqa: S607
         capture_output=True,
         text=True,
         check=False,
+        env=_git_env(),
     )
 
 
