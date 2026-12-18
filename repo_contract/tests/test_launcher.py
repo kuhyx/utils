@@ -130,8 +130,15 @@ def test_icon_checked_when_present(repo: Path) -> None:
     assert len(got) == 1 and got[0].startswith(f"launcher: {ICON}: ink radius 2")
 
 
-def test_no_icon_no_icon_rule(repo: Path) -> None:
-    flutter_app(repo)
+def test_missing_icon_fails(repo: Path) -> None:
+    flutter_app(repo, icon=False)
+    track(repo)
+    assert launcher.problems(repo) == [f"launcher: {launcher.MISSING}"]
+
+
+def test_missing_icon_skip_with_reason(repo: Path) -> None:
+    app = flutter_app(repo, icon=False)
+    write(app, "repo-contract.toml", '[launcher_icon]\nskip = "vector drawables"\n')
     track(repo)
     assert launcher.problems(repo) == []
 

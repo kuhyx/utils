@@ -6,6 +6,7 @@ import subprocess
 from pathlib import Path
 
 from .conftest import write
+from .pngkit import write_icon
 
 PUBSPEC = "name: demo\ndependencies:\n  flutter:\n    sdk: flutter\n"
 NS = 'xmlns:android="http://schemas.android.com/apk/res/android"'
@@ -59,14 +60,20 @@ def flutter_app(
     label: str | None = "Demo",
     gradle: str | None = GRADLE,
     kts: bool = True,
+    icon: bool = True,
 ) -> Path:
-    """A minimal Android-enabled Flutter app at `root/rel`; returns its dir."""
+    """A minimal Android-enabled Flutter app at `root/rel`; returns its dir.
+
+    `icon` writes a passing family foreground, since a missing one fails.
+    """
     app = root / rel
     write(app, "pubspec.yaml", PUBSPEC)
     write(app, MAIN.as_posix(), manifest(label))
     if gradle is not None:
         name = "build.gradle.kts" if kts else "build.gradle"
         write(app, f"android/app/{name}", gradle)
+    if icon:
+        write_icon(app / "assets/icon/icon_foreground.png")
     return app
 
 
