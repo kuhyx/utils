@@ -4,18 +4,18 @@ description: >-
   Flutter apps: system Save-as on Android/iOS (never cloud-only), a save
   dialog on desktop, a download on web, plus a versioned export envelope.
 publish_to: 'none'
-version: 0.2.4
+version: 0.2.5
 
 environment:
   sdk: ^3.12.2
 
 dependencies:
-  file_picker: 13.4.1
+  file_picker: 13.6.3
   file_selector: 1.1.0
   flutter:
     sdk: flutter
   path: 1.9.1
-  path_provider: 2.1.6
+  path_provider: 2.1.7
   share_plus: 13.3.1
 
 dev_dependencies:
@@ -23,6 +23,6 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   plugin_platform_interface: 2.1.8
-  very_good_analysis: ^11.0.0
+  very_good_analysis: ^11.1.0
 
 flutter:

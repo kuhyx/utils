@@ -5,7 +5,7 @@ description: >-
   persisted per-install device id, and a one-call bootstrap. Removes the
   ~150 lines of firebase_backend.dart every consuming app was copying.
 publish_to: 'none'
-version: 0.10.1
+version: 0.10.2
 
 environment:
   sdk: ^3.12.2
@@ -36,7 +36,7 @@ dependencies:
   http: 1.7.0
   # Flutter 3.50 deprecates package:flutter/material.dart. An app on
   # material_ui gives flutter/material dialogs no MaterialLocalizations.
-  material_ui: 1.13.0
+  material_ui: 1.14.0
   # The installed versionCode, stamped on error reports when the build did
   # not pass --dart-define=APP_BUILD (phone_deploy and local builds).
   package_info_plus: 10.2.2
