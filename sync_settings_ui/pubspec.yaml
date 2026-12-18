@@ -5,7 +5,7 @@ description: >-
   injected closures -- no keystore or platform plugin access lives in this
   package itself.
 publish_to: 'none'
-version: 0.8.8
+version: 0.8.9
 
 environment:
   sdk: ^3.13.0
@@ -19,11 +19,11 @@ dependencies:
   data_transfer_flutter:
     git:
       url: https://github.com/kuhyx/utils
-      ref: data_transfer_flutter-v0.2.4
+      ref: data_transfer_flutter-v0.2.5
       path: data_transfer_flutter
   flutter:
     sdk: flutter
-  material_ui: 1.13.0
+  material_ui: 1.14.0
 
 dev_dependencies:
   flutter_test:
