@@ -198,3 +198,26 @@ def test_check_reports_launcher_problems(repo: Path) -> None:
     track(repo)
     found, _ = check.violations(repo)
     assert found == ["launcher: android:label 'demo' must start with a capital letter"]
+
+
+@pytest.mark.parametrize("platform", ["web", "linux", "windows", "macos", "ios"])
+def test_non_android_app_owes_the_icon_only(repo: Path, platform: str) -> None:
+    """A web- or desktop-only app has no manifest label, but needs an icon."""
+    write(repo, "gui/pubspec.yaml", "name: g\ndependencies:\n  flutter:\n    sdk: flutter\n")
+    write(repo, f"gui/{platform}/x", "")
+    track(repo)
+    assert launcher.flutter_apps(repo) == []
+    assert launcher.flutter_apps(repo, launcher.PLATFORMS) == [repo / "gui"]
+    assert launcher.problems(repo) == [f"launcher [gui]: {launcher.MISSING}"]
+    write_icon(repo / "gui" / ICON)
+    assert launcher.problems(repo) == []
+
+
+def test_non_android_app_turns_on_desktop_names(repo: Path) -> None:
+    write(repo, "pubspec.yaml", "name: g\ndependencies:\n  flutter:\n    sdk: flutter\n")
+    write(repo, "web/index.html", "")
+    write_icon(repo / ICON)
+    write(repo, "packaging/g.desktop", DESKTOP.format(name="bad name"))
+    track(repo)
+    got = launcher.problems(repo)
+    assert got and all(p.startswith("launcher: packaging/g.desktop: Name=") for p in got)

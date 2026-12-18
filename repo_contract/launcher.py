@@ -1,14 +1,17 @@
 """Launcher rules for every Flutter app in a repo (kuhy, 2026-10-23).
 
 Applies to each tracked `pubspec.yaml` whose `dependencies:` include the
-Flutter SDK (and that is not a `flutter: plugin:`) and that has an `android/` directory beside it, at the repo root
-or nested (screen-locker's workout_app):
+Flutter SDK (and that is not a `flutter: plugin:`) and that has a platform
+directory beside it (`android/`, `ios/`, `web/`, `linux/`, `windows/` or
+`macos/`), at the repo root or nested (screen-locker's workout_app):
 
-1. the launcher name (`launcher_label.py`);
+1. the launcher name (`launcher_label.py`), Android apps only;
 2. every tracked `*.desktop` file's `[Desktop Entry] Name=` meets the same rule;
-3. a suffixed variant stays off the launcher (`android_manifest.py`);
-4. `assets/icon/icon_foreground.png` exists and fills the family ink circle
-   (`png_ink.py`), unless the app's `repo-contract.toml` declares
+3. a suffixed variant stays off the launcher (`android_manifest.py`), Android
+   apps only;
+4. every app, web- or desktop-only too (kuhy, 2026-12-18: "ALL apps have
+   icons"): `assets/icon/icon_foreground.png` exists and fills the family ink
+   circle (`png_ink.py`), unless the app's `repo-contract.toml` declares
 
        [launcher_icon]
        skip = "<why this app cannot ship the PNG foreground>"
@@ -34,6 +37,8 @@ MISSING = (
     " ~/src/testsAndMisc/python_pkg/app_icons/README.md"
     f' (or [{TABLE}] skip = "<why>" in {CONFIG})'
 )
+# Platform dirs that make a Flutter package an app that ships an icon.
+PLATFORMS = ("android", "ios", "web", "linux", "windows", "macos")
 _SDK = re.compile(r"^\s+sdk:\s*flutter\s*$")
 
 
@@ -86,8 +91,8 @@ def _needs_flutter(pubspec: Path) -> bool:
     return any(_SDK.match(code) for code in _block(pubspec, "dependencies"))
 
 
-def flutter_apps(repo: Path) -> list[Path]:
-    """Android-enabled Flutter app dirs in `repo` (root-only outside git)."""
+def flutter_apps(repo: Path, platforms: tuple[str, ...] = ("android",)) -> list[Path]:
+    """Flutter app dirs in `repo` with any of `platforms` (root-only outside git)."""
     found = _tracked(repo, "pubspec.yaml", "*/pubspec.yaml")
     rels = [PurePosixPath("pubspec.yaml")] if found is None else found
     apps = []
@@ -97,7 +102,7 @@ def flutter_apps(repo: Path) -> list[Path]:
         app = repo / rel.parent
         pubspec = app / "pubspec.yaml"
         if (
-            (app / "android").is_dir()
+            any((app / p).is_dir() for p in platforms)
             and _needs_flutter(pubspec)
             and not _is_plugin(pubspec)
         ):
@@ -172,15 +177,17 @@ def _icon(app: Path) -> list[str]:
 
 def problems(repo: Path) -> list[str]:
     """Every launcher-rule violation in `repo`, prefixed `launcher[ [app]]: `."""
-    apps = flutter_apps(repo)
+    apps = flutter_apps(repo, PLATFORMS)
     if not apps:
         return []
     out = []
     for app in apps:
         rel = app.relative_to(repo).as_posix()
         prefix = "launcher: " if rel == "." else f"launcher [{rel}]: "
-        found = launcher_label.problems(app)
-        found += android_manifest.variant_problems(app)
+        found: list[str] = []
+        if (app / "android").is_dir():
+            found += launcher_label.problems(app)
+            found += android_manifest.variant_problems(app)
         found += _icon(app)
         out += [prefix + p for p in found]
     return out + [f"launcher: {p}" for p in desktop_problems(repo)]
