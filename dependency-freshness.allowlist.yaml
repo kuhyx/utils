@@ -22,6 +22,17 @@
 # exception nobody sees any more is a suppression.
 
 exceptions:
+  - ecosystem: pub
+    package: flutter_svg
+    pinned: "2.5.1"
+    latest_known: "2.6.0"
+    reason: >-
+      flutter_svg 2.6.0 needs vector_graphics_compiler ^1.3.6, which needs
+      cli_util ^0.6; flutter_launcher_icons 0.14.4 (the newest) needs cli_util
+      ^0.4.1. Every app that makes its icons with flutter_launcher_icons and
+      uses design_system could not resolve, so design_system stays on 2.5.1
+      until flutter_launcher_icons moves. Held fleet-wide for that reason.
+    blocked_by: "transitive:flutter_launcher_icons@0.14.4"
   - ecosystem: npm
     package: typescript
     pinned: "6.0.3"
