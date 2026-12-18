@@ -15,7 +15,7 @@ while IFS= read -r f; do
 done < <({ git diff --name-only HEAD 2>/dev/null || true; git ls-files --others --exclude-standard; } | sort -u)
 
 # Gradle test selection by class needs per-project knowledge: any source change runs the suite.
-if ! printf '%s\n' "${CHANGED[@]:-}" | grep -qE '\.(kt|java|kts|gradle|xml)$'; then
+if ! printf '%s\n' "${CHANGED[@]:-}" | grep -E '\.(kt|java|kts|gradle|xml)$' >/dev/null; then
     echo "no jvm source changes: nothing to test"; exit 0
 fi
 ./gradlew test --quiet
