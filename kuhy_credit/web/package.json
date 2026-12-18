@@ -1,6 +1,6 @@
 {
   "name": "@kuhyx/kuhy-credit",
-  "version": "0.3.6",
+  "version": "0.3.7",
   "private": false,
   "type": "module",
   "description": "<kuhy-credit>: the shared 'Created by kuhy' logo credit as a dependency-free custom element.",
@@ -9,7 +9,7 @@
     "node": ">=24",
     "pnpm": ">=10"
   },
-  "packageManager": "pnpm@12.29.0+sha512.deae9ae2928a517c74b622f46829a861265c024d8a26f0900d551a894f026951b8c3a8bfa09cccda152d354adae29fdea33667f67ad6b19c079450a5239a2871",
+  "packageManager": "pnpm@12.30.1",
   "files": [
     "src/kuhy-credit.js",
     "src/kuhy-credit.d.ts",
