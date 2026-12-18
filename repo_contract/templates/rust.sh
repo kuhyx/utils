@@ -15,7 +15,7 @@ while IFS= read -r f; do
 done < <({ git diff --name-only HEAD 2>/dev/null || true; git ls-files --others --exclude-standard; } | sort -u)
 
 # cargo cannot map files to tests without extra tooling: any rust change runs the suite.
-if ! printf '%s\n' "${CHANGED[@]:-}" | grep -qE '\.rs$|Cargo\.(toml|lock)$'; then
+if ! printf '%s\n' "${CHANGED[@]:-}" | grep -E '\.rs$|Cargo\.(toml|lock)$' >/dev/null; then
     echo "no rust changes: nothing to test"; exit 0
 fi
 cargo test --quiet

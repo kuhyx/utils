@@ -107,3 +107,26 @@ def test_shell_template(repo: Path) -> None:
         check=False,
     )
     assert done.returncode == 0 and "pass" in done.stdout
+
+
+def test_python_sees_a_py_change_among_many(repo: Path) -> None:
+    """pipefail + `grep -q` read the list as "no .py" once it outgrew the pipe.
+
+    grep -q quit at the first match, printf died of SIGPIPE, and the pipeline
+    failed, so an unmapped .py change among 6000 others skipped every test.
+    """
+    write(repo, "a.py", "x = 1\n")
+    run(repo, "python")
+    write(repo, "a.py", "x = 2\n")
+    for i in range(6000):
+        write(repo, f"pad/zz_padding_{i:06}.txt")
+    subprocess.run(["git", "-C", str(repo), "add", "-A"], check=True)
+    done = subprocess.run(
+        ["bash", str(TEMPLATES / "python.sh")],
+        cwd=repo,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert "no python changes" not in done.stdout
+    assert "running full suite" in done.stdout
