@@ -52,6 +52,10 @@ Sources, in priority order: existing CLAUDE.md, `scripts/<key>.sh`, Makefile,
 package.json (node only), CI workflows, stack defaults. Anything it cannot infer
 is written as `<FILL IN>`, which the gate rejects until a human fills it.
 
+A `run.sh` at the top sets the `run:` line.
+A Flutter app in a folder like `app/` fills an empty `run:` or `test:`.
+Then `scripts/test_changed.sh` runs that app's tests when you edit a file in it.
+
 ## Adding the gate to a repo
 
 Run this on every new repo right after `git init` (idempotent):
