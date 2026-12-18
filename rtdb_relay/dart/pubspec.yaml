@@ -4,7 +4,7 @@ description: >-
   half is the Python rtdb_relay next to this directory). Extracted from the
   tutor app; any app that talks to a PC worker over RTDB reuses it.
 publish_to: 'none'
-version: 0.2.4
+version: 0.2.5
 
 environment:
   sdk: ^3.13.5
@@ -13,17 +13,17 @@ dependencies:
   crdt_sync:
     git:
       url: https://github.com/kuhyx/utils
-      ref: crdt_sync_dart-v0.14.2
+      ref: crdt_sync_dart-v0.14.3
       path: crdt_sync_dart
   crdt_sync_flutter:
     git:
       url: https://github.com/kuhyx/utils
-      ref: crdt_sync_flutter-v0.10.0
+      ref: crdt_sync_flutter-v0.10.2
       path: crdt_sync_flutter
   flutter:
     sdk: flutter
   flutter_secure_storage: 11.2.0
-  http: 1.6.0
+  http: 1.7.0
 
 dev_dependencies:
   fake_async: 1.3.3
