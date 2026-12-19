@@ -1,3 +1,6 @@
 # omniroute_offload
 
-`free-llm`, `claude-free` and a Read hook that offload easy work to the free `free-best` chain on local OmniRoute. Install: `./install.sh`. Usage: skill `offload-free`.
+`free-llm` and a `Read` hook send small jobs to the free `free-best` chain.
+They call the local `OmniRoute` server.
+`./install.sh` sets them up.
+The `offload-free` skill shows how to use them.
