@@ -14,8 +14,7 @@ model. Replies lose their ``<!-- rung:Hn -->`` marker (logged) before printing.
 When Claude answers with its usage-limit message (`claude_cli.is_limit_hit`)
 the session continues on the free models (`local_session.py`, `free=True`:
 OmniRoute `free-best`, then Ollama) with the conversation so far and the same
-gate; `--local` starts on Ollama alone. `--free` starts `claude-free` itself
-(the launcher, from a fresh /tmp dir).
+gate; `--local` starts on Ollama alone.
 
 Input: a block ends on an empty line (paste code, then press Enter twice).
 `quit` or Ctrl-D leaves. `reveal` is passed through like any other message.
@@ -124,7 +123,6 @@ def main(argv: list[str]) -> int:
         print("Usage: leetcode [--local] <url-or-slug> [what you are stuck on...]")
         print("  LEETCODE_MODEL=sonnet|fable leetcode ...   (default: opus)")
         print("  --local   coach on the local Ollama model (free, offline)")
-        print("  --free    interactive claude-free (OmniRoute free models), from /tmp")
         print("  leetcode due | --cluster <name> | --retest <slug>   (--dry-run)")
         print("  leetcode report   req-before-code, max rung, reveal per problem")
         return 0

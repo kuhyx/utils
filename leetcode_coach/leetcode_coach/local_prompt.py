@@ -44,7 +44,7 @@ LOCAL_NOTES = """
   drop back one rung and end with a smaller question. You may mention once
   that typing `reveal` ends the exercise.
 - Never repeat a previous reply. Answer what kuhy just wrote.
-- For the post-mortem cards (section 5b), do NOT print a Bash command. Emit one
+- For the post-mortem cards (§5b), do NOT print a Bash command. Emit one
   fenced block tagged `cards` naming the toolbox entries, e.g.
   ```cards
   {"toolbox": ["<entry name>", "<entry name>"]}
@@ -80,12 +80,18 @@ IMPERATIVE = re.compile(
 )
 
 
-def system_prompt(skill_md: str, statement: str) -> str:
-    """SKILL.md minus frontmatter, fetch step and model gate, plus the problem."""
+def system_prompt(skill_md: str, statement: str, appendix: str = "") -> str:
+    """SKILL.md minus frontmatter, fetch step and model gate, plus the problem.
+
+    ``appendix`` (``CLAUDE-post-mortem.md``, the §5b-5d text SKILL.md points
+    at) follows the body: the offline model cannot open a file itself.
+    """
     body = skill_md.split("\n---\n", 1)[1] if skill_md.startswith("---") else skill_md
     body = re.sub(r"## 1\. Fetch the problem.*?(?=\n## 2\.)", "", body, flags=re.DOTALL)
-    body = body.split("\n## Model and client", 1)[0]
-    return body.strip() + "\n" + LOCAL_NOTES + statement.strip() + "\n"
+    body = body.split("\n## Model and client", 1)[0].strip() + "\n"
+    if appendix.strip():
+        body += "\n" + appendix.strip() + "\n"
+    return body + LOCAL_NOTES + statement.strip() + "\n"
 
 
 def ends_with_one_task(text: str) -> bool:
