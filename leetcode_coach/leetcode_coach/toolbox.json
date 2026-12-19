@@ -40,7 +40,8 @@
     "greedy": "commits to the locally best choice and never revisits it",
     "O(log n) push and pop-min": "insert and remove-the-smallest each cost about log n; flip the comparison for largest",
     "partial order": "only the top element is guaranteed to be in place; the rest is in no particular order",
-    "counts each element's share": "the total is built from each element's value times how many ranges contain it, never by building the ranges"
+    "counts each element's share": "the total is built from each element's value times how many ranges contain it, never by building the ranges",
+    "one index derives the other": "the second position is a formula of the first, not a separately moving pointer"
   },
   "entries": [
     {
@@ -317,6 +318,18 @@
         "counts each element's share",
         "single pass",
         "O(1) extra space"
+      ]
+    },
+    {
+      "name": "mirrored index",
+      "aliases": [
+        "n - 1 - i",
+        "reverse index"
+      ],
+      "properties": [
+        "from both ends",
+        "single pass",
+        "one index derives the other"
       ]
     }
   ]
