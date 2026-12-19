@@ -71,9 +71,10 @@ taught. You find the one cause, log it, and that starts the cold re-test clock
      unreadable. Nothing was written and the solve stays flagged. Tell kuhy.
    - `ledger row written, review event NOT logged ...` (exit 3): run the same
      command again.
-6. **Card, for two causes only.** `missing-idea` and `idea-to-code` get ONE
-   property -> operation card for the toolbox entry his accepted code relies
-   on, built the post-mortem way (SKILL.md section 5b, steps 2 to 4):
+6. **Just two `causes` get a card.**
+   Each of `missing-idea` and `idea-to-code` gets ONE card.
+   The card maps the `toolbox` entry that his code needs to its traits.
+   You build it with steps 2 to 4 of `§5b` in `CLAUDE-post-mortem.md`:
    ```bash
    python3 -m leetcode_coach.toolbox_cards cards "<entry>" \
      | ~/.claude/skills/leetcode/make_cards.py -
