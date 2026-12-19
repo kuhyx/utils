@@ -128,6 +128,42 @@ kuhy's order (2026-11-21: workout 200, book 175, tutor 150, diet 130,
 focus 128, LeetCode 125 last) and every installed locker's own rank
 constant matches that table (`scripts/locker_ranks.py`, runnable alone).
 
+## An agent's test can make the lock step back
+
+`python3 -m gatelock.agent_release --reason "..."` makes the lock with the grab step back.
+A Claude agent runs it in its own test.
+The user kuhy set the rule on `2026-12-15`.
+The `cs2-coach` test `e2e_client.py` shows a real case.
+The tool posts an `agent_release` claim at rank `9000` for that lock.
+The lock then drops its grab, as for any claim of more rank.
+New locks that start then join the line.
+Each lock checks the claim with `gatelock._agent_proof` all the time.
+The proof needs four things to hold true:
+
+- The claim names a lock that still runs.
+- A Claude Code CLI from `~/.local/share/claude/versions/` owns the claim's process.
+- Each process in that chain shows a start time past the lock's claim.
+- The claim has an age of `20` minutes at most.
+
+The test's exit ends the claim.
+A `SIGTERM` or the time cap ends it too.
+Then the lock takes the screen back.
+The tool does not change what you owe.
+The tool logs each take, end and `refusal` here:
+
+- `journalctl` shows them as `gatelock-agent-release`.
+- `~/.local/share/gatelock/agent_releases.jsonl` keeps a line for each.
+- A desktop note shows each one.
+
+The tool has these exit codes:
+
+| Code | Means |
+| --- | --- |
+| `2` | the proof said no |
+| `3` | no lock runs |
+| `4` | the lock has no grab |
+| `5` | the lock did not step back |
+
 ## Error and slow-wait reporting
 
 `gatelock.error_report` is the Python reporter of the shared app-errors pipeline
