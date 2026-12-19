@@ -25,6 +25,8 @@ if TYPE_CHECKING:
     from collections.abc import Callable
 
 SKILL_DIR = Path(__file__).resolve().parent
+POST_MORTEM = "CLAUDE-post-mortem.md"
+"""SKILL.md §5b-5d, split out for the size cap; the local prompt includes it."""
 MAX_TRIES = 3
 
 
@@ -71,7 +73,8 @@ class LocalCoach:
     ) -> LocalCoach:
         """A coach seeded with SKILL.md and optionally a prior (Claude) history."""
         skill = (SKILL_DIR / "SKILL.md").read_text(encoding="utf-8")
-        prompt = local_prompt.system_prompt(skill, statement)
+        post_mortem = (SKILL_DIR / POST_MORTEM).read_text(encoding="utf-8")
+        prompt = local_prompt.system_prompt(skill, statement, post_mortem)
         system = {"role": "system", "content": prompt}
         return cls(statement=statement, history=[system, *(history or [])])
 

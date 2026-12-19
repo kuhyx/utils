@@ -36,6 +36,16 @@ def test_system_prompt_drops_fetch_step_and_model_gate() -> None:
     assert "var twoSum" in prompt
 
 
+def test_the_local_prompt_carries_the_post_mortem_skill_md_points_at() -> None:
+    """SKILL.md sends Claude to CLAUDE-post-mortem.md; the offline coach gets it inline."""
+    skill = (local_coach.SKILL_DIR / "SKILL.md").read_text(encoding="utf-8")
+    assert local_coach.POST_MORTEM in skill
+    prompt = local_coach.LocalCoach.start(STATEMENT).history[0]["content"]
+    assert "## 5b. Post-mortem: written by you, then property cards" in prompt
+    assert "## 5d. Cold re-test" in prompt
+    assert prompt.index("## 5b.") < prompt.index("Local client notes")
+
+
 def test_system_prompt_without_frontmatter_keeps_the_body() -> None:
     prompt = local_prompt.system_prompt("# body only", "stmt")
     assert prompt.startswith("# body only\n")

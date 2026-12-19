@@ -179,59 +179,11 @@ def test_launcher_runs_the_package_repl() -> None:
     assert proc.stdout.startswith("Usage: leetcode [--local]")
 
 
-def _fake_free(tmp_path: Path) -> dict[str, str]:
-    fake = tmp_path / "claude-free"
-    fake.write_text('#!/bin/bash\nprintf "%s\\n" "$PWD" "$@"\n', encoding="utf-8")
-    fake.chmod(0o755)
-    return {**os.environ, "LEETCODE_CLAUDE_FREE_BIN": str(fake)}
-
-
-def test_launcher_free_starts_claude_free_in_its_tmp_dir(tmp_path: Path) -> None:
-    """``leetcode --free two-sum``: claude-free, /leetcode loaded, cwd in /tmp."""
-    env = {**_fake_free(tmp_path), "LEETCODE_FREE_DIR": str(tmp_path / "free")}
-    proc = subprocess.run(
-        [str(LAUNCHER), "--free", "two-sum", "maps"],
-        capture_output=True,
-        text=True,
-        check=False,
-        env=env,
-    )
-    assert proc.returncode == 0, proc.stderr
-    assert proc.stdout.splitlines() == [
-        str(tmp_path / "free"),
-        "/leetcode two-sum maps",
-    ]
-    assert (tmp_path / "free").stat().st_mode & 0o777 == 0o700
-
-
-def test_launcher_free_defaults_to_tmp() -> None:
-    """The shared temp root itself, not $TMPDIR: claude-free's gate allows it only."""
+def test_launcher_has_no_free_mode() -> None:
+    """``--free`` ran claude-free, which is gone (utils 241f84c); so is the mode."""
     body = LAUNCHER.read_text(encoding="utf-8")
-    assert "LEETCODE_FREE_DIR:-" + str(Path("/") / "tmp" / "leetcode-free") in body
-
-
-def test_launcher_free_refuses_a_planted_dir(tmp_path: Path) -> None:
-    """A symlink (someone else's dir in shared /tmp) is never entered."""
-    (tmp_path / "elsewhere").mkdir()
-    (tmp_path / "free").symlink_to(tmp_path / "elsewhere")
-    env = {**_fake_free(tmp_path), "LEETCODE_FREE_DIR": str(tmp_path / "free")}
-    proc = subprocess.run(
-        [str(LAUNCHER), "--free", "two-sum"],
-        capture_output=True,
-        text=True,
-        check=False,
-        env=env,
-    )
-    assert proc.returncode == 77
-    assert proc.stdout == ""
-
-
-def test_launcher_free_needs_a_problem() -> None:
-    proc = subprocess.run(
-        [str(LAUNCHER), "--free"], capture_output=True, text=True, check=False
-    )
-    assert proc.returncode == 64
-    assert "Usage: leetcode --free" in proc.stderr
+    assert "--free" not in body
+    assert "claude-free" not in body
 
 
 def test_launcher_does_not_leak_pythonpath_into_the_session() -> None:
