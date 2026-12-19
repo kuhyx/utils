@@ -4,7 +4,7 @@
 """One stand-in locker for ``verify_all_lockers.py``: the real startup sequence.
 
 Mirrors what leetcode_guard / screen_locker / diet_guard / book_guard /
-focus_guard do: ``Arbiter`` -> ``publish`` -> ``wait_for_turn`` (windowless) ->
+cs2_guard do: ``Arbiter`` -> ``publish`` -> ``wait_for_turn`` (windowless) ->
 ``acquire_holder`` -> ``LockWindow`` -> ``setup`` -> ``grab_input`` -> mainloop,
 with the real app name and rank. Its only UI is one button; clicking it ends
 the lock, like a solve does. Everything is reported on stdout, one line each:
