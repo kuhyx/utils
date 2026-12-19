@@ -9,9 +9,12 @@ minutes, never per row, so flooring loses at most one unit a day. Every quota
 is at most ``max_units``, so the switch only ever raises what a day pays
 (may land on its deploy day). Earlier days pay one unit per minute, as before.
 
-CS2 practice (0.27.0) is scaled the same way on cs2-guard's own quota
-(:data:`CS2_QUOTA_MINUTES`): 40 minutes on a workday, 80 on Monday and Friday,
-130 at the weekend pay all 45 units.
+CS2 practice (0.27.0) is scaled the same way on cs2-guard's own quota. Since
+0.28.0 the lock itself says what the day asks and still owes
+(:func:`~earned_time._cs2_lock.lock_day`): owed 0 pays all 45 units, else the
+share of the ask that is done. Only when the lock cannot answer does the copy
+(:data:`CS2_QUOTA_MINUTES`: 40 minutes on a workday, 80 on Monday and Friday,
+130 at the weekend) scale the day's minutes.
 """
 
 from __future__ import annotations
@@ -20,6 +23,7 @@ from datetime import date
 from types import MappingProxyType
 from typing import TYPE_CHECKING, Final
 
+from earned_time import _cs2_lock
 from earned_time._match import cs2_match, tutor_match
 
 if TYPE_CHECKING:
@@ -76,9 +80,19 @@ def cs2_quota_for(day: date) -> int:
 
 
 def cs2_day_units(earner: Earner, minutes: int, day: date) -> int:
-    """Units ``minutes`` of CS2 pay on ``day``: ``max_units`` at the quota."""
+    """Units ``minutes`` of CS2 pay on ``day``: ``max_units`` once the lock is met.
+
+    The lock's answer wins: owed 0 (played, or ahead from the bank) pays
+    ``max_units``, else ``(asks - owed) * max_units // asks``. Without one,
+    ``minutes`` scale to the copied quota.
+    """
     most = earner.max_units or 1
-    return earner.capped(minutes * most // cs2_quota_for(day))
+    lock = _cs2_lock.lock_day(day)
+    if lock is None:
+        return earner.capped(minutes * most // cs2_quota_for(day))
+    if lock.owed == 0:
+        return most
+    return earner.capped(max(0, lock.asks - lock.owed) * most // max(lock.asks, 1))
 
 
 # How a day's summed row units become the units it pays, per matcher; a

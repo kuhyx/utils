@@ -39,6 +39,12 @@ def _no_real_focus_project(monkeypatch: pytest.MonkeyPatch) -> None:
     )
 
 
+@pytest.fixture(autouse=True)
+def _no_real_cs2_lock(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Never ask the real cs2-guard: the CS2 earner falls back to its copied quota."""
+    monkeypatch.setattr("earned_time._cs2_lock.lock_day", lambda _day: None)
+
+
 @pytest.fixture
 def key_file(tmp_path: Path) -> Path:
     """The test HMAC key, written where a test can point ``maturity`` at it."""

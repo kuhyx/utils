@@ -140,6 +140,11 @@ A full day of drills adds 45 minutes of play.
 It also moves the end of your day 45 minutes later.
 A day with no drills costs you 45 minutes.
 You pay that cost from the day after your first paid drill.
+Since 0.28.0 the game lock sets the length of a full day (`_cs2_lock.py`).
+When the lock owes you no time, you get the full 45.
+Time you played on past days can fill it.
+When the lock still wants time, you get your part of the day.
+When the lock gives no word, the old fixed list sets it: 40, 80 or 130.
 The code in `_policy.py`, `_match.py` and `_quota.py` holds the rest.
 
 ## Gate maturity (0.6.0)
