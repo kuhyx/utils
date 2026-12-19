@@ -1,0 +1,19 @@
+version = 1
+revision = 5
+requires-python = ">=3.14"
+
+[[package]]
+name = "kuhy-credit"
+version = "0.3.2"
+source = { git = "https://github.com/kuhyx/utils?subdirectory=kuhy_credit&rev=kuhy-credit-v0.3.2#adeb40f68e1d6c701da43e396fc46bffa3ef10c7" }
+
+[[package]]
+name = "omniroute-offload"
+version = "0.1.0"
+source = { editable = "." }
+dependencies = [
+    { name = "kuhy-credit" },
+]
+
+[package.metadata]
+requires-dist = [{ name = "kuhy-credit", git = "https://github.com/kuhyx/utils?subdirectory=kuhy_credit&rev=kuhy-credit-v0.3.2" }]
