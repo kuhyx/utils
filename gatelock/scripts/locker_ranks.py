@@ -25,7 +25,6 @@ LOCKERS: Final = {  # gatelock app -> rank; see each repo's DOCS-lock-order.md
     "book_guard": 175,
     "tutor_gate": 150,
     "diet_guard": 130,
-    "focus_guard": 128,
     "leetcode_guard": 125,
     "cs2_guard": 120,
 }
@@ -42,7 +41,6 @@ SOURCES: Final = {  # app -> (module, constant) holding its real rank
     "book_guard": ("book_guard._constants", "RANK_BOOK_GUARD"),
     "tutor_gate": ("tutor.gate_lock", "RANK_TUTOR_EVENING"),
     "diet_guard": ("diet_guard._constants", "RANK_DIET_GUARD"),
-    "focus_guard": ("focus_guard._constants", "RANK_FOCUS_GUARD"),
     "leetcode_guard": ("leetcode_guard._constants", "RANK_LEETCODE_GUARD"),
     "cs2_guard": ("cs2_guard._constants", "RANK_CS2_GUARD"),
 }
