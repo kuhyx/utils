@@ -9,6 +9,7 @@ bookkeeping. Every hook is `always_run` -- a hook with no matching files is
 
 from __future__ import annotations
 
+import os
 import subprocess
 from pathlib import Path
 
@@ -178,13 +179,116 @@ def test_step_without_an_id_is_refused(repo: Path) -> None:
     assert res.returncode == 2
 
 
-def test_step_in_a_linked_worktree_uses_its_own_git_dir(repo: Path) -> None:
+def test_step_in_a_linked_worktree_shares_the_common_git_dir(repo: Path) -> None:
+    # A stamp written from one worktree must satisfy a pre-push check in
+    # another (the nolimit.red "no stamp" rejection), so records live in the
+    # common git dir, not the per-worktree one.
     wt = repo.parent / "wt"
     _git(repo, "worktree", "add", "-q", str(wt))
     res = _gate(wt, "step", "ok-a")
     assert res.returncode == 0, res.stdout + res.stderr
-    assert (repo / ".git/worktrees/wt/gate-steps").exists()
-    assert not (repo / ".git/gate-steps").exists()
+    assert (repo / ".git/gate-steps").exists()
+    assert not (repo / ".git/worktrees/wt/gate-steps").exists()
+
+
+# ---- input-keyed skip ------------------------------------------------------
+
+COUNTING = """\
+default_stages: [pre-commit]
+repos:
+  - repo: local
+    hooks:
+      - id: count
+        name: count
+        entry: bash -c 'echo run >> "$COUNT_FILE"'
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [manual]
+"""
+
+
+def _counting_repo(tmp_path: Path, inputs: str | None) -> Path:
+    r = _make_repo(tmp_path / "c", COUNTING)
+    (r / "src").mkdir()
+    (r / "src/a.py").write_text("a\n", encoding="utf-8")
+    if inputs is not None:
+        (r / ".gate-inputs").write_text(inputs, encoding="utf-8")
+    _git(r, "add", ".")
+    _git(r, "commit", "-q", "-m", "inputs")
+    return r
+
+
+def _step_runs(r: Path, count: Path) -> int:
+    res = subprocess.run(
+        ["bash", str(SCRIPT), "step", "count"],
+        cwd=r,
+        check=False,
+        capture_output=True,
+        text=True,
+        env={**os.environ, "COUNT_FILE": str(count)},
+    )
+    assert res.returncode == 0, res.stdout + res.stderr
+    return len(count.read_text().splitlines()) if count.exists() else 0
+
+
+def _commit(r: Path, rel: str, text: str) -> None:
+    (r / rel).write_text(text, encoding="utf-8")
+    _git(r, "add", rel)
+    _git(r, "commit", "-q", "-m", rel)
+
+
+def test_a_listed_hook_is_skipped_when_its_inputs_already_passed(
+    tmp_path: Path,
+) -> None:
+    r = _counting_repo(tmp_path, "count: src\n")
+    count = tmp_path / "count.txt"
+    assert _step_runs(r, count) == 1
+    _commit(r, "f.txt", "unrelated change\n")
+    assert _step_runs(r, count) == 1  # skipped, yet recorded for the new tree
+    steps = (_git_dir(r) / "gate-steps").read_text(encoding="utf-8")
+    assert f"{_tree(r)} count" in steps.splitlines()
+    _commit(r, "src/a.py", "changed input\n")
+    assert _step_runs(r, count) == 2
+
+
+def test_an_unlisted_hook_runs_on_every_new_tree(tmp_path: Path) -> None:
+    r = _counting_repo(tmp_path, None)
+    count = tmp_path / "count.txt"
+    assert _step_runs(r, count) == 1
+    _commit(r, "f.txt", "unrelated change\n")
+    assert _step_runs(r, count) == 2
+
+
+def test_editing_the_inputs_list_or_config_reruns_the_hook(tmp_path: Path) -> None:
+    r = _counting_repo(tmp_path, "count: src\n")
+    count = tmp_path / "count.txt"
+    assert _step_runs(r, count) == 1
+    _commit(r, ".gate-inputs", "count: src f.txt\n")
+    assert _step_runs(r, count) == 2
+    _commit(r, ".pre-commit-config.yaml", COUNTING + "# touched\n")
+    assert _step_runs(r, count) == 3
+
+
+def test_an_external_repo_input_counts_its_uncommitted_edits(tmp_path: Path) -> None:
+    ext = _make_repo(tmp_path / "ext", "x: 1\n")
+    r = _counting_repo(tmp_path, f"count: src {ext}\n")
+    count = tmp_path / "count.txt"
+    assert _step_runs(r, count) == 1
+    _commit(r, "f.txt", "unrelated change\n")
+    assert _step_runs(r, count) == 1
+    (ext / "f.txt").write_text("edited, not committed\n", encoding="utf-8")
+    _commit(r, "f.txt", "another unrelated change\n")
+    assert _step_runs(r, count) == 2
+
+
+def test_a_failing_listed_hook_is_not_remembered_as_green(tmp_path: Path) -> None:
+    r = _make_repo(tmp_path / "f", CONFIG)
+    _commit(r, ".gate-inputs", "bad: f.txt\n")
+    assert _gate(r, "step", "bad").returncode != 0
+    green = _git_dir(r) / "gate-green"
+    assert not green.exists() or "bad" not in green.read_text(encoding="utf-8")
+    assert _gate(r, "step", "bad").returncode != 0
 
 
 def test_full_hints_at_step(repo: Path) -> None:
