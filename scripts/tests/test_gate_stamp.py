@@ -252,6 +252,19 @@ def test_a_listed_hook_is_skipped_when_its_inputs_already_passed(
     assert _step_runs(r, count) == 2
 
 
+def test_a_dropped_path_does_not_rerun_the_hook(tmp_path: Path) -> None:
+    r = _counting_repo(tmp_path, "count: src !src/version.txt !src/gen/\n")
+    (r / "src/gen").mkdir()
+    _commit(r, "src/gen/out.txt", "built\n")
+    count = tmp_path / "count.txt"
+    assert _step_runs(r, count) == 1
+    _commit(r, "src/version.txt", "1.0.1\n")  # each commit bumps it
+    _commit(r, "src/gen/out.txt", "rebuilt\n")
+    assert _step_runs(r, count) == 1
+    _commit(r, "src/a.py", "changed input\n")
+    assert _step_runs(r, count) == 2
+
+
 def test_an_unlisted_hook_runs_on_every_new_tree(tmp_path: Path) -> None:
     r = _counting_repo(tmp_path, None)
     count = tmp_path / "count.txt"
