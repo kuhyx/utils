@@ -196,52 +196,9 @@ cmd_step() {
     fi
 }
 
-# ---- input-keyed skip ------------------------------------------------------
-# A repo may list, per manual hook, the files that hook reads, in
-# .gate-inputs at its root, one hook per line:
-#     <hook-id>: <pathspec> [<pathspec>...]
-# A pathspec is a git pathspec in this repo, or an absolute path (or ~/...)
-# inside another git repo (e.g. an editable dependency). The hook's key hashes
-# those files at HEAD (plus any uncommitted change in the other repos),
-# .pre-commit-config.yaml and .gate-inputs itself. A key that passed once is
-# not run again. A hook not listed has no key and always runs: the old rule.
-inputs_path() { printf '%s/.gate-inputs\n' "$(git rev-parse --show-toplevel)"; }
-green_path() { printf '%s/gate-green\n' "$(git rev-parse --git-common-dir)"; }
-
-input_key() {
-    local hook="$1" file line spec
-    file="$(inputs_path)"
-    [[ -f "$file" ]] || return 0
-    line="$(grep -E -- "^${hook}:" "$file" | head -n 1 || true)"
-    [[ -n "$line" ]] || return 0
-    local -a here=(.pre-commit-config.yaml .gate-inputs) specs
-    read -r -a specs <<<"${line#*:}"
-    {
-        for spec in "${specs[@]}"; do
-            spec="${spec/#\~/$HOME}"
-            if [[ "$spec" == /* ]]; then
-                printf 'ext %s\n' "$spec"
-                git -C "$spec" ls-tree -r HEAD -- . 2>&1
-                git -C "$spec" diff HEAD -- . 2>&1
-                git -C "$spec" ls-files --others --exclude-standard -- . 2>&1
-            else
-                here+=("$spec")
-            fi
-        done
-        git ls-tree -r HEAD -- "${here[@]}"
-    } | sha256sum | cut -d' ' -f1
-}
-
-# One line per hook: a new key replaces the old one.
-record_green() {
-    local hook="$1" key="$2" path lock_fd
-    path="$(green_path)"
-    exec {lock_fd}>"$path.lock"
-    flock "$lock_fd"
-    { grep -sv -- "^$hook " "$path" || true; printf '%s %s\n' "$hook" "$key"; } >"$path.tmp"
-    mv -f "$path.tmp" "$path"
-    exec {lock_fd}>&-
-}
+# The input-keyed skip (.gate-inputs, gate-green): input_key, record_green.
+# shellcheck source=gate_stamp_inputs.sh
+source "$SCRIPT_DIR/gate_stamp_inputs.sh"
 
 # Keep only the current tree's records: older trees can never be stamped
 # again from here, and this bounds the file to one line per manual hook.
