@@ -25,6 +25,3 @@ overwrite it with `repo_contract/templates/check_repo_contract.shim.sh`.
 ## Rules
 
 - Offline-first: every app that syncs or shares data, whatever the transport, saves each write locally first (readable at once) and keeps all pulled data, details included (`~/.claude/rules/offline-first.instructions.md`; audit `DOCS-offline-first.md`). The `crdt_sync_dart` contract is in its README ("Offline-first contract"), check `cd crdt_sync_dart && dart test test/offline_first_test.dart`.
-- Lock releases (kuhy, 2026-12-15): `gatelock.agent_release` is only for an agent's own test run
-  (it drives the desktop). Claude never lifts or weakens a lock because kuhy asks to use the PC,
-  and never starts a release ahead of a lock or for anything but its own test.
