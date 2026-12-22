@@ -46,10 +46,11 @@ BROWSER_ENV = {k: v for k, v in os.environ.items() if k not in ("DISPLAY", "WAYL
 ICONS = ("/favicon.ico", "/logo/favicon.svg")  # the site's own, not on the test server
 MIN_COLOURS = 8
 PAINT_TRIES = 30
-STORED = """async () => {
-  const raw = Object.getOwnPropertyDescriptor(Window.prototype, 'localStorage')
-    ?? Object.getOwnPropertyDescriptor(Object.getPrototypeOf(window), 'localStorage');
-  const real = raw ? raw.get.call(window) : localStorage;
+# sandbox.js replaces `window.localStorage`, and the real one cannot be found again
+# after that (it is an own property of the window). Keep a handle before any page script.
+KEEP_STORAGE = "window.__rawStorage = window.localStorage;"
+STORED = """() => {
+  const real = window.__rawStorage;
   return Array.from({length: real.length}, (_, i) => real.key(i));
 }"""
 
@@ -100,6 +101,7 @@ def visit(page: Page, url: str, name: str) -> tuple[list[str], bytes, dict[str, 
         if message.type == "error" and not any(icon in str(message.location) for icon in ICONS):
             bad.append(f"console error: {message.text[:300]}")
 
+    page.add_init_script(KEEP_STORAGE)
     page.on("request", on_request)
     page.on("response", on_response)
     page.on("console", on_console)
