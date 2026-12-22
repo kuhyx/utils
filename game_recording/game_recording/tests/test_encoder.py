@@ -41,6 +41,24 @@ def test_probe_lists_only_the_encoders_that_encode_a_frame(monkeypatch: pytest.M
     assert len(calls) == 2
 
 
+def test_probe_counts_a_slow_or_missing_ffmpeg_as_not_usable(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A busy PC made the NVENC test frame take over 20 s: that must not stop the game."""
+
+    def run(cmd: list[str], **kwargs: object) -> subprocess.CompletedProcess[bytes]:
+        if "h264_nvenc" in cmd:
+            raise subprocess.TimeoutExpired(cmd, float(str(kwargs["timeout"])))
+        return subprocess.CompletedProcess(cmd, 0)
+
+    monkeypatch.setattr(subprocess, "run", run)
+    assert encoder.probe_usable() == {"libx264"}
+
+    def missing(cmd: list[str], **_: object) -> subprocess.CompletedProcess[bytes]:
+        raise FileNotFoundError(cmd[0])
+
+    monkeypatch.setattr(subprocess, "run", missing)
+    assert encoder.probe_usable() == set()
+
+
 def test_nvenc_is_quality_first() -> None:
     pairs = _pairs(encoder.command(SPEC, "h264_nvenc"))
     for pair in (("-preset", "p7"), ("-rc", "vbr"), ("-cq", "17"), ("-b:v", "0")):

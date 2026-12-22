@@ -27,6 +27,7 @@ if TYPE_CHECKING:
 NVENC = "h264_nvenc"
 X264 = "libx264"
 NVENC_P7_MAX_PIXELS = 2560 * 1440
+PROBE_TIMEOUT_S = 20  # one encoder's test frame; it takes under 1 s on an idle PC
 # Measured: x11grab frames are stamped 1..2 frame periods after their content.
 GRAB_LATENCY_FRAMES = 1.5
 DEFAULT_MONITOR = "@DEFAULT_MONITOR@"
@@ -64,12 +65,19 @@ def pick(usable: Collection[str]) -> str:
 
 
 def probe_usable() -> set[str]:
-    """Encoders that really encode one frame here (listed is not the same as working)."""
+    """Encoders that really encode one frame here (listed is not the same as working).
+
+    A probe that does not end in PROBE_TIMEOUT_S (a busy PC) or can not start
+    (no ffmpeg) means the encoder does not work here: the game must still start.
+    """
     ok: set[str] = set()
     for name in (NVENC, X264):
         cmd = ["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "color=size=256x256:rate=1", "-frames:v", "1"]
         cmd += ["-c:v", name, "-f", "null", "-"]
-        done = subprocess.run(cmd, capture_output=True, check=False, timeout=20)
+        try:
+            done = subprocess.run(cmd, capture_output=True, check=False, timeout=PROBE_TIMEOUT_S)
+        except (subprocess.TimeoutExpired, OSError):
+            continue
         if not done.returncode:
             ok.add(name)
     return ok
