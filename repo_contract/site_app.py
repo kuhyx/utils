@@ -1,7 +1,8 @@
-"""Every repo owes a browser version for the site, or a reason why it has none.
+"""Every public repo owes a browser version for the site, or a reason for none.
 
 kuhy, 2026-12-22: "make it a new requirement for all repos that they need to
-work and be as functional as possible if deployed on my site". The version
+work and be as functional as possible if deployed on my site", and the same day:
+"i only meant public repos no private repos please". The version
 runs at https://kuhy.duckdns.org/apps/<name>/ with no backend at all: whatever
 a visitor types stays in that visitor's browser. repo-contract.toml says how:
 
@@ -145,7 +146,7 @@ def problems(repo: Path) -> list[str]:
         return [f"site-app: [{TABLE}] in {CONFIG}: {exc}"]
     if config is None:
         return [
-            f"site-app: no [{TABLE}] table in {CONFIG}: every repo ships a browser"
+            f"site-app: no [{TABLE}] table in {CONFIG}: every public repo ships a browser"
             " version for kuhy.duckdns.org/apps, or a skip reason"
             " (~/src/utils/site_app/CLAUDE.md)"
         ]

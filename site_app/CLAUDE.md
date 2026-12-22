@@ -1,6 +1,7 @@
 # Browser versions for kuhy.duckdns.org/apps
 
-Rule (kuhy, 2026-12-22): **every repo works, as fully as it can, when deployed on his site.** Strangers open
+Rule (kuhy, 2026-12-22): **every repo that is public on
+GitHub works, as fully as it can, when deployed on his site.** Never a private or a local-only repo. Strangers open
 `https://kuhy.duckdns.org/apps/<name>/` on a PC or a phone and use the real thing. No backend. Everything they
 enter stays in their own browser. Nothing of kuhy's (notes, workouts, meals, money, books) is ever in the build.
 
