@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import argparse
 import fcntl
+import gzip
 import json
 import os
 import re
@@ -40,6 +41,9 @@ LIVE = Path(os.environ.get("SITE_APPS_DIR", Path.home() / "services/personal-web
 URL = os.environ.get("SITE_APPS_URL", "https://kuhy.duckdns.org/apps")
 HEAD = re.compile(r"<head(?:\s[^>]*)?>", re.IGNORECASE)
 SHIM = "_sandbox.js"
+SHOT = "_shot.png"
+SQUEEZE = {".js", ".mjs", ".wasm", ".json", ".css", ".html", ".svg", ".pck", ".data", ".ttf", ".otf", ".frag", ".bin"}
+SQUEEZE_MIN = 1024
 
 
 class Refused(RuntimeError):
@@ -118,6 +122,19 @@ def smoke(into: Path, app: SiteApp, shots: Path) -> dict[str, Any]:
     return json.loads(done.stdout)
 
 
+def squeeze(root: Path) -> None:
+    """Write .br and .gz next to each file they shrink; Caddy sends those as they are."""
+    for path in [p for p in root.rglob("*") if p.is_file() and p.suffix in SQUEEZE]:
+        raw = path.read_bytes()
+        if len(raw) < SQUEEZE_MIN:
+            continue
+        packed = gzip.compress(raw, 9, mtime=0)
+        if len(packed) > len(raw) * 0.95:
+            continue
+        path.with_name(path.name + ".gz").write_bytes(packed)
+        subprocess.run(["brotli", "-q", "9", "-f", "-k", str(path)], check=True)
+
+
 def commit_of(repo: Path) -> str:
     """The short commit the build came from, `+` when the tree was dirty."""
     git = ["git", "-C", str(repo)]
@@ -146,6 +163,7 @@ def swap(root: Path, app: SiteApp, repo: Path, verdict: dict[str, Any]) -> None:
             "summary": app.summary,
             "kind": app.kind,
             "limits": app.limits,
+            "shot": f"/apps/{app.name}/{SHOT}",
             "loadMb": verdict["phone"]["loaded_mb"],
             "commit": commit_of(repo),
             "published": datetime.now(UTC).isoformat(timespec="seconds"),
@@ -173,6 +191,8 @@ def run(repo: Path, app: SiteApp, args: argparse.Namespace) -> None:
         root = stage(dist, app, Path(tmp))
         verdict = smoke(Path(tmp), app, args.shots)
         if not args.check:
+            shutil.copyfile(args.shots / f"{app.name}-phone.png", root / SHOT)
+            squeeze(root)
             swap(root, app, repo, verdict)
     if not args.check:
         verify_live(app)
