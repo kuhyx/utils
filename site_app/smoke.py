@@ -16,7 +16,9 @@ from __future__ import annotations
 import argparse
 import io
 import json
+import os
 import sys
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any
 
@@ -39,6 +41,8 @@ VIEWS: dict[str, dict[str, Any]] = {
     },
 }
 ARGS = ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--disable-extensions"]
+# With a display named in its environment, headless Chromium leaves a Godot canvas black (1 colour, not 1103).
+BROWSER_ENV = {k: v for k, v in os.environ.items() if k not in ("DISPLAY", "WAYLAND_DISPLAY")}
 MIN_COLOURS = 8
 PAINT_TRIES = 30
 STORED = """async () => {
@@ -115,6 +119,23 @@ def visit(page: Page, url: str, name: str) -> tuple[list[str], bytes, dict[str, 
     return sorted(set(bad)), shot, {"loaded_mb": round(size["bytes"] / 1e6, 1), "colours": seen}
 
 
+def check_view(view: str, args: argparse.Namespace) -> dict[str, Any]:
+    """One viewport in a browser of its own (Playwright's sync API stays in one thread)."""
+    with sync_playwright() as p:
+        browser = p.chromium.launch(executable_path=CHROMIUM, args=ARGS, env=BROWSER_ENV)
+        try:
+            bad, shot, facts = visit(browser.new_context(**VIEWS[view]).new_page(), args.url, args.name)
+        except Exception as exc:  # noqa: BLE001 - any failure is the verdict
+            bad, shot, facts = [f"did not load: {str(exc)[:300]}"], b"", {}
+        browser.close()
+    if args.shots and shot:
+        args.shots.mkdir(parents=True, exist_ok=True)
+        (args.shots / f"{args.name}-{view}.png").write_bytes(shot)
+        if view == "phone":
+            card(shot, args.shots / f"{args.name}-card.webp")
+    return {"problems": bad, **facts}
+
+
 def main(argv: list[str] | None = None) -> int:
     """Check every viewport; print a JSON verdict."""
     parser = argparse.ArgumentParser(description=__doc__)
@@ -122,23 +143,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--name", required=True)
     parser.add_argument("--shots", type=Path)
     args = parser.parse_args(argv)
-    verdict: dict[str, Any] = {}
-    with sync_playwright() as p:
-        browser = p.chromium.launch(executable_path=CHROMIUM, args=ARGS)
-        for view, options in VIEWS.items():
-            context = browser.new_context(**options)
-            try:
-                bad, shot, facts = visit(context.new_page(), args.url, args.name)
-            except Exception as exc:  # noqa: BLE001 - any failure is the verdict
-                bad, shot, facts = [f"did not load: {str(exc)[:300]}"], b"", {}
-            verdict[view] = {"problems": bad, **facts}
-            if args.shots and shot:
-                args.shots.mkdir(parents=True, exist_ok=True)
-                (args.shots / f"{args.name}-{view}.png").write_bytes(shot)
-                if view == "phone":
-                    card(shot, args.shots / f"{args.name}-card.webp")
-            context.close()
-        browser.close()
+    with ThreadPoolExecutor() as pool:
+        verdict = dict(zip(VIEWS, pool.map(lambda view: check_view(view, args), VIEWS), strict=True))
     print(json.dumps(verdict, indent=1))
     return int(any(v["problems"] for v in verdict.values()))
 
