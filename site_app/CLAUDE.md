@@ -41,7 +41,9 @@ Build into its own folder (`build/site`), never into a `dist/` that something se
 - **Godot:** the Web preset with `variant/thread_support=false`; saves in `user://` already land in IndexedDB.
   Touch must be able to do everything the keyboard and mouse do.
 - **Python or shell:** give the visitor the useful core, not a brochure. Port the logic to TypeScript, or run the
-  same Python in a self-hosted Pyodide. Files come in through a file picker or drop, results go out as a download.
+  same Python in Pyodide 3.14, hosted for all apps at `/apps/shared/pyodide/` (`pyodide.py` puts it there):
+  `await loadPyodide({indexURL: "/apps/shared/pyodide/"})`, `loadPackage` finds numpy, pillow and the rest. The page
+  must paint before it loads (it is 5 MB). Files come in through a file picker or drop, results go out as a download.
 
 Rules for every port:
 
