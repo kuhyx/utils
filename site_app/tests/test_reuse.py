@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import subprocess
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -82,3 +83,72 @@ def test_slots_are_shared_out(repo: Path, monkeypatch: pytest.MonkeyPatch) -> No
             pass
     with publish.build_slot():
         pass
+
+
+def flutter(repo: Path) -> None:
+    for name, text in {
+        "app/pubspec.yaml": "name: t\nversion: 1.0.0\nassets: [NOTICE.md]\n",
+        "app/lib/main.dart": "main",
+        "app/lib/test/kept.dart": "kept",
+        "app/test/a_test.dart": "a",
+        "app/linux/main.cc": "c",
+        "app/README.md": "r",
+        "app/NOTICE.md": "n",
+    }.items():
+        (repo / name).parent.mkdir(parents=True, exist_ok=True)
+        (repo / name).write_text(text)
+
+
+@pytest.mark.parametrize(
+    ("name", "text", "builds"),
+    [
+        ("app/pubspec.yaml", "name: t\nversion: 1.0.1\nassets: [NOTICE.md]\n", 1),
+        ("app/test/a_test.dart", "b", 1),
+        ("app/test/new_test.dart", "n", 1),
+        ("app/linux/main.cc", "d", 1),
+        ("app/README.md", "s", 1),
+        ("app/pubspec.yaml", "name: t\nversion: 1.0.0\nassets: []\n", 2),
+        ("app/lib/main.dart", "other", 2),
+        ("app/lib/test/kept.dart", "other", 2),
+        ("app/NOTICE.md", "o", 2),
+        ("build.sh", "b", 2),
+    ],
+)
+def test_flutter_builds_again_only_for_what_the_web_build_reads(
+    repo: Path, name: str, text: str, builds: int
+) -> None:
+    flutter(repo)
+    publish.build(repo, APP)
+    (repo / name).write_text(text)
+    publish.build(repo, APP)
+    assert runs(repo) == builds
+
+
+def test_a_passed_check_is_not_run_again(
+    repo: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    shots, seen = tmp_path / "shots", []
+
+    def smoke(_into: Path, app: SiteApp, into: Path) -> dict[str, dict[str, float]]:
+        seen.append(app.name)
+        into.mkdir(exist_ok=True)
+        (into / f"{app.name}-card.webp").write_text(f"card {len(seen)}")
+        if len(seen) == 1:
+            raise publish.Refused("broken")
+        return {"phone": {"loaded_mb": 1.0}}
+
+    monkeypatch.setattr(publish, "smoke", smoke)
+    monkeypatch.setattr(publish, "stage", lambda _dist, _app, into: into)
+    monkeypatch.setattr(publish, "share", lambda _root, _into: None)
+    check = ["--repo", str(repo), "--check", "--shots", str(shots)]
+    monkeypatch.setattr(publish, "load", lambda _repo: SimpleNamespace(skip="", apps=[APP]))
+    assert publish.main(check) == 1, "a refused check is no pass"
+    assert publish.main(check) == 0
+    assert publish.main(check) == 0
+    assert len(seen) == 2, "the same build passed already"
+    (shots / "t-card.webp").write_text("another agent's picture")
+    publish.main(check)
+    (repo / "src.txt").write_text("two")
+    publish.main(check)
+    publish.main([*check, "--fresh"])
+    assert len(seen) == 5
