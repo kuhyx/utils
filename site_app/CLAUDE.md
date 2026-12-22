@@ -1,0 +1,54 @@
+# Browser versions for kuhy.duckdns.org/apps
+
+Rule (kuhy, 2026-12-22): **every repo works, as fully as it can, when deployed on his site.** Strangers open
+`https://kuhy.duckdns.org/apps/<name>/` on a PC or a phone and use the real thing. No backend. Everything they
+enter stays in their own browser. Nothing of kuhy's (notes, workouts, meals, money, books) is ever in the build.
+
+## What a repo owes
+
+A `[site_app]` table in `repo-contract.toml` (keys: `repo_contract/site_app.py`), or `skip = "<reason>"`.
+Skip is only for repos with nothing a stranger could use in a browser: a library, an MCP server, private papers,
+a client's site. "It needs a server today" is not a reason: port the logic.
+
+    python3 ~/src/utils/site_app/publish.py --repo . --check   # build, leak scan, desktop + phone load
+    python3 ~/src/utils/site_app/publish.py --repo .           # the same, then live
+
+Screenshots land in `~/.cache/site-apps/shots/<name>-{desktop,phone}.png`. Look at both.
+
+## What the platform does, and what it forbids
+
+- `sandbox.js` goes first into each page and prefixes localStorage, sessionStorage, IndexedDB and caches with
+  `app:<name>:`. It does not run in workers: a worker names its database `app:<name>:...` itself.
+- The policy in `headers.py` blocks every request to another host. There are no exceptions, so bundle fonts,
+  wasm, maps and sample data. A blocked request fails the smoke test.
+- `scan.py` refuses kuhy's hosts, LAN addresses, home paths, keys and mail in the build. Remove the string from
+  the site build; `allow` is for a false hit only.
+
+## How to port
+
+The build script gets `SITE_APP=1`, `SITE_NAME` and `SITE_BASE=/apps/<name>/`. Call it `scripts/build_site_app.sh`.
+Build into its own folder (`build/site`), never into a `dist/` that something serves live.
+
+- **Flutter:** `flutter build web --release --csp --no-web-resources-cdn --no-source-maps
+  --base-href "$SITE_BASE" --dart-define=SITE_APP=true -o build/site`. Read it as
+  `const siteApp = bool.fromEnvironment('SITE_APP')`; being const, it lets the compiler drop the sync code and
+  its URLs. Bundle every font the app shows, or Flutter asks fonts.gstatic.com. `dart:io` goes behind a
+  conditional import.
+- **Vite / Astro:** pass the base path, use relative or base-aware links, replace each `/api` call with a store
+  on IndexedDB or localStorage.
+- **Godot:** the Web preset with `variant/thread_support=false`; saves in `user://` already land in IndexedDB.
+  Touch must be able to do everything the keyboard and mouse do.
+- **Python or shell:** give the visitor the useful core, not a brochure. Port the logic to TypeScript, or run the
+  same Python in a self-hosted Pyodide. Files come in through a file picker or drop, results go out as a download.
+
+Rules for every port:
+
+1. The normal build must not change: same behaviour, same tests, same data paths.
+2. First open shows a usable app, not a login, a pairing screen or an empty error. Hide what cannot work
+   (sync, PC lock, sensors, adb) instead of leaving a dead button. Name it in `limits`.
+3. Sample data is invented. Never copy a real record from this PC, not even "anonymised".
+4. A lock or guard app shows its whole flow without locking anything.
+5. Saved data survives a reload. Prove it: enter something, reload, see it.
+6. A phone at 390 px works by touch: no sideways scroll, targets of 44 px or more, the keyboard does not hide the
+   field. Walk the main flow there, not only the first screen.
+7. Assets must be allowed to be public. Check `CREDITS` or the source of each art, font, text and sound file.

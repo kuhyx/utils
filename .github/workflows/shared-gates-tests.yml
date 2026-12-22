@@ -50,6 +50,10 @@ jobs:
         run: |
           PYTHONPATH=. python -m pytest agent_ready/tests -q
 
+      - name: site_app
+        run: |
+          PYTHONPATH=. python -m pytest site_app/tests -q
+
       - name: coverage_gaps
         run: |
           PYTHONPATH=. python -m pytest coverage_gaps/tests -q
