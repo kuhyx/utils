@@ -41,7 +41,7 @@ LIVE = Path(os.environ.get("SITE_APPS_DIR", Path.home() / "services/personal-web
 URL = os.environ.get("SITE_APPS_URL", "https://kuhy.duckdns.org/apps")
 HEAD = re.compile(r"<head(?:\s[^>]*)?>", re.IGNORECASE)
 SHIM = "_sandbox.js"
-SHOT = "_shot.png"
+SHOT = "_shot.webp"
 SQUEEZE = {".js", ".mjs", ".wasm", ".json", ".css", ".html", ".svg", ".pck", ".data", ".ttf", ".otf", ".frag", ".bin"}
 SQUEEZE_MIN = 1024
 
@@ -191,7 +191,7 @@ def run(repo: Path, app: SiteApp, args: argparse.Namespace) -> None:
         root = stage(dist, app, Path(tmp))
         verdict = smoke(Path(tmp), app, args.shots)
         if not args.check:
-            shutil.copyfile(args.shots / f"{app.name}-phone.png", root / SHOT)
+            shutil.copyfile(args.shots / f"{app.name}-card.webp", root / SHOT)
             squeeze(root)
             swap(root, app, repo, verdict)
     if not args.check:
