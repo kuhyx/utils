@@ -25,7 +25,8 @@ RULES: tuple[tuple[str, re.Pattern[bytes]], ...] = (
     ("Google API key", re.compile(rb"\bAIza[0-9A-Za-z_-]{35}")),
     ("Firebase database", re.compile(rb"[a-z0-9-]+\.(?:firebaseio\.com|firebasedatabase\.app)")),
     ("Anthropic or OpenAI key", re.compile(rb"\bsk-(?:ant-|proj-)?[A-Za-z0-9_-]{32,}")),
-    ("private key", re.compile(rb"-----BEGIN [A-Z ]*PRIVATE KEY-----")),
+    # Godot's stock wasm holds the bare PEM headers (its TLS library), so a header counts only with a key after it.
+    ("private key", re.compile(rb"-----BEGIN [A-Z ]*PRIVATE KEY-----(?:[\s\"'+,]|\\[rn]|(?:Proc-Type|DEK-Info):[^\n\\]{1,80})*[A-Za-z0-9+/]{40}")),
     ("sync data repo", re.compile(rb"kuhyx/(?:syncs|claude-config|cv)\b")),
     ("mail address", re.compile(rb"\b[A-Za-z0-9._%+-]*(?:kuhy|rudnicki)[A-Za-z0-9._%+-]*@[a-z0-9.-]+\.[a-z]{2,}", re.I)),
 )
