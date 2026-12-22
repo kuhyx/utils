@@ -19,6 +19,9 @@ Screenshots land in `~/.cache/site-apps/shots/<name>-{desktop,phone}.png`. Look 
 
 - `sandbox.js` goes first into each page and prefixes localStorage, sessionStorage, IndexedDB and caches with
   `app:<name>:`. It does not run in workers: a worker names its database `app:<name>:...` itself.
+- `fonts.py` keeps the engine's own Flutter fonts (Roboto, Noto fallbacks for emoji and CJK) in `/apps/shared/fonts/`
+  and `sandbox.js` sends its requests there. Nothing to do for those. A `google_fonts` package still needs its
+  files bundled as assets.
 - The policy in `headers.py` blocks every request to another host. There are no exceptions, so bundle fonts,
   wasm, maps and sample data. A blocked request fails the smoke test.
 - `scan.py` refuses kuhy's hosts, LAN addresses, home paths, keys and mail in the build. Remove the string from
@@ -32,8 +35,7 @@ Build into its own folder (`build/site`), never into a `dist/` that something se
 - **Flutter:** `flutter build web --release --csp --no-web-resources-cdn --no-source-maps
   --base-href "$SITE_BASE" --dart-define=SITE_APP=true -o build/site`. Read it as
   `const siteApp = bool.fromEnvironment('SITE_APP')`; being const, it lets the compiler drop the sync code and
-  its URLs. Bundle every font the app shows, or Flutter asks fonts.gstatic.com. `dart:io` goes behind a
-  conditional import.
+  its URLs. `dart:io` goes behind a conditional import.
 - **Vite / Astro:** pass the base path, use relative or base-aware links, replace each `/api` call with a store
   on IndexedDB or localStorage.
 - **Godot:** the Web preset with `variant/thread_support=false`; saves in `user://` already land in IndexedDB.

@@ -102,6 +102,17 @@
     };
   }
 
+  // The Flutter engine asks Google for Roboto and its Noto fallbacks by URL.
+  // site_app/fonts.py keeps the same files on this site.
+  const google = "https://fonts.gstatic.com/s/";
+  const realFetch = window.fetch;
+  window.fetch = (input, init) => {
+    const url = typeof input === "string" || input instanceof URL ? String(input) : "";
+    return url.startsWith(google)
+      ? realFetch(`/apps/shared/fonts/${url.slice(google.length)}`, init)
+      : realFetch(input, init);
+  };
+
   // Chromium grants this without a prompt; Firefox would ask, so it is left out.
   if (navigator.userAgentData && navigator.storage?.persist) {
     navigator.storage.persist().catch(() => {});
