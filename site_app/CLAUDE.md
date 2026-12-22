@@ -15,6 +15,9 @@ a client's site. "It needs a server today" is not a reason: port the logic.
     python3 ~/src/utils/site_app/publish.py --repo .           # the same, then live
 
 Screenshots land in `~/.cache/site-apps/shots/<name>-{desktop,phone}.png`. Look at both.
+Three builds run at once across all sessions. An unchanged tree is not built again, a commit of the same content
+included: `--check`, commit, publish is one build. Only what git ignores can fool it: then add `--fresh`.
+Own Playwright script: drop `DISPLAY` and `WAYLAND_DISPLAY` from the browser's env, else a Godot canvas stays black.
 
 ## What the platform does, and what it forbids
 

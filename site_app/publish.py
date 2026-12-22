@@ -1,7 +1,7 @@
 """Build a repo's browser app, check it, and put it on kuhy.duckdns.org/apps.
 
     python3 ~/src/utils/site_app/publish.py [--repo PATH] [--only NAME]
-        [--no-build] [--check] [--shots DIR]
+        [--no-build] [--fresh] [--check] [--shots DIR]
 
 Steps: run the `build` command of each [site_app] table (env SITE_APP=1,
 SITE_NAME, SITE_BASE=/apps/<name>/), copy `dist` aside, put sandbox.js first in
@@ -22,8 +22,10 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import urllib.request
 from collections.abc import Iterator
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 from datetime import UTC, datetime
 from pathlib import Path
@@ -33,7 +35,7 @@ if __package__ in (None, ""):  # pragma: no cover - plain-script import path
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from repo_contract.site_app import ConfigError, SiteApp, load
-from site_app import fonts, scan, serve
+from site_app import fonts, reuse, scan, serve
 from site_app.headers import CSP
 
 HERE = Path(__file__).resolve().parent
@@ -45,6 +47,7 @@ SHARED = "shared"
 SHOT = "_shot.webp"
 SQUEEZE = {".js", ".mjs", ".wasm", ".json", ".css", ".html", ".svg", ".pck", ".data", ".ttf", ".otf", ".frag", ".bin"}
 SQUEEZE_MIN = 1024
+BUILDS_AT_ONCE = 3
 
 
 class Refused(RuntimeError):
@@ -53,25 +56,47 @@ class Refused(RuntimeError):
 
 @contextmanager
 def locked(name: str) -> Iterator[None]:
-    """One holder at a time across all sessions: builds are heavy, the catalog is shared."""
+    """One holder at a time across all sessions: the catalog and the fonts are shared."""
     LIVE.mkdir(parents=True, exist_ok=True)
     with (LIVE / f".{name}.lock").open("w") as handle:
         fcntl.flock(handle, fcntl.LOCK_EX)
         yield
 
 
-def build(repo: Path, app: SiteApp) -> Path:
-    """Run the app's build command and return its output directory."""
+@contextmanager
+def build_slot(poll: float = 0.3) -> Iterator[None]:
+    """One of BUILDS_AT_ONCE places across all sessions: a Flutter build takes 2 to 3 GB."""
+    LIVE.mkdir(parents=True, exist_ok=True)
+    while True:
+        for number in range(BUILDS_AT_ONCE):
+            with (LIVE / f".build{number or ''}.lock").open("w") as handle:
+                try:
+                    fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                except BlockingIOError:
+                    continue
+                yield
+                return
+        time.sleep(poll)
+
+
+def build(repo: Path, app: SiteApp, *, fresh: bool = False) -> Path:
+    """Run the app's build command, unless its last build still fits, and return the output directory."""
+    inputs = reuse.key(repo, app)
+    if not fresh and reuse.fresh(repo, app, inputs):
+        print(f"{app.name}: nothing changed since the last build, using it (--fresh builds anyway)")
+        return repo / app.dist
     env = {
         **os.environ,
         "SITE_APP": "1",
         "SITE_NAME": app.name,
         "SITE_BASE": f"/apps/{app.name}/",
     }
-    with locked("build"):
+    with build_slot():
         done = subprocess.run(["bash", "-c", app.build], cwd=repo, env=env, check=False)
     if done.returncode:
         raise Refused(f"build failed with exit {done.returncode}: {app.build}")
+    if reuse.key(repo, app) == inputs:  # an edit during the build: nobody can say what it holds
+        reuse.record(repo, app, inputs)
     return repo / app.dist
 
 
@@ -134,15 +159,20 @@ def smoke(into: Path, app: SiteApp, shots: Path) -> dict[str, Any]:
 
 def squeeze(root: Path) -> None:
     """Write .br and .gz next to each file they shrink; Caddy sends those as they are."""
-    for path in [p for p in root.rglob("*") if p.is_file() and p.suffix in SQUEEZE]:
-        raw = path.read_bytes()
-        if len(raw) < SQUEEZE_MIN:
-            continue
-        packed = gzip.compress(raw, 9, mtime=0)
-        if len(packed) > len(raw) * 0.95:
-            continue
-        path.with_name(path.name + ".gz").write_bytes(packed)
-        subprocess.run(["brotli", "-q", "9", "-f", "-k", str(path)], check=True)
+    with ThreadPoolExecutor() as pool:
+        list(pool.map(_squeeze_one, [p for p in root.rglob("*") if p.is_file() and p.suffix in SQUEEZE]))
+
+
+def _squeeze_one(path: Path) -> None:
+    """The packed copies of one file."""
+    raw = path.read_bytes()
+    if len(raw) < SQUEEZE_MIN:
+        return
+    packed = gzip.compress(raw, 9, mtime=0)
+    if len(packed) > len(raw) * 0.95:
+        return
+    path.with_name(path.name + ".gz").write_bytes(packed)
+    subprocess.run(["brotli", "-q", "9", "-f", "-k", str(path)], check=True)
 
 
 def commit_of(repo: Path) -> str:
@@ -196,7 +226,7 @@ def verify_live(app: SiteApp) -> None:
 
 def run(repo: Path, app: SiteApp, args: argparse.Namespace) -> None:
     """Take one app from source to live."""
-    dist = repo / app.dist if args.no_build else build(repo, app)
+    dist = repo / app.dist if args.no_build else build(repo, app, fresh=args.fresh)
     with tempfile.TemporaryDirectory(prefix="site-app-") as tmp:
         root = stage(dist, app, Path(tmp))
         share(root, Path(tmp))
@@ -217,6 +247,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--repo", type=Path, default=Path.cwd())
     parser.add_argument("--only")
     parser.add_argument("--no-build", action="store_true")
+    parser.add_argument("--fresh", action="store_true", help="build even when nothing changed")
     parser.add_argument("--check", action="store_true")
     parser.add_argument("--shots", type=Path, default=Path.home() / ".cache/site-apps/shots")
     args = parser.parse_args(argv)
