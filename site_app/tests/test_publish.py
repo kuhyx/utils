@@ -1,0 +1,61 @@
+"""Staging: the sandbox goes in, private strings and broken builds stay out."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+import pytest
+
+from repo_contract.site_app import SiteApp
+from site_app import publish, scan
+
+
+def app(**extra: object) -> SiteApp:
+    return SiteApp("demo", "Demo", "A demo.", "tool", "true", "dist", **extra)  # type: ignore[arg-type]
+
+
+def site(root: Path, script: str = "ok") -> Path:
+    dist = root / "dist"
+    dist.mkdir()
+    (dist / "index.html").write_text("<html><head lang='x'><title>t</title></head></html>")
+    (dist / "app.js").write_text(script)
+    return dist
+
+
+def test_sandbox_is_the_first_thing_in_head(tmp_path: Path) -> None:
+    root = publish.stage(site(tmp_path), app(), tmp_path / "out")
+    page = (root / "index.html").read_text()
+    assert "<head lang='x'><script src=\"/apps/demo/_sandbox.js\"></script><title>" in page
+    assert (root / "_sandbox.js").is_file()
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "https://todo.kuhy.duckdns.org/api",
+        "http://192.168.1.43:8765",
+        "/home/kuhy/x",
+        "ghp_" + "a" * 36,
+        "x.firebaseio.com",
+        "kuhyx/syncs",
+    ],
+)
+def test_private_strings_refuse(tmp_path: Path, text: str) -> None:
+    with pytest.raises(publish.Refused, match="private strings"):
+        publish.stage(site(tmp_path, f'"{text}"'), app(), tmp_path / "out")
+
+
+def test_allow_and_public_links_pass(tmp_path: Path) -> None:
+    text = "https://kuhy.duckdns.org/ github.com/kuhyx/todo-app 192.168.0.1"
+    publish.stage(site(tmp_path, text), app(allow=("192.168.0.1",)), tmp_path / "out")
+
+
+def test_match_across_a_chunk_border(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(scan, "CHUNK", 600)
+    (tmp_path / "f").write_text("." * 595 + "/home/kuhy" + "." * 900)
+    assert [hit.rule for hit in scan.scan_tree(tmp_path)] == ["home path"]
+
+
+def test_no_index_refuses(tmp_path: Path) -> None:
+    with pytest.raises(publish.Refused, match=r"no index\.html"):
+        publish.stage(tmp_path, app(), tmp_path / "out")

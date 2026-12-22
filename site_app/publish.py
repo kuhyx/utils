@@ -1,0 +1,216 @@
+"""Build a repo's browser app, check it, and put it on kuhy.duckdns.org/apps.
+
+    python3 ~/src/utils/site_app/publish.py [--repo PATH] [--only NAME]
+        [--no-build] [--check] [--shots DIR]
+
+Steps: run the `build` command of each [site_app] table (env SITE_APP=1,
+SITE_NAME, SITE_BASE=/apps/<name>/), copy `dist` aside, put sandbox.js first in
+every page, scan for private strings (scan.py), load it on a desktop and a
+phone viewport (smoke.py), then swap it into the served directory in one
+rename. --check stops before the swap. Exit 0 published or passed, 1 refused.
+"""
+
+from __future__ import annotations
+
+import argparse
+import fcntl
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import urllib.request
+from collections.abc import Iterator
+from contextlib import contextmanager
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any
+
+if __package__ in (None, ""):  # pragma: no cover - plain-script import path
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+from repo_contract.site_app import ConfigError, SiteApp, load
+from site_app import scan, serve
+from site_app.headers import CSP
+
+HERE = Path(__file__).resolve().parent
+LIVE = Path(os.environ.get("SITE_APPS_DIR", Path.home() / "services/personal-website-serve/apps"))
+URL = os.environ.get("SITE_APPS_URL", "https://kuhy.duckdns.org/apps")
+HEAD = re.compile(r"<head(?:\s[^>]*)?>", re.IGNORECASE)
+SHIM = "_sandbox.js"
+
+
+class Refused(RuntimeError):
+    """The app may not be published; the message says why."""
+
+
+@contextmanager
+def locked(name: str) -> Iterator[None]:
+    """One holder at a time across all sessions: builds are heavy, the catalog is shared."""
+    LIVE.mkdir(parents=True, exist_ok=True)
+    with (LIVE / f".{name}.lock").open("w") as handle:
+        fcntl.flock(handle, fcntl.LOCK_EX)
+        yield
+
+
+def build(repo: Path, app: SiteApp) -> Path:
+    """Run the app's build command and return its output directory."""
+    env = {
+        **os.environ,
+        "SITE_APP": "1",
+        "SITE_NAME": app.name,
+        "SITE_BASE": f"/apps/{app.name}/",
+    }
+    with locked("build"):
+        done = subprocess.run(["bash", "-c", app.build], cwd=repo, env=env, check=False)
+    if done.returncode:
+        raise Refused(f"build failed with exit {done.returncode}: {app.build}")
+    return repo / app.dist
+
+
+def inject(root: Path, name: str) -> int:
+    """Put the storage sandbox first in the head of every page under `root`."""
+    shutil.copyfile(HERE / "sandbox.js", root / SHIM)
+    tag = f'<script src="/apps/{name}/{SHIM}"></script>'
+    pages = 0
+    for page in root.rglob("*.html"):
+        text = page.read_text(encoding="utf-8")
+        new, count = HEAD.subn(lambda m: m.group() + tag, text, count=1)
+        if not count:
+            raise Refused(f"{page.relative_to(root)} has no <head> to put the sandbox in")
+        page.write_text(new, encoding="utf-8")
+        pages += 1
+    return pages
+
+
+def stage(dist: Path, app: SiteApp, into: Path) -> Path:
+    """Copy a build to `into`/<name>, sandboxed and scanned."""
+    if not (dist / "index.html").is_file():
+        raise Refused(f"no index.html in {dist}")
+    root = into / app.name
+    shutil.copytree(dist, root, symlinks=True)
+    inject(root, app.name)
+    hits = scan.scan_tree(root, app.allow)
+    if hits:
+        shown = "\n  ".join(str(hit) for hit in hits[: scan.MAX_HITS * 4])
+        raise Refused(f"private strings in the build:\n  {shown}")
+    return root
+
+
+def smoke(into: Path, app: SiteApp, shots: Path) -> dict[str, Any]:
+    """Load the staged app in headless Chromium."""
+    server = serve.start(into)
+    url = f"http://127.0.0.1:{server.server_address[1]}/apps/{app.name}/"
+    try:
+        done = subprocess.run(
+            ["uv", "run", "-q", "--script", str(HERE / "smoke.py"), url]
+            + ["--name", app.name, "--shots", str(shots)],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+    finally:
+        server.shutdown()
+    if done.returncode:
+        raise Refused(f"smoke test failed:\n{done.stdout}{done.stderr[-2000:]}")
+    return json.loads(done.stdout)
+
+
+def commit_of(repo: Path) -> str:
+    """The short commit the build came from, `+` when the tree was dirty."""
+    git = ["git", "-C", str(repo)]
+    head = subprocess.run([*git, "rev-parse", "--short", "HEAD"], capture_output=True, text=True, check=False)
+    dirty = subprocess.run([*git, "status", "--porcelain"], capture_output=True, text=True, check=False)
+    return head.stdout.strip() + ("+" if dirty.stdout.strip() else "")
+
+
+def swap(root: Path, app: SiteApp, repo: Path, verdict: dict[str, Any]) -> None:
+    """Move the staged app into place and update catalog.json."""
+    with locked("catalog"):
+        target, old = LIVE / app.name, LIVE / f".old-{app.name}"
+        incoming = LIVE / f".new-{app.name}"
+        for leftover in (old, incoming):
+            shutil.rmtree(leftover, ignore_errors=True)
+        shutil.copytree(root, incoming)
+        if target.exists():
+            target.rename(old)
+        incoming.rename(target)
+        shutil.rmtree(old, ignore_errors=True)
+        path = LIVE / "catalog.json"
+        apps = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else []
+        entry = {
+            "name": app.name,
+            "title": app.title,
+            "summary": app.summary,
+            "kind": app.kind,
+            "limits": app.limits,
+            "loadMb": verdict["phone"]["loaded_mb"],
+            "commit": commit_of(repo),
+            "published": datetime.now(UTC).isoformat(timespec="seconds"),
+        }
+        apps = sorted([a for a in apps if a["name"] != app.name] + [entry], key=lambda a: a["title"].lower())
+        fresh = path.with_suffix(".tmp")
+        fresh.write_text(json.dumps(apps, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+        fresh.replace(path)
+
+
+def verify_live(app: SiteApp) -> None:
+    """The public URL must answer with this app and the strict policy."""
+    with urllib.request.urlopen(f"{URL}/{app.name}/", timeout=20) as reply:  # noqa: S310 - fixed https URL
+        body, policy = reply.read().decode(), reply.headers.get("Content-Security-Policy")
+    if f"/apps/{app.name}/{SHIM}" not in body:
+        raise Refused(f"{URL}/{app.name}/ does not serve this build")
+    if policy != CSP:
+        raise Refused(f"live Content-Security-Policy is {policy!r}, not the one in headers.py")
+
+
+def run(repo: Path, app: SiteApp, args: argparse.Namespace) -> None:
+    """Take one app from source to live."""
+    dist = repo / app.dist if args.no_build else build(repo, app)
+    with tempfile.TemporaryDirectory(prefix="site-app-") as tmp:
+        root = stage(dist, app, Path(tmp))
+        verdict = smoke(Path(tmp), app, args.shots)
+        if not args.check:
+            swap(root, app, repo, verdict)
+    if not args.check:
+        verify_live(app)
+    word = "passed" if args.check else f"live at {URL}/{app.name}/"
+    print(f"{app.name}: {word} (phone loads {verdict['phone']['loaded_mb']} MB)")
+
+
+def main(argv: list[str] | None = None) -> int:
+    """Publish every app of the repo; keep going past a refused one."""
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
+    parser.add_argument("--repo", type=Path, default=Path.cwd())
+    parser.add_argument("--only")
+    parser.add_argument("--no-build", action="store_true")
+    parser.add_argument("--check", action="store_true")
+    parser.add_argument("--shots", type=Path, default=Path.home() / ".cache/site-apps/shots")
+    args = parser.parse_args(argv)
+    repo = args.repo.resolve()
+    try:
+        config = load(repo)
+    except ConfigError as exc:
+        print(f"[site_app]: {exc}", file=sys.stderr)
+        return 1
+    if config is None:
+        print(f"{repo.name}: no [site_app] table in repo-contract.toml", file=sys.stderr)
+        return 1
+    if config.skip:
+        print(f"{repo.name}: skipped, {config.skip}")
+        return 0
+    failed = 0
+    for app in config.apps:
+        if args.only in (None, app.name):
+            try:
+                run(repo, app, args)
+            except Refused as exc:
+                print(f"{app.name}: REFUSED: {exc}", file=sys.stderr)
+                failed = 1
+    return failed
+
+
+if __name__ == "__main__":
+    sys.exit(main())
