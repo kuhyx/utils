@@ -71,3 +71,14 @@ def test_squeeze_keeps_only_copies_that_are_smaller(tmp_path: Path) -> None:
     assert gzip.decompress((tmp_path / "big.js.gz").read_bytes()) == (tmp_path / "big.js").read_bytes()
     names = {p.name for p in tmp_path.iterdir()}
     assert names == {"big.js", "big.js.gz", "big.js.br", "small.js", "noise.wasm"}
+
+
+def test_scan_wants_key_material_after_a_pem_header(tmp_path: Path) -> None:
+    """Godot's wasm holds the bare headers; a real key has a body."""
+    wasm = tmp_path / "index.wasm"
+    wasm.write_bytes(b"\0-----BEGIN RSA PRIVATE KEY-----\0-----BEGIN PRIVATE KEY-----\0-----END PRIVATE KEY-----\0")
+    assert scan.scan_tree(tmp_path) == []
+    head = b"-----BEGIN RSA PRIVATE KEY-----"
+    for gap in (b"\n", b"\\n", b'" +\n "', b"\nProc-Type: 4,ENCRYPTED\nDEK-Info: AES-128-CBC,00FF\n\n"):
+        wasm.write_bytes(head + gap + b"MIIE" * 16)
+        assert [hit.rule for hit in scan.scan_tree(tmp_path)] == ["private key"], gap

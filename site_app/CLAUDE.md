@@ -35,11 +35,19 @@ Build into its own folder (`build/site`), never into a `dist/` that something se
 - **Flutter:** `flutter build web --release --csp --no-web-resources-cdn --no-source-maps
   --base-href "$SITE_BASE" --dart-define=SITE_APP=true -o build/site`. Read it as
   `const siteApp = bool.fromEnvironment('SITE_APP')`; being const, it lets the compiler drop the sync code and
-  its URLs. `dart:io` goes behind a conditional import.
+  its URLs. `dart:io` goes behind a conditional import. A URL constant that pure Dart code still reaches must itself
+  be `const x = siteApp ? '' : '...'`, or the scan finds it. In a fresh worktree run `flutter pub get` before
+  `flutter analyze`. Format only the files you touched: `dart format lib` rewrites others. `web/index.html` often
+  still says "A new Flutter project.": give it a real title and description. `~/src/todo` has an IndexedDB image
+  store (`lib/attachments/image_store_browser.dart`) and a download helper (`lib/site/download*.dart`) to copy.
 - **Vite / Astro:** pass the base path, use relative or base-aware links, replace each `/api` call with a store
   on IndexedDB or localStorage.
 - **Godot:** the Web preset with `variant/thread_support=false`; saves in `user://` already land in IndexedDB.
-  Touch must be able to do everything the keyboard and mouse do.
+  Touch must be able to do everything the keyboard and mouse do, and Godot turns only the first finger into a mouse.
+  Add a third export preset "Site" with `custom_features="site_app"` and read it with
+  `OS.has_feature("site_app")`; leave out `addons/app_errors`, dev tools and tests there. Put a `.gdignore` in
+  `build/`. Quit buttons freeze a web page: hide them. At 390x844 an `expand` or `keep` stretch gives a tiny strip:
+  either relayout for portrait, or turn the canvas with CSS so the game runs landscape in a portrait phone.
 - **Python or shell:** give the visitor the useful core, not a brochure. Port the logic to TypeScript, or run the
   same Python in Pyodide 3.14, hosted for all apps at `/apps/shared/pyodide/` (`pyodide.py` puts it there):
   `await loadPyodide({indexURL: "/apps/shared/pyodide/"})`, `loadPackage` finds numpy, pillow and the rest. The page
