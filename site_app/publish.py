@@ -42,6 +42,8 @@ HERE = Path(__file__).resolve().parent
 LIVE = Path(os.environ.get("SITE_APPS_DIR", Path.home() / "services/personal-website-serve/apps"))
 URL = os.environ.get("SITE_APPS_URL", "https://kuhy.duckdns.org/apps")
 HEAD = re.compile(r"<head(?:\s[^>]*)?>", re.IGNORECASE)
+ICON = re.compile(r"<link\b[^>]*\brel=[\"']?(?:shortcut )?icon\b", re.IGNORECASE)
+SITE_ICON = "/logo/favicon.svg"
 SHIM = "_sandbox.js"
 SHARED = "shared"
 SHOT = "_shot.webp"
@@ -107,12 +109,13 @@ def build(repo: Path, app: SiteApp, *, fresh: bool = False) -> Path:
 
 
 def inject(root: Path, name: str) -> int:
-    """Put the storage sandbox first in the head of every page under `root`."""
+    """Put the storage sandbox first in the head of every page under `root`, and the site's icon where there is none."""
     shutil.copyfile(HERE / "sandbox.js", root / SHIM)
-    tag = f'<script src="/apps/{name}/{SHIM}"></script>'
+    shim = f'<script src="/apps/{name}/{SHIM}"></script>'
     pages = 0
     for page in root.rglob("*.html"):
         text = page.read_text(encoding="utf-8")
+        tag = shim if ICON.search(text) else f'{shim}<link rel="icon" href="{SITE_ICON}">'
         new, count = HEAD.subn(lambda m: m.group() + tag, text, count=1)
         if not count:
             raise Refused(f"{page.relative_to(root)} has no <head> to put the sandbox in")
