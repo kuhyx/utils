@@ -33,7 +33,7 @@ if __package__ in (None, ""):  # pragma: no cover - plain-script import path
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from repo_contract.site_app import ConfigError, SiteApp, load
-from site_app import scan, serve
+from site_app import fonts, scan, serve
 from site_app.headers import CSP
 
 HERE = Path(__file__).resolve().parent
@@ -41,6 +41,7 @@ LIVE = Path(os.environ.get("SITE_APPS_DIR", Path.home() / "services/personal-web
 URL = os.environ.get("SITE_APPS_URL", "https://kuhy.duckdns.org/apps")
 HEAD = re.compile(r"<head(?:\s[^>]*)?>", re.IGNORECASE)
 SHIM = "_sandbox.js"
+SHARED = "shared"
 SHOT = "_shot.webp"
 SQUEEZE = {".js", ".mjs", ".wasm", ".json", ".css", ".html", ".svg", ".pck", ".data", ".ttf", ".otf", ".frag", ".bin"}
 SQUEEZE_MIN = 1024
@@ -101,6 +102,15 @@ def stage(dist: Path, app: SiteApp, into: Path) -> Path:
         shown = "\n  ".join(str(hit) for hit in hits[: scan.MAX_HITS * 4])
         raise Refused(f"private strings in the build:\n  {shown}")
     return root
+
+
+def share(root: Path, into: Path) -> None:
+    """Fill /apps/shared/ with the fonts this build may ask for, and stage it next to the app."""
+    shared = LIVE / SHARED
+    with locked("shared"):
+        shared.mkdir(parents=True, exist_ok=True)
+        fonts.mirror(root, shared / "fonts")
+    (into / SHARED).symlink_to(shared)
 
 
 def smoke(into: Path, app: SiteApp, shots: Path) -> dict[str, Any]:
@@ -189,6 +199,7 @@ def run(repo: Path, app: SiteApp, args: argparse.Namespace) -> None:
     dist = repo / app.dist if args.no_build else build(repo, app)
     with tempfile.TemporaryDirectory(prefix="site-app-") as tmp:
         root = stage(dist, app, Path(tmp))
+        share(root, Path(tmp))
         verdict = smoke(Path(tmp), app, args.shots)
         if not args.check:
             shutil.copyfile(args.shots / f"{app.name}-card.webp", root / SHOT)

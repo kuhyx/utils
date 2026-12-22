@@ -54,6 +54,10 @@ with tempfile.TemporaryDirectory() as tmp:
         page.evaluate("localStorage.clear()")
         page.goto(f"{base}/one/")
         assert page.evaluate("localStorage.getItem('k')") == "one", "clear() reached another app"
+        (root / "shared/fonts").mkdir(parents=True)
+        (root / "shared/fonts/x.woff2").write_text("font")
+        font = "async () => (await fetch('https://fonts.gstatic.com/s/x.woff2')).text()"
+        assert page.evaluate(font) == "font", "the engine's font request left the site"
         for host in ("https://todo.kuhy.duckdns.org/", "https://example.com/"):
             assert page.evaluate(BLOCKED, host), f"{host} was reachable"
         browser.close()
