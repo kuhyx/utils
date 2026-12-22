@@ -55,6 +55,13 @@ def colours(png: bytes) -> int:
     return len(small.getcolors(160 * 160) or [])
 
 
+def card(png: bytes, path: Path) -> None:
+    """The phone screenshot at 1x as WebP, for the app list."""
+    image = Image.open(io.BytesIO(png)).convert("RGB")
+    image.thumbnail((390, 844))
+    image.save(path, "WEBP", quality=78, method=6)
+
+
 def wait_painted(page: Page) -> tuple[bytes, int]:
     """Screenshot once the page has painted something, or the last blank one."""
     shot, seen = b"", 0
@@ -128,6 +135,8 @@ def main(argv: list[str] | None = None) -> int:
             if args.shots and shot:
                 args.shots.mkdir(parents=True, exist_ok=True)
                 (args.shots / f"{args.name}-{view}.png").write_bytes(shot)
+                if view == "phone":
+                    card(shot, args.shots / f"{args.name}-card.webp")
             context.close()
         browser.close()
     print(json.dumps(verdict, indent=1))
