@@ -19,8 +19,10 @@ usage() {
 Usage: vm <command> [args]
 
   build                       Build the golden base image (once, ~10 min)
-  new <name> [--rtc <ts>] [--uefi]
+  new <name> [--rtc <ts>] [--uefi] [--profile <p>]
                               Create a sandbox (instant; thin overlay)
+  grow <name>                 Stretch the running guest's root to the whole
+                              disk (a profile's disk is larger than the base)
   run <name> [--uefi|--bios] <command...>
                               Run a command in the sandbox, report the verdict
   start <name>                Boot the sandbox and wait until ssh answers
@@ -51,6 +53,9 @@ Usage: vm <command> [args]
               their tests nondeterministic.
   --uefi      Boot with OVMF instead of SeaBIOS. On `new` it is stored in meta
               (with a per-sandbox varstore); on `run` it is this launch only.
+  --profile <p>  Give the sandbox the CPU, RAM, disk size, disk speed and CPU
+              budget of one real machine (profiles/<p>.conf, e.g. yoga11e).
+              Stored in meta and applied on every launch.
 
 Examples:
   vm new demo --rtc 2026-08-22T20:55:00
@@ -93,6 +98,20 @@ cmd_start() {
     ok "sandbox '$name' is up"
 }
 
+# The base image's root partition is 20 GiB. A profile with a larger disk_gb
+# gives the guest a larger disk, and this stretches the root over all of it.
+# Root is the last partition (3) and btrfs on the Arch cloud image.
+cmd_grow() {
+    local name
+    name="$(validate_vm_name "${1:-}")"
+    require_vm "$name"
+    vm_is_running "$name" || die "sandbox '$name' is not running (start it with: vm start $name)"
+    # growpart exits 1 with NOCHANGE when the partition is already full size.
+    vm_ssh_exec "$name" 'sudo growpart /dev/vda 3 || true; sudo btrfs filesystem resize max / && df -h / | tail -1' ||
+        die "could not grow the root filesystem"
+    ok "sandbox '$name' root filesystem covers the whole disk"
+}
+
 cmd_list() {
     [[ -d "$VMBOX_VMS_DIR" ]] || { echo "no sandboxes yet (create one: vm new <name>)"; return 0; }
     local found=0 d name state rtc fw
@@ -124,6 +143,7 @@ main() {
         wake)       require_host_deps; source "$VMBOX_LIB_DIR/rtcwake.sh";    cmd_wake "$@" ;;
         hibernate-setup)
                     require_host_deps; source "$VMBOX_LIB_DIR/hibernate.sh";  cmd_hibernate_setup "$@" ;;
+        grow)       source "$VMBOX_LIB_DIR/ssh.sh";                           cmd_grow "$@" ;;
         ssh)        source "$VMBOX_LIB_DIR/ssh.sh";                           vm_ssh_interactive "$@" ;;
         scp)        source "$VMBOX_LIB_DIR/ssh.sh";                           cmd_scp "$@" ;;
         screenshot) source "$VMBOX_LIB_DIR/screenshot.sh";                    vm_screenshot "$@" ;;

@@ -13,7 +13,11 @@
 source "$(dirname "${BASH_SOURCE[0]}")/common.sh"
 # shellcheck source=firmware.sh
 source "$(dirname "${BASH_SOURCE[0]}")/firmware.sh"
+# shellcheck source=profile.sh
+source "$(dirname "${BASH_SOURCE[0]}")/profile.sh"
 
+# Defaults for a sandbox with no hardware profile. A sandbox made with
+# `vm new --profile` takes these from its profile instead (lib/profile.sh).
 readonly VMBOX_MEM="${VMBOX_MEM:-4096}"
 readonly VMBOX_SMP="${VMBOX_SMP:-4}"
 
@@ -77,12 +81,17 @@ launch_vm() {
 
     rm -f "$qmp"
 
+    local cpu smp mem
+    cpu="$(vm_profile_get "$name" cpu || printf 'host')"
+    smp="$(vm_profile_get "$name" smp || printf '%s' "$VMBOX_SMP")"
+    mem="$(vm_profile_get "$name" mem_mb || printf '%s' "$VMBOX_MEM")"
+
     # shellcheck disable=SC2054  # commas are qemu option syntax, not separators
     local -a args=(
         -name "vmbox-$name"
-        -machine q35,accel=kvm -cpu host
-        -smp "$VMBOX_SMP" -m "$VMBOX_MEM"
-        -drive file="$overlay",if=virtio,format=qcow2
+        -machine q35,accel=kvm -cpu "$cpu"
+        -smp "$smp" -m "$mem"
+        -drive "file=$overlay,if=virtio,format=qcow2$(profile_drive_opts "$name")"
         -netdev "user,id=net0,hostfwd=tcp:127.0.0.1:${port}-:22"
         -device virtio-net-pci,netdev=net0
         # Shared segment so sandboxes can reach each other. No root, no bridge.
@@ -128,7 +137,14 @@ _launch_qemu() {
     local name="$1" serial="$2" qmp="$3"
     local -n argref="$4"
 
-    qemu-system-x86_64 "${argref[@]}" >/dev/null 2>>"$serial.qemu-stderr" &
+    # A profile with cpu_quota starts qemu inside a systemd user scope that
+    # holds the budget. systemd-run --scope execs the command in place, so the
+    # pidfile and the kill in overlay.sh still name qemu itself.
+    local -a wrap=()
+    profile_cpu_wrap "$name" wrap
+
+    ${wrap[@]+"${wrap[@]}"} qemu-system-x86_64 "${argref[@]}" \
+        >/dev/null 2>>"$serial.qemu-stderr" &
     disown
 
     # Wait for the QMP socket, then attach the recorder BEFORE anything runs in
