@@ -51,6 +51,7 @@ SQUEEZE = {".js", ".mjs", ".wasm", ".json", ".css", ".html", ".svg", ".pck", ".d
 SQUEEZE_MIN = 1024
 BUILDS_AT_ONCE = 3
 HEAVY = ("pubspec.yaml", "project.godot")
+CHECKERS = ("publish.py", "smoke.py", "sandbox.js", "serve.py", "headers.py", "fonts.py")
 
 
 class Refused(RuntimeError):
@@ -239,9 +240,16 @@ def run(repo: Path, app: SiteApp, args: argparse.Namespace) -> None:
     with tempfile.TemporaryDirectory(prefix="site-app-") as tmp:
         root = stage(dist, app, Path(tmp))
         share(root, Path(tmp))
-        verdict = smoke(Path(tmp), app, args.shots)
+        card = args.shots / f"{app.name}-card.webp"
+        proof = reuse.proof(dist, [HERE / name for name in CHECKERS])
+        verdict = None if args.fresh else reuse.verdict(repo, app, proof, card)
+        if verdict is None:
+            verdict = smoke(Path(tmp), app, args.shots)
+            reuse.record_pass(repo, app, proof, card, verdict)
+        else:
+            print(f"{app.name}: this build passed the browser check already")
         if not args.check:
-            shutil.copyfile(args.shots / f"{app.name}-card.webp", root / SHOT)
+            shutil.copyfile(card, root / SHOT)
             squeeze(root)
             swap(root, app, repo, verdict)
     if not args.check:
