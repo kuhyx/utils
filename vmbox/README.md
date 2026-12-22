@@ -131,7 +131,8 @@ Two things that installer taught us, both worth knowing before you run it:
 | Command | Effect |
 |---|---|
 | `vm build [--force]` | Build/rebuild the golden image |
-| `vm new <name> [--rtc <ts>] [--uefi]` | Create a sandbox (`--uefi`: OVMF + its own varstore) |
+| `vm new <name> [--rtc <ts>] [--uefi] [--profile <p>]` | Create a sandbox (`--uefi`: OVMF + its own varstore; `--profile`: as one real PC) |
+| `vm grow <name>` | Grow the root of the guest to the whole disk |
 | `vm run <name> [--uefi\|--bios] <cmd...>` | Run a command, print the verdict (hibernate = exit 8) |
 | `vm start <name>` | Boot and wait for ssh, nothing else |
 | `vm wake <name> [--accel N] -- <cmd...>` | Run a command that arms the RTC and powers off / hibernates; power the guest on when its CMOS alarm fires |
@@ -159,6 +160,40 @@ Both mutate a live overlay only. The base image is never rebuilt for this:
 `vm build --force` re-seals a new checksum while every existing sandbox still
 backs onto the old file's *name*, which is silent qcow2 corruption, not a
 loud refusal.
+
+## A `profile` gives a `sandbox` the size of one real PC
+
+A `profile` gives a `sandbox` the caps of one real PC.
+The `profiles/yoga11e.conf` file holds the first one.
+It copies a `Lenovo Yoga 11e`: an `i3-7100U`, `8 GB` of RAM, a `256 GB SATA SSD`.
+
+```bash
+vm new yoga --profile yoga11e
+vm start yoga
+vm grow yoga
+```
+
+The `sandbox` keeps the name of its `profile`.
+Each boot reads the caps again, so `vm reset` does not lose them.
+
+| Key | What it sets |
+|---|---|
+| `cpu` | the CPU model, so the guest sees no newer instruction set |
+| `smp` | the cores and the threads |
+| `mem_mb` | the RAM |
+| `disk_gb` | the disk size; `vm grow` stretches the root to it |
+| `disk_bps`, `disk_iops` | the top disk speed |
+| `cpu_quota`, `cpu_period` | the CPU time of the whole VM |
+
+We ran `fio` in the `yoga11e` `sandbox` on 2026-12-22.
+`fio` read 455 `MiB/s` in a row, and that cap is 450.
+In `randread` mode `fio` did 26 900 small reads each second.
+The `profile` caps them at 40 000.
+
+A `VM` cannot copy the `GPU` or the touch screen.
+It cannot copy the heat caps or the `battery`.
+We took the `cpu_quota` of `yoga11e` from public scores, as a guess.
+You can run `sysbench cpu --threads=4 run` on the real PC to fix it.
 
 ## The PC wakes itself: `vm wake` and UEFI mode
 
