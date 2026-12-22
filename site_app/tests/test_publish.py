@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import gzip
+import os
 from pathlib import Path
 
 import pytest
@@ -59,3 +61,13 @@ def test_match_across_a_chunk_border(tmp_path: Path, monkeypatch: pytest.MonkeyP
 def test_no_index_refuses(tmp_path: Path) -> None:
     with pytest.raises(publish.Refused, match=r"no index\.html"):
         publish.stage(tmp_path, app(), tmp_path / "out")
+
+
+def test_squeeze_keeps_only_copies_that_are_smaller(tmp_path: Path) -> None:
+    (tmp_path / "big.js").write_text("let a = 1;\n" * 500)
+    (tmp_path / "small.js").write_text("ok")
+    (tmp_path / "noise.wasm").write_bytes(os.urandom(4096))
+    publish.squeeze(tmp_path)
+    assert gzip.decompress((tmp_path / "big.js.gz").read_bytes()) == (tmp_path / "big.js").read_bytes()
+    names = {p.name for p in tmp_path.iterdir()}
+    assert names == {"big.js", "big.js.gz", "big.js.br", "small.js", "noise.wasm"}
