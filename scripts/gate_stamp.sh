@@ -30,7 +30,7 @@
 #                      `full --list` alone (by convention it builds what the
 #                      rest share, e.g. the clean venv), then the rest N at a
 #                      time (default: all at once). Logs go to
-#                      $GIT_DIR/gate-logs/<id>.log; a summary with each id's
+#                      $GIT_DIR/gate-logs/<tree>/<id>.log; a summary with each id's
 #                      time and the tail of every failure's log is printed.
 #                      Whole run takes as long as the slowest step, so run
 #                      it in the background where a 60 s cap applies.
@@ -53,6 +53,8 @@ readonly HOOKS_HELPER="$SCRIPT_DIR/gate_stamp_hooks.py"
 # `steps` re-runs this file as `step <id>` once per id.
 SELF="$SCRIPT_DIR/$(basename "${BASH_SOURCE[0]}")"
 readonly SELF
+# How much of the files all worktrees share is kept: trees, step records.
+readonly KEEP_STAMPS=20 KEEP_STEPS=500
 
 usage() {
     echo "Usage: $SCRIPT_NAME check | write [--dirty-ok] | full [--list] | step <hook-id> | steps [-j N]"
@@ -78,13 +80,19 @@ tree_of() {
     git rev-parse --verify --quiet "$1^{tree}"
 }
 
-# First field of the stamp is the tree hash; the rest is for humans.
+# One line per stamped tree, newest first: worktrees share the file, and one
+# stamping between another's gate and push must not undo that gate. First
+# field of a line is the tree hash; the rest is for humans.
 stamped_tree() {
-    local path
+    local path tree
     path="$(stamp_path)"
     [[ -f "$path" ]] || return 0
     read -r tree _ < "$path"
     printf '%s\n' "$tree"
+}
+
+is_stamped() {
+    grep -qs -- "^$1 " "$(stamp_path)"
 }
 
 cmd_check() {
@@ -97,7 +105,7 @@ cmd_check() {
         exit 1
     }
     stamped="$(stamped_tree)"
-    if [[ "$tree" == "$stamped" ]]; then
+    if is_stamped "$tree"; then
         echo "gate-stamp: tree ${tree:0:12} passed the local gate"
         return 0
     fi
@@ -130,7 +138,17 @@ cmd_write() {
     fi
     local tree
     tree="$(tree_of HEAD)"
-    printf '%s %s %s\n' "$tree" "$(date -Is)" "$SCRIPT_NAME" > "$(stamp_path)"
+    local path others stamp_fd
+    path="$(stamp_path)"
+    exec {stamp_fd}>"$path.lock"
+    flock "$stamp_fd"
+    others="$(grep -sv -- "^$tree " "$path" | head -n $((KEEP_STAMPS - 1)) || true)"
+    {
+        printf '%s %s %s\n' "$tree" "$(date -Is)" "$SCRIPT_NAME"
+        [[ -z "$others" ]] || printf '%s\n' "$others"
+    } > "$path.tmp"
+    mv -f "$path.tmp" "$path"
+    exec {stamp_fd}>&-
     echo "gate-stamp: recorded tree ${tree:0:12} for $(git rev-parse --short HEAD)"
     if [[ -n "$dirty" ]]; then
         echo "  (worktree also holds $(wc -l <<<"$dirty") uncommitted tracked change(s) the gate saw)"
@@ -200,12 +218,13 @@ cmd_step() {
 # shellcheck source=gate_stamp_inputs.sh
 source "$SCRIPT_DIR/gate_stamp_inputs.sh"
 
-# Keep only the current tree's records: older trees can never be stamped
-# again from here, and this bounds the file to one line per manual hook.
+# Keep the other trees' records: worktrees share this file, and dropping them
+# made two gates of one repo wipe each other's passes, so neither ever
+# stamped (kartka, 2026-12-23). The newest KEEP_STEPS lines bound the file.
 record_step() {
     local tree="$1" hook="$2" path kept
     path="$(steps_path)"
-    kept="$(grep -s -- "^$tree " "$path" || true)"
+    kept="$(tail -n "$KEEP_STEPS" "$path" 2>/dev/null || true)"
     {
         [[ -n "$kept" ]] && printf '%s\n' "$kept"
         grep -Fxq -- "$tree $hook" <<<"$kept" || printf '%s %s\n' "$tree" "$hook"
@@ -257,8 +276,10 @@ cmd_steps() {
     mapfile -t todo <<<"$missing"
     first="$(head -n 1 <<<"$ids")"
     local logdir id
-    logdir="$(dirname "$(steps_path)")/gate-logs"
+    # Per tree: another worktree's `steps` reads and writes the same ids.
+    logdir="$(dirname "$(steps_path)")/gate-logs/${tree:0:12}"
     mkdir -p "$logdir"
+    find "${logdir%/*}" -mindepth 1 -maxdepth 1 -mtime +7 -exec rm -rf {} +
     for id in "${todo[@]}"; do
         rm -f "$logdir/$id.rc"
         [[ "$id" == "$first" ]] || rest+=("$id")
