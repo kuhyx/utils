@@ -4,7 +4,7 @@ description: >-
   LocationManagerCompat): permission, location switch, one-shot fix and a
   fix stream. No Google Play services in the APK, unlike geolocator.
 publish_to: 'none'
-version: 0.1.1
+version: 0.1.2
 
 environment:
   sdk: ^3.12.2
