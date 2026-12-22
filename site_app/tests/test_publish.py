@@ -29,8 +29,16 @@ def site(root: Path, script: str = "ok") -> Path:
 def test_sandbox_is_the_first_thing_in_head(tmp_path: Path) -> None:
     root = publish.stage(site(tmp_path), app(), tmp_path / "out")
     page = (root / "index.html").read_text()
-    assert "<head lang='x'><script src=\"/apps/demo/_sandbox.js\"></script><title>" in page
+    assert "<head lang='x'><script src=\"/apps/demo/_sandbox.js\"></script>" in page
     assert (root / "_sandbox.js").is_file()
+
+
+def test_a_page_without_an_icon_gets_the_one_of_the_site(tmp_path: Path) -> None:
+    dist = site(tmp_path)
+    (dist / "own.html").write_text('<head><link href="i.png" rel="shortcut icon"></head>')
+    root = publish.stage(dist, app(), tmp_path / "out")
+    assert f'<link rel="icon" href="{publish.SITE_ICON}">' in (root / "index.html").read_text()
+    assert publish.SITE_ICON not in (root / "own.html").read_text()
 
 
 @pytest.mark.parametrize(

@@ -43,6 +43,7 @@ VIEWS: dict[str, dict[str, Any]] = {
 ARGS = ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--disable-extensions"]
 # With a display named in its environment, headless Chromium leaves a Godot canvas black (1 colour, not 1103).
 BROWSER_ENV = {k: v for k, v in os.environ.items() if k not in ("DISPLAY", "WAYLAND_DISPLAY")}
+ICONS = ("/favicon.ico", "/logo/favicon.svg")  # the site's own, not on the test server
 MIN_COLOURS = 8
 PAINT_TRIES = 30
 STORED = """async () => {
@@ -92,11 +93,11 @@ def visit(page: Page, url: str, name: str) -> tuple[list[str], bytes, dict[str, 
 
     def on_response(response: Any) -> None:
         size["bytes"] += int(response.headers.get("content-length", 0))
-        if response.status >= 400 and not response.url.endswith("/favicon.ico"):
+        if response.status >= 400 and not response.url.endswith(ICONS):
             bad.append(f"HTTP {response.status}: {response.url[:160]}")
 
     def on_console(message: Any) -> None:
-        if message.type == "error" and "favicon.ico" not in str(message.location):
+        if message.type == "error" and not any(icon in str(message.location) for icon in ICONS):
             bad.append(f"console error: {message.text[:300]}")
 
     page.on("request", on_request)
