@@ -25,7 +25,9 @@ from repo_contract.contract import (
     verbose_in_script,
 )
 from repo_contract.launcher import problems as launcher_problems
+from repo_contract.site_app import problems as site_app_problems
 from repo_contract.stacks import detect_stacks, has_tests
+from repo_contract.visibility import ci_says_public
 from repo_contract.web import problems as web_problems
 
 EXIT_OK, EXIT_VIOLATIONS, EXIT_UNREADABLE = 0, 1, 2
@@ -100,15 +102,16 @@ def _check_consistency(
     return out
 
 
-def violations(repo: Path) -> tuple[list[str], list[str]]:
+def violations(repo: Path, *, public: bool = False) -> tuple[list[str], list[str]]:
     """(violations, detected stacks) for `repo`. Raises Unreadable.
 
-    Website repos also owe the AgentReady gate (web.problems), and Flutter
-    apps the launcher rules (launcher.problems), reported whatever state the
-    Commands section is in.
+    Website repos also owe the AgentReady gate (web.problems), Flutter apps the
+    launcher rules (launcher.problems), and `public` repos a browser version
+    (site_app.problems), reported whatever state the Commands section is in.
     """
     found, stacks = _doc_violations(repo)
-    return found + web_problems(repo) + launcher_problems(repo), stacks
+    found += web_problems(repo) + launcher_problems(repo)
+    return found + site_app_problems(repo, public=public), stacks
 
 
 def _doc_violations(repo: Path) -> tuple[list[str], list[str]]:
@@ -142,7 +145,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"repo-contract: {repo} is not a git repo", file=sys.stderr)
         return EXIT_UNREADABLE
     try:
-        found, _ = violations(repo)
+        found, _ = violations(repo, public=ci_says_public(repo))
     except Unreadable as exc:
         print(f"repo-contract: unreadable: {exc}", file=sys.stderr)
         return EXIT_UNREADABLE

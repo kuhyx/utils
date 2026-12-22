@@ -12,6 +12,7 @@ if __package__ in (None, ""):  # pragma: no cover - plain-script import path
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from repo_contract.check import Unreadable, violations
+from repo_contract.visibility import origin_name, public_names
 
 OUT = Path.home() / "data" / "claude-scratch" / "repo-contract" / "SWEEP.md"
 
@@ -44,10 +45,10 @@ def find_repos(roots: list[Path]) -> list[Path]:
     return sorted(found, key=lambda p: str(p))
 
 
-def run_one(repo: Path) -> Result:
+def run_one(repo: Path, public: frozenset[str] = frozenset()) -> Result:
     """Check one repo, folding read errors into the result."""
     try:
-        problems, stacks = violations(repo)
+        problems, stacks = violations(repo, public=origin_name(repo) in public)
     except Unreadable as exc:
         return Result(repo.name, repo, [], [], f"unreadable: {exc}")
     return Result(repo.name, repo, stacks, problems)
@@ -112,7 +113,14 @@ def main(
     """Sweep, write (or with --dry-run print) the report, print the summary. Exit 0."""
     args = parse_args(argv, out)
     home = Path.home()
-    results = [run_one(r) for r in find_repos(roots or [home / "src", home])]
+    repos = find_repos(roots or [home / "src", home])
+    public = public_names()
+    if not public:
+        print(
+            "sweep: no list of public repos from gh, so no browser-version check",
+            file=sys.stderr,
+        )
+    results = [run_one(r, public) for r in repos]
     report = render(results)
     passed = sum(r.passed for r in results)
     summary = f"repo-contract sweep: {len(results)} repos, {passed} pass, {len(results) - passed} fail"

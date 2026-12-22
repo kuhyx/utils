@@ -97,6 +97,21 @@ web-relevant file is staged (`web.DEFAULT_FILES`, overridable with
 degrades to a pass, and the gate defers to that workflow when run inside
 another GitHub Actions job.
 
+## Public repos owe a browser version
+
+kuhy made this rule on 2026-12-22.
+A public repo has a `[site_app]` table in `repo-contract.toml`.
+The table names the build for `kuhy.duckdns.org/apps/<name>/`.
+Some repos have nothing to show. They write `skip = "<reason>"`.
+`site_app/CLAUDE.md` shows the steps.
+
+CI fails a public repo that has no table.
+GitHub tells CI if the repo is public.
+`sweep.py` asks `gh` for the same fact.
+The local hook does not know it.
+The hook checks only a table that is there.
+A private repo owes nothing.
+
 ## Flutter apps: no Google non-free sign-in
 
 A repo with a `pubspec.yaml` beside an `android/` dir (root or one level

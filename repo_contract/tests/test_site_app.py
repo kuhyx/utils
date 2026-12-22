@@ -20,29 +20,37 @@ dist = "build/site"
 
 
 def test_no_table_is_a_violation(repo: Path) -> None:
-    assert "no [site_app] table" in problems(repo)[0]
+    assert "no [site_app] table" in problems(repo, public=True)[0]
     write(repo, "repo-contract.toml", "[agent_ready]\nskip = 'x'\n")
-    assert "no [site_app] table" in problems(repo)[0]
+    assert "no [site_app] table" in problems(repo, public=True)[0]
+
+
+def test_only_a_public_repo_owes_a_table(repo: Path) -> None:
+    assert problems(repo, public=False) == []
+    write(repo, "repo-contract.toml", '[site_app]\nskip = "x"\n')
+    assert "real reason" in problems(repo, public=False)[0]
 
 
 def test_good_table_needs_its_script(repo: Path) -> None:
     write(repo, "repo-contract.toml", APP)
-    assert "does not exist" in problems(repo)[0]
+    assert "does not exist" in problems(repo, public=True)[0]
     write(repo, "scripts/build_site_app.sh")
-    assert problems(repo) == []
+    assert problems(repo, public=True) == []
 
 
 def test_skip_needs_a_reason(repo: Path) -> None:
-    write(repo, "repo-contract.toml", "[site_app]\nskip = 'a library, nothing to open'\n")
-    assert problems(repo) == []
+    write(
+        repo, "repo-contract.toml", "[site_app]\nskip = 'a library, nothing to open'\n"
+    )
+    assert problems(repo, public=True) == []
     write(repo, "repo-contract.toml", "[site_app]\nskip = 'no'\n")
-    assert "real reason" in problems(repo)[0]
+    assert "real reason" in problems(repo, public=True)[0]
 
 
 def test_two_apps_need_two_names(repo: Path) -> None:
     table = APP.replace("[site_app]", "[[site_app]]")
     write(repo, "repo-contract.toml", table + table)
-    assert "share one name" in problems(repo)[0]
+    assert "share one name" in problems(repo, public=True)[0]
     write(repo, "repo-contract.toml", table + table.replace('"todo"', '"todo-two"'))
     config = load(repo)
     assert config is not None
