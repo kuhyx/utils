@@ -1,0 +1,5 @@
+# Repo-contract settings, read by ~/src/utils/repo_contract.
+
+# Browser version for kuhy.duckdns.org/apps (rules: ~/src/utils/site_app/CLAUDE.md).
+[site_app]
+skip = "shared libraries and gates for the other repos, nothing to open"
