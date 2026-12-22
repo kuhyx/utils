@@ -11,6 +11,8 @@
 source "$(dirname "${BASH_SOURCE[0]}")/common.sh"
 # shellcheck source=firmware.sh
 source "$(dirname "${BASH_SOURCE[0]}")/firmware.sh"
+# shellcheck source=profile.sh
+source "$(dirname "${BASH_SOURCE[0]}")/profile.sh"
 
 # The base must never be written to: qcow2 overlays record their backing file's
 # state, so booting the base once silently invalidates EVERY overlay on it.
@@ -48,7 +50,7 @@ _overlay_next_index() {
 }
 
 overlay_new() {
-    local name rtc="" firmware=bios arg
+    local name rtc="" firmware=bios profile="" arg
     name="$(validate_vm_name "${1:-}")"; shift || true
 
     while [[ $# -gt 0 ]]; do
@@ -56,6 +58,10 @@ overlay_new() {
         case "$arg" in
             --rtc) rtc="${2:-}"; [[ -n "$rtc" ]] || die "--rtc needs a timestamp"; shift 2 ;;
             --uefi) firmware=uefi; shift ;;
+            --profile)
+                # In two steps: `die` inside $(...) only ends the subshell.
+                validate_profile "${2:-}" >/dev/null
+                profile="$2"; shift 2 ;;
             *) die "unknown option for 'vm new': $arg" ;;
         esac
     done
@@ -78,16 +84,24 @@ overlay_new() {
     [[ -n "$rtc" ]] && meta_set "$name" rtc "$rtc"
     meta_set "$name" firmware "$firmware"
     [[ "$firmware" == uefi ]] && firmware_init_vars "$name"
+    # Before the disk: the profile decides the disk's size.
+    [[ -n "$profile" ]] && meta_set "$name" profile "$profile"
 
     _overlay_create_disk "$name"
-    ok "sandbox '$name' ready ($firmware) (ssh port $(( VMBOX_SSH_PORT_BASE + index )), peer ${VMBOX_GUEST_SUBNET}.${index})"
+    ok "sandbox '$name' ready ($firmware${profile:+, profile $profile}) (ssh port $(( VMBOX_SSH_PORT_BASE + index )), peer ${VMBOX_GUEST_SUBNET}.${index})"
 }
 
 _overlay_create_disk() {
-    local name="$1" overlay
+    local name="$1" overlay disk_gb
+    local -a size=()
     overlay="$(vm_overlay "$name")"
     rm -f "$overlay"
-    qemu-img create -q -f qcow2 -F qcow2 -b "$VMBOX_BASE_IMG" "$overlay"
+    # A profile may ask for a disk larger than the base. The overlay stays
+    # thin (it stores only what the guest writes); the guest still sees the
+    # base's partition until `vm grow <name>` stretches it.
+    disk_gb="$(vm_profile_get "$name" disk_gb)" && size=("${disk_gb}G")
+    qemu-img create -q -f qcow2 -F qcow2 -b "$VMBOX_BASE_IMG" "$overlay" \
+        ${size[@]+"${size[@]}"}
     # Belt and braces: assert the chain really points at the sealed base.
     qemu-img info --backing-chain "$overlay" | grep -q "$VMBOX_BASE_IMG" ||
         die "overlay backing chain does not reference the base image"
