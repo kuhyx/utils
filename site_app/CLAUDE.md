@@ -53,6 +53,12 @@ Build into its own folder (`build/site`), never into a `dist/` that something se
   `await loadPyodide({indexURL: "/apps/shared/pyodide/"})`, `loadPackage` finds numpy, pillow and the rest. The page
   must paint before it loads (it is 5 MB). Files come in through a file picker or drop, results go out as a download.
 
+- **A step that needs a model (Claude, a GPU):** the page builds the same prompt as the real tool, the visitor copies
+  it into a chat of their own and pastes the answer back, and the app goes on from there with its real parser. Never
+  a key field, a call to an API, or a made-up answer.
+- **A tool that reads this PC (packages, logs, disks, folders):** the visitor gives a file, a folder or pasted command
+  output of their own; an invented sample shows the result at once.
+
 Rules for every port:
 
 1. The normal build must not change: same behaviour, same tests, same data paths.
