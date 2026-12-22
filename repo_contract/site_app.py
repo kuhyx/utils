@@ -19,7 +19,8 @@ a visitor types stays in that visitor's browser. repo-contract.toml says how:
     [site_app]
     skip = "a library, nothing to open"
 
-The gate here is static, so the CI runner needs no install. `site_app/publish.py`
+The gate here is static, so the CI runner needs no install; `visibility.py`
+tells it which repos are public. `site_app/publish.py`
 builds, scans, loads the page on a desktop and a phone viewport, and deploys.
 """
 
@@ -138,17 +139,24 @@ def _missing_script(repo: Path, build: str) -> str | None:
     return None
 
 
-def problems(repo: Path) -> list[str]:
-    """Violations of the browser-version rule, each prefixed `site-app:`."""
+def problems(repo: Path, *, public: bool) -> list[str]:
+    """Violations of the browser-version rule, each prefixed `site-app:`.
+
+    Only a public repo owes a table; one that is there must be right anywhere.
+    """
     try:
         config = load(repo)
     except ConfigError as exc:
         return [f"site-app: [{TABLE}] in {CONFIG}: {exc}"]
     if config is None:
+        if not public:
+            return []
         return [
-            f"site-app: no [{TABLE}] table in {CONFIG}: every public repo ships a browser"
-            " version for kuhy.duckdns.org/apps, or a skip reason"
-            " (~/src/utils/site_app/CLAUDE.md)"
+            (
+                f"site-app: no [{TABLE}] table in {CONFIG}: every public repo ships a browser"
+                " version for kuhy.duckdns.org/apps, or a skip reason"
+                " (~/src/utils/site_app/CLAUDE.md)"
+            )
         ]
     found = []
     for app in config.apps:

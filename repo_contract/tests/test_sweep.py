@@ -12,6 +12,12 @@ from repo_contract.sweep import Result, find_repos, main, render, run_one
 from .conftest import good_repo, write
 
 
+@pytest.fixture(autouse=True)
+def no_gh(monkeypatch: pytest.MonkeyPatch) -> None:
+    """No test asks GitHub."""
+    monkeypatch.setattr("repo_contract.sweep.public_names", lambda: frozenset())
+
+
 def make_repo(path: Path) -> Path:
     path.mkdir(parents=True)
     subprocess.run(["git", "init", "-q", str(path)], check=True)
@@ -35,6 +41,14 @@ def test_run_one_and_render(tmp_path: Path) -> None:
     assert "3 repos: 1 pass, 2 fail." in text
     assert "| python | 1 | 0 |" in text and "| none | 2 | 2 |" in text
     assert "a/b" in text and "unreadable" in text
+
+
+def test_public_repo_without_a_browser_version_fails(tmp_path: Path) -> None:
+    repo = good_repo(make_repo(tmp_path / "local-name"))
+    url = "git@github.com:kuhyx/thing.git"
+    subprocess.run(["git", "-C", str(repo), "remote", "add", "origin", url], check=True)
+    assert run_one(repo, frozenset({"other"})).passed
+    assert "no [site_app] table" in run_one(repo, frozenset({"thing"})).problems[0]
 
 
 def test_main_writes_report(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
