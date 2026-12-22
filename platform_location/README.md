@@ -14,7 +14,7 @@ dependencies:
   platform_location:
     git:
       url: https://github.com/kuhyx/utils
-      ref: platform_location-v0.1.1
+      ref: platform_location-v0.1.2
       path: platform_location
 ```
 
