@@ -26,7 +26,7 @@ import time
 import urllib.request
 from collections.abc import Iterator
 from concurrent.futures import ThreadPoolExecutor
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -48,6 +48,7 @@ SHOT = "_shot.webp"
 SQUEEZE = {".js", ".mjs", ".wasm", ".json", ".css", ".html", ".svg", ".pck", ".data", ".ttf", ".otf", ".frag", ".bin"}
 SQUEEZE_MIN = 1024
 BUILDS_AT_ONCE = 3
+HEAVY = ("pubspec.yaml", "project.godot")
 
 
 class Refused(RuntimeError):
@@ -79,6 +80,11 @@ def build_slot(poll: float = 0.3) -> Iterator[None]:
         time.sleep(poll)
 
 
+def heavy(repo: Path) -> bool:
+    """A Flutter or Godot project at the root or one folder down. Any other build takes seconds and need not queue."""
+    return any(any(repo.glob(pattern)) for name in HEAVY for pattern in (name, f"*/{name}"))
+
+
 def build(repo: Path, app: SiteApp, *, fresh: bool = False) -> Path:
     """Run the app's build command, unless its last build still fits, and return the output directory."""
     inputs = reuse.key(repo, app)
@@ -91,7 +97,7 @@ def build(repo: Path, app: SiteApp, *, fresh: bool = False) -> Path:
         "SITE_NAME": app.name,
         "SITE_BASE": f"/apps/{app.name}/",
     }
-    with build_slot():
+    with build_slot() if heavy(repo) else nullcontext():
         done = subprocess.run(["bash", "-c", app.build], cwd=repo, env=env, check=False)
     if done.returncode:
         raise Refused(f"build failed with exit {done.returncode}: {app.build}")

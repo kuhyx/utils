@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import gzip
 import os
+from collections.abc import Iterator
+from contextlib import contextmanager
 from pathlib import Path
 
 import pytest
@@ -82,3 +84,27 @@ def test_scan_wants_key_material_after_a_pem_header(tmp_path: Path) -> None:
     for gap in (b"\n", b"\\n", b'" +\n "', b"\nProc-Type: 4,ENCRYPTED\nDEK-Info: AES-128-CBC,00FF\n\n"):
         wasm.write_bytes(head + gap + b"MIIE" * 16)
         assert [hit.rule for hit in scan.scan_tree(tmp_path)] == ["private key"], gap
+
+
+@pytest.mark.parametrize(
+    ("file", "queued"),
+    [("pubspec.yaml", True), ("app/pubspec.yaml", True), ("project.godot", True), ("a/b/pubspec.yaml", False), ("x.py", False)],
+)
+def test_only_flutter_and_godot_builds_queue(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, file: str, *, queued: bool
+) -> None:
+    repo = tmp_path / "repo"
+    (repo / file).parent.mkdir(parents=True)
+    (repo / file).touch()
+    took: list[bool] = []
+
+    @contextmanager
+    def slot() -> Iterator[None]:
+        took.append(True)
+        yield
+
+    monkeypatch.setattr(publish, "build_slot", slot)
+    monkeypatch.setattr(publish.reuse, "key", lambda *_: "k")
+    monkeypatch.setattr(publish.reuse, "record", lambda *_: None)
+    publish.build(repo, app(), fresh=True)
+    assert bool(took) is queued

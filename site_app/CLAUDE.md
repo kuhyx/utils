@@ -15,8 +15,9 @@ a client's site. "It needs a server today" is not a reason: port the logic.
     python3 ~/src/utils/site_app/publish.py --repo .           # the same, then live
 
 Screenshots land in `~/.cache/site-apps/shots/<name>-{desktop,phone}.png`. Look at both.
-Three builds run at once across all sessions. An unchanged tree is not built again, a commit of the same content
-included: `--check`, commit, publish is one build. Only what git ignores can fool it: then add `--fresh`.
+Three Flutter or Godot builds run at once across all sessions; other builds never queue. An unchanged tree is not
+built again, a commit of the same content included: `--check`, commit, publish is one build. Only what git ignores
+can fool it: then add `--fresh`.
 Own Playwright script: drop `DISPLAY` and `WAYLAND_DISPLAY` from the browser's env, else a Godot canvas stays black.
 
 ## What the platform does, and what it forbids
@@ -36,14 +37,15 @@ Own Playwright script: drop `DISPLAY` and `WAYLAND_DISPLAY` from the browser's e
 The build script gets `SITE_APP=1`, `SITE_NAME` and `SITE_BASE=/apps/<name>/`. Call it `scripts/build_site_app.sh`.
 Build into its own folder (`build/site`), never into a `dist/` that something serves live.
 
-- **Flutter:** `flutter build web --release --csp --no-web-resources-cdn --no-source-maps
+- **Flutter:** `flutter build web --release --csp --no-web-resources-cdn --no-source-maps --no-wasm-dry-run
   --base-href "$SITE_BASE" --dart-define=SITE_APP=true -o build/site`. Read it as
   `const siteApp = bool.fromEnvironment('SITE_APP')`; being const, it lets the compiler drop the sync code and
   its URLs. `dart:io` goes behind a conditional import. A URL constant that pure Dart code still reaches must itself
   be `const x = siteApp ? '' : '...'`, or the scan finds it. In a fresh worktree run `flutter pub get` before
   `flutter analyze`. Format only the files you touched: `dart format lib` rewrites others. `web/index.html` often
-  still says "A new Flutter project.": give it a real title and description. `~/src/todo` has an IndexedDB image
-  store (`lib/attachments/image_store_browser.dart`) and a download helper (`lib/site/download*.dart`) to copy.
+  still says "A new Flutter project.": give it a real title and description. Copy from `~/src/todo`: files and
+  pictures in IndexedDB (`lib/site/blob_*.dart`) and a download helper (`lib/site/download*.dart`).
+  `--no-wasm-dry-run` saves over 3 minutes and 1 GB of RAM per build.
 - **Vite / Astro:** pass the base path, use relative or base-aware links, replace each `/api` call with a store
   on IndexedDB or localStorage.
 - **Godot:** the Web preset with `variant/thread_support=false`; saves in `user://` already land in IndexedDB.
