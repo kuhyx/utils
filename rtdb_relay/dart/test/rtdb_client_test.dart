@@ -13,6 +13,7 @@ RtdbClient _client(MockClientHandler handler, {String url = 'https://db/'}) =>
       databaseUrl: url,
       idToken: () async => 'tok',
       httpClient: MockClient(handler),
+      retryWaits: const [Duration.zero, Duration.zero],
     );
 
 void main() {
@@ -136,5 +137,72 @@ void main() {
             .having((e) => e.isTransient, 't', isTrue),
       ),
     );
+  });
+
+  group('a dropped connection', () {
+    late List<http.Request> sent;
+    late int drops;
+
+    RtdbClient flaky() => _client((req) async {
+      sent.add(req);
+      if (sent.length <= drops) {
+        throw http.ClientException(
+          'Software caused connection abort',
+          req.url,
+        );
+      }
+      return http.Response(req.method == 'GET' ? '1' : req.body, 200);
+    });
+
+    setUp(() => sent = []);
+
+    test('is tried again: same method, URL and body', () async {
+      drops = 2;
+      expect(await flaky().put('a', {'x': 1}), {'x': 1});
+      expect(sent.map((r) => r.method), ['PUT', 'PUT', 'PUT']);
+      expect(sent.map((r) => r.url).toSet(), hasLength(1));
+      expect(sent.map((r) => r.body).toSet(), {'{"x":1}'});
+    });
+
+    test('is tried again on a read', () async {
+      drops = 1;
+      expect(await flaky().get('a'), 1);
+      expect(sent, hasLength(2));
+    });
+
+    test('ends as an error that never holds the token', () async {
+      drops = 9;
+      await expectLater(
+        flaky().put('a', 1),
+        throwsA(
+          isA<RtdbError>().having(
+            (e) => '$e',
+            'text',
+            'RtdbError(null): network error: PUT a: '
+                'Software caused connection abort',
+          ),
+        ),
+      );
+      expect(sent, hasLength(3));
+    });
+
+    test('is not tried again on a conditional write', () async {
+      drops = 1;
+      await expectLater(
+        flaky().putIfMatch('a', 1, 'E1'),
+        throwsA(isA<RtdbError>()),
+      );
+      expect(sent, hasLength(1));
+    });
+
+    test('is the only thing tried again: an HTTP error is not', () async {
+      var calls = 0;
+      final c = _client((_) async {
+        calls++;
+        return http.Response('no', 503);
+      });
+      await expectLater(c.put('a', 1), throwsA(isA<RtdbError>()));
+      expect(calls, 1);
+    });
   });
 }

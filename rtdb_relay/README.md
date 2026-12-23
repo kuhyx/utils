@@ -105,7 +105,8 @@ writes `claim` or `result`.
   `E2eGate` makes one for you; build it by hand only in tests.
 - `RtdbClient({required RelayLayout layout, required String databaseUrl,
   required IdTokenSource idToken, http.Client? httpClient, String?
-  namespace, RelaySealer? sealer, bool sealRequired = false})`:
+  namespace, RelaySealer? sealer, bool sealRequired = false,
+  List<Duration> retryWaits = kNetworkRetryWaits})`:
   `get(path, {query})`, `keys(path)`, `getTagged(path) -> Tagged`,
   `put(path, value)`, `putIfMatch(path, value, etag) -> ConditionalResult`,
   `deleteIfMatch(path, etag)`, `patch(path, Map)`, `delete(path)`,
@@ -113,6 +114,9 @@ writes `claim` or `result`.
   `RtdbError` (`isAuth`, `isTransient`); with `sealRequired` nothing under
   the root is sent before the key is unlocked. `keyRangeQuery(startAt)`
   gives the `$key`-ordered range query (the only index the rules allow).
+  The client sends a call again when the connection drops (after 0.3 s,
+  then after 1 s). It sends a conditional write only once. An error never
+  holds the URL, since the URL holds the token.
 - `RtdbStream(RtdbClient client, {Sleep? sleep})`: `listen(path, {query})
   -> Stream<RtdbEvent>` (SSE, reconnects with backoff, opens sealed
   units; events `RtdbPut`, `RtdbPatch`, `RtdbConnected`,

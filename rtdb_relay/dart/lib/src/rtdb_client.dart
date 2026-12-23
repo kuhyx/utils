@@ -21,6 +21,11 @@ import 'package:rtdb_relay/src/sealer.dart';
 
 export 'package:rtdb_relay/src/rtdb_types.dart';
 
+/// Waits before the second and the third try of a request whose connection
+/// failed. A phone that changes network or wakes up aborts its open sockets
+/// (errno 103); the next try opens a new one.
+const kNetworkRetryWaits = [Duration(milliseconds: 300), Duration(seconds: 1)];
+
 /// The REST client.
 class RtdbClient {
   /// Creates a client for [databaseUrl] authenticated by [idToken].
@@ -36,6 +41,7 @@ class RtdbClient {
     String? namespace,
     this.sealer,
     this.sealRequired = false,
+    this.retryWaits = kNetworkRetryWaits,
   }) : _namespace = checkSyncNamespace(namespace ?? syncNamespace),
        _base = databaseUrl.endsWith('/')
            ? databaseUrl.substring(0, databaseUrl.length - 1)
@@ -60,6 +66,12 @@ class RtdbClient {
 
   /// When true, a call under the e2e root without [sealer] throws.
   final bool sealRequired;
+
+  /// One more try after each wait while the connection fails; an HTTP error
+  /// is an answer and is never tried again. Conditional writes get one try:
+  /// if the first one landed and only its answer was lost, a second would
+  /// read its own write as a lost race.
+  final List<Duration> retryWaits;
 
   /// [path] relative to the e2e root, or null when outside it.
   String? e2eRel(String path) => layout.rel(path);
@@ -194,17 +206,14 @@ class RtdbClient {
     Map<String, String> headers = const {},
     bool accept412 = false,
   }) async {
-    final request = http.Request(method, await uri(path, query: query))
-      ..headers.addAll(headers);
-    if (method == 'PUT' || method == 'PATCH') {
-      request.body = jsonEncode(body);
-    }
-    final http.Response res;
-    try {
-      res = await http.Response.fromStream(await _http.send(request));
-    } on http.ClientException catch (exc) {
-      throw RtdbError('network error: $method $path: $exc');
-    }
+    final res = await _answer(
+      method,
+      path,
+      json: method == 'PUT' || method == 'PATCH' ? jsonEncode(body) : null,
+      query: query,
+      headers: headers,
+      waits: headers.containsKey('if-match') ? const [] : retryWaits,
+    );
     final ok = res.statusCode >= 200 && res.statusCode < 300;
     if (!ok && !(accept412 && res.statusCode == 412)) {
       throw RtdbError(
@@ -213,6 +222,34 @@ class RtdbClient {
       );
     }
     return res;
+  }
+
+  /// The server's answer, whatever its status; tries again after each of
+  /// [waits] while there is none.
+  Future<http.Response> _answer(
+    String method,
+    String path, {
+    required String? json,
+    required Map<String, String> query,
+    required Map<String, String> headers,
+    required List<Duration> waits,
+  }) async {
+    for (var tries = 0; ; tries++) {
+      // A request object can be sent only once.
+      final request = http.Request(method, await uri(path, query: query))
+        ..headers.addAll(headers);
+      if (json != null) request.body = json;
+      try {
+        return await http.Response.fromStream(await _http.send(request));
+      } on http.ClientException catch (exc) {
+        if (tries >= waits.length) {
+          // .message, never the exception: its toString prints the request
+          // URL, whose query is `?auth=<ID token>`.
+          throw RtdbError('network error: $method $path: ${exc.message}');
+        }
+      }
+      await Future<void>.delayed(waits[tries]);
+    }
   }
 
   static Object? _decode(http.Response res) =>
