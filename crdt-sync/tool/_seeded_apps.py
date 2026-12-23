@@ -71,4 +71,8 @@ DEFAULT_APPS: Final = (
     # more sync node with its own session, read once from
     # ~/.config/todo-mcp/firebase_auth.json at start.
     "todo-mcp",
+    # ~/src/pc-status/agent: the system service pc-status-agent sends the PC's
+    # state over RTDB (/pcstatus/v1) to the phone app and takes its one
+    # request, headless, with a session of its own.
+    "pc_status",
 )
