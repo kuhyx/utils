@@ -33,6 +33,22 @@ def free_days_in_year(log: Log, year: int) -> list[date]:
     return sorted(days)
 
 
+def free_days_after(log: Log, reference: date) -> list[date]:
+    """Return every currently-free date later than ``reference``, ascending.
+
+    Unlike :func:`free_days_in_year` this does not stop at 31 December: a day
+    booked for January is still booked when someone asks in December.
+    """
+    days: list[date] = []
+    for record in log.values():
+        if not is_free_record(record):
+            continue
+        free_day = to_free_day(record)
+        if free_day is not None and free_day.day > reference:
+            days.append(free_day.day)
+    return sorted(days)
+
+
 def spent_days_in_year(log: Log, year: int) -> list[date]:
     """Every date in ``year`` that counts against the budget, ascending.
 

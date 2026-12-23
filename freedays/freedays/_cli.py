@@ -21,10 +21,11 @@ from typing import TYPE_CHECKING
 from kuhy_credit import credit_line
 
 from freedays._api import is_free_day as _is_free_day
-from freedays._api import mark, release, status
+from freedays._api import load, mark, release, status
+from freedays._budget import free_days_after
 from freedays._cli_output import emit, emit_error
 from freedays._constants import DEFAULT_ANNUAL_BUDGET
-from freedays._day import resolve, to_iso
+from freedays._day import resolve, to_iso, today
 from freedays._errors import FreeDayError
 from freedays._sync import SyncUnavailableError, sync, sync_quietly
 
@@ -75,8 +76,11 @@ def _show_status(year: int | None) -> int:
     emit(f"{current.year}: {current.left} of {current.budget} free days left")
     if current.today_is_free:
         emit("today is a free day -- every gate is standing down")
-    if current.upcoming:
-        upcoming = ", ".join(to_iso(day) for day in current.upcoming)
+    # The plain view does not stop at 31 December: a day booked for January
+    # is still booked in December. With --year, the days of that year only.
+    booked = current.upcoming if year is not None else free_days_after(load(), today())
+    if booked:
+        upcoming = ", ".join(to_iso(day) for day in booked)
         emit(f"booked ahead: {upcoming}")
     return _EXIT_OK
 

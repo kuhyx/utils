@@ -96,6 +96,49 @@ def test_status_lists_days_booked_ahead(capsys: pytest.CaptureFixture[str]) -> N
     assert f"booked ahead: {day}" in capsys.readouterr().out
 
 
+def test_status_lists_a_day_booked_past_the_year_end(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """The plain view does not stop at 31 December.
+
+    The test above books 30 days ahead, so from 2 December on its day is in
+    January: it failed each December, since status named this year's days
+    only and said nothing of a day off booked for January.
+    """
+    this_year = today().year
+    day = f"{this_year + 2}-01-15"
+    main(["mark", day])
+    capsys.readouterr()
+    main(["status"])
+    out = capsys.readouterr().out
+    assert f"{this_year}: 35 of 35 free days left" in out
+    assert f"booked ahead: {day}" in out
+
+
+def test_status_drops_a_day_that_was_given_back(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    day = f"{today().year + 2}-01-15"
+    main(["mark", day])
+    main(["release", day])
+    capsys.readouterr()
+    main(["status"])
+    assert "booked ahead" not in capsys.readouterr().out
+
+
+def test_status_of_one_year_lists_that_year_only(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    this_year = today().year
+    main(["mark", f"{this_year + 1}-01-15"])
+    main(["mark", f"{this_year + 2}-01-15"])
+    capsys.readouterr()
+    main(["status", "--year", str(this_year + 1)])
+    out = capsys.readouterr().out
+    assert f"booked ahead: {this_year + 1}-01-15\n" in out
+    assert str(this_year + 2) not in out
+
+
 def test_status_says_when_today_is_free(capsys: pytest.CaptureFixture[str]) -> None:
     main(["mark", "today"])
     capsys.readouterr()
