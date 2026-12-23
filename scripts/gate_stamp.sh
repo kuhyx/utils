@@ -11,6 +11,7 @@
 # the pushed commit's tree against that receipt and never runs anything heavy.
 #
 #   check              pre-push hook: exit 0 iff the pushed tree is stamped
+#                      (or differs from a stamped one only by a licence text)
 #   write [--dirty-ok] record HEAD^{tree} — for finish_auto.sh, right after its
 #                      gate + commit; refuses a dirty tree unless told the gate
 #                      saw the working copy (narrow staging leaves other files)
@@ -55,6 +56,8 @@ SELF="$SCRIPT_DIR/$(basename "${BASH_SOURCE[0]}")"
 readonly SELF
 # How much of the files all worktrees share is kept: trees, step records.
 readonly KEEP_STAMPS=20 KEEP_STEPS=500
+# A `git diff-tree --name-status` line of an added or edited licence text.
+readonly LICENCE_CHANGE=$'^[AM]\t(LICEN[CS]E|COPYING)(\\.(md|txt))?$'
 
 usage() {
     echo "Usage: $SCRIPT_NAME check | write [--dirty-ok] | full [--list] | step <hook-id> | steps [-j N]"
@@ -95,6 +98,22 @@ is_stamped() {
     grep -qs -- "^$1 " "$(stamp_path)"
 }
 
+# Prints the stamped tree that $1 differs from only by licence texts at the
+# top level, added or edited. No suite reads them, so its gate covers $1 too.
+# Any other path, a deleted licence or one turned into a symlink: no match.
+stamped_but_licence() {
+    local stamped changes
+    while read -r stamped _; do
+        changes="$(git diff-tree -r --no-renames --name-status "$stamped" "$1" 2>/dev/null)" || continue
+        [[ -n "$changes" ]] || continue
+        if ! grep -Evq "$LICENCE_CHANGE" <<<"$changes"; then
+            printf '%s\n' "$stamped"
+            return 0
+        fi
+    done < <(cat "$(stamp_path)" 2>/dev/null)
+    return 1
+}
+
 cmd_check() {
     # pre-commit consumes the hook's stdin and exports the ref being pushed;
     # a manual run has neither, so fall back to HEAD.
@@ -107,6 +126,11 @@ cmd_check() {
     stamped="$(stamped_tree)"
     if is_stamped "$tree"; then
         echo "gate-stamp: tree ${tree:0:12} passed the local gate"
+        return 0
+    fi
+    local covered
+    if covered="$(stamped_but_licence "$tree")"; then
+        echo "gate-stamp: tree ${tree:0:12} is the gated ${covered:0:12} plus a licence text"
         return 0
     fi
     {

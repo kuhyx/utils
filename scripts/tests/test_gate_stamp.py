@@ -239,3 +239,36 @@ def test_check_failure_mentions_list_and_step(repo: Path) -> None:
     assert res.returncode == 1
     assert "full --list" in res.stderr
     assert "step <id>" in res.stderr
+
+
+def _gated_then(repo: Path, **files: str | None) -> subprocess.CompletedProcess[str]:
+    """Stamp HEAD, commit `files` on top (None deletes one), then `check`."""
+    gate(repo, "write")
+    for name, text in files.items():
+        path = repo / name
+        if text is None:
+            path.unlink()
+        else:
+            path.parent.mkdir(exist_ok=True)
+            path.write_text(text, encoding="utf-8")
+    git(repo, "add", "-A")
+    git(repo, "commit", "-q", "-m", "next")
+    return gate(repo, "check")
+
+
+def test_an_added_or_edited_licence_text_needs_no_second_gate(repo: Path) -> None:
+    added = _gated_then(repo, LICENSE="MIT\n")
+    assert added.returncode == 0, added.stderr
+    assert "plus a licence text" in added.stdout
+    assert _gated_then(repo, LICENSE="MIT, 2027\n").returncode == 0
+
+
+def test_a_licence_text_does_not_carry_other_changes_through(repo: Path) -> None:
+    assert _gated_then(repo, LICENSE="MIT\n", **{"f.txt": "y\n"}).returncode == 1
+
+
+def test_a_deleted_nested_or_licence_like_file_still_needs_the_gate(repo: Path) -> None:
+    assert _gated_then(repo, **{"lib/LICENSE": "MIT\n"}).returncode == 1
+    assert _gated_then(repo, **{"LICENSE.py": "x = 1\n"}).returncode == 1
+    _gated_then(repo, LICENSE="MIT\n", **{"f.txt": "y\n"})
+    assert _gated_then(repo, LICENSE=None).returncode == 1
