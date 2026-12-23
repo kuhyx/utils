@@ -145,6 +145,34 @@ def test_stall_watch_ignores_a_wall_clock_step(tmp_path: Path) -> None:
     assert entry["durationMs"] == 2500 - error_report.STALL_TICK_MS
 
 
+def test_stall_watch_logs_a_terminal_switch(
+    reporter: Reporter,
+    tmp_path: Path,
+    clock: Clock,
+    monkeypatch: pytest.MonkeyPatch,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    # The night lockdown moved the PC to tty1 and the driver took 32.7 s over
+    # it (2026-12-23): no window was on the monitor, so nobody waited.
+    active = tmp_path / "active"
+    active.write_text("tty7\n")
+    monkeypatch.setattr(error_report, "ACTIVE_VT", active)
+    root = MagicMock()
+    error_report.watch_stalls(root, reporter)
+    tick = root.after.call_args.args[1]
+    active.write_text("tty1\n")
+    clock.t += 32.8
+    tick()
+    assert spool_lines(tmp_path) == []
+    assert "froze for 32700 ms while the PC switched from tty7 to tty1" in caplog.text
+    clock.t += 2.5  # a freeze with no switch in it is still reported
+    tick()
+    active.unlink()  # so is one where the terminal cannot be told
+    clock.t += 3.5
+    tick()
+    assert [e["durationMs"] for e in spool_lines(tmp_path)] == [2400, 3400]
+
+
 def test_stall_watch_stops_with_the_window(reporter: Reporter, clock: Clock) -> None:
     root = MagicMock()
     error_report.watch_stalls(root, reporter)

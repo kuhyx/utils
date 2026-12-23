@@ -19,6 +19,8 @@ from __future__ import annotations
 
 from contextlib import suppress
 from dataclasses import dataclass
+import logging
+from pathlib import Path
 import sys
 import threading
 import tkinter as tk
@@ -42,7 +44,12 @@ __all__ = [
 #: How often the stall watch ticks, milliseconds.
 STALL_TICK_MS = 100
 
+#: Names the virtual terminal on the monitor (``tty7``).
+ACTIVE_VT = Path("/sys/class/tty/tty0/active")
+
 _TK_DOOR = "_report_exception"
+
+_logger = logging.getLogger(__name__)
 
 
 @dataclass
@@ -55,19 +62,43 @@ class _Installed:
 INSTALLED = _Installed()
 
 
+def _active_vt() -> str:
+    """Return the virtual terminal on the monitor, "" where there is none."""
+    try:
+        return ACTIVE_VT.read_text(encoding="ascii").strip()
+    except (OSError, ValueError):
+        return ""
+
+
 def watch_stalls(root: tk.Misc, reporter: Reporter) -> None:
     """Report each time ``root``'s event loop froze past the threshold.
 
     The operation is ``tk.mainloop``: a blocking call on the Tk thread.
+
+    A freeze during which the PC switched virtual terminals goes to the log
+    instead: X answers no window until the graphics driver has switched, and
+    the window is not on the monitor. On 2026-12-23 the night lockdown moved
+    to tty1 and nouveau took 32.7 s over it (diet-guard-gate:c890f31a21).
     """
     # Lateness is monotonic: a wall-clock step (NTP at login) is not a freeze.
     last = [reporter.monotonic()]
+    shown = [_active_vt()]
 
     def tick() -> None:
         now = reporter.monotonic()
         late = round((now - last[0]) * 1000) - STALL_TICK_MS
         last[0] = now
-        if late > reporter.threshold * 1000:
+        before, shown[0] = shown[0], _active_vt()
+        frozen = late > reporter.threshold * 1000
+        if frozen and before and shown[0] and before != shown[0]:
+            _logger.warning(
+                "the Tk loop froze for %d ms while the PC switched from %s to %s:"
+                " the X server's wait, not reported",
+                late,
+                before,
+                shown[0],
+            )
+        elif frozen:
             stamp = int(reporter.clock() * 1000)
             reporter.slow("tk.mainloop", late, wait_id=f"stall-{stamp:x}")
         with suppress(tk.TclError):  # the window is gone: the watch ends
