@@ -54,7 +54,7 @@ Future<Object? Function()> _showDialog(
   await tester.pumpWidget(
     MaterialApp(
       home: Builder(
-        builder: (context) => ElevatedButton(
+        builder: (context) => FilledButton(
           onPressed: () async {
             popped = await showDialog<String>(
               context: context,

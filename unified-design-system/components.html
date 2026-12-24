@@ -4,6 +4,9 @@
 <meta charset="utf8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Components — unified-design-system</title>
+<link rel="stylesheet" href="../web_ui/src/tokens.css">
+<link rel="stylesheet" href="../web_ui/src/components-controls.css">
+<link rel="stylesheet" href="../web_ui/src/components-surfaces.css">
 <link rel="stylesheet" href="components-doc.css">
 </head>
 <body>
@@ -17,10 +20,10 @@
     Where a component isn't built yet, that's stated rather than faked.
   </p>
 
-  <nav class="toc" aria-label="Components">
-    <a href="#button">button</a><a href="#card">card</a><a href="#input">input</a>
-    <a href="#chip">chip</a><a href="components-more.html#dialog">dialog</a><a href="components-more.html#switch">switch</a>
-    <a href="components-more.html#divider">divider</a><a href="components-more.html#checkbox">checkbox</a><a href="components-more.html#snackbar">snackbar</a>
+  <nav class="toc card" aria-label="Components">
+    <a href="#button" class="btn btn-small">button</a><a href="#card" class="btn btn-small">card</a><a href="#input" class="btn btn-small">input</a>
+    <a href="#chip" class="btn btn-small">chip</a><a href="components-more.html#dialog" class="btn btn-small">dialog</a><a href="components-more.html#switch" class="btn btn-small">switch</a>
+    <a href="components-more.html#divider" class="btn btn-small">divider</a><a href="components-more.html#checkbox" class="btn btn-small">checkbox</a><a href="components-more.html#snackbar" class="btn btn-small">snackbar</a>
   </nav>
 
   <svg width="0" height="0" style="position:absolute">
@@ -33,7 +36,7 @@
 
   <!-- ============ BUTTON ============ -->
   <article class="component" id="button">
-    <h2>Button <span class="n">01</span> <span class="status live">live</span></h2>
+    <h2>Button <span class="n">01</span> <span class="pill is-success">live</span></h2>
     <p class="from">diet-guard/app/lib/screens/meal_builder_screen.dart</p>
 
     <section class="body">
@@ -46,7 +49,7 @@
             <path d="M 430,320 C 360,280 332,240 310,220" />
           </svg>
           <p class="callout c-tl"><b>Radius: <code>radius-sm</code>, 8px.</b> Same token as inputs and chips — one family of interactive elements, not a size picked for buttons alone.</p>
-          <p class="callout c-tr"><b>Padding: 24px / 12px.</b> Horizontal is exactly 2× vertical (rule 22) — never tuned per component.</p>
+          <p class="callout c-tr"><b>48px high, 24px at the sides.</b> Big enough to hit with a thumb, and never tuned per screen.</p>
           <button class="btn-primary stage" type="button">Log meal</button>
           <p class="callout c-bl"><b>Label: 16px, <code>body</code>.</b> A button is read, not decorative chrome — never below the 16px floor.</p>
           <p class="callout c-br"><b>Fill only, no shadow.</b> Dark surfaces never carry a shadow — weight comes from the fill itself.</p>
@@ -54,12 +57,12 @@
       </div>
 
       <div class="variants">
-        <div class="variant"><span class="label">Secondary</span><button class="btn-ghost" type="button">Add item</button></div>
-        <div class="variant"><span class="label">Disabled</span><button class="btn-disabled" type="button" disabled>Log meal</button></div>
+        <div class="variant"><span class="label">Secondary</span><button type="button">Add item</button></div>
+        <div class="variant"><span class="label">Disabled</span><button class="btn-primary" type="button" disabled>Log meal</button></div>
       </div>
       <p class="note">Fill vs. border-only is the only weight distinction — never two filled buttons on one screen, so <code>Log meal</code> (primary) and <code>Add item</code> (secondary) read as different weight at a glance.</p>
 
-      <div class="flag ok">
+      <div class="banner is-success">
         <span>✓</span>
         <span><b>Fixed this session:</b> label is <code>on-fill</code> (<code>#211d1b</code>, dark), not near-white — near-white measured ≈3.2:1 on this fill, below the 4.5:1 floor. Dark text passes 5.8–9.7:1 on all four semantic fills; it's a closed rule, not a per-color pick.</span>
       </div>
@@ -69,7 +72,7 @@
           <thead><tr><th>Property</th><th>Value</th><th>Rule</th></tr></thead>
           <tbody>
             <tr><td>Radius</td><td><span class="val">8px</span></td><td>shared with inputs/chips</td></tr>
-            <tr><td>Padding</td><td><span class="val">12px 24px</span></td><td>rule 22 — 2× ratio</td></tr>
+            <tr><td>Size</td><td><span class="val">48px high, 24px sides</span></td><td>touch target</td></tr>
             <tr><td>Label</td><td><span class="val">16px on-fill</span></td><td>rule 20 floor + on-fill</td></tr>
             <tr><td>Depth</td><td><span class="val">fill / border only</span></td><td>shadow policy</td></tr>
             <tr><td>Disabled</td><td><span class="val">opacity 0.5</span></td><td>no separate muted token</td></tr>
@@ -81,7 +84,7 @@
 
   <!-- ============ CARD ============ -->
   <article class="component" id="card">
-    <h2>Card <span class="n">02</span> <span class="status live">live</span></h2>
+    <h2>Card <span class="n">02</span> <span class="pill is-success">live</span></h2>
     <p class="from">diet-guard/app/lib/widgets/day_status_calendar.dart</p>
 
     <section class="body">
@@ -93,10 +96,10 @@
             <path d="M 110,250 C 170,210 200,190 226,175" />
             <path d="M 450,250 C 390,210 360,190 334,175" />
           </svg>
-          <div class="stage" style="width:280px;height:150px;background:var(--surface-1);border-radius:var(--radius-md);display:flex;align-items:center;justify-content:center;gap:10px;padding:14px;">
+          <div class="card stage" style="width:220px;height:150px;display:flex;align-items:center;justify-content:center;gap:10px;">
             <div style="width:28px;height:28px;border-radius:6px;background:var(--surface-2);"></div>
-            <div style="width:28px;height:28px;border-radius:6px;background:var(--success);color:var(--on-fill);display:grid;place-items:center;font-size:11px;font-family:var(--mono)">✓</div>
-            <div style="width:28px;height:28px;border-radius:6px;background:var(--danger);color:var(--on-fill);display:grid;place-items:center;font-size:11px;font-family:var(--mono)">!</div>
+            <div style="width:28px;height:28px;border-radius:6px;background:var(--success);color:var(--on-fill);display:grid;place-items:center;font-size:11px;font-family:var(--font-mono)">✓</div>
+            <div style="width:28px;height:28px;border-radius:6px;background:var(--danger);color:var(--on-fill);display:grid;place-items:center;font-size:11px;font-family:var(--font-mono)">!</div>
           </div>
           <p class="callout c-tl"><b>Radius: <code>radius-md</code>, 12px.</b> One step up from a button's 8px — a card contains interactive elements, so it must read as a larger unit than they are.</p>
           <p class="callout c-tr"><b>Elevation: fill step, not shadow.</b> <code>surface-1</code> against the page background — dark surfaces never use a shadow for depth.</p>
@@ -110,36 +113,30 @@
 
   <!-- ============ INPUT ============ -->
   <article class="component" id="input">
-    <h2>Input <span class="n">03</span> <span class="status live">live</span></h2>
+    <h2>Input <span class="n">03</span> <span class="pill is-success">live</span></h2>
     <p class="from">diet-guard/app/lib/widgets/macro_input_row.dart · screen-locker/_ui_widgets.py</p>
 
     <section class="body">
       <div class="diagram-wrap">
         <div class="diagram" style="height:220px">
           <svg viewBox="0 0 560 220" preserveAspectRatio="none">
-            <path class="danger-arrow" d="M 120,40 C 180,70 220,90 252,105" />
-            <path class="danger-arrow" d="M 440,40 C 380,70 340,90 308,105" />
+            <path d="M 120,40 C 180,70 220,90 252,100" />
+            <path d="M 440,40 C 380,70 340,90 308,100" />
           </svg>
-          <div class="stage" style="width:260px;">
-            <label style="font-size:12px;color:var(--text-muted);display:block;margin-bottom:4px;">Protein (g)</label>
-            <div style="height:44px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface-1);"></div>
-          </div>
-          <p class="callout c-tl bad"><b>Not yet themed.</b> No <code>InputDecorationTheme</code> is set in <code>theme.dart</code> — every <code>TextField</code> renders M3's default indigo focus color, off-palette.</p>
-          <p class="callout c-tr bad"><b>Tkinter side too.</b> <code>gatelock</code>'s <code>tk.Entry</code> sets <code>bg</code>/<code>fg</code> but no <code>relief</code>/<code>bd</code> — Tk's default sunken bevel border, not the flat <code>line-dark</code> outline.</p>
+          <label class="field stage" style="width:220px;"><span>Protein (g)</span><input type="text" inputmode="decimal" placeholder="0"></label>
+          <p class="callout c-tl"><b>Fill <code>surface-2</code>, 1px border.</b> 48px high with the same 8px radius as a button. No bevel and no toolkit default colour.</p>
+          <p class="callout c-tr"><b>Label: 14px, muted.</b> It stands above the field and names it; what the person typed is the 16px text inside.</p>
         </div>
-      </div>
-      <div class="flag bad">
-        <span>⚠</span>
-        <span><b>Open finding, not fixed:</b> the input shown above is the <em>target</em> spec (radius-sm, flat 1px border, no bevel) — the actual rendered app still falls back to each toolkit's own default. Queued with the pilot-code palette migration, same class of bug as the Chip finding below.</span>
       </div>
       <div class="table-wrap">
         <table>
           <thead><tr><th>Property</th><th>Value</th><th>Rule</th></tr></thead>
           <tbody>
             <tr><td>Radius</td><td><span class="val">8px</span></td><td>shared with buttons/chips</td></tr>
-            <tr><td>Border</td><td><span class="val">1px line-dark</span></td><td>flat, no bevel</td></tr>
-            <tr><td>Label</td><td><span class="val">12px caption</span></td><td>chrome, not read content</td></tr>
-            <tr><td>Fill on focus</td><td><span class="val">surface-1 → surface-2</span></td><td>fill step, not a shadow/glow</td></tr>
+            <tr><td>Height</td><td><span class="val">48px</span></td><td>touch target</td></tr>
+            <tr><td>Fill</td><td><span class="val">surface-2</span></td><td>fill step, not a shadow/glow</td></tr>
+            <tr><td>Border</td><td><span class="val">1px border</span></td><td>flat, no bevel</td></tr>
+            <tr><td>Label</td><td><span class="val">14px muted</span></td><td>chrome, not read content</td></tr>
           </tbody>
         </table>
       </div>
@@ -148,40 +145,33 @@
 
   <!-- ============ CHIP ============ -->
   <article class="component" id="chip">
-    <h2>Chip <span class="n">04</span> <span class="status live">live</span></h2>
+    <h2>Chip <span class="n">04</span> <span class="pill is-success">live</span></h2>
     <p class="from">diet-guard/app/lib/widgets/slot_selector_row.dart</p>
 
     <section class="body">
       <div class="diagram-wrap">
         <div class="diagram" style="height:260px">
           <svg viewBox="0 0 560 260" preserveAspectRatio="none">
-            <path d="M 100,40 C 140,70 160,90 182,108" />
-            <path class="danger-arrow" d="M 460,40 C 420,70 400,90 378,108" />
+            <path d="M 100,50 C 140,80 160,100 196,118" />
+            <path d="M 460,50 C 420,80 400,100 364,118" />
           </svg>
           <div class="stage" style="display:flex;gap:14px;align-items:center;">
-            <span style="display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:var(--radius-sm);background:color-mix(in srgb, var(--success) 15%, transparent);border:1px solid color-mix(in srgb, var(--success) 40%, transparent);color:var(--success);font-size:14px;">
-              <span style="opacity:.72">✓</span>9am
-            </span>
-            <span style="display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:var(--radius-sm);background:transparent;border:1px solid #fff;color:var(--text);font-size:14px;">
-              🍎 Snack
-            </span>
+            <label class="chip"><input type="checkbox" checked>9am</label>
+            <label class="chip"><input type="checkbox">🍎 Snack</label>
           </div>
-          <p class="callout c-tl"><b>Fill/border at 15%/40% alpha of the status color.</b> Not a fixed chip palette — <code>logged</code>/<code>due</code>/<code>upcoming</code> reuse <code>success</code>/<code>danger</code>/<code>muted</code>, so a chip's meaning matches the calendar's.</p>
-          <p class="callout c-br bad"><b>Bug, still open:</b> the <code>Snack</code> chip sets no <code>backgroundColor</code>/<code>side</code> at all, so it falls through to Flutter's own default — a literal pure-white <code>#FFFFFF</code> border, the one banned value in the whole system.</p>
+          <p class="callout c-tl"><b>On = accent fill.</b> A picked chip is the accent with <code>on-fill</code> text, like everything else that is on; an unpicked one is <code>surface-1</code> with a 1px border.</p>
+          <p class="callout c-br"><b>A mark is a pill.</b> <span class="pill is-success">✓ logged</span> only says something and cannot be pressed.</p>
         </div>
       </div>
-      <p class="note">The hour chips (left) do this correctly: icon at 72% opacity of the status color (rule 28), selected border 2px vs. unselected 1px at 40% alpha. <code>Snack</code> just needs the same three properties applied — not a new pattern, a missed one.</p>
+      <p class="note">32px high with a 48px hit area. A status (<code>logged</code>, <code>due</code>) is a pill washed in <code>success</code> or <code>danger</code>, so its meaning matches the calendar's.</p>
     </section>
   </article>
 
   <footer>
-    9 of 9 components from the original punch list. <strong>Live</strong> means
-    grounded in a real screen — several of those also carry an open finding
-    (Input, Chip, Divider, Checkbox) that this doc surfaced but didn't
-    silently fix. <strong>Spec only</strong> (Switch, Snack bar) means no
-    usage exists yet; values are derived from the closed token rules, not
-    guessed. Next: apply the frozen warm palette + <code>on-fill</code>/<code>on-scrim</code>
-    split to the 3 pilots, then work the open findings above.
+    9 of 9 components from the original punch list, all <strong>live</strong>:
+    every control on this page is drawn by the shared <code>web_ui</code>
+    classes, and <code>design_system</code> draws the same in Flutter. The full
+    table of controls is <code>DOCS-components.md</code>.
   </footer>
 </div>
 

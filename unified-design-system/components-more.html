@@ -4,6 +4,9 @@
 <meta charset="utf8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Components — unified-design-system</title>
+<link rel="stylesheet" href="../web_ui/src/tokens.css">
+<link rel="stylesheet" href="../web_ui/src/components-controls.css">
+<link rel="stylesheet" href="../web_ui/src/components-surfaces.css">
 <link rel="stylesheet" href="components-doc.css">
 </head>
 <body>
@@ -17,10 +20,10 @@
     Where a component isn't built yet, that's stated rather than faked.
   </p>
 
-  <nav class="toc" aria-label="Components">
-    <a href="components.html#button">button</a><a href="components.html#card">card</a><a href="components.html#input">input</a>
-    <a href="components.html#chip">chip</a><a href="#dialog">dialog</a><a href="#switch">switch</a>
-    <a href="#divider">divider</a><a href="#checkbox">checkbox</a><a href="#snackbar">snackbar</a>
+  <nav class="toc card" aria-label="Components">
+    <a href="components.html#button" class="btn btn-small">button</a><a href="components.html#card" class="btn btn-small">card</a><a href="components.html#input" class="btn btn-small">input</a>
+    <a href="components.html#chip" class="btn btn-small">chip</a><a href="#dialog" class="btn btn-small">dialog</a><a href="#switch" class="btn btn-small">switch</a>
+    <a href="#divider" class="btn btn-small">divider</a><a href="#checkbox" class="btn btn-small">checkbox</a><a href="#snackbar" class="btn btn-small">snackbar</a>
   </nav>
 
   <svg width="0" height="0" style="position:absolute">
@@ -33,26 +36,16 @@
 
   <!-- ============ DIALOG ============ -->
   <article class="component" id="dialog">
-    <h2>Dialog <span class="n">05</span> <span class="status live">live</span></h2>
+    <h2>Dialog <span class="n">05</span> <span class="pill is-success">live</span></h2>
     <p class="from">dufs-cloud/web/src/index.css · screen-locker/_manual_workout_dialog.py</p>
 
     <section class="body">
       <div class="variants">
-        <div class="variant">
-          <span class="label">Web (floating over content)</span>
-          <div style="width:220px;padding:18px;border-radius:var(--radius-lg);background:var(--surface-1);">
-            <div style="font-size:14px;margin-bottom:10px;">Delete 3 files?</div>
-            <div style="display:flex;gap:8px;justify-content:flex-end;">
-              <span style="padding:6px 12px;border-radius:6px;border:1px solid var(--border);font-size:13px;">Cancel</span>
-              <span style="padding:6px 12px;border-radius:6px;background:var(--danger);color:var(--on-fill);font-size:13px;">Delete</span>
-            </div>
-          </div>
-        </div>
-        <div class="variant">
-          <span class="label">Tkinter (the whole screen)</span>
-          <div style="width:220px;padding:18px;border-radius:var(--radius-lg);background:var(--ink);border:1px solid var(--line-dark);">
-            <div style="font-size:14px;margin-bottom:10px;color:var(--text-dark)">Log Manual Workout</div>
-            <span style="padding:6px 12px;border-radius:6px;background:var(--accent);color:var(--on-fill);font-size:13px;">SUBMIT</span>
+        <div class="dialog" style="width:280px;">
+          <h3>Delete 3 files?</h3>
+          <div class="actions">
+            <button class="btn-quiet" type="button">Cancel</button>
+            <button class="btn-danger" type="button">Delete</button>
           </div>
         </div>
       </div>
@@ -71,8 +64,8 @@
 
   <!-- ============ SWITCH ============ -->
   <article class="component" id="switch">
-    <h2>Switch <span class="n">06</span> <span class="status spec">spec only</span></h2>
-    <p class="from">no live usage yet — locking the values in before the first one gets built</p>
+    <h2>Switch <span class="n">06</span> <span class="pill is-success">live</span></h2>
+    <p class="from">web_ui: input[type=checkbox][role=switch] · design_system: Switch</p>
 
     <section class="body">
       <div class="diagram-wrap">
@@ -82,38 +75,30 @@
             <path d="M 450,30 C 390,55 360,70 334,84" />
           </svg>
           <div class="stage" style="display:flex;align-items:center;gap:12px;">
-            <div style="width:44px;height:26px;border-radius:999px;background:var(--accent);position:relative;">
-              <div style="width:20px;height:20px;border-radius:50%;background:var(--on-fill);position:absolute;top:3px;right:3px;"></div>
-            </div>
+            <input type="checkbox" role="switch" checked aria-label="Sync, on">
+            <input type="checkbox" role="switch" aria-label="Sync, off">
           </div>
           <p class="callout c-tl"><b>Track = accent, thumb = on-fill.</b> Same fill/on-fill pairing as a button — a switch is a tiny filled control, not a new color relationship to invent.</p>
           <p class="callout c-tr"><b>Fully rounded track.</b> The one place in this system a pill shape is correct: an on/off track has no other elements to stay visually consistent with, unlike a button.</p>
         </div>
       </div>
-      <p class="note">Off state: track becomes <code>surface-2</code>, thumb becomes <code>muted</code> — a fill-step change, matching how every other "inactive" state in this system works (never a separate grey palette).</p>
+      <p class="note">Off state: track becomes <code>surface-2</code>, thumb becomes <code>muted</code> and smaller — a fill-step change, matching how every other "inactive" state in this system works (never a separate grey palette).</p>
     </section>
   </article>
 
   <!-- ============ DIVIDER ============ -->
   <article class="component" id="divider">
-    <h2>Divider <span class="n">07</span> <span class="status live">live</span></h2>
+    <h2>Divider <span class="n">07</span> <span class="pill is-success">live</span></h2>
     <p class="from">diet-guard/app/lib/screens/settings_screen.dart · dufs-cloud/web/src/index.css</p>
 
     <section class="body">
       <div class="variants">
         <div class="variant">
-          <span class="label">dufs-cloud (correct)</span>
+          <span class="label">Under a top bar</span>
           <div style="width:220px;padding-bottom:10px;border-bottom:1px solid var(--border);font-size:13px;color:var(--text-muted)">.topbar</div>
         </div>
-        <div class="variant">
-          <span class="label">diet-guard (open finding)</span>
-          <div style="width:220px;padding-bottom:10px;border-bottom:1px solid #fff;font-size:13px;color:var(--text-muted)"><code style="font-family:var(--mono)">const Divider()</code></div>
-        </div>
       </div>
-      <div class="flag bad">
-        <span>⚠</span>
-        <span><b>Open finding, not fixed:</b> <code>settings_screen.dart</code> uses <code>const Divider()</code> with no <code>dividerTheme</code> set app-wide — same missing-theme pattern as Input above, this time landing on Material's default grey rather than <code>line-dark</code>.</span>
-      </div>
+      <p class="note">The shared theme sets it app-wide, so a plain <code>const Divider()</code> draws the border colour.</p>
       <div class="table-wrap">
         <table>
           <thead><tr><th>Property</th><th>Value</th><th>Rule</th></tr></thead>
@@ -129,31 +114,29 @@
 
   <!-- ============ CHECKBOX ============ -->
   <article class="component" id="checkbox">
-    <h2>Checkbox <span class="n">08</span> <span class="status live">live</span></h2>
+    <h2>Checkbox <span class="n">08</span> <span class="pill is-success">live</span></h2>
     <p class="from">dufs-cloud/web/src/index.css — <code>.tile-select</code></p>
 
     <section class="body">
       <div class="diagram-wrap">
         <div class="diagram" style="height:180px">
           <svg viewBox="0 0 560 180" preserveAspectRatio="none">
-            <path d="M 120,30 C 170,55 200,70 224,84" />
-            <path class="danger-arrow" d="M 440,30 C 390,55 360,70 336,84" />
+            <path d="M 120,30 C 170,55 200,70 244,84" />
+            <path d="M 440,30 C 390,55 360,70 316,84" />
           </svg>
-          <div class="stage" style="width:32px;height:32px;border-radius:var(--radius-sm);background:rgba(33,29,27,0.45);display:grid;place-items:center;">
-            <input type="checkbox" checked style="margin:0;" />
-          </div>
-          <p class="callout c-tl"><b>Chip sits on a scrim, not a fill.</b> <code>rgba(ink,0.45)</code> over a photo thumbnail — this is <code>on-scrim</code> territory, not <code>on-fill</code>, since the thumbnail behind it varies.</p>
-          <p class="callout c-tr bad"><b>Open finding:</b> the checkbox itself is an unstyled native <code>&lt;input type="checkbox"&gt;</code> — its checked-state color is the browser's default blue, off-palette. No custom checkbox styling exists yet.</p>
+          <div class="stage"><input type="checkbox" checked aria-label="Selected"></div>
+          <p class="callout c-tl"><b>20px box, on = accent.</b> The tick is <code>ink</code> on the accent, the same pairing as every other thing that is on.</p>
+          <p class="callout c-tr"><b>48px hit area.</b> The box is small; the place that takes the tap is not.</p>
         </div>
       </div>
-      <p class="note">The 8px-radius scrim chip behind it is deliberately correct (matches <code>radius-sm</code>, dark translucent per the scrim rule) — only the checkbox glyph inside it is unstyled.</p>
+      <p class="note">Over a photo thumbnail the box sits on a dark scrim (<code>ink</code> at 45%), as the picture behind it can be any colour.</p>
     </section>
   </article>
 
   <!-- ============ SNACKBAR ============ -->
   <article class="component" id="snackbar">
-    <h2>Snack bar / toast <span class="n">09</span> <span class="status spec">spec only</span></h2>
-    <p class="from">no live usage yet — no repo has a toast/snackbar today</p>
+    <h2>Snack bar / toast <span class="n">09</span> <span class="pill is-success">live</span></h2>
+    <p class="from">web_ui: .toast · design_system: showToast(), showError()</p>
 
     <section class="body">
       <div class="diagram-wrap">
@@ -162,12 +145,11 @@
             <path d="M 100,30 C 160,55 190,75 220,95" />
             <path d="M 460,30 C 400,55 370,75 340,95" />
           </svg>
-          <div class="stage" style="width:280px;padding:14px 16px;border-radius:var(--radius-md);background:var(--surface-2);border:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:10px;">
-            <span style="font-size:14px;">Upload failed — connection lost</span>
-            <span style="font-size:13px;color:var(--accent);white-space:nowrap;">Retry</span>
+          <div class="stage" style="width:232px;">
+            <div class="toast" role="status"><span style="font-size:14px;">Upload failed — connection lost</span><button class="btn-quiet" type="button">Retry</button></div>
           </div>
           <p class="callout c-tl"><b>Never <code>danger</code>-filled.</b> A toast is transient chrome, not a status cell — <code>surface-2</code> + <code>danger</code>-colored icon/text reads as urgent without becoming a full alert box.</p>
-          <p class="callout c-tr"><b>One action max.</b> <code>Retry</code> here, styled as text, not a button — a toast disappears on its own; a second filled button would compete with the page's real primary action.</p>
+          <p class="callout c-tr"><b>One action max.</b> <code>Retry</code> here, a quiet button — a toast disappears on its own; a second filled button would compete with the page's real primary action.</p>
         </div>
       </div>
       <p class="note">Copy above is realistic (a dufs-cloud upload failure), not a placeholder — written to spec the tone (states what broke, offers the one useful next step) alongside the visual values.</p>
@@ -175,13 +157,10 @@
   </article>
 
   <footer>
-    9 of 9 components from the original punch list. <strong>Live</strong> means
-    grounded in a real screen — several of those also carry an open finding
-    (Input, Chip, Divider, Checkbox) that this doc surfaced but didn't
-    silently fix. <strong>Spec only</strong> (Switch, Snack bar) means no
-    usage exists yet; values are derived from the closed token rules, not
-    guessed. Next: apply the frozen warm palette + <code>on-fill</code>/<code>on-scrim</code>
-    split to the 3 pilots, then work the open findings above.
+    9 of 9 components from the original punch list, all <strong>live</strong>:
+    every control on this page is drawn by the shared <code>web_ui</code>
+    classes, and <code>design_system</code> draws the same in Flutter. The full
+    table of controls is <code>DOCS-components.md</code>.
   </footer>
 </div>
 
