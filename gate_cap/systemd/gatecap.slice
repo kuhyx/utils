@@ -1,0 +1,6 @@
+[Unit]
+Description=Git hooks under gate_cap.sh: short and limited, so they go before heavy background work
+
+[Slice]
+CPUWeight=500
+IOWeight=500

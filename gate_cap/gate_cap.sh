@@ -38,13 +38,15 @@ main() {
     # fit.sh reads this: the test hooks of one stage share the time that is left.
     export GATE_CAP_END=$((EPOCHSECONDS + sec))
     if systemctl --user show-environment >/dev/null 2>&1; then
+        # gatecap.slice (systemd/) puts a hook ahead of heavy background work:
+        # it is short and limited, and a slow PC must not make it miss its time.
         # A scope keeps this shell's stdin, env and cwd, which git hooks need.
         systemd-run --user --scope --quiet --collect --slice=gatecap.slice \
             --unit="gatecap-$$-$SRANDOM" \
             -p "RuntimeMaxSec=$sec" -p TimeoutStopSec=1 \
             -p "MemoryMax=${mem}M" -p MemorySwapMax=0 \
-            -p "CPUQuota=$((threads * 100))%" -p CPUWeight=20 -p IOWeight=20 \
-            -- nice -n 10 "$@" || rc=$?
+            -p "CPUQuota=$((threads * 100))%" \
+            -- "$@" || rc=$?
     else
         echo "gate_cap: no user systemd here, so only the time limit holds" >&2
         timeout -k 1 "$sec" nice -n 10 "$@" || rc=$?

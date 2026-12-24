@@ -83,7 +83,7 @@ install_timer() {
     local here units="${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user"
     here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
     mkdir -p "$units"
-    install -m 0644 "$here"/systemd/gate-cap.{service,timer} "$units/"
+    install -m 0644 "$here"/systemd/{gate-cap.service,gate-cap.timer,gatecap.slice} "$units/"
     systemctl --user daemon-reload
     systemctl --user enable --now gate-cap.timer
 }
