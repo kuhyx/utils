@@ -356,6 +356,13 @@ th {
   text-decoration: none;
 }
 
+/* An icon beside the words of a row has one size and never shrinks. */
+:is(.menu :is(button, a), .side-bar :is(a, button), .list-row, .banner, .toast) > svg {
+  flex: none;
+  width: 24px;
+  height: 24px;
+}
+
 /* States ------------------------------------------------------------------ */
 
 :is(.chip, .segmented > *, .list-row, .menu :is(button, a), .side-bar :is(a, button), .icon-btn):is(
