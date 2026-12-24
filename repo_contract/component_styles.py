@@ -21,7 +21,7 @@ SINCE = (0, 6, 0)
 DOC = "utils/unified-design-system/DOCS-components.md"
 SHOWN = 12
 _MARK = re.compile(r"one-look:\s*\S")
-_SKIP = {"node_modules", "build", "dist", ".dart_tool", ".git", ".astro", "coverage", "public"}
+_SKIP = {"node_modules", ".venv", "venv", "build", "dist", ".dart_tool", ".git", ".astro", "coverage", "public"}
 _DART = (
     (re.compile(r"\.styleFrom\(|(?<!\w)ButtonStyle\("), "a button style"),
     (re.compile(r"(?<!\w)ElevatedButton\b|FilledButton\.tonal"), "a fourth kind of button"),
