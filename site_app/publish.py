@@ -26,10 +26,12 @@ import sys
 import tempfile
 import time
 import urllib.request
+import zlib
 from collections.abc import Iterator
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager, nullcontext
 from datetime import UTC, datetime
+from http.server import ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
 
@@ -53,6 +55,7 @@ SQUEEZE = {".js", ".mjs", ".wasm", ".json", ".css", ".html", ".svg", ".pck", ".d
 SQUEEZE_MIN = 1024
 BUILDS_AT_ONCE = 3
 HEAVY = ("pubspec.yaml", "project.godot")
+PORTS = range(20000, 30000)  # below the ports the kernel hands out by itself
 CHECKERS = ("publish.py", "smoke.py", "sandbox.js", "serve.py", "headers.py", "fonts.py")
 
 
@@ -150,9 +153,21 @@ def share(root: Path, into: Path) -> None:
     (into / SHARED).symlink_to(shared)
 
 
+def serve_same_port(into: Path, name: str) -> ThreadingHTTPServer:
+    """Serve on the app's own port, or on a free one when it is taken.
+
+    The PC-wide build queue keeps a waiting command's place only for the same
+    command run again: with a new port each time, the smoke test never got in.
+    """
+    try:
+        return serve.start(into, PORTS.start + zlib.crc32(name.encode()) % len(PORTS))
+    except OSError:
+        return serve.start(into)
+
+
 def smoke(into: Path, app: SiteApp, shots: Path) -> dict[str, Any]:
     """Load the staged app in headless Chromium."""
-    server = serve.start(into)
+    server = serve_same_port(into, app.name)
     url = f"http://127.0.0.1:{server.server_address[1]}/apps/{app.name}/"
     try:
         done = subprocess.run(
@@ -164,6 +179,7 @@ def smoke(into: Path, app: SiteApp, shots: Path) -> dict[str, Any]:
         )
     finally:
         server.shutdown()
+        server.server_close()
     if done.returncode:
         raise Refused(f"smoke test failed:\n{done.stdout}{done.stderr[-2000:]}")
     return json.loads(done.stdout)

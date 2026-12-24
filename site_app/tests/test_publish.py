@@ -116,3 +116,21 @@ def test_only_flutter_and_godot_builds_queue(
     monkeypatch.setattr(publish.reuse, "record", lambda *_: None)
     publish.build(repo, app(), fresh=True)
     assert bool(took) is queued
+
+
+def test_the_smoke_test_of_an_app_asks_for_the_same_address_each_time(tmp_path: Path) -> None:
+    first = publish.serve_same_port(tmp_path, "demo")
+    port = first.server_address[1]
+    try:
+        assert port in publish.PORTS
+        second = publish.serve_same_port(tmp_path, "demo")  # its port is taken: any free one
+        assert second.server_address[1] != port
+        second.shutdown()
+        second.server_close()
+    finally:
+        first.shutdown()
+        first.server_close()
+    again = publish.serve_same_port(tmp_path, "demo")
+    assert again.server_address[1] == port
+    again.shutdown()
+    again.server_close()
