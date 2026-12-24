@@ -35,10 +35,17 @@ TAIL = 40
 
 
 def _run_step(repo: Path, label: str, command: str) -> bool:
-    """Run a build/install command quietly; show its tail only on failure."""
+    """Run a build/install command quietly; show its tail only on failure.
+
+    The copy links to the repo's own node_modules. Before `pnpm run` or `pnpm
+    exec`, pnpm checks the packages, finds another folder than it installed
+    for, and reinstalls through that link: the repo is then left with links
+    into the deleted copy, and its next build fails. So that check is off.
+    """
     done = subprocess.run(
         ["bash", "-c", command],
         cwd=repo,
+        env={**os.environ, "pnpm_config_verify_deps_before_run": "false"},
         capture_output=True,
         text=True,
         check=False,

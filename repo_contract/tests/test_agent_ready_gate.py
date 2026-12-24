@@ -97,6 +97,19 @@ def test_live_dist_untouched_in_git_repo(tmp_path: Path, listing_checker: Path) 
     _assert_live_untouched(root, listing_checker)
 
 
+def test_pnpm_does_not_reinstall_through_the_node_modules_link(
+    tmp_path: Path, fake_checker: Path
+) -> None:
+    """The build runs with pnpm's own dependency check off."""
+    root = tmp_path / "site"
+    root.mkdir()
+    seen = tmp_path / "seen"
+    build = f"mkdir dist && echo $pnpm_config_verify_deps_before_run > {seen}"
+    config(root, f'[agent_ready]\ndist = "dist"\nbuild = "{build}"\n')
+    assert gate.main(["--repo", str(root)]) == 0
+    assert seen.read_text().strip() == "false"
+
+
 def test_failed_build_fails_without_checking(
     tmp_path: Path, fake_checker: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
