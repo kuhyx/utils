@@ -1,0 +1,9 @@
+[Unit]
+Description=Check the cap of every git hook once an hour
+
+[Timer]
+OnBootSec=5min
+OnUnitActiveSec=1h
+
+[Install]
+WantedBy=timers.target

@@ -60,4 +60,31 @@ git commit -q --allow-empty -m b >/dev/null 2>&1
 is "hooks run once after a new pre-commit install" 2 "$(wc -l <.git/runs)"
 is "a slow commit is refused" 1 "$(NAP=30 GATE_CAP_SEC=2 code git commit --allow-empty -m c)"
 is "the refused commit is not in the log" 2 "$(git rev-list --count HEAD)"
+
+# --all: a home with a repo of ours, one of somebody else, and a plain folder.
+export HOME="$PWD/home" XDG_STATE_HOME="$PWD/state" PATH="$PWD/bin:$PATH"
+mkdir -p home/src/plain home/src/theirs bin
+printf '#!/bin/bash\necho tools >>"%s"\n' "$PWD/tools" >bin/pre-commit
+chmod +x bin/pre-commit
+git init -q home/src/ours
+echo 'repos: []' >home/src/ours/.pre-commit-config.yaml
+printf '#!/bin/bash\n' >home/src/ours/.git/hooks/pre-push
+git -C home/src/theirs init -q
+git -C home/src/theirs remote add origin https://github.com/Else/theirs.git
+git -C home/src/theirs config core.hooksPath hooks
+mkdir home/src/theirs/hooks
+printf '#!/bin/bash\n' >home/src/theirs/hooks/pre-commit
+is "check --all sees the bare hook" 1 "$(code "$INSTALL" --check --all)"
+is "--all skips a plain folder and leaves their tracked hook" 0 "$(code "$INSTALL" --all)"
+is "--all caps our hook" 0 "$(code "$INSTALL" --check --all)"
+"$INSTALL" --all >/dev/null
+is "the tools are installed once per config" 1 "$(wc -l <tools)"
+echo '# more' >>home/src/ours/.pre-commit-config.yaml
+"$INSTALL" --all >/dev/null
+is "a changed config installs its tools again" 2 "$(wc -l <tools)"
+is "a named folder that is no repo is an error" 1 "$(code "$INSTALL" home/src/plain)"
+git -C home/src/ours config core.hooksPath hooks
+mkdir home/src/ours/hooks
+printf '#!/bin/bash\n' >home/src/ours/hooks/pre-commit
+is "our tracked hook without a cap is an error" 1 "$(code "$INSTALL" --all)"
 exit "$fails"

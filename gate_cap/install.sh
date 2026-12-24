@@ -1,12 +1,20 @@
 #!/bin/bash
-# install.sh [--check] REPO...: put every git hook of each REPO under gate_cap.sh.
+# install.sh [--check] REPO... | --all | --timer
+# Put every git hook of each REPO under gate_cap.sh.
+#
+# --all takes each git repo in ~/src and ~/.claude, and also installs the tools
+# of a changed .pre-commit-config.yaml: that takes minutes, so it must not
+# happen inside a commit's 10 s.
+# --timer runs --all now and then every hour, so a new clone or a fresh
+# `pre-commit install` gets its cap without anyone thinking of it.
 #
 # The hook moves to <hook>.gate-cap-inner and a small wrapper takes its place.
 # Safe to run again: a wrapped hook is left alone, and a hook that
 # `pre-commit install` wrote anew is wrapped again.
 # --check changes nothing and exits 1 when a hook has no cap.
 # A tracked hooks folder (core.hooksPath) is only reported: it is the repo's
-# own source, so the cap goes in there by a commit.
+# own source, so the cap goes in there by a commit. In somebody else's repo
+# that is up to them, so it is not an error there.
 set -euo pipefail
 
 readonly MARK="gate_cap wrapper"
@@ -26,28 +34,82 @@ exec "\$cap" "$1" -- "\$inner" "\$@"
 EOF
 }
 
+cap_repo() { # REPO CHECK
+    local repo="$1" check="$2" bad=0 dir hook f
+    dir="$(git -C "$repo" rev-parse --path-format=absolute --git-path hooks)"
+    for hook in "${HOOKS[@]}"; do
+        f="$dir/$hook"
+        [[ -f "$f" ]] || continue
+        grep -q "$MARK" "$f" && continue
+        if ((check)) || git -C "$repo" config core.hooksPath >/dev/null; then
+            grep -q 'gate_cap\.sh' "$f" && continue
+            echo "$repo: $hook has no cap"
+            ours "$repo" && bad=1
+            continue
+        fi
+        mv -f -- "$f" "$f.gate-cap-inner"
+        chmod +x -- "$f.gate-cap-inner"
+        wrapper "$hook" >"$f"
+        chmod +x -- "$f"
+        echo "$repo: $hook capped"
+    done
+    return "$bad"
+}
+
+ours() { # REPO: true without a remote, or with one on github.com/kuhyx
+    local url
+    url="$(git -C "$1" remote get-url origin 2>/dev/null)" || return 0
+    [[ "$url" == *github.com[:/]kuhyx/* ]]
+}
+
+# The tools of a config are installed once: a stamp keeps the config's hash.
+install_tools() { # REPO
+    local config="$1/.pre-commit-config.yaml" stamp sum
+    [[ -f "$config" ]] || return 0
+    stamp="${XDG_STATE_HOME:-$HOME/.local/state}/gate-cap/${1##*/}.tools"
+    sum="$(sha256sum <"$config")"
+    [[ -f "$stamp" && "$(<"$stamp")" == "$sum" ]] && return 0
+    if (cd "$1" && pre-commit install-hooks) >/dev/null 2>&1; then
+        mkdir -p "${stamp%/*}"
+        echo "$sum" >"$stamp"
+        echo "$1: hook tools installed"
+    else
+        echo "$1: pre-commit install-hooks failed" >&2
+        return 1
+    fi
+}
+
+install_timer() {
+    local here units="${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user"
+    here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+    mkdir -p "$units"
+    install -m 0644 "$here"/systemd/gate-cap.{service,timer} "$units/"
+    systemctl --user daemon-reload
+    systemctl --user enable --now gate-cap.timer
+}
+
 main() {
-    local check=0 bad=0 repo dir hook f
-    [[ "${1:-}" == --check ]] && check=1 && shift
-    (($#)) || { echo "Usage: ${0##*/} [--check] REPO..." >&2; exit 2; }
+    local check=0 all=0 bad=0 repo
+    case "${1:-}" in
+        --timer) install_timer; return ;;
+        --check) check=1; shift ;;
+    esac
+    if [[ "${1:-}" == --all ]]; then
+        all=1
+        set -- "$HOME"/src/*/ "$HOME/.claude/"
+    fi
+    (($#)) || { echo "Usage: ${0##*/} [--check] REPO... | --all | --timer" >&2; exit 2; }
     for repo in "$@"; do
-        dir="$(git -C "$repo" rev-parse --path-format=absolute --git-path hooks)"
-        for hook in "${HOOKS[@]}"; do
-            f="$dir/$hook"
-            [[ -f "$f" ]] || continue
-            grep -q "$MARK" "$f" && continue
-            if ((check)) || git -C "$repo" config core.hooksPath >/dev/null; then
-                grep -q 'gate_cap\.sh' "$f" && continue
-                echo "$repo: $hook has no cap"
-                bad=1
-                continue
-            fi
-            mv -f -- "$f" "$f.gate-cap-inner"
-            chmod +x -- "$f.gate-cap-inner"
-            wrapper "$hook" >"$f"
-            chmod +x -- "$f"
-            echo "$repo: $hook capped"
-        done
+        repo="${repo%/}"
+        if [[ ! -e "$repo/.git" ]]; then
+            ((all)) && continue
+            echo "$repo: not a git repo" >&2
+            bad=1
+            continue
+        fi
+        cap_repo "$repo" "$check" || bad=1
+        ((all && !check)) || continue
+        install_tools "$repo" || bad=1
     done
     return "$bad"
 }

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from todo_hooks.checkrun import CHECK_TIMEOUT, run_check
+from todo_hooks.checkrun import run_check
 from todo_hooks.client import McpError, McpToolError
 from todo_hooks.context import describe
 from todo_hooks.gitrepo import expected_repo, head_sha, head_todo_ids, toplevel
@@ -16,6 +16,10 @@ if TYPE_CHECKING:
 
     from todo_hooks.client import TaskClient
     from todo_hooks.context import Context
+
+# The whole post-commit hook has 10 s (gate_cap). A slower check stays open and
+# the nightly sweep, which gives it 55 s, reports it.
+CHECK_TIMEOUT = 7.0
 
 
 def _refusal(ctx: Context, root: Path, task: Task) -> str | None:

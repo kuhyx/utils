@@ -138,5 +138,5 @@ def test_describe(tmp_path: Path) -> None:
     assert run_check("exit 5", tmp_path).describe() == "exit 5"
     assert run_check("true", tmp_path / "gone").describe() == "could not start"
     assert (
-        run_check("sleep 9", tmp_path, timeout=0.1).describe() == "timed out after 55s"
+        run_check("sleep 9", tmp_path, timeout=0.1).describe() == "timed out after 0.1s"
     )

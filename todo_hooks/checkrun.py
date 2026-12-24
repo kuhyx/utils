@@ -20,6 +20,7 @@ class CheckResult:
 
     code: int | None
     timed_out: bool
+    limit: float = CHECK_TIMEOUT
 
     @property
     def passed(self) -> bool:
@@ -27,7 +28,7 @@ class CheckResult:
 
     def describe(self) -> str:
         if self.timed_out:
-            return f"timed out after {CHECK_TIMEOUT:g}s"
+            return f"timed out after {self.limit:g}s"
         return "could not start" if self.code is None else f"exit {self.code}"
 
 
@@ -59,4 +60,4 @@ def run_check(
     except subprocess.TimeoutExpired:
         os.killpg(proc.pid, signal.SIGKILL)
         proc.wait()
-        return CheckResult(None, timed_out=True)
+        return CheckResult(None, timed_out=True, limit=timeout)

@@ -1,0 +1,12 @@
+[Unit]
+Description=Put every git hook under the 10 s, 2 GiB, 3 thread cap (utils/gate_cap)
+
+[Service]
+Type=oneshot
+Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin:/bin
+ExecStart=%h/src/utils/gate_cap/install.sh --all
+Nice=19
+IOSchedulingClass=idle
+CPUQuota=100%
+MemoryMax=2G
+TimeoutStartSec=30min
