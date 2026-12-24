@@ -20,6 +20,7 @@ built again, a commit of the same content included: `--check`, commit, publish i
 can fool it: then add `--fresh`. In a Flutter repo, tests, other platforms' folders, a package's top-level `.md` files
 and the `version:` line do not count as a change. A browser check that passed is not repeated for the same build.
 Own Playwright script: drop `DISPLAY` and `WAYLAND_DISPLAY` from the browser's env, else a Godot canvas stays black.
+The smoke test of an app has the same port each time. The build queue keeps a place only for the same command.
 
 ## What the platform does, and what it forbids
 
