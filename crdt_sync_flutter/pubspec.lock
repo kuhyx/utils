@@ -62,7 +62,7 @@ packages:
     description:
       path: crdt_sync_dart
       ref: "crdt_sync_dart-v0.14.3"
-      resolved-ref: "68ad0c1fd8f2e2b55b41c23ee243470df657c890"
+      resolved-ref: "7388a28e0ef048c7f451667d37b9d5ba7cc565b5"
       url: "https://github.com/kuhyx/utils"
     source: git
     version: "0.14.3"

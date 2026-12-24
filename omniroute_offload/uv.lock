@@ -5,7 +5,7 @@ requires-python = ">=3.14"
 [[package]]
 name = "kuhy-credit"
 version = "0.3.2"
-source = { git = "https://github.com/kuhyx/utils?subdirectory=kuhy_credit&rev=kuhy-credit-v0.3.2#adeb40f68e1d6c701da43e396fc46bffa3ef10c7" }
+source = { git = "https://github.com/kuhyx/utils?subdirectory=kuhy_credit&rev=kuhy-credit-v0.3.2#82a257ec8237d74c8b3551a56d6ed12aae657c0b" }
 
 [[package]]
 name = "omniroute-offload"

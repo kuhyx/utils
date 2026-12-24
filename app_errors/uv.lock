@@ -346,7 +346,7 @@ wheels = [
 [[package]]
 name = "crdt-sync"
 version = "0.11.1"
-source = { git = "https://github.com/kuhyx/utils?subdirectory=crdt-sync&rev=crdt-sync-v0.11.1#317448062419e3faf48aee8a50452c5572d244f9" }
+source = { git = "https://github.com/kuhyx/utils?subdirectory=crdt-sync&rev=crdt-sync-v0.11.1#49a26e71ce8ec6a3508e986f5e6e6c8b32f585a4" }
 dependencies = [
     { name = "argon2-cffi" },
     { name = "pynacl" },
@@ -401,7 +401,7 @@ wheels = [
 [[package]]
 name = "kuhy-credit"
 version = "0.3.7"
-source = { git = "https://github.com/kuhyx/utils?subdirectory=kuhy_credit&rev=kuhy-credit-v0.3.7#f540f21862ff52e79ae9a8163eacafa04fa866e5" }
+source = { git = "https://github.com/kuhyx/utils?subdirectory=kuhy_credit&rev=kuhy-credit-v0.3.7#3b3759a117d3b5d2d93a81660e0f2b006447e7b2" }
 
 [[package]]
 name = "packaging"

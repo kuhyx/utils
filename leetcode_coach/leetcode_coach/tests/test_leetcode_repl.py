@@ -180,7 +180,7 @@ def test_launcher_runs_the_package_repl() -> None:
 
 
 def test_launcher_has_no_free_mode() -> None:
-    """``--free`` ran claude-free, which is gone (utils 241f84c); so is the mode."""
+    """``--free`` ran claude-free, which is gone (utils b2cade5); so is the mode."""
     body = LAUNCHER.read_text(encoding="utf-8")
     assert "--free" not in body
     assert "claude-free" not in body

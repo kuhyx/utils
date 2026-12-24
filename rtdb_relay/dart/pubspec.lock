@@ -62,7 +62,7 @@ packages:
     description:
       path: crdt_sync_dart
       ref: "crdt_sync_dart-v0.14.3"
-      resolved-ref: "68ad0c1fd8f2e2b55b41c23ee243470df657c890"
+      resolved-ref: "7388a28e0ef048c7f451667d37b9d5ba7cc565b5"
       url: "https://github.com/kuhyx/utils"
     source: git
     version: "0.14.3"
@@ -71,7 +71,7 @@ packages:
     description:
       path: crdt_sync_flutter
       ref: "crdt_sync_flutter-v0.10.2"
-      resolved-ref: "90881d3ea9cea23521507e4fb5b0167e2acc22d6"
+      resolved-ref: "4ca418dd941194b47fc7ad5e0a2124bf3d0a4100"
       url: "https://github.com/kuhyx/utils"
     source: git
     version: "0.10.2"
