@@ -4,7 +4,7 @@ description: >-
   through the sealed Firebase relay: an http.Client, and the sign-in in front
   of it. The PC half is rtdb_relay.http_bridge (Python).
 publish_to: 'none'
-version: 0.1.1
+version: 0.1.2
 
 environment:
   sdk: ^3.14.0
@@ -23,7 +23,7 @@ dependencies:
   design_system:
     git:
       url: https://github.com/kuhyx/utils
-      ref: design_system-v0.6.5
+      ref: design_system-v0.6.7
       path: design_system
   flutter:
     sdk: flutter
