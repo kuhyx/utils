@@ -10,7 +10,7 @@ his Google account and the shared sync passphrase.
 relay_http_flutter:
   git:
     url: https://github.com/kuhyx/utils
-    ref: relay_http_flutter-v0.1.0
+    ref: relay_http_flutter-v0.1.1
     path: relay_http_flutter
 ```
 
