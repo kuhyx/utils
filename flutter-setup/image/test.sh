@@ -33,6 +33,7 @@ echo "compile: $cold ms -> $warm ms"
 step "dart test" dart test --coverage=coverage test/plain_test.dart
 step "dart run" dart run coverage:format_coverage --lcov -i coverage -o coverage/lcov.info
 step "flutter build web" flutter build web --release
+step "flutter build web, nothing from Google" flutter build web --release --no-web-resources-cdn
 printf "void main() => print('runs');\n" >hello.dart
 step "dart compile exe" dart compile exe hello.dart -o hello
 [[ $(./hello) == runs ]]

@@ -81,7 +81,11 @@ echo "$commit" >"$sdk/.git/HEAD"
 echo "$commit" >"$sdk/.git/refs/tags/$version"
 echo "$commit" >"$sdk/.git/shallow"
 [[ -z $engine ]] || git -C "$sdk" update-index --add --cacheinfo "100644,$engine,bin/internal/engine.version"
+# flutter build web --no-web-resources-cdn puts this font of the engine into the app.
+font=engine/src/flutter/txt/third_party/fonts/Roboto-Regular.ttf
+[[ ! -f $sdk/$font ]] || cp "$sdk/$font" /tmp/roboto.ttf
 rm -rf "${sdk:?}"/.git/hooks "${sdk:?}"/{dev,examples,engine,docs} "$sdk"/packages/*/{test,example}
+[[ ! -f /tmp/roboto.ttf ]] || install -Dm644 /tmp/roboto.ttf "$sdk/$font"
 mkdir "$sdk"/{dev,examples} # flutter analyze of older versions lists both
 rm -rf "$PUB_CACHE"/_temp "$PUB_CACHE"/hosted/pub.dev/.cache "$PUB_CACHE"/hosted/pub.dev/*/{example,test,doc}
 cd "$sdk/bin/cache"
