@@ -100,8 +100,9 @@ def test_a_repo_without_the_shared_parts_passes(tmp_path: Path) -> None:
 def test_web_skips_packages_and_the_vendored_library(tmp_path: Path) -> None:
     (tmp_path / "package.json").write_text('"github:kuhyx/utils#web_ui-v0.6.1&path:/web_ui"')
     (tmp_path / "node_modules").mkdir()
+    (tmp_path / "audit").mkdir()
     (tmp_path / ".venv" / "site-packages").mkdir(parents=True)
-    for name in ("node_modules/a.css", ".venv/site-packages/a.css", "tokens.css", "components-controls.css"):
+    for name in ("node_modules/a.css", "audit/saved-page.css", ".venv/site-packages/a.css", "tokens.css", "components-controls.css"):
         (tmp_path / name).write_text("button { color: red }")
     assert problems(tmp_path) == []
     (tmp_path / "own.css").write_text("button { color: red }\n" * (SHOWN + 2))
