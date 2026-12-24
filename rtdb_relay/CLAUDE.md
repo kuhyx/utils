@@ -9,8 +9,8 @@ the phone's sealed requests to it and seals the answers; no port opens.
 
 ```sh
 python -m rtdb_relay.http_bridge --app pacman_gui --root pacmangui/v1 \
-    --base http://127.0.0.1:47433 --header x-pyg-phone:1 \
-    -- pacman-yay-gui serve --no-window
+    --base http://127.0.0.1:47433 --header-file x-pyg-phone-key:KEYFILE \
+    -- pacman-yay-gui --no-window
 ```
 
 - `--app`: the sign-in, in `~/.config/<app>/firebase_auth.json`. Make it once
@@ -19,6 +19,9 @@ python -m rtdb_relay.http_bridge --app pacman_gui --root pacmangui/v1 \
 - `--base`: `http://127.0.0.1:PORT`; any other host is refused. `--prefix`
   (default `/api/`): only paths below it. `--header`: sent with every request,
   so that the server can tell the phone apart. The phone cannot set headers.
+  `--header-file NAME:PATH`: the same with the value read from a file at the
+  start. Use it when the header gives rights: any local program can send a
+  fixed header, and other users can read a command line.
 - After `--`: starts the server when nothing listens on its port. The server
   stays a child of the bridge's systemd unit unless the command moves it out
   (`systemd-run --user`).

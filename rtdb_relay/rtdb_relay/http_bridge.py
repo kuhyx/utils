@@ -9,10 +9,11 @@ the database, and only a holder of the sync passphrase can seal a request, so
 anything else is refused before it reaches the server.
 
     python -m rtdb_relay.http_bridge --app pacman_gui --root pacmangui/v1 \
-        --base http://127.0.0.1:47433 --header x-pyg-phone:1 \
-        -- pacman-yay-gui serve --no-window
+        --base http://127.0.0.1:47433 --header-file x-pyg-phone-key:KEYFILE \
+        -- pacman-yay-gui --no-window
 
 The command after ``--`` starts the server when nothing listens on its port.
+A secret header comes from a file: other users can read a command line.
 """
 
 from __future__ import annotations
@@ -23,6 +24,7 @@ import base64
 from dataclasses import dataclass, field
 import gzip
 import logging
+from pathlib import Path
 import re
 import time
 from typing import TYPE_CHECKING, Any, Final
@@ -240,6 +242,9 @@ def parse(argv: Sequence[str] | None = None) -> tuple[str, str, Target]:
     parser.add_argument("--base", required=True, help="http://127.0.0.1:PORT")
     parser.add_argument("--prefix", default="/api/", help="paths the phone may ask")
     parser.add_argument("--header", action="append", default=[], metavar="NAME:VALUE")
+    parser.add_argument(
+        "--header-file", action="append", default=[], metavar="NAME:PATH"
+    )
     parser.add_argument("start", nargs="*", help="command that starts the server")
     args = parser.parse_args(argv)
     headers = {}
@@ -248,6 +253,16 @@ def parse(argv: Sequence[str] | None = None) -> tuple[str, str, Target]:
         if not (name and colon):
             parser.error(f"--header wants NAME:VALUE, not {line!r}")
         headers[name] = value.strip()
+    for line in args.header_file:
+        name, _, path = line.partition(":")
+        if not (name and path):
+            parser.error(f"--header-file wants NAME:PATH, not {line!r}")
+        try:
+            headers[name] = Path(path).read_text(encoding="ascii").strip()
+        except (OSError, UnicodeDecodeError) as err:
+            parser.error(f"--header-file: cannot read {path}: {type(err).__name__}")
+        if not headers[name]:
+            parser.error(f"--header-file: {path} is empty")
     target = Target(args.base, args.prefix, headers, tuple(args.start))
     return args.app, args.root, target
 

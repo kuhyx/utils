@@ -7,7 +7,7 @@ import asyncio
 import base64
 import gzip
 import json
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import httpx
 import pytest
@@ -16,6 +16,9 @@ from rtdb_relay import http_bridge
 from rtdb_relay.http_bridge import Bridge, Target, layout_of, parse
 from rtdb_relay.server import RequestError, RequestServer
 from rtdb_relay.tests._fake_rtdb import FakeRtdb
+
+if TYPE_CHECKING:
+    from pathlib import Path
 
 NOW = 1_800_000_000.0
 BASE = "http://127.0.0.1:47433"
@@ -183,6 +186,20 @@ def test_command_line() -> None:
     assert target == Target(BASE, "/api/", {"x-p": "1"}, ("run", "--serve"))
     with pytest.raises(SystemExit):
         parse(f"--app a --root a/v1 --base {BASE} --header nope".split())
+
+
+def test_a_secret_header_comes_from_a_file(tmp_path: Path) -> None:
+    key = tmp_path / "key"
+    line = f"--app a --root a/v1 --base {BASE} --header-file x-key:{key}"
+    with pytest.raises(SystemExit):  # no file: not a bridge without the key
+        parse(line.split())
+    key.write_text("\n")
+    with pytest.raises(SystemExit):
+        parse(line.split())
+    key.write_text("0123abc\n")
+    assert parse(line.split())[2].headers == {"x-key": "0123abc"}
+    with pytest.raises(SystemExit):
+        parse(f"--app a --root a/v1 --base {BASE} --header-file nope".split())
 
 
 def test_layout_seals_requests_and_results() -> None:

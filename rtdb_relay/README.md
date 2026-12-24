@@ -13,7 +13,7 @@ check that the package seals and opens exactly those bytes.
 Python 3.14+ (tested on 3.15.2). Install from a release tag:
 
 ```toml
-"rtdb-relay @ git+https://github.com/kuhyx/utils@rtdb-relay-v0.3.0#subdirectory=rtdb_relay"
+"rtdb-relay @ git+https://github.com/kuhyx/utils@rtdb-relay-v0.3.1#subdirectory=rtdb_relay"
 ```
 
 ## Wire format (under the app's root, e.g. `todoimpl/v1-e2e`)
@@ -82,7 +82,7 @@ from rtdb_relay import presence, sse, mirror
 rtdb_relay:
   git:
     url: https://github.com/kuhyx/utils
-    ref: rtdb-relay-v0.3.0
+    ref: rtdb-relay-v0.3.1
     path: rtdb_relay/dart
 ```
 
