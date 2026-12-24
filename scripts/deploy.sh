@@ -107,6 +107,7 @@ verify() {
     check_tag platform_location platform_location
     check_tag rtdb-relay rtdb_relay
     check_tag relay_http_flutter relay_http_flutter
+    check_tag fuzzy_search fuzzy_search
     check_sickdays
     check_app_errors
     if [[ "$FAILED" -ne 0 ]]; then

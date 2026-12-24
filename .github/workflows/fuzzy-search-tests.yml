@@ -1,0 +1,32 @@
+name: fuzzy_search tests
+
+on:
+  push:
+    branches: [main]
+    paths: ['fuzzy_search/**']
+  pull_request:
+    branches: [main]
+    paths: ['fuzzy_search/**']
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: fuzzy_search
+
+    steps:
+      - uses: actions/checkout@v4
+
+      # Pure Dart, no Flutter dependency -- so setup-dart, not flutter-action.
+      - name: Set up Dart
+        uses: dart-lang/setup-dart@v1
+        with:
+          sdk: stable
+
+      - name: Install dependencies
+        run: dart pub get
+
+      - name: Run tests
+        run: dart test

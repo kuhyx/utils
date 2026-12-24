@@ -1,0 +1,39 @@
+{
+  "about": "Read by the tests of both the Dart and the TypeScript version, so the two stay the same.",
+  "items": [
+    "Mango", "Acai berry", "Strawberry", "Pina colada", "Lemon", "Papaya", "Coconut", "Dragon fruit",
+    "Ice tea peach", "Orange", "Kola", "Śliwka", "Żółta gruszka", "Crème brûlée", "Anna Kowalska",
+    "+48 516 972 391", "report-2026-final.pdf", "C++", "Привет"
+  ],
+  "search": [
+    {"why": "nothing typed shows all", "typed": "  ", "count": 19, "first": "Mango"},
+    {"why": "exact, any case", "typed": "mANGO", "only": ["Mango"]},
+    {"why": "missed letter", "typed": "aai", "first": "Acai berry"},
+    {"why": "missed letters", "typed": "strwbery", "only": ["Strawberry"]},
+    {"why": "next key", "typed": "mamgo", "only": ["Mango"]},
+    {"why": "swapped", "typed": "lmeon", "first": "Lemon"},
+    {"why": "doubled", "typed": "pappaya", "only": ["Papaya"]},
+    {"why": "sounds alike", "typed": "koconut", "only": ["Coconut"]},
+    {"why": "space missed", "typed": "dragonfruit", "only": ["Dragon fruit"]},
+    {"why": "space added", "typed": "man go", "first": "Mango"},
+    {"why": "other word order", "typed": "peach tea", "only": ["Ice tea peach"]},
+    {"why": "marks not typed", "typed": "sliwka", "first": "Śliwka"},
+    {"why": "marks not typed, two words", "typed": "zolta gruszka", "only": ["Żółta gruszka"]},
+    {"why": "foreign marks", "typed": "creme brulee", "only": ["Crème brûlée"]},
+    {"why": "inside a word", "typed": "berry", "first": "Acai berry", "has": ["Strawberry"]},
+    {"why": "number, other spacing", "typed": "516972391", "only": ["+48 516 972 391"]},
+    {"why": "number, one digit off", "typed": "516972392", "only": ["+48 516 972 391"]},
+    {"why": "file name", "typed": "final pdf", "only": ["report-2026-final.pdf"]},
+    {"why": "signs only, exact", "typed": "C++", "first": "C++"},
+    {"why": "other alphabet", "typed": "привет", "only": ["Привет"]},
+    {"why": "nonsense", "typed": "zzz", "count": 1},
+    {"why": "long nonsense", "typed": "no such thing at all", "count": 1}
+  ],
+  "filter": [
+    {"why": "nothing typed shows all", "typed": "", "count": 19, "first": "Mango"},
+    {"why": "exact ones only, in list order", "typed": "an", "only": ["Mango", "Orange", "Anna Kowalska"]},
+    {"why": "slips only when nothing is exact", "typed": "mamgo", "only": ["Mango"]},
+    {"why": "words in any order", "typed": "peach ice", "only": ["Ice tea peach"]},
+    {"why": "nonsense", "typed": "qqqqqq", "count": 1}
+  ]
+}

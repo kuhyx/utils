@@ -60,6 +60,11 @@ dependencies:
 You use the app on your phone. The app gets its data from your PC.
 `relay_http_flutter/CLAUDE.md` shows the code.
 
+## `fuzzy_search/` finds things in a list
+
+You type some text. You get the things that match it. It finds them when you make
+a slip too. You get at least one thing each time. `ts_core` has the same code for web apps.
+
 ## `google_account_token/` gets a `Google` key in one tap
 
 This `Flutter` plug-in runs its code on `Android` and on no other `OS`.
