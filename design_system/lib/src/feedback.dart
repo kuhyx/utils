@@ -2,7 +2,7 @@
 ///
 /// There were ~38 raw `ScaffoldMessenger.of(context).showSnackBar(...)` call
 /// sites across the fleet and zero helpers, so every one of them re-decided
-/// duration, styling, and whether to clear the previous snack bar. These two
+/// duration, styling, and whether to clear the previous snack bar. These
 /// functions make that one decision.
 library;
 
@@ -26,7 +26,7 @@ ScaffoldFeatureController<SnackBar, SnackBarClosedReason>? showToast(
   BuildContext context,
   String message,
 ) {
-  return _show(context, message, background: null, foreground: null);
+  return _show(context, Text(message));
 }
 
 /// Shows a transient error, in the danger hue.
@@ -38,20 +38,25 @@ ScaffoldFeatureController<SnackBar, SnackBarClosedReason>? showError(
   BuildContext context,
   String message,
 ) {
-  final colors = context.statusColors;
-  return _show(
-    context,
-    message,
-    background: colors.danger,
-    foreground: colors.onStatus,
-  );
+  return _show(context, Text(message), error: true);
+}
+
+/// The same bar with [mark] in place of words, for an app that says things
+/// with icons and numbers. Give [mark] its words in a `Semantics` label.
+///
+/// [error] makes it look and last like [showError].
+ScaffoldFeatureController<SnackBar, SnackBarClosedReason>? showMark(
+  BuildContext context,
+  Widget mark, {
+  bool error = false,
+}) {
+  return _show(context, mark, error: error);
 }
 
 ScaffoldFeatureController<SnackBar, SnackBarClosedReason>? _show(
   BuildContext context,
-  String message, {
-  required Color? background,
-  required Color? foreground,
+  Widget content, {
+  bool error = false,
 }) {
   final messenger = ScaffoldMessenger.maybeOf(context);
   if (messenger == null) {
@@ -60,14 +65,21 @@ ScaffoldFeatureController<SnackBar, SnackBarClosedReason>? _show(
   // Replace rather than queue: a queued snack bar describes an action the
   // user has already moved on from, and shows up seconds late.
   messenger.clearSnackBars();
+  final colors = context.statusColors;
+  final foreground = error
+      ? colors.onStatus
+      : Theme.of(context).colorScheme.onInverseSurface;
   return messenger.showSnackBar(
     SnackBar(
-      content: Text(
-        message,
-        style: foreground == null ? null : TextStyle(color: foreground),
+      content: IconTheme.merge(
+        data: IconThemeData(color: foreground),
+        child: DefaultTextStyle.merge(
+          style: TextStyle(color: foreground),
+          child: content,
+        ),
       ),
-      backgroundColor: background,
-      duration: background == null ? _toastDuration : _errorDuration,
+      backgroundColor: error ? colors.danger : null,
+      duration: error ? _errorDuration : _toastDuration,
       behavior: SnackBarBehavior.floating,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppRadius.sm),

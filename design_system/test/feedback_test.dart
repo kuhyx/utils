@@ -23,7 +23,54 @@ Future<void> _pumpMessengerScreen(
   );
 }
 
+/// The colour that words or an icon font at [finder] are painted in.
+Color? _colorOf(WidgetTester tester, Finder finder) => tester
+    .widget<RichText>(
+      find.descendant(of: finder, matching: find.byType(RichText)),
+    )
+    .text
+    .style
+    ?.color;
+
 void main() {
+  testWidgets('showMark shows an icon where showToast shows words', (
+    tester,
+  ) async {
+    await _pumpMessengerScreen(tester, (context) {
+      showMark(context, const Icon(Icons.check));
+    });
+    await tester.tap(find.text('go'));
+    await tester.pump();
+
+    final snack = tester.widget<SnackBar>(find.byType(SnackBar));
+    expect(snack.backgroundColor, isNull);
+    expect(snack.duration, const Duration(seconds: 3));
+    expect(
+      _colorOf(tester, find.byIcon(Icons.check)),
+      buildDarkTheme().colorScheme.onInverseSurface,
+    );
+  });
+
+  testWidgets('showMark with error looks and lasts like showError', (
+    tester,
+  ) async {
+    await _pumpMessengerScreen(tester, (context) {
+      showMark(
+        context,
+        const Row(children: [Icon(Icons.cloud_off), Text('3')]),
+        error: true,
+      );
+    });
+    await tester.tap(find.text('go'));
+    await tester.pump();
+
+    final snack = tester.widget<SnackBar>(find.byType(SnackBar));
+    expect(snack.backgroundColor, AppPalette.danger);
+    expect(snack.duration, const Duration(seconds: 5));
+    expect(_colorOf(tester, find.byIcon(Icons.cloud_off)), AppPalette.onFill);
+    expect(_colorOf(tester, find.text('3')), AppPalette.onFill);
+  });
+
   testWidgets('showToast displays the message', (tester) async {
     await _pumpMessengerScreen(tester, (context) {
       showToast(context, 'Saved');
@@ -57,8 +104,7 @@ void main() {
     expect(snack.backgroundColor, AppPalette.danger);
     expect(snack.duration, const Duration(seconds: 5));
 
-    final text = tester.widget<Text>(find.text('Sync failed'));
-    expect(text.style?.color, AppPalette.onFill);
+    expect(_colorOf(tester, find.text('Sync failed')), AppPalette.onFill);
   });
 
   testWidgets('both float and use the shared radius', (tester) async {

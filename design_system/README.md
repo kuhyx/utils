@@ -50,7 +50,7 @@ MaterialApp(
 | `AppButton`, `AppCard`, `AppPill` | local `styleFrom` calls and homemade boxes; the whole set is in [`DOCS-components.md`](../unified-design-system/DOCS-components.md) |
 | `withAppComponents()` | the same shapes for an app whose colours are a client's brand |
 | `confirmDestructive()` | ~35 inlined `AlertDialog`s |
-| `showToast()` / `showError()` | ~38 raw `SnackBar` sites and zero helpers |
+| `showToast()` / `showError()` / `showMark()` (an icon instead of words) | ~38 raw `SnackBar` sites and zero helpers |
 | `EmptyState` | 4 variants, only one of them reusable |
 | `SectionHeader` | 3 near-identical private widgets |
 | `KLogo` (+ `KLogoSmall`/`Medium`/`Large`/`XLarge`: 24/32/48/96 px) | per-app copies of the kuhy logo; the SVG ships as a package asset |

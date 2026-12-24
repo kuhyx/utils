@@ -31,7 +31,7 @@ We draw each part in one way. You write the name from this list. The part then h
 | Sheet | 16 px top corners, drag handle | `showModalBottomSheet` | `<dialog class="sheet">` |
 | Menu | raised fill with a line, 48 px items | `PopupMenuButton`, `MenuAnchor` | `.menu` |
 | Message in the page | full width, 56 px, wash of the tone | `MaterialBanner` | `.banner` + `.is-warning` … |
-| Message that leaves | floating | `showToast()`, `showError()` | `.toast` |
+| Message that leaves | floating | `showToast()`, `showError()`, `showMark()` for an icon | `.toast` |
 | Top bar | 56 px, the page's own fill, title at the start | `AppBar` | `.top-bar` |
 | Bottom bar | 80 px, gold behind the current icon | `NavigationBar` | `.bottom-bar` + `aria-current` |
 | Side bar | current place = gold fill | `NavigationRail`, `NavigationDrawer` | `.side-bar` + `aria-current` |
