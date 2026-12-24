@@ -1,6 +1,6 @@
 {
   "name": "@kuhyx/web-ui",
-  "version": "0.6.3",
+  "version": "0.6.4",
   "private": false,
   "type": "module",
   "description": "The shared token + component layer for kuhy's web apps: the frozen palette, spacing/radius/type scales as CSS custom properties, and the components that were each reimplemented in two or more repos.",
@@ -32,6 +32,7 @@
     "build": "tsc -b && cp src/tokens.css src/range-slider.css dist/ && cat src/components-controls.css src/components-surfaces.css > dist/components.css && cat dist/tokens.css dist/components.css > dist/ui.css",
     "lint": "tsc --noEmit -p tsconfig.lint.json && eslint . && astro check",
     "test": "vitest run",
+    "verify": "pnpm run build && pnpm run lint && vitest run",
     "coverage": "vitest run --coverage"
   },
   "peerDependencies": {

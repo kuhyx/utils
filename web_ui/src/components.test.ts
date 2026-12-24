@@ -39,6 +39,11 @@ describe("components.css", () => {
     expect(read("../dist/ui.css")).toBe(`${tokens}${sources}`);
   });
 
+  it("gives a card on a dialog or on a card another fill, and leaves the states above it", () => {
+    expect(css).toMatch(/:where\(dialog, \.dialog, \.card\) \.card \{\s*background-color: var\(--bg\);/);
+    expect(css.indexOf(":where(dialog, .dialog, .card) .card")).toBeGreaterThan(css.indexOf("button.card {"));
+  });
+
   it("casts no shadow", () => {
     expect(new Set(css.match(/box-shadow: [^;]+/g))).toEqual(new Set(["box-shadow: none"]));
   });

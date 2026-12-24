@@ -39,6 +39,11 @@ dialog,
   color: var(--text);
 }
 
+/* On a dialog or another card the usual fill would not show. */
+:where(dialog, .dialog, .card) .card {
+  background-color: var(--bg);
+}
+
 dialog::backdrop,
 .scrim {
   background: rgb(33 29 27 / 60%);
