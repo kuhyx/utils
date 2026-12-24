@@ -122,7 +122,7 @@ public final class MainActivity extends Activity {
     @Override
     protected void onActivityResult(int request, int result, Intent data) {
         if (request == PICK && picking != null) {
-            picking.onReceiveValue(result == RESULT_OK ? picker.chosen(data) : null);
+            picker.take(result == RESULT_OK ? data : null, picking::onReceiveValue);
             picking = null;
         }
     }

@@ -49,6 +49,8 @@ around it, offline, no INTERNET permission, about 5 seconds and no Gradle. In `r
 - The package is `com.kuhy.<name>`, `-` as `_`. Never rename an app that is on the phone: its data stays behind.
 - The page sees the live site's paths and policy. `android/bridge.js` makes downloads (to Downloads), the clipboard
   and the colour of the system bars work, and points a copied link to the app's own page at the live site. Pyodide and the packages that `loadPackage("...")` names go into the APK.
+- A file input gives the page a copy of the picked file (`Picker.java`). Without the copy, a WebView gives the file
+  no date, and a file kept in IndexedDB has 0 bytes after a restart.
 - A release name list for a new app: `~/src/app-store/shelf/names/apps.json`.
 
 ## How to port
