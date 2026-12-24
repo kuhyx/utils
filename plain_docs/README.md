@@ -95,9 +95,11 @@ cd ~/src/utils/plain_docs
 The two hooks check new lines and skip old ones.
 So an old doc can't block your work, but each new line must pass.
 
-The Claude hook calls `plain-docs-hook` on each doc that Claude writes.
+The Claude hook runs `hook_gate.py` on each file that Claude writes.
+The gate lets code pass at once and starts `plain-docs-hook` on a doc.
 It checks the lines that changed since the last commit.
-If a line fails, the hook stops Claude and lists the bad lines.
+The check does not block Claude.
+If a line fails, the hook wakes Claude and lists the bad lines.
 Then Claude must fix them.
 The hook skips files that git does not track.
 

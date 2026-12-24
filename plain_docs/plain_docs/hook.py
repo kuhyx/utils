@@ -1,8 +1,10 @@
 """Claude Code PostToolUse hook: each doc Claude writes for a human must pass.
 
-Register it for Write, Edit and MultiEdit (``plain-docs-hook`` reads the hook
-JSON on stdin). It checks the lines of the file that changed since HEAD, so a
-small edit to an old doc does not drag in the whole file. When a line breaks
+Register ``hook_gate.py`` for Write, Edit and MultiEdit with ``asyncRewake``; it
+starts this for docs only, with ``--rewake`` (report on stderr, exit 2). On its
+own, ``plain-docs-hook`` reads the hook JSON on stdin and blocks with JSON.
+It checks the lines of the file that changed since HEAD, so a small edit to
+an old doc does not drag in the whole file. When a line breaks
 a rule, the hook blocks with the report, and Claude must fix the lines.
 
 Files outside git are skipped (scratch notes in /tmp), and so are files that
@@ -58,6 +60,9 @@ def main() -> int:
     if not path.is_file() or not scope.is_human_doc(path) or not scope.in_git(path):
         return 0
     message = report(path)
+    if message and "--rewake" in sys.argv[1:]:
+        print(message, file=sys.stderr)
+        return 2
     if message:
         print(json.dumps({"decision": "block", "reason": message}))
     return 0
