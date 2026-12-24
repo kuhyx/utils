@@ -192,6 +192,31 @@ def test_other_tables_do_not_skip(repo: Path) -> None:
     assert len(launcher.problems(repo)) == 1
 
 
+def test_repo_skip_covers_names_icons_and_desktop_files(repo: Path) -> None:
+    flutter_app(repo, "old/app", label="old_app", icon=False)
+    write(repo, "old/app.desktop", "[Desktop Entry]\nName=Old App Of Mine\n")
+    track(repo)
+    assert len(launcher.problems(repo)) > 2
+    write(repo, "repo-contract.toml", '[launcher]\nskip = "archived"\n')
+    assert launcher.problems(repo) == []
+
+
+def test_repo_skip_only_counts_at_the_root(repo: Path) -> None:
+    app = flutter_app(repo, "app", label="demo")
+    write(app, "repo-contract.toml", '[launcher]\nskip = "archived"\n')
+    track(repo)
+    assert len(launcher.problems(repo)) == 1
+
+
+def test_repo_skip_needs_a_reason(repo: Path) -> None:
+    flutter_app(repo)
+    write(repo, "repo-contract.toml", '[launcher]\nskip = " "\n')
+    track(repo)
+    assert launcher.problems(repo) == [
+        'launcher: repo-contract.toml: [launcher] skip = "<reason>" needs a non-empty reason'
+    ]
+
+
 def test_check_reports_launcher_problems(repo: Path) -> None:
     good_repo(repo)
     flutter_app(repo, label="demo")

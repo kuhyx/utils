@@ -15,6 +15,10 @@ directory beside it (`android/`, `ios/`, `web/`, `linux/`, `windows/` or
 
        [launcher_icon]
        skip = "<why this app cannot ship the PNG foreground>"
+
+A repo whose apps nobody works on any more opts out of all four with a
+`[launcher] skip = "<why>"` in the `repo-contract.toml` at its root (kuhy,
+2026-12-24, for the archive).
 """
 
 from __future__ import annotations
@@ -29,6 +33,7 @@ from repo_contract.stacks import PRUNE
 
 CONFIG = Path("repo-contract.toml")
 TABLE = "launcher_icon"
+REPO_TABLE = "launcher"
 ICON = Path("assets/icon/icon_foreground.png")
 # Every app ships a family icon (kuhy, 2026-12-18): a missing one fails too.
 # The message is the whole rulebook pointer, so no prompt has to carry it.
@@ -43,7 +48,7 @@ _SDK = re.compile(r"^\s+sdk:\s*flutter\s*$")
 
 
 class ConfigError(ValueError):
-    """`[launcher_icon]` exists but is malformed."""
+    """`[launcher]` or `[launcher_icon]` exists but is malformed."""
 
 
 def _tracked(repo: Path, *patterns: str) -> list[PurePosixPath] | None:
@@ -141,27 +146,37 @@ def desktop_problems(repo: Path) -> list[str]:
     return out
 
 
-def icon_skip(app: Path) -> str | None:
-    """The `[launcher_icon] skip` reason; None when the icon rule applies."""
-    path = app / CONFIG
+def _skip(folder: Path, name: str) -> str | None:
+    """The `[<name>] skip` reason in `folder`'s config; None without the table."""
+    path = folder / CONFIG
     if not path.is_file():
         return None
     try:
         data = tomllib.loads(path.read_text(encoding="utf-8"))
     except tomllib.TOMLDecodeError as exc:
         raise ConfigError(f"not valid TOML: {exc}") from exc
-    if TABLE not in data:
+    if name not in data:
         return None
-    table = data[TABLE]
+    table = data[name]
     if not isinstance(table, dict):
-        raise ConfigError(f"'{TABLE}' must be a table: [{TABLE}]")
+        raise ConfigError(f"'{name}' must be a table: [{name}]")
     unknown = sorted(set(table) - {"skip"})
     if unknown:
-        raise ConfigError(f"unknown key(s) in [{TABLE}]: {', '.join(unknown)}")
+        raise ConfigError(f"unknown key(s) in [{name}]: {', '.join(unknown)}")
     reason = table.get("skip")
     if not isinstance(reason, str) or not reason.strip():
-        raise ConfigError(f'[{TABLE}] skip = "<reason>" needs a non-empty reason')
+        raise ConfigError(f'[{name}] skip = "<reason>" needs a non-empty reason')
     return reason
+
+
+def icon_skip(app: Path) -> str | None:
+    """The `[launcher_icon] skip` reason; None when the icon rule applies."""
+    return _skip(app, TABLE)
+
+
+def repo_skip(repo: Path) -> str | None:
+    """The root `[launcher] skip` reason; None when the launcher rules apply."""
+    return _skip(repo, REPO_TABLE)
 
 
 def _icon(app: Path) -> list[str]:
@@ -180,6 +195,11 @@ def problems(repo: Path) -> list[str]:
     apps = flutter_apps(repo, PLATFORMS)
     if not apps:
         return []
+    try:
+        if repo_skip(repo) is not None:
+            return []
+    except ConfigError as exc:
+        return [f"launcher: {CONFIG}: {exc}"]
     out = []
     for app in apps:
         rel = app.relative_to(repo).as_posix()

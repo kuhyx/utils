@@ -160,6 +160,10 @@ Decided by kuhy 2026-10-23 (`launcher.py`). They apply to every tracked
    `[launcher_icon] skip = "<reason>"` in a `repo-contract.toml` beside its
    pubspec, and the reason is required.
 
+A repo whose apps nobody works on any more (the archive) opts out of all four
+rules with `[launcher] skip = "<reason>"` in the `repo-contract.toml` at its
+root. The table does nothing in a subfolder, and the reason is required.
+
 The repo-contract hook's `files:` (template `pre-commit-snippet.yaml`) also
 matches every file these rules read. `install.py` never rewrites an existing
 hook, so roll a widened regex out with
