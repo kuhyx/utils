@@ -11,6 +11,7 @@
 /// to edit.
 library;
 
+export 'src/app_banner.dart';
 export 'src/app_card.dart';
 export 'src/app_pill.dart';
 export 'src/buttons.dart' hide withButtonThemes;

@@ -41,12 +41,17 @@ class AppCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final content = Padding(padding: padding, child: child);
     final tappable = onTap != null || onLongPress != null;
+    final scheme = Theme.of(context).colorScheme;
+    // On a sheet, a dialog or another card the usual fill would not show.
+    final onSameFill =
+        Material.maybeOf(context)?.color == scheme.surfaceContainer;
     return Card(
+      color: onSameFill ? scheme.surface : null,
       margin: margin,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppRadius.md),
         side: selected
-            ? BorderSide(color: Theme.of(context).colorScheme.primary, width: 2)
+            ? BorderSide(color: scheme.primary, width: 2)
             : BorderSide.none,
       ),
       child: tappable

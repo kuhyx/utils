@@ -17,7 +17,7 @@ We draw each part in one way. You write the name from this list. The part then h
 | Card | one fill step, 12 px corner, no line, no shadow | `AppCard(onTap:, selected:)` | `.card` |
 | Row in a list | 56 px, 16 px sides; picked = gold fill | `ListTile` | `.list-row` |
 | Chip (filter, choice) | 32 px, 8 px corner; on = gold fill | `FilterChip`, `ChoiceChip`, `ActionChip` | `.chip` + `aria-pressed` |
-| Status or count beside a thing | 16 % wash of the tone, normal text | `AppPill(label, tone:, icon:)` | `.pill` + `.is-success` … |
+| Status or count beside a thing | 16 % wash of the tone, normal text | `AppPill(label, tone:, icon:)`, `AppPill.icon(icon, label:)` | `.pill` + `.is-success` … |
 | Unread count on an icon | danger dot with ink digits | `Badge` | `.badge` |
 | One of 2 to 4 | segments, on = gold fill | `SegmentedButton` | `.segmented` |
 | One of many | field with a menu | `DropdownMenu`, `DropdownButtonFormField` | `<select>` |
@@ -30,7 +30,7 @@ We draw each part in one way. You write the name from this list. The part then h
 | Dialog | 16 px corner, no shadow; quiet way out first, action last | `AlertDialog`, `confirmDestructive()` | `<dialog>` + `.actions` |
 | Sheet | 16 px top corners, drag handle | `showModalBottomSheet` | `<dialog class="sheet">` |
 | Menu | raised fill with a line, 48 px items | `PopupMenuButton`, `MenuAnchor` | `.menu` |
-| Message in the page | full width, 56 px, wash of the tone | `MaterialBanner` | `.banner` + `.is-warning` … |
+| Message in the page | full width, 56 px, wash of the tone | `AppBanner(text, tone:, icon:, action:)` | `.banner` + `.is-warning` … |
 | Message that leaves | floating | `showToast()`, `showError()`, `showMark()` for an icon | `.toast` |
 | Top bar | 56 px, the page's own fill, title at the start | `AppBar` | `.top-bar` |
 | Bottom bar | 80 px, gold behind the current icon | `NavigationBar` | `.bottom-bar` + `aria-current` |

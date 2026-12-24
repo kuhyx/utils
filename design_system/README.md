@@ -47,7 +47,7 @@ MaterialApp(
 | `AppSpacing` / `AppRadius` / `AppTextSize` | the six-repo consensus scales, transcribed per repo |
 | `buildLightTheme()` / `buildDarkTheme()` | 10 divergent `theme.dart` copies (2 byte-identical, 8 drifted) |
 | `AppStatusColors` | 4 hand-rolled `ThemeExtension`s with inconsistent field sets |
-| `AppButton`, `AppCard`, `AppPill` | local `styleFrom` calls and homemade boxes; the whole set is in [`DOCS-components.md`](../unified-design-system/DOCS-components.md) |
+| `AppButton`, `AppCard`, `AppPill`, `AppBanner` | local `styleFrom` calls and homemade boxes; the whole set is in [`DOCS-components.md`](../unified-design-system/DOCS-components.md) |
 | `withAppComponents()` | the same shapes for an app whose colours are a client's brand |
 | `confirmDestructive()` | ~35 inlined `AlertDialog`s |
 | `showToast()` / `showError()` / `showMark()` (an icon instead of words) | ~38 raw `SnackBar` sites and zero helpers |

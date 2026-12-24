@@ -25,6 +25,16 @@ enum AppPillTone {
 
   /// Colour of the wash and the icon; null takes the neutral surface.
   final Color? color;
+
+  /// The wash and the line of a part in this tone.
+  BoxDecoration decoration(ColorScheme scheme) => BoxDecoration(
+    color: color?.withValues(alpha: 0.16) ?? scheme.surfaceContainerHighest,
+    borderRadius: BorderRadius.circular(AppRadius.sm),
+    border: Border.all(color: color?.withValues(alpha: 0.4) ?? scheme.outline),
+  );
+
+  /// The colour of an icon in this tone.
+  Color iconColor(ColorScheme scheme) => color ?? scheme.onSurfaceVariant;
 }
 
 /// A status or a count beside something. For a thing that can be pressed or
@@ -36,7 +46,17 @@ class AppPill extends StatelessWidget {
     this.tone = AppPillTone.neutral,
     this.icon,
     super.key,
-  });
+  }) : _showsLabel = true;
+
+  /// Creates a pill that shows only [icon]. A screen reader says [label].
+  const AppPill.icon(
+    IconData this.icon, {
+    required this.label,
+    this.tone = AppPillTone.neutral,
+    super.key,
+  }) : _showsLabel = false;
+
+  final bool _showsLabel;
 
   /// The words or the number.
   final String label;
@@ -51,15 +71,8 @@ class AppPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final color = tone.color;
     return DecoratedBox(
-      decoration: BoxDecoration(
-        color: color?.withValues(alpha: 0.16) ?? scheme.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(AppRadius.sm),
-        border: Border.all(
-          color: color?.withValues(alpha: 0.4) ?? scheme.outline,
-        ),
-      ),
+      decoration: tone.decoration(scheme),
       child: Padding(
         padding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.sm,
@@ -70,17 +83,23 @@ class AppPill extends StatelessWidget {
           spacing: AppSpacing.xs,
           children: [
             if (icon != null)
-              Icon(icon, size: 16, color: color ?? scheme.onSurfaceVariant),
-            Flexible(
-              child: Text(
-                label,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  color: scheme.onSurface,
-                  fontSize: AppTextSize.label,
+              Icon(
+                icon,
+                size: 16,
+                color: tone.iconColor(scheme),
+                semanticLabel: _showsLabel ? null : label,
+              ),
+            if (_showsLabel)
+              Flexible(
+                child: Text(
+                  label,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: scheme.onSurface,
+                    fontSize: AppTextSize.label,
+                  ),
                 ),
               ),
-            ),
           ],
         ),
       ),
