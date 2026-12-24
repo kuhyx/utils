@@ -132,15 +132,6 @@ func test_begin_and_end_wait() -> void:
 	assert_eq(int(_lines()[0].durationMs), 1500)
 
 
-func test_long_frame_is_a_stall() -> void:
-	_rep._check_frame(0.016)
-	_rep._check_frame(2.5)
-	var lines := _lines()
-	assert_eq(lines.size(), 1)
-	assert_eq(lines[0].operation, "godot.frame")
-	assert_eq(int(lines[0].durationMs), 2500)
-
-
 func test_no_spool_dir_writes_nothing() -> void:
 	_rep.spool_dir = ""
 	_script_error("x")

@@ -44,14 +44,15 @@ total_of() {
     awk -v row="$row" 'index($0, row) == 1 { v = $NF } END { print v + 0 }' <<<"$out"
 }
 
-# Runs godot under the resource cap kuhy's machine has, else plainly.
+# Runs a command under the resource cap kuhy's machine has, else plainly. Where
+# godot is the board's queueing shim, the queue is entered here, outside the cap
+# and the command's own time limit: a wait for a build slot is not a hanging test.
 run_capped() {
-    local capped="$HOME/.claude/scripts/capped.sh"
-    if [[ -x "$capped" ]]; then
-        "$capped" "$@"
-    else
-        "$@"
-    fi
+    local capped="$HOME/.claude/scripts/capped.sh" queue
+    queue="$(dirname "$(command -v godot)")/../buildlock.sh"
+    [[ ! -x "$capped" ]] || set -- "$capped" "$@"
+    [[ ! -x "$queue" ]] || set -- "$queue" env "$@"  # env: it takes names from PATH only
+    "$@"
 }
 
 main() {

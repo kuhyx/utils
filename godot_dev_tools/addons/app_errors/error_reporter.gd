@@ -8,8 +8,11 @@ extends Node
 ##     add_child(rep)
 ##     rep.report_wait("level.load", msec)       # or begin_wait / end_wait
 ##
-## Script errors and push_error arrive through an OS logger; a frame over 1 s is
-## reported as the wait `godot.frame`. Each report is one JSON line in
+## Script errors and push_error arrive through an OS logger; a frame over 1 s (by
+## the clock: Godot clamps `delta` to ~0.14 s) is reported as the wait `godot.frame`
+## with the scene it froze in. When the PC itself stood still for so long that the
+## frame would have been under 1 s without it, it is a `pc.overload`, not the game's
+## (frame_pressure.gd). Each report is one JSON line in
 ## $XDG_STATE_HOME/app-errors-spool/<app>.jsonl, which the PC's app-errors
 ## ingest turns into a board ticket. Desktop only (a web build has no spool),
 ## off in headless runs and with APP_ERRORS_OFF=1 (see default_enabled),
@@ -18,7 +21,9 @@ extends Node
 ## No class_name (the addon stays out of the global class cache).
 
 const ReporterLogger = preload("res://addons/app_errors/reporter_logger.gd")
+const FramePressure = preload("res://addons/app_errors/frame_pressure.gd")
 const SLOW_KIND := "perf.slow"
+const OVERLOAD_KIND := "pc.overload"
 const MARK := "res://"
 const WINDOW_SEC := 30.0
 const MAX_PER_MINUTE := 20
@@ -37,6 +42,10 @@ var spool_dir := default_spool_dir()
 ## False writes nothing: headless runs (tests, CI, bots) and APP_ERRORS_OFF.
 var enabled := default_enabled()
 var logger: Logger
+## Microseconds of a clock that never steps (tests replace it).
+var ticks: Callable = Time.get_ticks_usec
+## Says how long the PC stood still (tests replace it).
+var pressure := FramePressure.new()
 
 var _app := ""
 var _repo := ""
@@ -47,7 +56,7 @@ var _busy := false
 var _seen := {}
 var _minutes := {}
 var _serial := 0
-var _frames := 0
+var _last_frame := -1
 
 
 ## The spool folder: $XDG_STATE_HOME (else ~/.local/state)/app-errors-spool;
@@ -81,6 +90,11 @@ func setup(app: String, repo: String, build := 0, version := "") -> void:
 	_version = version
 
 
+func _init() -> void:
+	# A paused game still draws: without this its pause would look like one long frame.
+	process_mode = Node.PROCESS_MODE_ALWAYS
+
+
 func _enter_tree() -> void:
 	logger = ReporterLogger.new(_on_error)
 	OS.add_logger(logger)
@@ -91,16 +105,34 @@ func _exit_tree() -> void:
 	logger = null
 
 
-func _process(delta: float) -> void:
-	_check_frame(delta)
+func _process(_delta: float) -> void:
+	_check_frame(ticks.call())
 
 
 ## A frame that took over a second is a wait the player saw (the first frame
 ## is the boot, before the window shows anything).
-func _check_frame(delta: float) -> void:
-	_frames += 1
-	if _frames > 1 and delta * 1000.0 > THRESHOLD_MS:
-		_slow("godot.frame", roundi(delta * 1000.0), "frame-%d" % _frames)
+func _check_frame(now: int) -> void:
+	var msec := (now - _last_frame) / 1000 if _last_frame >= 0 else 0
+	_last_frame = now
+	var stalled := pressure.since_last(now, msec > THRESHOLD_MS)
+	if msec <= THRESHOLD_MS:
+		return
+	var where := _scene()
+	if msec - stalled > THRESHOLD_MS:
+		_serial += 1
+		var cause := {"pcStalledMs": stalled}
+		if where != "":
+			cause.stack = [where]
+		_slow("godot.frame", msec, "frame-%d" % _serial, cause)
+		return
+	var text := "a frame took %d ms, %d ms of it the PC stood still; it stood in %s"
+	_report(OVERLOAD_KIND, text % [msec, stalled, where if where != "" else "?"], [])
+
+
+## The scene on screen, as a res:// path; empty when there is none.
+func _scene() -> String:
+	var scene := get_tree().current_scene if is_inside_tree() else null
+	return scene.scene_file_path if scene != null else ""
 
 
 ## Reports a finished wait of `msec` on `operation` when it took over 1 s.
@@ -167,7 +199,7 @@ func _report(kind: String, message: String, stack: Array[String]) -> void:
 	_mutex.unlock()
 
 
-func _slow(operation: String, msec: int, wait_id: String) -> void:
+func _slow(operation: String, msec: int, wait_id: String, cause := {}) -> void:
 	_mutex.lock()
 	var now: float = clock.call()
 	if _allowed("slow", MAX_SLOW_PER_MINUTE, now):
@@ -179,6 +211,7 @@ func _slow(operation: String, msec: int, wait_id: String) -> void:
 			"waitId": wait_id,
 			"still": false,
 		}
+		entry.merge(cause)
 		_write(entry, now)
 	_mutex.unlock()
 

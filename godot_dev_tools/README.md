@@ -37,7 +37,7 @@ the tag (shallow), then link or copy `godot_dev_tools/addons/dev_tools` to
 `res://addons/dev_tools` and gitignore that path:
 
 ```bash
-git clone --depth 1 --branch godot-dev-tools-v0.2.1 https://github.com/kuhyx/utils "$cache"
+git clone --depth 1 --branch godot-dev-tools-v0.2.2 https://github.com/kuhyx/utils "$cache"
 ln -sfn "$cache/godot_dev_tools/addons/dev_tools" addons/dev_tools   # CI: cp -a instead
 ```
 
@@ -79,6 +79,12 @@ written on web. The `app-errors` ingest timer turns them into board tickets.
 Nothing shows on screen. Headless runs (tests, CI, bots) and `APP_ERRORS_OFF=1`
 write nothing, so a game's own checks never file tickets; `APP_ERRORS_FORCE=1`
 turns a headless end-to-end probe back on.
+
+A real clock checks each frame.
+The `delta` in Godot can hide a long one.
+The line names the scene, and `pcStalledMs` tells how long the PC stood still.
+A full PC can make a frame slow.
+Then the tool sends a `pc.overload`, and the board counts it in one place.
 
 ## The host interface
 

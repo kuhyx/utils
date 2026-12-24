@@ -25,6 +25,8 @@ board's half is todoImplementer `DOCS-errors.md`, with the contract in
      `report_wait` over 1 s, becomes `perf.slow`. Headless runs and
      `APP_ERRORS_OFF=1` write nothing, so a game's own test gates file no
      tickets.
+     - From 0.2.2 on, a full PC can not make a frame look slow.
+       The tool sends a `pc.overload` then.
    - PC apps (Tk and Godot) append to the local spool
      `~/.local/state/app-errors-spool/<app>.jsonl`. They need no RTDB, because
      the ingest runs on the same PC.
