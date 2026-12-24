@@ -1,7 +1,7 @@
 #!/bin/bash
 # ============================================================================
 # fit.sh [-t SECONDS] -- COMMAND...: run the tests of a change for as long as a
-# commit or push gate can afford, and leave the rest to CI.
+# commit or push gate can afford, and leave the rest to the night run on the PC.
 #
 # gate_cap.sh stops a gate at 10 s and fails it. A change can reach more tests
 # than fit in that, on a small laptop above all, and then no commit would ever
@@ -13,7 +13,7 @@
 # is stopped, and its output is searched for a failure.
 # Under gate_cap.sh the box also ends 2 s before the cap does (GATE_CAP_END),
 # so several test hooks in one commit share the 10 s.
-# In CI there is no limit here: CI is where all tests run.
+# With GITHUB_ACTIONS set there is no limit here.
 # ============================================================================
 set -euo pipefail
 
@@ -42,7 +42,7 @@ main() {
     if [[ "${GATE_CAP_END:-}" =~ ^[0-9]{1,12}$ ]]; then
         local left=$((GATE_CAP_END - EPOCHSECONDS - 2))
         if ((left < 1)); then
-            echo "fit: the other hooks used up the time, so nothing was tested here. CI runs the tests." >&2
+            echo "fit: the other hooks used up the time, so nothing was tested here. The night run on the PC runs the tests." >&2
             return 0
         fi
         ((sec > left)) && sec=$left
@@ -61,10 +61,10 @@ main() {
         return 1
     fi
     if ! grep -Eq "$PASSED" < <(tr '\r' '\n' <"$LOG"); then
-        echo "fit: NO test finished in $sec s, so nothing was tested here. CI runs them." >&2
+        echo "fit: NO test finished in $sec s, so nothing was tested here. The night run on the PC runs them." >&2
         return 0
     fi
-    echo "fit: stopped after $sec s with no failure so far. The other tests run in CI." >&2
+    echo "fit: stopped after $sec s with no failure so far. The night run on the PC runs the other tests." >&2
 }
 
 main "$@"

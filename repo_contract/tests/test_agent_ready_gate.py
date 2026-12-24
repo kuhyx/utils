@@ -206,5 +206,5 @@ def test_a_slow_build_in_a_hook_is_left_to_the_nightly_run(tmp_path: Path) -> No
         check=False,
     )
     assert done.returncode == 0, done.stderr
-    assert "CI runs them" in done.stderr
+    assert "The night run on the PC runs them" in done.stderr
     assert not list(copies.glob("agent-ready-*"))
