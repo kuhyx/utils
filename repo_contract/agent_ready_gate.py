@@ -59,6 +59,12 @@ def _run_step(repo: Path, label: str, command: str) -> bool:
         f"agent-ready: {label} failed (exit {done.returncode}): {command}",
         file=sys.stderr,
     )
+    if (repo / "package.json").exists() and not (repo / "node_modules").exists():
+        print(
+            "agent-ready: node_modules is missing here (a new clone or worktree): "
+            "run the repo's install, e.g. `pnpm install --frozen-lockfile`",
+            file=sys.stderr,
+        )
     return False
 
 

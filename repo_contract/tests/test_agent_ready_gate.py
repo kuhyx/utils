@@ -121,6 +121,19 @@ def test_failed_build_fails_without_checking(
     assert not fake_checker.exists()
 
 
+def test_failed_build_names_missing_node_modules(
+    tmp_path: Path, fake_checker: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    root = site(tmp_path, '[agent_ready]\ndist = "d"\nbuild = "exit 127"\n')
+    write(root, "package.json", "{}\n")
+    assert gate.main(["--repo", str(root)]) == 1
+    assert "node_modules is missing" in capsys.readouterr().err
+    write(root, "node_modules/dep/index.js", "x\n")
+    assert gate.main(["--repo", str(root)]) == 1
+    assert "node_modules is missing" not in capsys.readouterr().err
+    assert not fake_checker.exists()
+
+
 def test_failed_install_fails(tmp_path: Path, fake_checker: Path) -> None:
     root = site(tmp_path, '[agent_ready]\ndist = "d"\ninstall = "exit 3"\n')
     assert gate.main(["--repo", str(root), "--install"]) == 1
