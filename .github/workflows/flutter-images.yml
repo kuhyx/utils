@@ -1,0 +1,85 @@
+# Packs the images that the action flutter-setup mounts. Each day the newest
+# stable Flutter, so its image is there before a repo moves to it; by hand any
+# other version, or all versions in use after image/packages.txt changed:
+#   gh workflow run flutter-images.yml -f versions="3.50.3 3.50.4"
+name: flutter-images
+
+on:
+  schedule:
+    - cron: "20 3 * * *"
+  workflow_dispatch:
+    inputs:
+      versions:
+        description: Flutter versions, separated by spaces. Empty = the newest stable, if it has no image.
+        default: ""
+
+permissions:
+  contents: write
+
+env:
+  GH_TOKEN: ${{ github.token }}
+  GH_REPO: ${{ github.repository }}
+
+jobs:
+  versions:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    outputs:
+      list: ${{ steps.list.outputs.list }}
+    steps:
+      - id: list
+        env:
+          WANTED: ${{ inputs.versions }}
+        run: |
+          if [[ -z $WANTED ]]; then
+            WANTED=$(curl -sSf https://storage.googleapis.com/flutter_infra_release/releases/releases_linux.json |
+              jq -r '.current_release.stable as $now | first(.releases[] | select(.hash == $now)).version')
+            [[ " $(gh release view flutter-images --json assets -q '[.assets[].name] | join(" ")') " != *" flutter-$WANTED.sqfs "* ]] || WANTED=
+          fi
+          echo "list=$(jq -cn --arg wanted "$WANTED" '[$wanted | splits(" +") | select(. != "")]')" >>"$GITHUB_OUTPUT"
+
+  pack:
+    needs: versions
+    if: needs.versions.outputs.list != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.versions.outputs.list) }}
+    env:
+      V: ${{ matrix.version }}
+    steps:
+      - uses: actions/checkout@v4
+      # An old one left here would be tried in place of the one that did not get packed.
+      - run: gh release delete-asset flutter-images-untested "flutter-$V.sqfs" -y || true
+      - run: command -v mksquashfs || sudo apt-get install -y -q squashfs-tools
+      - run: flutter-setup/image/pack.sh "$V" "$RUNNER_TEMP/flutter-$V.sqfs"
+      # Not offered to anyone yet: the next job tries it first.
+      - run: gh release upload flutter-images-untested "$RUNNER_TEMP/flutter-$V.sqfs" --clobber
+
+  try:
+    needs: [versions, pack]
+    if: ${{ !cancelled() && needs.versions.outputs.list != '[]' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.versions.outputs.list) }}
+    env:
+      V: ${{ matrix.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: setup
+        uses: ./flutter-setup
+        with:
+          flutter-version: ${{ matrix.version }}
+          working-directory: design_system
+          image-url: https://github.com/${{ github.repository }}/releases/download/flutter-images-untested
+      - run: mountpoint ~/sdk/flutter-slim
+      - run: flutter-setup/image/test.sh "$V"
+      - name: Offer it to the pipelines
+        run: |
+          mv /dev/shm/flutter.sqfs "/dev/shm/flutter-$V.sqfs"
+          gh release upload flutter-images "/dev/shm/flutter-$V.sqfs" --clobber

@@ -1,0 +1,18 @@
+# One prepared test compile per line: exact versions of the packages that Flutter itself leaves open.
+# The compiler takes one only if an app's lockfile has the same versions, so these are what our
+# lockfiles have. "newest" is what an app gets that was updated today.
+newest
+vector_math 2.4.3 vm_service 15.4.0
+vector_math 2.4.4 vm_service 15.4.0
+vector_math 2.4.4 vm_service 15.2.0
+material_ui 1.14.0 cupertino_ui 1.1.8 vector_math 2.4.3 vm_service 15.4.0
+material_ui 1.14.0 cupertino_ui 1.1.8 vector_math 2.4.4 vm_service 15.4.0
+material_ui 1.14.0 cupertino_ui 1.1.8 vector_math 2.4.4 vm_service 15.2.0
+material_ui 1.14.0 cupertino_ui 1.1.7 vector_math 2.4.3 vm_service 15.4.0
+material_ui 1.14.0 cupertino_ui 1.1.7 vector_math 2.4.4 vm_service 15.4.0
+material_ui 1.14.0 cupertino_ui 1.1.7 vector_math 2.4.4 vm_service 15.3.0
+material_ui 1.14.0 cupertino_ui 1.1.7 vector_math 2.4.4 vm_service 15.2.0
+material_ui 1.14.0 cupertino_ui 1.1.6 vector_math 2.4.3 vm_service 15.4.0
+material_ui 1.14.0 cupertino_ui 1.1.6 vector_math 2.4.4 vm_service 15.4.0
+material_ui 1.14.0 cupertino_ui 1.1.6 vector_math 2.4.4 vm_service 15.3.0
+material_ui 1.14.0 cupertino_ui 1.1.6 vector_math 2.4.4 vm_service 15.2.0

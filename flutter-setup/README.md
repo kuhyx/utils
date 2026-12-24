@@ -1,22 +1,45 @@
-# flutter-setup
+# This step sets up Flutter for CI
 
-Composite action: Flutter for **gating** CI jobs (analyze, test, web build)
-from a slim cached SDK.
+It takes two seconds.
+It makes the first test run fast too.
 
 ```yaml
-- uses: kuhyx/utils/flutter-setup@flutter-setup-v1
+- uses: kuhyx/utils/flutter-setup@flutter-setup-v2
   with:
-    flutter-version: 3.47.6   # same as .fvmrc
-    working-directory: app    # where pubspec.lock lives
+    flutter-version: 3.50.4
+    working-directory: app
 ```
 
-## Why
+`flutter-version` takes the version from your `.fvmrc`.
+`working-directory` takes the folder of your `pubspec.lock`.
+You need no cache of your own.
 
-`subosito/flutter-action` with `cache: true` caches the whole SDK: 1.6 GB,
-about 13 s to download and 25 s to extract on every job, *on a hit*. That
-alone kept every Flutter job over a minute. This action caches a depth-1
-clone of the release tag plus the host and web artifacts: 393 MB
-compressed, about a quarter of the restore.
+## The step mounts one big file
 
-Release APK builds keep `subosito/flutter-action`: they need the Android
-artifacts this action deliberately leaves out.
+Each Flutter version has one file.
+The file holds Flutter, the packages of our apps, and a warm cache.
+The step gets the file from GitHub and mounts it.
+So it can skip the slow part.
+
+`seed.py` gives your app the warm cache.
+The cache must fit the versions in `pubspec.lock`.
+If it does not fit, the first test takes ten more seconds.
+Then you add your versions to `image/seeds.txt`.
+
+Some versions of Flutter have no file.
+Then the step takes 4 to 12 seconds, and the log tells you.
+
+## A job makes the files
+
+`flutter-images` makes each file and tests it.
+Each day it packs the new Flutter, if we lack that one.
+You start it by hand if you change `image/`:
+
+```bash
+gh workflow run flutter-images.yml -f versions="3.50.3 3.50.4"
+```
+
+## It can't build the app for Android
+
+That build needs the Android files, and we left them out.
+`subosito/flutter-action` has them.

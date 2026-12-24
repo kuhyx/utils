@@ -1,9 +1,9 @@
-name: flutter-setup (slim)
+name: flutter-setup
 description: >-
-  Flutter for gating jobs (analyze, test, web build) from a slim cached SDK:
-  a depth-1 clone of the release tag plus host and web artifacts only.
-  subosito/flutter-action caches the full 1.6 GB SDK, whose restore alone
-  costs ~38 s per job even on a hit; this cache is 393 MB.
+  Flutter for gating jobs (analyze, test, web build) in about two seconds: a
+  packed image with the SDK, the packages our apps use and prepared compiler
+  caches is downloaded and mounted, not unpacked. A version without an image
+  falls back to a slim SDK from the cache.
   Release (APK) builds keep subosito: they need the Android artifacts.
 
 inputs:
@@ -11,27 +11,46 @@ inputs:
     description: Exact Flutter release tag, e.g. 3.47.6 (never a channel).
     required: true
   working-directory:
-    description: The Flutter project, for keying and restoring its pub cache.
+    description: The Flutter project that gets the prepared test compile.
     default: "."
+  image-url:
+    description: Where the images are; only the image's own test changes this.
+    default: https://github.com/kuhyx/utils/releases/download/flutter-images
 
 runs:
   using: composite
   steps:
-    - name: Restore the slim Flutter SDK
+    - name: Mount the Flutter image
+      id: image
+      shell: bash
+      env:
+        URL: ${{ inputs.image-url }}/flutter-${{ inputs.flutter-version }}.sqfs
+      run: |
+        # In memory: from a disk, the mount waits two seconds until the whole file is written.
+        image=/dev/shm/flutter.sqfs
+        if [[ $RUNNER_OS-$RUNNER_ARCH-$RUNNER_ENVIRONMENT == Linux-X64-github-hosted ]] &&
+            "$GITHUB_ACTION_PATH/fetch.sh" "$URL" "$image" &&
+            "$GITHUB_ACTION_PATH/mount.sh" "$image"; then
+          echo "mounted=true" >>"$GITHUB_OUTPUT"
+        else
+          rm -f "$image"
+          echo "::notice::No usable Flutter image at $URL, so the slim SDK from the cache is used. The workflow flutter-images in kuhyx/utils makes one."
+        fi
+
+    - name: Restore the slim Flutter SDK (no image)
       id: sdk
+      if: steps.image.outputs.mounted != 'true'
       uses: actions/cache/restore@v4
       with:
         path: ~/sdk/flutter-slim
         key: flutter-slim-${{ inputs.flutter-version }}-${{ runner.os }}-${{ runner.arch }}-v1
 
-    # Miss path only: build the SDK once per version, then save it. A depth-1
-    # clone keeps .git at ~40 MB (the tool refuses to run without one).
-    # precache pulls the Android engines even with --no-android; nothing a
-    # gating job runs (test, analyze, build web) touches them, so they go,
-    # along with the desktop profile/release engines. Measured: 393 MB
-    # zstd'd, against 1642 MB for subosito's cache.
-    - name: Build the slim SDK (cache miss)
-      if: steps.sdk.outputs.cache-hit != 'true'
+    # Built once per version, then saved. A depth-1 clone keeps .git at ~40 MB
+    # (the tool refuses to run without one). precache pulls the Android engines
+    # even with --no-android; nothing a gating job runs touches them, so they
+    # go, along with the desktop profile/release engines.
+    - name: Build the slim SDK (no image, cache miss)
+      if: steps.image.outputs.mounted != 'true' && steps.sdk.outputs.cache-hit != 'true'
       shell: bash
       env:
         FLUTTER_VERSION: ${{ inputs.flutter-version }}
@@ -46,7 +65,7 @@ runs:
         ~/sdk/flutter-slim/bin/flutter --version
 
     - name: Save the slim SDK
-      if: steps.sdk.outputs.cache-hit != 'true'
+      if: steps.image.outputs.mounted != 'true' && steps.sdk.outputs.cache-hit != 'true'
       uses: actions/cache/save@v4
       with:
         path: ~/sdk/flutter-slim
@@ -58,12 +77,28 @@ runs:
         echo "$HOME/sdk/flutter-slim/bin" >> "$GITHUB_PATH"
         echo "PUB_CACHE=$HOME/.pub-cache" >> "$GITHUB_ENV"
 
+    # Without it the first test run compiles all of Flutter, about ten seconds.
+    # It only saves time, so a project it cannot read is not a failure here.
+    - name: Prepare the test compile
+      if: steps.image.outputs.mounted == 'true'
+      shell: bash
+      env:
+        PROJECT: ${{ inputs.working-directory }}
+      run: |
+        if [[ -f $PROJECT/pubspec.yaml && ! -f $PROJECT/pubspec.lock ]]; then
+          (cd "$PROJECT" && ~/sdk/flutter-slim/bin/flutter pub get >/dev/null) || true
+        fi
+        [[ ! -f $PROJECT/pubspec.lock ]] || python3 "$GITHUB_ACTION_PATH/seed.py" "$PROJECT" || true
+
+    # With an image the packages are in it, and saving a cache costs more than
+    # downloading the few that are not.
     # Exact key only, no prefix restore-keys: an older lockfile's pub cache,
     # restored after a git-dependency bump, made `flutter pub get` fail with
     # "package_graph.json: dependencies for <pkg> missing" (daily-limits,
     # 2026-10-10), and a failed job never saves the new key, so every rerun
     # failed the same way. A lockfile change now pays one cold `pub get`.
-    - name: Restore the pub cache
+    - name: Restore the pub cache (no image)
+      if: steps.image.outputs.mounted != 'true'
       uses: actions/cache@v4
       with:
         path: ~/.pub-cache
