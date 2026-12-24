@@ -72,6 +72,13 @@ GitHub Actions), then bootstraps the `## Commands` section and
 The hook only fires on commits touching CLAUDE.md/AGENTS.md/test_changed.sh,
 so a repo that never got the installer is caught only by `sweep.py`.
 
+## Each CI job has an end time
+
+A job with a `runs-on:` line needs a `timeout-minutes:` line too.
+Without it, GitHub lets a stuck job run for 6 hours.
+A plain check gets 5, a Flutter job gets 10, an app build gets 30.
+The gate reads the jobs on each push (`ci_limits.py`).
+
 ## Websites: the AgentReady gate
 
 Every website kuhy owns must pass `~/src/utils/agent_ready` (decided
