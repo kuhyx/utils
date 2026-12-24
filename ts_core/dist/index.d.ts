@@ -7,5 +7,6 @@
  * which is how these ended up duplicated four ways to begin with.
  */
 export { type Clock, createManualClock, createRealClock, type ManualClock, realClock, } from './clock.ts';
+export { fuzzyFilter, fuzzySearch } from './fuzzy.ts';
 export { createRng, createSeededRng, nextChance, nextFloat, nextInt, pick, type Rng, type SeededRng, } from './rng.ts';
 //# sourceMappingURL=index.d.ts.map

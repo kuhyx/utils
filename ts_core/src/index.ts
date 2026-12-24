@@ -13,6 +13,7 @@ export {
   type ManualClock,
   realClock,
 } from './clock.ts'
+export { fuzzyFilter, fuzzySearch } from './fuzzy.ts'
 export {
   createRng,
   createSeededRng,

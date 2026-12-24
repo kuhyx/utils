@@ -16,7 +16,7 @@ ENOENT. Every consumer of this package must be on pnpm.
 ```jsonc
 // package.json
 "dependencies": {
-  "@kuhyx/ts-core": "github:kuhyx/utils#ts_core-v0.1.0&path:/ts_core"
+  "@kuhyx/ts-core": "github:kuhyx/utils#ts_core-v0.2.0&path:/ts_core"
 }
 ```
 
@@ -27,6 +27,8 @@ ENOENT. Every consumer of this package must be on pnpm.
 | `Clock`, `createRealClock`, `realClock`, `createManualClock`, `ManualClock` | Injectable time source, so real-time mechanics are driven by a scripted clock in tests instead of racing the wall clock. |
 | `Rng`, `createRng`, `nextFloat`, `nextInt`, `nextChance`, `pick` | Seeded mulberry32, free-function style over mutable state. |
 | `SeededRng`, `createSeededRng` | The same core, closure style. |
+| `fuzzySearch(typed, items, textsOf)` | Typed text finds the best items first, forgives typos, never gives none |
+| `fuzzyFilter(typed, items, textsOf)` | The same search, but the list keeps its order |
 
 ### Why the RNG has two interfaces
 

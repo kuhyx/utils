@@ -39,9 +39,9 @@ usage() {
     exit 0
 }
 
-# Prints the version field of a pyproject.toml or pubspec.yaml.
+# Prints the version field of a pyproject.toml, pubspec.yaml or package.json.
 manifest_version() {
-    sed -nE 's/^version( =|:) *"?([^"]+)"?$/\2/p' "$1" | head -n 1
+    sed -nE 's/^(version( =|:)|  "version":) *"?([^",]+)"?,?$/\3/p' "$1" | head -n 1
 }
 
 # The tag <prefix>-v<version> for the version on disk must be on origin and
@@ -52,6 +52,7 @@ check_tag() {
     manifest="$UTILS_DIR/$dir/pyproject.toml"
     [[ -f "$manifest" ]] || manifest="$UTILS_DIR/$dir/pubspec.yaml"
     [[ -f "$manifest" ]] || manifest="$UTILS_DIR/$dir/addons/dev_tools/dev_tools.cfg"
+    [[ -f "$manifest" ]] || manifest="$UTILS_DIR/$dir/package.json"
     version="$(manifest_version "$manifest")"
     tag="${prefix}-v${version}"
     if ! git -C "$UTILS_DIR" fetch -q origin "+refs/tags/${tag}:refs/tags/${tag}" 2>/dev/null; then
@@ -108,6 +109,7 @@ verify() {
     check_tag rtdb-relay rtdb_relay
     check_tag relay_http_flutter relay_http_flutter
     check_tag fuzzy_search fuzzy_search
+    check_tag ts_core ts_core
     check_sickdays
     check_app_errors
     if [[ "$FAILED" -ne 0 ]]; then

@@ -7,5 +7,6 @@
  * which is how these ended up duplicated four ways to begin with.
  */
 export { createManualClock, createRealClock, realClock, } from "./clock.js";
+export { fuzzyFilter, fuzzySearch } from "./fuzzy.js";
 export { createRng, createSeededRng, nextChance, nextFloat, nextInt, pick, } from "./rng.js";
 //# sourceMappingURL=index.js.map

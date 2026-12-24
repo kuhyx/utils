@@ -3,10 +3,10 @@ name: ts_core tests
 on:
   push:
     branches: [main]
-    paths: ['ts_core/**', 'ts_config/**']
+    paths: ['ts_core/**', 'ts_config/**', 'fuzzy_search/test/cases.json']
   pull_request:
     branches: [main]
-    paths: ['ts_core/**', 'ts_config/**']
+    paths: ['ts_core/**', 'ts_config/**', 'fuzzy_search/test/cases.json']
   workflow_dispatch:
 
 jobs:
