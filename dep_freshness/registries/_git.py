@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import subprocess
 
-from dep_freshness.registries.http import Offline, host_reachable
+from dep_freshness.registries.http import Offline, host_reachable, time_left
 
 
 def ls_remote(remote: str, *args: str) -> list[str]:
@@ -19,7 +19,7 @@ def ls_remote(remote: str, *args: str) -> list[str]:
     reads the first positional as the repository, so `ls-remote HEAD <url>`
     fails with "'HEAD' does not appear to be a git repository".
     """
-    if not host_reachable(remote):
+    if not host_reachable(remote) or time_left(20.0) <= 0:
         raise Offline(remote)
     options = [a for a in args if a.startswith("-")]
     patterns = [a for a in args if not a.startswith("-")]
@@ -28,7 +28,7 @@ def ls_remote(remote: str, *args: str) -> list[str]:
             ["git", "ls-remote", *options, remote, *patterns],
             capture_output=True,
             text=True,
-            timeout=20,
+            timeout=time_left(20.0),
             check=False,
         )
     except (OSError, subprocess.SubprocessError) as exc:

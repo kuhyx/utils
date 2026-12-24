@@ -10,8 +10,10 @@
 # the tree hash it passed on, in $GIT_DIR/gate-stamp. pre-push only compares
 # the pushed commit's tree against that receipt and never runs anything heavy.
 #
-#   check              pre-push hook: exit 0 iff the pushed tree is stamped
-#                      (or differs from a stamped one only by a licence text)
+#   check              pre-push hook: exit 0 when the pushed tree is stamped
+#                      (or differs from a stamped one only by a licence text);
+#                      with no stamp it tests the pushed changes in 7 s, or
+#                      refuses when scripts/test_changed.sh cannot do that
 #   write [--dirty-ok] record HEAD^{tree} — for finish_auto.sh, right after its
 #                      gate + commit; refuses a dirty tree unless told the gate
 #                      saw the working copy (narrow staging leaves other files)
@@ -114,6 +116,28 @@ stamped_but_licence() {
     return 1
 }
 
+# can_test_changed: the repo's scripts/test_changed.sh takes the commit to
+# compare with (TEST_CHANGED_BASE), so it can test commits, not only edits.
+can_test_changed() {
+    grep -qs TEST_CHANGED_BASE "$(git rev-parse --show-toplevel)/scripts/test_changed.sh"
+}
+
+# test_changed REF: test what the pushed commits change, for as long as a push
+# may take (gate_cap/fit.sh). This replaced "refuse until every ci-mirror step
+# ran here", which was minutes of CI repeated on a laptop (kuhy, 2026-12-24:
+# no gate over 10 s). CI still runs every suite in full on each push.
+test_changed() {
+    local ref="$1" base
+    # A new branch has no remote commit: compare with the default branch.
+    base="${PRE_COMMIT_FROM_REF:-}"
+    if [[ -z "$base" || "$base" =~ ^0+$ ]]; then base=origin/HEAD; fi
+    base="$(git merge-base "$base" "$ref" 2>/dev/null)" ||
+        base="$(git rev-parse --verify --quiet "$ref^")" || base="$ref"
+    echo "gate-stamp: no stamp, so the changes since ${base:0:12} are tested"
+    TEST_CHANGED_BASE="$base" "$SCRIPT_DIR/../gate_cap/fit.sh" -t 7 -- \
+        "$(git rev-parse --show-toplevel)/scripts/test_changed.sh"
+}
+
 cmd_check() {
     # pre-commit consumes the hook's stdin and exports the ref being pushed;
     # a manual run has neither, so fall back to HEAD.
@@ -132,6 +156,10 @@ cmd_check() {
     if covered="$(stamped_but_licence "$tree")"; then
         echo "gate-stamp: tree ${tree:0:12} is the gated ${covered:0:12} plus a licence text"
         return 0
+    fi
+    if can_test_changed; then
+        test_changed "$ref"
+        return
     fi
     {
         echo "gate-stamp: tree ${tree:0:12} of $ref has NOT passed the local gate"

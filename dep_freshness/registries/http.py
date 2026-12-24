@@ -17,6 +17,7 @@ from __future__ import annotations
 import json
 import socket
 import threading
+import time
 from typing import Any
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlsplit
@@ -41,6 +42,7 @@ _reachable: dict[str, bool] = {}
 # unreachable for the run.
 _probe_lock = threading.Lock()
 _forced_offline = False
+_deadline: float | None = None
 _addresses: dict[tuple[Any, ...], list[Any]] = {}
 _system_getaddrinfo = socket.getaddrinfo
 
@@ -67,6 +69,24 @@ def force_offline(value: bool = True) -> None:
     _forced_offline = value
 
 
+def set_budget(seconds: float | None) -> None:
+    """Let the network cost this run at most `seconds` in all; None: no limit.
+
+    A commit hook shares a 10 s ceiling with every other hook. Past the
+    budget a lookup raises `Offline`, so the caller uses its cached answer.
+    What was fetched in time is kept, so the next run starts further on.
+    """
+    global _deadline
+    _deadline = None if seconds is None else time.monotonic() + seconds
+
+
+def time_left(limit: float) -> float:
+    """`limit`, cut to what is left of the budget; 0 or less: none left."""
+    if _deadline is None:
+        return limit
+    return min(limit, _deadline - time.monotonic())
+
+
 def reset_probes() -> None:
     """Forget cached reachability verdicts and addresses (tests, `--refresh`)."""
     _reachable.clear()
@@ -75,7 +95,7 @@ def reset_probes() -> None:
 
 def host_reachable(url: str) -> bool:
     """One cheap TCP probe per host, memoised for the run."""
-    if _forced_offline:
+    if _forced_offline or time_left(PROBE_TIMEOUT) <= 0:
         return False
     parts = urlsplit(url)
     host = parts.hostname or ""
@@ -97,8 +117,11 @@ def _probe(host: str, port: int) -> bool:
     attempt = 0
     while True:
         attempt += 1
+        left = time_left(PROBE_TIMEOUT)
+        if left <= 0:
+            return False
         try:
-            with socket.create_connection((host, port), timeout=PROBE_TIMEOUT):
+            with socket.create_connection((host, port), timeout=left):
                 return True
         except socket.gaierror as exc:
             if exc.errno != socket.EAI_AGAIN or attempt == HTTP_ATTEMPTS:
@@ -137,8 +160,11 @@ def get_bytes(url: str, accept: str | None = None) -> bytes | None:
     attempt = 0
     while True:
         attempt += 1
+        left = time_left(HTTP_TIMEOUT * attempt)
+        if left <= 0:
+            raise Offline(f"{url}: out of time")
         try:
-            with urlopen(request, timeout=HTTP_TIMEOUT * attempt) as response:
+            with urlopen(request, timeout=left) as response:
                 return response.read()
         except HTTPError as exc:
             if exc.code == 404:

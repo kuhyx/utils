@@ -109,6 +109,8 @@ HTTP_TIMEOUT: Final = 10.0
 HTTP_ATTEMPTS: Final = 3
 PROBE_TIMEOUT: Final = 2.0
 MAX_WORKERS: Final = 8
+# All network time of one run without --strict (a commit hook), in seconds.
+LOCAL_BUDGET_SECONDS: Final = 4.0
 
 # --- Toolchain targets ------------------------------------------------------
 

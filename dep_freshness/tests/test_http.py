@@ -22,9 +22,11 @@ def real_probe(monkeypatch):
     monkeypatch.undo()
     http.reset_probes()
     http.force_offline(False)
+    http.set_budget(None)
     yield
     http.reset_probes()
     http.force_offline(False)
+    http.set_budget(None)
 
 
 def test_the_probe_is_made_once_per_host(monkeypatch):
@@ -160,3 +162,34 @@ def test_a_registry_that_never_answers_is_offline_after_the_last_attempt(monkeyp
     with pytest.raises(http.Offline):
         http.get_text("https://jitpack.io/x/maven-metadata.xml")
     assert len(calls) == http.HTTP_ATTEMPTS
+
+
+def test_a_budget_cuts_the_timeout_of_a_slow_registry(monkeypatch):
+    _reachable(monkeypatch)
+    seen: list[float] = []
+
+    def ok(_request, timeout):
+        seen.append(timeout)
+        return _Response(b"{}")
+
+    monkeypatch.setattr(http, "urlopen", ok)
+    http.set_budget(4.0)
+    http.get_json("https://pub.dev/x")
+    assert 3.0 < seen[0] <= 4.0
+
+
+def test_no_request_starts_once_the_budget_is_spent(monkeypatch):
+    _reachable(monkeypatch)
+    monkeypatch.setattr(http, "urlopen", lambda *_a, **_k: pytest.fail("asked"))
+    http.set_budget(0.0)
+    with pytest.raises(http.Offline):
+        http.get_json("https://pub.dev/x")
+
+
+def test_no_probe_starts_once_the_budget_is_spent(monkeypatch):
+    monkeypatch.setattr(
+        socket, "create_connection", lambda *_a, **_k: pytest.fail("asked")
+    )
+    http.set_budget(0.0)
+    assert not http.host_reachable("https://pub.dev/a")
+    assert not http._probe("pub.dev", 443)

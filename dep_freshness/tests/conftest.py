@@ -44,6 +44,7 @@ def no_network(monkeypatch):
     monkeypatch.setattr(http, "urlopen", forbidden)
     http.reset_probes()
     http.force_offline(False)
+    http.set_budget(None)
 
 
 @pytest.fixture(autouse=True)

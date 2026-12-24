@@ -20,7 +20,7 @@ import sys
 from pathlib import Path
 
 from dep_freshness import report
-from dep_freshness._tables import NPM
+from dep_freshness._tables import LOCAL_BUDGET_SECONDS, NPM
 from dep_freshness.allowlist import AllowlistError, load, shared_path
 from dep_freshness.discover import find_manifests, is_manifest, parse_manifest
 from dep_freshness.evaluate import judge
@@ -192,6 +192,7 @@ def main(argv: list[str] | None = None) -> int:
     root = repo_root(Path.cwd())
     if args.offline:
         http.force_offline(True)
+    http.set_budget(None if args.strict else LOCAL_BUDGET_SECONDS)
 
     try:
         entries = load(root)

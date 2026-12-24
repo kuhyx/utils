@@ -1,0 +1,53 @@
+#!/bin/bash
+# ============================================================================
+# fit.sh [-t SECONDS] -- COMMAND...: run the tests of a change for as long as a
+# commit or push gate can afford, and leave the rest to CI.
+#
+# gate_cap.sh stops a gate at 10 s and fails it. A change can reach more tests
+# than fit in that, on a small laptop above all, and then no commit would ever
+# get through. So the test part of a gate runs in here:
+#   the command ends in time          its exit code counts
+#   a test failed before the time     the gate fails
+#   time is up and nothing failed     the gate passes and says so
+# pytest stops by itself between two tests (gate_budget.py). Any other runner
+# is stopped, and its output is searched for a failure.
+# In CI there is no limit here: CI is where all tests run.
+# ============================================================================
+set -euo pipefail
+
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+readonly HERE DEFAULT_SEC=6 MAX_SEC=8
+# flutter "+3 -1:", vitest/bats/go "FAIL" "not ok", a pytest progress line with F or E.
+readonly FAILED='(^|[[:space:]])\+[0-9]+( ~[0-9]+)? -[0-9]+:|(^|[^[:alnum:]_])FAIL(ED|URES?)?([^[:alnum:]_]|$)|^not ok |^[.sxXFE]*[FE][.sxXFE]*( +\[ *[0-9]+%\])?$'
+
+LOG=""
+cleanup() { [[ -z "$LOG" ]] || rm -f -- "$LOG"; }
+trap cleanup EXIT
+
+main() {
+    local sec=$DEFAULT_SEC rc=0
+    if [[ "${1:-}" == -t && "${2:-}" =~ ^[1-9]$ ]]; then sec=$2; shift 2; fi
+    ((sec > MAX_SEC)) && sec=$MAX_SEC
+    [[ "${1:-}" == -- && $# -ge 2 ]] || {
+        echo "Usage: ${0##*/} [-t SECONDS] -- COMMAND..." >&2
+        exit 2
+    }
+    shift
+    [[ -z "${GITHUB_ACTIONS:-}" ]] || exec "$@"
+
+    LOG="$(mktemp)"
+    # One second for pytest to end its workers and print the summary.
+    PYTHONPATH="$HERE${PYTHONPATH:+:$PYTHONPATH}" \
+        PYTEST_ADDOPTS="${PYTEST_ADDOPTS:-} -p gate_budget --gate-budget=$((sec > 2 ? sec - 1 : 1))" \
+        timeout -k 1 "$sec" "$@" >"$LOG" 2>&1 || rc=$?
+    # A progress line is redrawn with \r: each state becomes a line of its own.
+    tr '\r' '\n' <"$LOG" | tail -n 40
+    if ((rc != 124 && rc != 137)); then return "$rc"; fi
+    if grep -Eq "$FAILED" < <(tr '\r' '\n' <"$LOG"); then
+        echo "fit: a test failed before the $sec s were up" >&2
+        return 1
+    fi
+    echo "fit: stopped after $sec s with no failure so far. The other tests run in CI." >&2
+}
+
+main "$@"
