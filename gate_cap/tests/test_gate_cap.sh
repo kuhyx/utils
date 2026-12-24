@@ -17,6 +17,9 @@ code() { local rc=0; "$@" >/dev/null 2>&1 || rc=$?; echo "$rc"; }
 is "stdin reaches the command" hi "$(echo hi | "$CAP" t -- cat)"
 is "exit code is kept" 7 "$(code "$CAP" t -- bash -c 'exit 7')"
 is "time limit fails the gate" 124 "$(GATE_CAP_SEC=1 code "$CAP" t -- sleep 30)"
+# shellcheck disable=SC2016
+is "the hooks learn when the time is up" 1 \
+    "$("$CAP" t -- bash -c 'left=$((GATE_CAP_END - EPOCHSECONDS)); echo $((left >= 8 && left <= 10))')"
 if systemctl --user show-environment >/dev/null 2>&1; then # a CI runner has none
     is "memory limit fails the gate" 137 \
         "$(GATE_CAP_MEM_MB=100 code "$CAP" t -- python3 -c 'bytearray(400 << 20)')"

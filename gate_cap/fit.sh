@@ -11,6 +11,8 @@
 #   time is up and nothing failed     the gate passes and says so
 # pytest stops by itself between two tests (gate_budget.py). Any other runner
 # is stopped, and its output is searched for a failure.
+# Under gate_cap.sh the box also ends 2 s before the cap does (GATE_CAP_END),
+# so several test hooks in one commit share the 10 s.
 # In CI there is no limit here: CI is where all tests run.
 # ============================================================================
 set -euo pipefail
@@ -37,6 +39,14 @@ main() {
     }
     shift
     [[ -z "${GITHUB_ACTIONS:-}" ]] || exec "$@"
+    if [[ "${GATE_CAP_END:-}" =~ ^[0-9]{1,12}$ ]]; then
+        local left=$((GATE_CAP_END - EPOCHSECONDS - 2))
+        if ((left < 1)); then
+            echo "fit: the other hooks used up the time, so nothing was tested here. CI runs the tests." >&2
+            return 0
+        fi
+        ((sec > left)) && sec=$left
+    fi
 
     LOG="$(mktemp)"
     # One second for pytest to end its workers and print the summary.

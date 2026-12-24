@@ -35,6 +35,8 @@ main() {
     ((threads < 1)) && threads=1
 
     start="${EPOCHREALTIME/./}"
+    # fit.sh reads this: the test hooks of one stage share the time that is left.
+    export GATE_CAP_END=$((EPOCHSECONDS + sec))
     if systemctl --user show-environment >/dev/null 2>&1; then
         # A scope keeps this shell's stdin, env and cwd, which git hooks need.
         systemd-run --user --scope --quiet --collect --slice=gatecap.slice \
@@ -52,6 +54,7 @@ main() {
     if ((rc != 0 && ms >= sec * 1000)); then
         echo "gate_cap: $label was stopped at its $sec s limit, so it did NOT pass." >&2
         echo "gate_cap: make the slow check faster (changed files only, cache, split)." >&2
+        echo "gate_cap: if pre-commit was still installing its tools, run once: pre-commit install-hooks" >&2
         return 124
     elif ((rc == 137)); then
         echo "gate_cap: $label was killed, most likely at its $mem MB memory limit, so it did NOT pass." >&2

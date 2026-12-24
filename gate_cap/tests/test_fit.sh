@@ -3,7 +3,7 @@
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 readonly FIT="$ROOT/gate_cap/fit.sh"
-unset GITHUB_ACTIONS
+unset GITHUB_ACTIONS GATE_CAP_END
 fails=0
 
 is() { # NAME WANT GOT
@@ -25,4 +25,12 @@ is "no test finished is said" 1 "$("$FIT" -t 1 -- sleep 9 2>&1 | grep -c 'NO tes
 is "no limit in CI" 0 "$(GITHUB_ACTIONS=true code 'sleep 1.5; true')"
 is "a limit above the ceiling is not taken" 2 "$(
     rc=0; "$FIT" -t 60 -- true >/dev/null 2>&1 || rc=$?; echo "$rc")"
+# gate_cap.sh hands the end of its limit down as GATE_CAP_END.
+is "no time left is said, and passes" "0 1" "$(
+    rc=0; out="$(GATE_CAP_END=$((EPOCHSECONDS + 1)) "$FIT" -- bash -c 'exit 3' 2>&1)" || rc=$?
+    echo "$rc $(grep -c 'used up the time' <<<"$out")")"
+is "the box ends before the cap" 1 "$(
+    s=$EPOCHSECONDS; GATE_CAP_END=$((s + 4)) "$FIT" -t 8 -- sleep 9 >/dev/null 2>&1
+    echo $((EPOCHSECONDS - s < 5)))"
+is "a broken end time changes nothing" 3 "$(GATE_CAP_END=soon code 'exit 3')"
 exit "$fails"
