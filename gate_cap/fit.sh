@@ -20,6 +20,9 @@ readonly HERE DEFAULT_SEC=6 MAX_SEC=8
 # flutter "+3 -1:", vitest/bats/go "FAIL" "not ok", a pytest progress line with F or E.
 readonly FAILED='(^|[[:space:]])\+[0-9]+( ~[0-9]+)? -[0-9]+:|(^|[^[:alnum:]_])FAIL(ED|URES?)?([^[:alnum:]_]|$)|^not ok |^[.sxXFE]*[FE][.sxXFE]*( +\[ *[0-9]+%\])?$'
 
+# The same runners, with at least one test that passed.
+readonly PASSED='(^|[[:space:]])\+[1-9][0-9]*( ~[0-9]+)?:|(^|[^[:alnum:]_])(PASS|[1-9][0-9]* passed)([^[:alnum:]_]|$)|^ok |^[.sxX]*\.[.sxX]*( +\[ *[0-9]+%\])?$|✓'
+
 LOG=""
 cleanup() { [[ -z "$LOG" ]] || rm -f -- "$LOG"; }
 trap cleanup EXIT
@@ -46,6 +49,10 @@ main() {
     if grep -Eq "$FAILED" < <(tr '\r' '\n' <"$LOG"); then
         echo "fit: a test failed before the $sec s were up" >&2
         return 1
+    fi
+    if ! grep -Eq "$PASSED" < <(tr '\r' '\n' <"$LOG"); then
+        echo "fit: NO test finished in $sec s, so nothing was tested here. CI runs them." >&2
+        return 0
     fi
     echo "fit: stopped after $sec s with no failure so far. The other tests run in CI." >&2
 }
