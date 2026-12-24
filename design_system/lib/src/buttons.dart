@@ -8,6 +8,7 @@
 /// an [AppButton] style below.
 library;
 
+import 'package:design_system/src/focus_ring.dart';
 import 'package:design_system/src/theme_font.dart';
 import 'package:design_system/src/tokens.dart';
 import 'package:material_ui/material_ui.dart';
@@ -121,6 +122,7 @@ ThemeData withButtonThemes(ThemeData base) {
         ),
         iconSize: const WidgetStatePropertyAll(AppTextSize.title),
         shape: WidgetStatePropertyAll(_corners),
+        side: _side(null),
         visualDensity: VisualDensity.standard,
         tapTargetSize: MaterialTapTargetSize.padded,
       ),
@@ -132,8 +134,12 @@ ThemeData withButtonThemes(ThemeData base) {
       focusElevation: 0,
       hoverElevation: 0,
       highlightElevation: 0,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppRadius.lg),
+      // The one way a FAB takes a side of its own per state.
+      shape: WidgetStateOutlinedBorder.resolveWith(
+        (states) => RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.lg),
+          side: focusRing(states) ?? BorderSide.none,
+        ),
       ),
       extendedTextStyle: font,
     ),
@@ -177,13 +183,20 @@ ButtonStyle _button({
   foregroundColor: _faded(label),
   iconColor: _faded(label),
   iconSize: const WidgetStatePropertyAll(AppButtonSize.icon),
-  side: line == null ? null : WidgetStatePropertyAll(BorderSide(color: line)),
+  side: _side(line),
   shape: WidgetStatePropertyAll(_corners),
   elevation: const WidgetStatePropertyAll(0),
   // A PC would otherwise draw every button 8 px lower than a phone does.
   visualDensity: VisualDensity.standard,
   tapTargetSize: MaterialTapTargetSize.padded,
 );
+
+/// The focus ring, else the button's own [line] if it has one.
+WidgetStateProperty<BorderSide?> _side(Color? line) =>
+    WidgetStateProperty.resolveWith(
+      (states) =>
+          focusRing(states) ?? (line == null ? null : BorderSide(color: line)),
+    );
 
 /// Disabled is the same button at half strength, not a grey of its own.
 WidgetStateProperty<Color?> _faded(Color color) =>

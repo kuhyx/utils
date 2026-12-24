@@ -1,4 +1,5 @@
 import 'package:design_system/design_system.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -195,5 +196,135 @@ void main() {
       theme: withAppComponents(own),
     );
     expect(drawn(tester, OutlinedButton).height, AppButtonSize.normal);
+  });
+
+  group('focus ring', () {
+    const ring = BorderSide(color: AppPalette.accent, width: 2, strokeAlign: 2);
+
+    void drive(FocusHighlightStrategy strategy) {
+      FocusManager.instance.highlightStrategy = strategy;
+      addTearDown(
+        () => FocusManager.instance.highlightStrategy =
+            FocusHighlightStrategy.automatic,
+      );
+    }
+
+    BorderSide sideOf(WidgetTester tester, Type type) =>
+        (surface(tester, type).shape! as OutlinedBorder).side;
+
+    final focused = <Type, Widget Function({required bool focus})>{
+      FilledButton: ({required focus}) => FilledButton(
+        autofocus: focus,
+        onPressed: () {},
+        child: const Text('Save'),
+      ),
+      OutlinedButton: ({required focus}) => OutlinedButton(
+        autofocus: focus,
+        onPressed: () {},
+        child: const Text('Save'),
+      ),
+      TextButton: ({required focus}) => TextButton(
+        autofocus: focus,
+        onPressed: () {},
+        child: const Text('Save'),
+      ),
+      IconButton: ({required focus}) => IconButton(
+        autofocus: focus,
+        onPressed: () {},
+        icon: const Icon(Icons.add),
+      ),
+      FloatingActionButton: ({required focus}) => FloatingActionButton(
+        autofocus: focus,
+        onPressed: () {},
+        child: const Icon(Icons.add),
+      ),
+    };
+
+    for (final MapEntry(key: type, value: build) in focused.entries) {
+      testWidgets('$type: a ring for the keyboard only', (tester) async {
+        drive(FocusHighlightStrategy.alwaysTraditional);
+        await pump(tester, build(focus: false));
+        final resting = sideOf(tester, type);
+        expect(resting, isNot(ring));
+
+        await pump(tester, const SizedBox());
+        await pump(tester, build(focus: true));
+        await tester.pumpAndSettle();
+        expect(sideOf(tester, type), ring);
+
+        await pump(tester, const SizedBox());
+        drive(FocusHighlightStrategy.alwaysTouch);
+        await pump(tester, build(focus: true));
+        await tester.pumpAndSettle();
+        expect(sideOf(tester, type), resting);
+      });
+    }
+
+    testWidgets('an outlined button keeps its line until focused', (
+      tester,
+    ) async {
+      drive(FocusHighlightStrategy.alwaysTraditional);
+      await pump(tester, focused[OutlinedButton]!(focus: false));
+      expect(
+        sideOf(tester, OutlinedButton),
+        BorderSide(color: buildDarkTheme().colorScheme.outline),
+      );
+    });
+
+    testWidgets('every size and tone of AppButton keeps the ring', (
+      tester,
+    ) async {
+      drive(FocusHighlightStrategy.alwaysTraditional);
+      for (final style in [
+        AppButton.filled(AppButtonTone.danger),
+        AppButton.tinted(AppButtonTone.onImage),
+        AppButton.small,
+        AppButton.big,
+      ]) {
+        await pump(tester, const SizedBox());
+        await pump(
+          tester,
+          FilledButton(
+            autofocus: true,
+            style: style,
+            onPressed: () {},
+            child: const Text('Save'),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(sideOf(tester, FilledButton), ring);
+      }
+    });
+
+    final painted = <Type, Widget Function({required bool focus})>{
+      FilterChip: ({required focus}) => FilterChip(
+        autofocus: focus,
+        label: const Text('Tag'),
+        onSelected: (_) {},
+      ),
+      Checkbox: ({required focus}) =>
+          Checkbox(autofocus: focus, value: false, onChanged: (_) {}),
+      AppCard: ({required focus}) =>
+          AppCard(onTap: () {}, child: const Text('Open')),
+    };
+
+    for (final MapEntry(key: type, value: build) in painted.entries) {
+      testWidgets('$type: a ring for the keyboard only', (tester) async {
+        final drawsRing = paints..drrect(color: AppPalette.accent);
+        Future<void> focusIt(FocusHighlightStrategy strategy) async {
+          drive(strategy);
+          await pump(tester, const SizedBox());
+          await pump(tester, build(focus: false));
+          expect(find.byType(type), isNot(drawsRing));
+          await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+          await tester.pumpAndSettle();
+        }
+
+        await focusIt(FocusHighlightStrategy.alwaysTraditional);
+        expect(find.byType(type), drawsRing);
+        await focusIt(FocusHighlightStrategy.alwaysTouch);
+        expect(find.byType(type), isNot(drawsRing));
+      });
+    }
   });
 }

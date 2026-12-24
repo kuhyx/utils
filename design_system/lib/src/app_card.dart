@@ -1,13 +1,14 @@
 /// A card, with or without a tap.
 library;
 
+import 'package:design_system/src/focus_ring.dart';
 import 'package:design_system/src/tokens.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Content on its own surface. Replaces `InkWell` or `GestureDetector` around
 /// a decorated `Container`: with [onTap] the whole card is one button that the
 /// keyboard reaches and a screen reader names.
-class AppCard extends StatelessWidget {
+class AppCard extends StatefulWidget {
   /// Creates a card around [child].
   const AppCard({
     required this.child,
@@ -38,33 +39,55 @@ class AppCard extends StatelessWidget {
   final EdgeInsetsGeometry margin;
 
   @override
+  State<AppCard> createState() => _AppCardState();
+}
+
+class _AppCardState extends State<AppCard> {
+  bool _focused = false;
+
+  @override
   Widget build(BuildContext context) {
-    final content = Padding(padding: padding, child: child);
-    final tappable = onTap != null || onLongPress != null;
+    final content = Padding(padding: widget.padding, child: widget.child);
+    final tappable = widget.onTap != null || widget.onLongPress != null;
     final scheme = Theme.of(context).colorScheme;
     // On a sheet, a dialog or another card the usual fill would not show.
     final onSameFill =
         Material.maybeOf(context)?.color == scheme.surfaceContainer;
-    return Card(
+    final card = Card(
       color: onSameFill ? scheme.surface : null,
-      margin: margin,
+      margin: EdgeInsets.zero,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppRadius.md),
-        side: selected
+        side: widget.selected
             ? BorderSide(color: scheme.primary, width: 2)
             : BorderSide.none,
       ),
       child: tappable
           ? Semantics(
               button: true,
-              selected: selected,
+              selected: widget.selected,
               child: InkWell(
-                onTap: onTap,
-                onLongPress: onLongPress,
+                onTap: widget.onTap,
+                onLongPress: widget.onLongPress,
+                onFocusChange: (focused) => setState(() => _focused = focused),
                 child: content,
               ),
             )
           : content,
+    );
+    // Around the card: the card clips what is drawn on it to its own edge.
+    return Padding(
+      padding: widget.margin,
+      child: DecoratedBox(
+        position: DecorationPosition.foreground,
+        decoration: ShapeDecoration(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppRadius.md),
+            side: _focused && showsFocusRing ? focusRingSide : BorderSide.none,
+          ),
+        ),
+        child: card,
+      ),
     );
   }
 }

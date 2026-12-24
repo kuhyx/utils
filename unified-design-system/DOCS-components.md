@@ -37,6 +37,18 @@ We draw each part in one way. You write the name from this list. The part then h
 | Side bar | current place = gold fill | `NavigationRail`, `NavigationDrawer` | `.side-bar` + `aria-current` |
 | Tabs | 48 px, gold line under the current one | `TabBar` | `.tabs` + `aria-selected` |
 
+## Keys show a gold ring
+
+The part you reach with keys gets a gold ring.
+The ring is `2 px` wide and sits `1 px` out.
+Each `Button` draws it, and so does each `Chip`.
+A `Checkbox` and `AppCard(onTap:)` draw it too.
+Touch does not show it.
+You can drop a ring of your own.
+These draw no ring: `ListTile`, `Switch`, `Radio`, `Slider` and `TabBar`.
+`SegmentedButton`, `PopupMenuButton` and `NavigationBar` draw no ring too.
+`NavigationRail` and `NavigationDrawer` show only a soft wash.
+
 ## You can use this
 
 | In the code now | Use |

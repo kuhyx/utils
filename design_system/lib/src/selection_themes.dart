@@ -4,6 +4,7 @@
 /// [AppPalette.onFill] on it, the same pair as a filled button.
 library;
 
+import 'package:design_system/src/focus_ring.dart';
 import 'package:design_system/src/theme_font.dart';
 import 'package:design_system/src/tokens.dart';
 import 'package:material_ui/material_ui.dart';
@@ -24,7 +25,14 @@ ThemeData withSelectionThemes(ThemeData base) {
     checkboxTheme: CheckboxThemeData(
       fillColor: _onOff(scheme.primary, Colors.transparent),
       checkColor: WidgetStatePropertyAll(scheme.onPrimary),
-      side: BorderSide(color: scheme.onSurfaceVariant, width: 2),
+      // Null on a ticked box leaves it without a line, as it was.
+      side: WidgetStateBorderSide.resolveWith(
+        (states) =>
+            focusRing(states) ??
+            (states.contains(WidgetState.selected)
+                ? null
+                : BorderSide(color: scheme.onSurfaceVariant, width: 2)),
+      ),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppSpacing.xs),
       ),
@@ -123,5 +131,5 @@ class _OnOffSide extends WidgetStateBorderSide {
 
   @override
   BorderSide resolve(Set<WidgetState> states) =>
-      BorderSide(color: _resolve(states, on, off));
+      focusRing(states) ?? BorderSide(color: _resolve(states, on, off));
 }
