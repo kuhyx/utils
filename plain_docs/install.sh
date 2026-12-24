@@ -14,6 +14,8 @@ readonly BIN_DIR="${HOME}/.local/bin"
 for model in en_core_web_lg pl_core_news_md; do
   "${VENV}/bin/python" -c "import ${model}" 2>/dev/null || "${VENV}/bin/python" -m spacy download "${model}"
 done
+# A lean copy, so that a commit on a small laptop fits in its 10 s.
+"${VENV}/bin/python" -m plain_docs.model
 
 mkdir -p "${BIN_DIR}"
 ln -sf "${VENV}/bin/plain-docs" "${BIN_DIR}/plain-docs"

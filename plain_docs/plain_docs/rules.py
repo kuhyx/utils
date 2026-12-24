@@ -20,16 +20,15 @@ import re
 from typing import TYPE_CHECKING
 
 from plain_docs.extract import PLACEHOLDER, iter_words
+from plain_docs.model import nlp
 
 if TYPE_CHECKING:
-    from spacy.language import Language
     from spacy.tokens import Doc, Span, Token
 
     from plain_docs.glossary import Glossary
 
 MAX_WORDS = 14
 MAX_SYLLABLES = {"en": 1, "pl": 3}
-MODELS = {"en": "en_core_web_lg", "pl": "pl_core_news_md"}
 RULES = ("words", "length", "passive", "svo")
 
 _SUBJ = {"nsubj", "csubj", "expl"}
@@ -53,14 +52,6 @@ _PL_HINTS = frozenset(
 def _wordlist(name: str) -> frozenset[str]:
     path = resources.files("plain_docs") / "data" / name
     return frozenset(path.read_text(encoding="utf-8").split())
-
-
-@cache
-def nlp(lang: str) -> Language:
-    """Load the spaCy model for a language once."""
-    import spacy  # noqa: PLC0415  (slow import, only when a check runs)
-
-    return spacy.load(MODELS[lang], disable=["ner"])
 
 
 def pl_syllables(word: str) -> int:

@@ -18,7 +18,7 @@ from dataclasses import dataclass
 from pathlib import Path
 import sys
 
-from plain_docs import extract, glossary, rules, scope
+from plain_docs import extract, glossary, passed, rules, scope
 
 
 @dataclass
@@ -49,33 +49,46 @@ def _glossaries(path: Path) -> tuple[dict[str, glossary.Glossary], str]:
     return merged, config.lang
 
 
+def _units(path: Path, lines: set[int] | None = None) -> list[extract.Unit]:
+    units = extract.units(path.read_text(encoding="utf-8", errors="replace"))
+    return units if lines is None else [u for u in units if u.touches(lines)]
+
+
+def _check(path: Path, units: list[extract.Unit], lang: str) -> list[rules.Result]:
+    glossaries, repo_lang = _glossaries(path)
+    results = rules.check_texts([u.text for u in units], glossaries, lang if lang != "auto" else repo_lang)
+    for unit, result in zip(units, results, strict=True):
+        result.label = unit.kind == "table cell" and not unit.text.rstrip().endswith((".", "!", "?"))
+    return results
+
+
 def check_file(
     path: Path,
     lang: str = "auto",
     lines: set[int] | None = None,
 ) -> tuple[list[extract.Unit], list[rules.Result]]:
     """Check the units of one file; with ``lines``, only units that touch them."""
-    glossaries, repo_lang = _glossaries(path)
-    units = extract.units(path.read_text(encoding="utf-8", errors="replace"))
-    if lines is not None:
-        units = [u for u in units if u.touches(lines)]
-    results = rules.check_texts([u.text for u in units], glossaries, lang if lang != "auto" else repo_lang)
-    for unit, result in zip(units, results, strict=True):
-        result.label = unit.kind == "table cell" and not unit.text.rstrip().endswith((".", "!", "?"))
-    return units, results
+    units = _units(path, lines)
+    return units, _check(path, units, lang)
 
 
 def failures(path: Path, lang: str = "auto", mode: str = "all") -> tuple[int, list[Failure]]:
     """Return how many units were checked and which of them fail.
 
     ``mode`` is ``all`` (each line), ``staged`` or ``changed`` (added lines only).
+    A unit that passed in an earlier run is not parsed again.
     """
     lines = None if mode == "all" else scope.added_lines(path, staged=mode == "staged")
     if lines is not None and not lines:
         return 0, []
-    units, results = check_file(path, lang, lines)
-    fails = [Failure(path, u, r) for u, r in zip(units, results, strict=True) if r.failed]
-    return len(units), fails
+    units = _units(path, lines)
+    known = passed.Passed(path, lang)
+    new = [u for u in units if u not in known]
+    if not new:
+        return len(units), []
+    results = _check(path, new, lang)
+    known.add(u for u, r in zip(new, results, strict=True) if not r.failed)
+    return len(units), [Failure(path, u, r) for u, r in zip(new, results, strict=True) if r.failed]
 
 
 def collect(paths: list[Path]) -> list[Path]:
