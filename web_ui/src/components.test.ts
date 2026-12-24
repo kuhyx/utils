@@ -39,6 +39,10 @@ describe("components.css", () => {
     expect(read("../dist/ui.css")).toBe(`${tokens}${sources}`);
   });
 
+  it("draws the name of a picked file in the shared font", () => {
+    expect(css).toMatch(/input:where\(\[type="file"\]\) \{[^}]*font: 400 var\(--text-label\) \/ 1\.5 var\(--font-sans\);/);
+  });
+
   it("gives a card on a dialog or on a card another fill, and leaves the states above it", () => {
     expect(css).toMatch(/:where\(dialog, \.dialog, \.card\) \.card \{\s*background-color: var\(--bg\);/);
     expect(css.indexOf(":where(dialog, .dialog, .card) .card")).toBeGreaterThan(css.indexOf("button.card {"));

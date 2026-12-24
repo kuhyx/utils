@@ -181,6 +181,13 @@ select:where(:not([multiple], [size])) {
   font-size: var(--text-label);
 }
 
+/* The file's name beside the button: the browser's own font is not ours. */
+input:where([type="file"]) {
+  max-width: 100%;
+  color: var(--text-muted);
+  font: 400 var(--text-label) / 1.5 var(--font-sans);
+}
+
 input::file-selector-button {
   min-height: 48px;
   margin-right: var(--space-3);
