@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from repo_contract.site_app import ConfigError, load, problems
+from repo_contract.site_app import Android, ConfigError, load, problems
 from repo_contract.tests.conftest import write
 
 APP = """[site_app]
@@ -47,6 +47,18 @@ def test_skip_needs_a_reason(repo: Path) -> None:
     assert "real reason" in problems(repo, public=True)[0]
 
 
+def test_an_android_table_names_the_launcher_and_the_icons(repo: Path) -> None:
+    write(repo, "repo-contract.toml", APP)
+    config = load(repo)
+    assert config is not None
+    assert config.apps[0].android is None
+    write(repo, "repo-contract.toml", APP + 'phone_only = true\n[site_app.android]\nlabel = "Todo"\n')
+    config = load(repo)
+    assert config is not None
+    assert config.apps[0].android == Android("Todo", "assets/icon")
+    assert config.apps[0].phone_only
+
+
 def test_two_apps_need_two_names(repo: Path) -> None:
     table = APP.replace("[site_app]", "[[site_app]]")
     write(repo, "repo-contract.toml", table + table)
@@ -70,6 +82,10 @@ def test_two_apps_need_two_names(repo: Path) -> None:
         ('kind = "tool"', 'kind = "tool"\nallow = "x"', "allow"),
         ('kind = "tool"', 'kind = "tool"\nskip = "a library, really"', "stands alone"),
         ("[site_app]", "[site_app", "unreadable"),
+        ('kind = "tool"', 'kind = "tool"\nphone_only = true', "needs the android table"),
+        ('kind = "tool"', 'kind = "tool"\nandroid = "Todo"', "android must be a table"),
+        ('kind = "tool"', 'kind = "tool"\nandroid = {label = "todo app"}', "android label"),
+        ('kind = "tool"', 'kind = "tool"\nandroid = {label = "Todo", icon = "/x"}', "inside the repo"),
     ],
 )
 def test_bad_tables(repo: Path, old: str, new: str, why: str) -> None:

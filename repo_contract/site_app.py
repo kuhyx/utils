@@ -15,6 +15,11 @@ a visitor types stays in that visitor's browser. repo-contract.toml says how:
     dist = "build/site"
     limits = "No sync."             # optional: what the browser cannot do
     allow = ["text"]                # optional: strings the leak scan may meet
+    phone_only = true               # optional: never on the site (a private repo), only the Android app
+
+    [site_app.android]              # optional: the same build as an Android app (site_app/android.py)
+    label = "Todo"                  # launcher name
+    icon = "assets/icon"            # optional: folder with the three SVGs app_icons draws
 
     [site_app]
     skip = "a library, nothing to open"
@@ -33,11 +38,13 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from repo_contract.launcher_label import label_problems
+
 CONFIG = Path("repo-contract.toml")
 TABLE = "site_app"
 KINDS = ("tool", "game")
 REQUIRED = ("name", "title", "summary", "kind", "build", "dist")
-OPTIONAL = ("limits", "allow")
+OPTIONAL = ("limits", "allow", "phone_only", "android")
 SLUG = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 RESERVED = ("catalog", "shared")
 MIN_REASON = 10
@@ -45,6 +52,14 @@ MIN_REASON = 10
 
 class ConfigError(ValueError):
     """The `[site_app]` table exists but is malformed."""
+
+
+@dataclass(frozen=True)
+class Android:
+    """The Android app around the same build."""
+
+    label: str
+    icon: str = "assets/icon"
 
 
 @dataclass(frozen=True)
@@ -59,6 +74,8 @@ class SiteApp:
     dist: str
     limits: str = ""
     allow: tuple[str, ...] = ()
+    phone_only: bool = False
+    android: Android | None = None
 
 
 @dataclass(frozen=True)
@@ -79,6 +96,25 @@ def _text(table: dict[str, Any], key: str) -> str:
     return value.strip()
 
 
+def _inside(value: str, key: str) -> str:
+    """A path that stays inside the repo."""
+    path = Path(value)
+    if path.is_absolute() or ".." in path.parts:
+        raise ConfigError(f"{key} must be a path inside the repo")
+    return value
+
+
+def _android(table: Any) -> Android:
+    """The `[site_app.android]` table."""
+    if not isinstance(table, dict) or set(table) - {"label", "icon"}:
+        raise ConfigError("android must be a table with label and, if need be, icon")
+    label = _text(table, "label")
+    wrong = label_problems(label)
+    if wrong:
+        raise ConfigError(f"android label: {'; '.join(wrong)}")
+    return Android(label, _inside(_text({"icon": Android.icon, **table}, "icon"), "android icon"))
+
+
 def _app(table: dict[str, Any]) -> SiteApp:
     """One table as a SiteApp."""
     unknown = sorted(set(table) - set(REQUIRED) - set(OPTIONAL))
@@ -89,14 +125,16 @@ def _app(table: dict[str, Any]) -> SiteApp:
         raise ConfigError(f"name {values['name']!r} is not a usable URL slug")
     if values["kind"] not in KINDS:
         raise ConfigError(f"kind must be one of {', '.join(KINDS)}")
-    dist = Path(values["dist"])
-    if dist.is_absolute() or ".." in dist.parts:
-        raise ConfigError("dist must be a path inside the repo")
+    _inside(values["dist"], "dist")
     allow = table.get("allow", [])
     if not isinstance(allow, list) or not all(isinstance(a, str) and a for a in allow):
         raise ConfigError("allow must be a list of non-empty strings")
     limits = _text(table, "limits") if "limits" in table else ""
-    return SiteApp(**values, limits=limits, allow=tuple(allow))
+    android = _android(table["android"]) if "android" in table else None
+    phone_only = table.get("phone_only", False)
+    if not isinstance(phone_only, bool) or (phone_only and android is None):
+        raise ConfigError("phone_only must be true or false, and needs the android table")
+    return SiteApp(**values, limits=limits, allow=tuple(allow), phone_only=phone_only, android=android)
 
 
 def load(repo: Path) -> Config | None:

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Filled in by site_app/android.py. No INTERNET permission: the app cannot send what the user types anywhere. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="@PACKAGE@">
+    <uses-sdk android:minSdkVersion="30" android:targetSdkVersion="36" />
+    <application
+        android:icon="@mipmap/ic_launcher"
+        android:label="@LABEL@"
+        android:theme="@style/App">
+        <meta-data android:name="site" android:value="@NAME@" />
+        <activity
+            android:name="com.kuhy.webapp.MainActivity"
+            android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenLayout|screenSize|smallestScreenSize|touchscreen|density"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

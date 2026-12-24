@@ -1,13 +1,15 @@
 """Build a repo's browser app, check it, and put it on kuhy.duckdns.org/apps.
 
     python3 ~/src/utils/site_app/publish.py [--repo PATH] [--only NAME]
-        [--no-build] [--fresh] [--check] [--shots DIR]
+        [--no-build] [--fresh] [--check] [--debug-apk] [--shots DIR]
 
 Steps: run the `build` command of each [site_app] table (env SITE_APP=1,
 SITE_NAME, SITE_BASE=/apps/<name>/), copy `dist` aside, put sandbox.js first in
 every page, scan for private strings (scan.py), load it on a desktop and a
 phone viewport (smoke.py), then swap it into the served directory in one
-rename. --check stops before the swap. Exit 0 published or passed, 1 refused.
+rename. An app with a [site_app.android] table goes on the app store as an
+Android app too (android.py). --check stops before both, but packs the APK.
+A `phone_only` app never goes on the site. Exit 0 published or passed, 1 refused.
 """
 
 from __future__ import annotations
@@ -35,7 +37,7 @@ if __package__ in (None, ""):  # pragma: no cover - plain-script import path
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from repo_contract.site_app import ConfigError, SiteApp, load
-from site_app import fonts, reuse, scan, serve
+from site_app import android, fonts, reuse, scan, serve
 from site_app.headers import CSP
 
 HERE = Path(__file__).resolve().parent
@@ -237,6 +239,7 @@ def verify_live(app: SiteApp) -> None:
 def run(repo: Path, app: SiteApp, args: argparse.Namespace) -> None:
     """Take one app from source to live."""
     dist = repo / app.dist if args.no_build else build(repo, app, fresh=args.fresh)
+    unshelved: android.Failed | None = None
     with tempfile.TemporaryDirectory(prefix="site-app-") as tmp:
         root = stage(dist, app, Path(tmp))
         share(root, Path(tmp))
@@ -248,14 +251,25 @@ def run(repo: Path, app: SiteApp, args: argparse.Namespace) -> None:
             reuse.record_pass(repo, app, proof, card, verdict)
         else:
             print(f"{app.name}: this build passed the browser check already")
-        if not args.check:
+        if app.android and args.check:
+            packed = android.pack(repo, app, root, code=1, version="check", debug=args.debug_apk)
+            print(f"{app.name}: {packed}")
+        elif app.android:
+            try:
+                print(f"{app.name}: {android.shelve(repo, app, root)}")
+            except android.Failed as exc:  # the site must not wait for the store
+                unshelved = exc
+        live = not (args.check or app.phone_only)
+        if live:
             shutil.copyfile(card, root / SHOT)
             squeeze(root)
             swap(root, app, repo, verdict)
-    if not args.check:
+    if live:
         verify_live(app)
-    word = "passed" if args.check else f"live at {URL}/{app.name}/"
+    word = f"live at {URL}/{app.name}/" if live else "passed"
     print(f"{app.name}: {word} (phone loads {verdict['phone']['loaded_mb']} MB)")
+    if unshelved:
+        raise unshelved
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -266,6 +280,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--no-build", action="store_true")
     parser.add_argument("--fresh", action="store_true", help="build even when nothing changed")
     parser.add_argument("--check", action="store_true")
+    parser.add_argument("--debug-apk", action="store_true", help="with --check: an APK that chrome://inspect can open")
     parser.add_argument("--shots", type=Path, default=Path.home() / ".cache/site-apps/shots")
     args = parser.parse_args(argv)
     repo = args.repo.resolve()
@@ -285,7 +300,7 @@ def main(argv: list[str] | None = None) -> int:
         if args.only in (None, app.name):
             try:
                 run(repo, app, args)
-            except Refused as exc:
+            except (Refused, android.Failed) as exc:
                 print(f"{app.name}: REFUSED: {exc}", file=sys.stderr)
                 failed = 1
     return failed

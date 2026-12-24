@@ -33,6 +33,24 @@ Own Playwright script: drop `DISPLAY` and `WAYLAND_DISPLAY` from the browser's e
 - `scan.py` refuses kuhy's hosts, LAN addresses, home paths, keys and mail in the build. Remove the string from
   the site build; `allow` is for a false hit only.
 
+## The same build as an Android app
+
+For a repo with no phone app of its own. `android.py` packs the build that `publish.py` staged into an APK: one WebView
+around it, offline, no INTERNET permission, about 5 seconds and no Gradle. In `repo-contract.toml`:
+
+    [site_app.android]              # under its [site_app] table
+    label = "Artgate"               # launcher name: letters only, 10 at most
+    icon = "assets/icon"            # the default; three SVGs from testsAndMisc `python_pkg/app_icons`
+
+- `publish.py` puts a changed app on the app store (`store.sh next`, then `add`), after the browser check and next to
+  the site. `--check` only packs it, to `~/.cache/site-apps/android/<name>.apk`.
+- `--check --debug-apk` makes one that `chrome://inspect` opens. Try it with `~/.claude/scripts/emulator_run.sh`.
+- `phone_only = true` in the `[site_app]` table: never on the site. For a private repo.
+- The package is `com.kuhy.<name>`, `-` as `_`. Never rename an app that is on the phone: its data stays behind.
+- The page sees the live site's paths and policy. `android/bridge.js` makes downloads (to Downloads), the clipboard
+  and the colour of the system bars work. Pyodide and the packages that `loadPackage("...")` names go into the APK.
+- A release name list for a new app: `~/src/app-store/shelf/names/apps.json`.
+
 ## How to port
 
 The build script gets `SITE_APP=1`, `SITE_NAME` and `SITE_BASE=/apps/<name>/`. Call it `scripts/build_site_app.sh`.

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The 16 % flutter_launcher_icons adds too, so the glyph is as big as in the other apps. -->
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:drawable="@drawable/ic_mono_art"
+    android:inset="16%" />
