@@ -47,6 +47,16 @@ def test_marker_skips_workflow(repo: Path) -> None:
     assert not (repo / inst.WORKFLOW).exists()
 
 
+def test_a_step_in_another_job_replaces_the_workflow(repo: Path) -> None:
+    ci = ".github/workflows/ci.yml"
+    step = "      - run: bash .utils/scripts/check_repo_contract.sh\n"
+    write(repo, ci, "      # not scripts/check_repo_contract.sh\n")
+    assert str(inst.WORKFLOW) in inst.plan(repo)
+    write(repo, ci, step)
+    inst.install(repo)
+    assert not (repo / inst.WORKFLOW).exists()
+
+
 def test_utils_itself_is_not_given_a_shim(repo: Path) -> None:
     write(repo, "repo_contract/check.py")
     assert inst.install(repo) != []

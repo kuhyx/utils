@@ -72,6 +72,19 @@ GitHub Actions), then bootstraps the `## Commands` section and
 The hook only fires on commits touching CLAUDE.md/AGENTS.md/test_changed.sh,
 so a repo that never got the installer is caught only by `sweep.py`.
 
+A private repo can run the gate as a step of its main job.
+GitHub bills a private repo one whole minute for each job.
+The gate takes a few seconds.
+The install script finds the step and then adds no new job:
+
+```yaml
+      - name: Enforce the repo contract
+        if: ${{ !cancelled() }}
+        run: |
+          git clone -q --depth 1 https://github.com/kuhyx/utils "$RUNNER_TEMP/utils"
+          bash "$RUNNER_TEMP/utils/scripts/check_repo_contract.sh"
+```
+
 ## Each CI job has an end time
 
 A job with a `runs-on:` line needs a `timeout-minutes:` line too.

@@ -50,9 +50,23 @@ def _needs_shim(repo: Path) -> bool:
     )
 
 
+def _another_job_runs_the_gate(repo: Path) -> bool:
+    """True when a job of another workflow has the gate as one of its steps.
+
+    GitHub bills a private repo a whole minute for every job, and the gate takes
+    seconds, so those repos run it inside a job they have anyway.
+    """
+    return any(
+        "scripts/check_repo_contract.sh" in line.split("#")[0]
+        for path in (repo / WORKFLOW).parent.glob("*.y*ml")
+        if path.name != WORKFLOW.name
+        for line in path.read_text(encoding="utf-8").splitlines()
+    )
+
+
 def _needs_workflow(repo: Path) -> bool:
-    """Missing or drifted CI workflow, unless the repo opted out of Actions."""
-    if (repo / NO_WORKFLOW_MARKER).exists():
+    """Missing or drifted CI workflow, unless the repo does without one."""
+    if (repo / NO_WORKFLOW_MARKER).exists() or _another_job_runs_the_gate(repo):
         return False
     target = repo / WORKFLOW
     return not target.is_file() or target.read_text(encoding="utf-8") != _template(
