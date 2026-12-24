@@ -279,7 +279,7 @@ th {
   color: var(--text);
 }
 
-.top-bar :is(h1, .title) {
+.top-bar :where(h1, .title) {
   margin: 0;
   margin-inline-end: auto;
   font-size: var(--text-title);

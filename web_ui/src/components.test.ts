@@ -27,6 +27,18 @@ describe("components.css", () => {
     expect(new Set(css.match(/rgb\([\d ]+/g))).toEqual(new Set(["rgb(33 29 27 "]));
   });
 
+  it("leaves the thumbs of a RangeSlider alone, which are buttons but no 48 px ones", () => {
+    expect(read("RangeSlider.astro")).toContain("class={`bare slider-thumb ");
+    expect(read("range-slider-element.ts")).toContain('make("button", `bare slider-thumb ');
+  });
+
+  it("is what dist holds, which is the copy that a pinned page gets", () => {
+    const sources = ["components-controls.css", "components-surfaces.css"].map((name) => read(name)).join("");
+    expect(read("../dist/components.css")).toBe(sources);
+    expect(read("../dist/tokens.css")).toBe(tokens);
+    expect(read("../dist/ui.css")).toBe(`${tokens}${sources}`);
+  });
+
   it("casts no shadow", () => {
     expect(new Set(css.match(/box-shadow: [^;]+/g))).toEqual(new Set(["box-shadow: none"]));
   });

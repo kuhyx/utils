@@ -16,7 +16,7 @@ function make(tag, classes) {
     return element;
 }
 function thumbButton(thumb) {
-    const button = make("button", `slider-thumb slider-${thumb}`);
+    const button = make("button", `bare slider-thumb slider-${thumb}`);
     button.type = "button";
     button.setAttribute("role", "slider");
     return button;

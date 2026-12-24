@@ -36,7 +36,7 @@ function make<K extends keyof HTMLElementTagNameMap>(
 }
 
 function thumbButton(thumb: Thumb): HTMLButtonElement {
-  const button = make("button", `slider-thumb slider-${thumb}`);
+  const button = make("button", `bare slider-thumb slider-${thumb}`);
   button.type = "button";
   button.setAttribute("role", "slider");
   return button;

@@ -712,7 +712,7 @@ th {
   color: var(--text);
 }
 
-.top-bar :is(h1, .title) {
+.top-bar :where(h1, .title) {
   margin: 0;
   margin-inline-end: auto;
   font-size: var(--text-title);
@@ -787,6 +787,13 @@ th {
   font: 400 var(--text-label) / 1.4 var(--font-sans);
   text-align: start;
   text-decoration: none;
+}
+
+/* An icon beside the words of a row has one size and never shrinks. */
+:is(.menu :is(button, a), .side-bar :is(a, button), .list-row, .banner, .toast) > svg {
+  flex: none;
+  width: 24px;
+  height: 24px;
 }
 
 /* States ------------------------------------------------------------------ */

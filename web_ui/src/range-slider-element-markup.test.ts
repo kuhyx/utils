@@ -13,8 +13,8 @@ describe("server-rendered markup", () => {
   function server(beforeTrack = ""): string {
     return `<range-slider lo="20" hi="70" label="Stars"><div class="slider">${beforeTrack}
     <div class="slider-track"><div class="slider-fill"></div>
-    <button class="slider-thumb slider-lo" type="button" role="slider"></button>
-    <button class="slider-thumb slider-hi" type="button" role="slider"></button></div></div></range-slider>`;
+    <button class="bare slider-thumb slider-lo" type="button" role="slider"></button>
+    <button class="bare slider-thumb slider-hi" type="button" role="slider"></button></div></div></range-slider>`;
   }
 
   /** Parses markup into a detached, upgraded element (no connectedCallback yet). */
