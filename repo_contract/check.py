@@ -14,7 +14,7 @@ from pathlib import Path
 if __package__ in (None, ""):  # pragma: no cover - plain-script import path
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from repo_contract.ci_limits import problems as ci_limit_problems
+from repo_contract.no_actions import problems as actions_problems
 from repo_contract.component_styles import problems as style_problems
 from repo_contract.contract import (
     KEYS,
@@ -107,14 +107,14 @@ def _check_consistency(
 def violations(repo: Path, *, public: bool = False) -> tuple[list[str], list[str]]:
     """(violations, detected stacks) for `repo`. Raises Unreadable.
 
-    Every CI job owes a time limit (ci_limits.problems). Website repos also owe
+    No repo may have a GitHub workflow (no_actions.problems). Website repos also owe
     the AgentReady gate (web.problems), Flutter apps the launcher rules
     (launcher.problems), repos on the shared components no look of their own
     (component_styles.problems), and `public` repos a browser version
     (site_app.problems), reported whatever state the Commands section is in.
     """
     found, stacks = _doc_violations(repo)
-    found += ci_limit_problems(repo) + web_problems(repo) + launcher_problems(repo)
+    found += actions_problems(repo) + web_problems(repo) + launcher_problems(repo)
     found += style_problems(repo)
     return found + site_app_problems(repo, public=public), stacks
 

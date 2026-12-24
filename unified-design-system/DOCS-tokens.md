@@ -5,21 +5,27 @@ palette across every repo/stack (Flutter, web, Python/Tkinter) — not just
 shared rules, the same hex values everywhere, including Flutter launcher-icon
 glyphs (`app-icon` skill).
 
-> **This table is checked, not trusted.**
-> `scripts/palette_check.py` parses all four token sources — this file,
-> `web_ui/src/tokens.css`, `design_system/lib/src/tokens.dart` and gatelock's
-> `LockConfig` — and fails on any hex that disagrees across them, *including a
-> hex edited only here*. It also fails on a colour token that no stack's map
-> accounts for, so adding a token to one stack and forgetting the others is a
-> CI failure rather than silent drift. Runs in `.github/workflows/palette-drift.yml`,
-> deliberately with no `paths:` filter: drift is a disagreement *between*
-> packages, so a path-scoped trigger would skip exactly the edit that causes it.
-> Editing any value below means editing it in all four places. Anchored on the shared icon charcoal `#211D1B` so
-the UI palette and the icon family cohere instead of adding a second
-"near-black." Warm-tinted throughout (rule 10) — superseded from an earlier
-cool-tinted draft; every neutral is a byte-reversed (RRGGBB→BBGGRR) mirror of
-that draft's value, so relative lightness/contrast steps are unchanged, only
-the tint shifts from blue toward red/brown.
+**A script checks this table.**
+`scripts/palette_check.py` reads each shade from four files.
+
+- `unified-design-system/DOCS-tokens.md`
+- `web_ui/src/tokens.css`
+- `design_system/lib/src/tokens.dart`
+- `LockConfig`
+
+The `gatelock` folder holds `LockConfig`.
+The script wants the same shade in all four files, or it fails.
+It fails a new shade too when the other files lack it.
+So you must change a shade in all four files.
+The night run starts the script with `scripts/test_all.sh`.
+The script reads all four files each time.
+
+The `app-icon` skill gives us the first dark tone, `#211D1B`.
+So the apps share one look and need no second dark tone.
+Each gray has a warm tone (rule 10).
+An old draft had cool grays.
+We took each gray of that draft and swapped its red and blue parts.
+So each step keeps its light, and the tone turns red.
 
 ## Neutrals
 

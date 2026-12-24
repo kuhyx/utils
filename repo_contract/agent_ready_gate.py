@@ -131,11 +131,6 @@ def main(argv: list[str] | None = None) -> int:
     if cfg.mode == "skip":
         print(f"agent-ready: skipped: {cfg.target}")
         return EXIT_OK
-    if os.environ.get("GITHUB_ACTIONS") and not args.strict:
-        # A repo's generic pre-commit workflow has no node toolchain or deps;
-        # the dedicated agent-ready workflow builds and checks with --strict.
-        print("agent-ready: CI pre-commit run; the agent-ready workflow enforces it")
-        return EXIT_OK
     return _check(repo, cfg, strict=args.strict, install=args.install)
 
 

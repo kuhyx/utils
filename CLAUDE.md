@@ -16,6 +16,7 @@ overwrite it with `repo_contract/templates/check_repo_contract.shim.sh`.
 
 - run: n/a: collection of gates and libraries, no single entry point
 - test: `PYTHONPATH=. python -m pytest -q agent_ready/tests coverage_gaps/tests dep_freshness/tests devstats/tests file_length/tests flutter_web_drive/tests home_paths/tests md_naming/tests repo_contract/tests scripts/tests site_app/tests unified-design-system/tests`
+- nightly: `scripts/test_all.sh`
 - test-changed: `scripts/test_changed.sh`
 - lint: n/a: dropped (kuhy, 2026-11-27)
 - coverage: n/a: dropped (kuhy, 2026-11-27)

@@ -8,15 +8,15 @@ Every website kuhy owns must pass the AgentReady checker
     url = "https://site.example"               # live site (server-rendered), or
     skip = "self-hosted app behind auth"       # not a website: a reason, always
     build = "pnpm run build"                   # dist only, optional
-    install = "pnpm install --frozen-lockfile" # dist only, CI runs it first
+    install = "pnpm install --frozen-lockfile" # dist only, --install runs it
     act = true                                 # optional: also run act items
     files = "^(src/|public/)"                  # optional: pre-commit files regex
 
 The pre-commit hook only builds when a web-relevant file is staged (DEFAULT_FILES
-unless `files` overrides it); CI rebuilds and checks on every push regardless.
+unless `files` overrides it); the PC's night run rebuilds and checks every site.
 
-TOML because it parses with the stdlib: the CI runner of the repo-contract
-workflow installs nothing, and agent_ready itself is stdlib-only.
+TOML because it parses with the stdlib: the gate runs in any repo without
+installing anything, and agent_ready itself is stdlib-only.
 """
 
 from __future__ import annotations
@@ -33,7 +33,6 @@ from repo_contract.sources import package_scripts, read_text
 CONFIG = Path("repo-contract.toml")
 TABLE = "agent_ready"
 SHIM = Path("scripts/check_agent_ready.sh")
-WORKFLOW = Path(".github/workflows/agent-ready.yml")
 HOOK_ID = "agent-ready"
 MODES = ("dist", "url", "skip")
 OPTIONAL = ("build", "install", "act", "files")

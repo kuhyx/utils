@@ -40,9 +40,8 @@ that each file exists and is well-formed:
 - the text in every sitemap page's HTML
 - each page's markdown mirror
 
-```yaml
-# .github/workflows/*.yml, after the build
-- run: ~/src/utils/agent_ready/check.sh dist dist/
+```bash
+~/src/utils/agent_ready/check.sh dist dist/   # first you build the site
 ```
 
 ```yaml

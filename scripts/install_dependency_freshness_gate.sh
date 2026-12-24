@@ -1,10 +1,10 @@
 #!/bin/bash
 
 # ============================================================================
-# Install the dependency-freshness gate's three pieces into a repo.
+# Install the dependency-freshness gate's two pieces into a repo.
 #
-# The gate is a delegate script + a pre-commit hook entry + a CI workflow, and
-# every repo needs all three. Copying them by hand across ~16 repos is what
+# The gate is a delegate script + a pre-commit hook entry, and every
+# repo needs both. Copying them by hand across ~16 repos is what
 # produced four different ids for the 250-line cap, two of them independent
 # reimplementations, so the copy lives here and the templates have one home
 # (utils/dep_freshness/templates/).

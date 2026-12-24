@@ -5,15 +5,13 @@ that installer is already the one step every new repo gets after `git init`,
 so a new Vite site cannot come out of scaffolding without the gate. Pieces,
 mirroring the repo-contract and dependency-freshness gates: the
 `[agent_ready]` table in repo-contract.toml (proposed from detection, never
-overwritten), the scripts/check_agent_ready.sh delegate, the pre-commit hook
-and the agent-ready CI workflow (skipped when the repo has no Actions).
+overwritten), the scripts/check_agent_ready.sh delegate and the pre-commit hook.
 """
 
 from __future__ import annotations
 
 from pathlib import Path
 
-from dep_freshness.install import NO_WORKFLOW_MARKER
 from repo_contract.precommit import (
     PRECOMMIT,
     hook_line,
@@ -26,7 +24,6 @@ from repo_contract.web import (
     HOOK_ID,
     SHIM,
     TABLE,
-    WORKFLOW,
     AgentReady,
     ConfigError,
     detect,
@@ -80,10 +77,6 @@ def _pieces(repo: Path) -> tuple[AgentReady | None, list[str]]:
     todo = [CONFIG_PIECE] if write_config else []
     if _drifted(repo, SHIM, "check_agent_ready.shim.sh"):
         todo.append(str(SHIM))
-    if not (repo / NO_WORKFLOW_MARKER).exists() and _drifted(
-        repo, WORKFLOW, "agent-ready.yml"
-    ):
-        todo.append(str(WORKFLOW))
     if needs_hook(repo, HOOK_ID) or hook_line(repo, HOOK_ID, "files") != _files_line(
         cfg
     ):
@@ -116,10 +109,6 @@ def install_web(repo: Path) -> list[str]:
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(_template("check_agent_ready.shim.sh"), encoding="utf-8")
         target.chmod(0o755)
-    if str(WORKFLOW) in todo:
-        target = repo / WORKFLOW
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_text(_template("agent-ready.yml"), encoding="utf-8")
     if cfg is not None and HOOK_PIECE in todo:
         if needs_hook(repo, HOOK_ID):
             write_hook(repo, _template("agent-ready-hook.yaml"))

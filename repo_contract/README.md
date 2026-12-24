@@ -64,33 +64,27 @@ Run this on every new repo right after `git init` (idempotent):
 ~/src/utils/scripts/install_repo_contract_gate.sh <repo>   # --check to preview
 ```
 
-It writes the `scripts/check_repo_contract.sh` shim, the pre-commit hook, the
-CI workflow (skipped when the repo has `.dep-freshness-no-workflow`, i.e. no
-GitHub Actions), then bootstraps the `## Commands` section and
-`scripts/test_changed.sh`. It exits 1 while a `<FILL IN>` remains. Never copy
-`scripts/check_repo_contract.sh` from this repo (it is the real gate, not a shim).
-The hook only fires on commits touching CLAUDE.md/AGENTS.md/test_changed.sh,
-so a repo that never got the installer is caught only by `sweep.py`.
+The script adds these parts to the repo:
 
-A private repo can run the gate as a step of its main job.
-GitHub bills a private repo one whole minute for each job.
-The gate takes a few seconds.
-The install script finds the step and then adds no new job:
+- It writes `scripts/check_repo_contract.sh`, a short file that calls the real gate.
+- It adds the hook that runs on each commit.
+- It starts the `## Commands` part and `scripts/test_changed.sh`.
 
-```yaml
-      - name: Enforce the repo contract
-        if: ${{ !cancelled() }}
-        run: |
-          git clone -q --depth 1 https://github.com/kuhyx/utils "$RUNNER_TEMP/utils"
-          bash "$RUNNER_TEMP/utils/scripts/check_repo_contract.sh"
-```
+The script gives back 1 while you still have a `<FILL IN>` to fill.
+This repo holds the real gate, so you must not copy its `scripts/check_repo_contract.sh`.
+The hook reads a commit that has `CLAUDE.md`, `AGENTS.md`, or `test_changed.sh` in it.
+Some repos never ran the script, so `sweep.py` finds them.
 
-## Each CI job has an end time
+## GitHub runs no checks
 
-A job with a `runs-on:` line needs a `timeout-minutes:` line too.
-Without it, GitHub lets a stuck job run for 6 hours.
-A plain check gets 5, a Flutter job gets 10, an app build gets 30.
-The gate reads the jobs on each push (`ci_limits.py`).
+No repo has a file in `.github/workflows` (kuhy set this rule on 2026-12-24).
+GitHub has `Actions` off for each repo.
+The gate (`no_actions.py`) fails a repo that has such a file.
+
+- A git hook runs the fast checks.
+- Each night, kuhy's PC runs the full tests of each repo.
+- The night run takes the `nightly:` line of `CLAUDE.md`, else `gate:`, else `test:`.
+- The app store builds the apps and ships them (`~/src/app-store/scripts/store.sh`).
 
 ## Websites: the AgentReady gate
 
@@ -103,19 +97,19 @@ script in package.json plus a Vite or Astro config or a root `index.html`.
 `url = "https://..."` for server-rendered sites, or `skip = "<reason>"` for a
 repo that is not a website. `act = true` turns on the act checks.
 
-For a website, the installer also writes the proposed table (it never
-overwrites one), the `scripts/check_agent_ready.sh` shim, the `agent-ready`
-pre-commit hook, and `.github/workflows/agent-ready.yml`. That workflow checks
-out kuhyx/utils into `.utils`, sets up Node, and runs
-`check_agent_ready.sh --strict --install`. The shared gate
-`scripts/check_agent_ready.sh` builds the site and runs
-`agent_ready/check.sh dist|url`. The build runs in a throwaway copy of the
-working tree (`isolate.py`), because a live `dist/` may be bind-mounted into
-Caddy and must never be emptied by a commit. The hook only fires when a
-web-relevant file is staged (`web.DEFAULT_FILES`, overridable with
-`files = "<regex>"`); CI rebuilds on every push. Without `--strict`, an unreachable url
-degrades to a pass, and the gate defers to that workflow when run inside
-another GitHub Actions job.
+For a site, the script adds three more parts:
+
+- It writes the `[agent_ready]` table, but it keeps a table that you wrote.
+- It writes `scripts/check_agent_ready.sh`, a short file that calls the real gate.
+- It adds the `agent-ready` hook.
+
+The gate builds the site and runs `agent_ready/check.sh dist|url`.
+The gate makes a copy of the repo (`isolate.py`) and builds the site there.
+So your live `dist/` keeps its files.
+The hook checks a commit that has a web file (`web.DEFAULT_FILES`) in it.
+You can set your own list with `files = "<regex>"`.
+Each night, kuhy's PC runs `check_agent_ready.sh --strict --install` on each site.
+With no `--strict`, the gate lets a site pass when the site is down.
 
 ## Public repos owe a browser version
 

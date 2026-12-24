@@ -5,10 +5,10 @@
 # `## Commands` section plus scripts/test_changed.sh.
 #
 # Run this on EVERY new repo, right after `git init`. Idempotent. Pieces:
-# scripts/check_repo_contract.sh shim, pre-commit hook, CI workflow (skipped
-# when the repo has .dep-freshness-no-workflow), Commands section. A website
+# scripts/check_repo_contract.sh shim, pre-commit hook, Commands section.
+# No GitHub workflow: kuhy's repos use no GitHub Actions. A website
 # (Vite/Astro/index.html build, or [agent_ready] in repo-contract.toml) also
-# gets the AgentReady gate: config table, shim, hook, agent-ready workflow.
+# gets the AgentReady gate: config table, shim, hook.
 # A Flutter app with android/ also gets the no-GMS-sign-in gate (shim + hook).
 #
 # Usage: scripts/install_repo_contract_gate.sh <repo> [--check] [--no-bootstrap]

@@ -1,9 +1,7 @@
 """Install the gate's pieces into a repo, from one set of templates.
 
-The gate ships as three hand-replicated files per repo -- a delegate script, a
-pre-commit hook entry and a CI workflow, plus a fourth edit to an existing
-`pre-commit` workflow where one exists (see install_precommit_ci) -- and
-hand-replication is exactly how the 250-line cap ended up with four different
+The gate ships as two hand-replicated pieces per repo -- a delegate script and a
+pre-commit hook entry -- and hand-replication is exactly how the 250-line cap ended up with four different
 hook ids, two of them independent reimplementations rather than delegates.
 Sixteen more repos of copy-paste would repeat that, so the copy is a script
 and the templates have one home.
@@ -16,17 +14,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from dep_freshness.install_precommit_ci import (
-    PRECOMMIT_WORKFLOW,
-    needs_patch,
-    patch,
-)
-
 TEMPLATES = Path(__file__).resolve().parent / "templates"
 DELEGATE = Path("scripts/check_dependency_freshness.sh")
-WORKFLOW = Path(".github/workflows/dependency-freshness.yml")
-# Repo-root file that opts a repo out of WORKFLOW (see _needs_workflow).
-NO_WORKFLOW_MARKER = Path(".dep-freshness-no-workflow")
 PRECOMMIT = Path(".pre-commit-config.yaml")
 HOOK_ID = "dependency-freshness"
 
@@ -54,23 +43,6 @@ def _needs_delegate(repo: Path) -> bool:
     target = repo / DELEGATE
     return not target.is_file() or target.read_text(encoding="utf-8") != _template(
         "delegate.sh"
-    )
-
-
-def _needs_workflow(repo: Path) -> bool:
-    """True when the CI workflow is missing or drifted -- unless opted out.
-
-    A repo with NO_WORKFLOW_MARKER at its root runs the gate locally only
-    (teatr-pw: no GitHub Actions minutes on a private repo, its pre-push hook
-    runs `--all --strict`). Without the opt-out every fleet sweep would put
-    back the workflow that repo deleted on purpose. The local pieces are
-    still installed.
-    """
-    if (repo / NO_WORKFLOW_MARKER).exists():
-        return False
-    target = repo / WORKFLOW
-    return not target.is_file() or target.read_text(encoding="utf-8") != _template(
-        "workflow.yml"
     )
 
 
@@ -133,12 +105,8 @@ def plan(repo: Path) -> list[str]:
     todo = []
     if _needs_delegate(repo):
         todo.append(str(DELEGATE))
-    if _needs_workflow(repo):
-        todo.append(str(WORKFLOW))
     if _needs_hook(repo):
         todo.append(f"{PRECOMMIT} ({HOOK_ID} hook)")
-    if needs_patch(repo):
-        todo.append(f"{PRECOMMIT_WORKFLOW} (shared-gate checkout)")
     return todo
 
 
@@ -151,16 +119,9 @@ def install(repo: Path) -> list[str]:
         target.write_text(_template("delegate.sh"), encoding="utf-8")
         target.chmod(0o755)
         done.append(str(DELEGATE))
-    if _needs_workflow(repo):
-        target = repo / WORKFLOW
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_text(_template("workflow.yml"), encoding="utf-8")
-        done.append(str(WORKFLOW))
     if _needs_hook(repo):
         _write_hook(repo)
         done.append(f"{PRECOMMIT} ({HOOK_ID} hook)")
-    if patch(repo):
-        done.append(f"{PRECOMMIT_WORKFLOW} (shared-gate checkout)")
     return done
 
 

@@ -182,31 +182,14 @@ def test_bad_config_is_usage_error(tmp_path: Path, fake_checker: Path) -> None:
     assert gate.main(["--repo", str(root)]) == 2
 
 
-def test_pre_commit_in_ci_defers_to_the_workflow(
-    tmp_path: Path,
-    fake_checker: Path,
-    monkeypatch: pytest.MonkeyPatch,
-    capsys: pytest.CaptureFixture[str],
-) -> None:
-    root = site(tmp_path, '[agent_ready]\ndist = "d"\nbuild = "exit 1"\n')
-    monkeypatch.setenv("GITHUB_ACTIONS", "true")
-    assert gate.main(["--repo", str(root)]) == 0
-    assert "agent-ready workflow" in capsys.readouterr().out
-    assert gate.main(["--repo", str(root), "--strict"]) == 1
-
-
 @pytest.mark.skipif(not gate.CHECKER.exists(), reason="agent_ready not checked out")
-def test_real_checker_fails_a_bare_build(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    # In CI the gate defers to the workflow (returns 0); force the local path.
-    monkeypatch.delenv("GITHUB_ACTIONS", raising=False)
+def test_real_checker_fails_a_bare_build(tmp_path: Path) -> None:
     root = site(tmp_path, '[agent_ready]\ndist = "dist"\n')
     write(root, "dist/index.html", "<!doctype html><title>x</title><p>hi</p>")
     assert gate.main(["--repo", str(root)]) == 1
 
 
-def test_a_slow_build_in_a_hook_is_left_to_ci(tmp_path: Path) -> None:
+def test_a_slow_build_in_a_hook_is_left_to_the_nightly_run(tmp_path: Path) -> None:
     """Under the gate cap the check stops in time, passes and leaves no copy."""
     root = site(tmp_path, '[agent_ready]\ndist = "dist"\nbuild = "sleep 30"\n')
     copies = tmp_path / "copies"

@@ -8,7 +8,7 @@
 # that every dependency is exact-pinned, and that the pin equals latest stable.
 #
 # The real check lives in Python (dep_freshness/check.py) so the pre-commit
-# hook, the CI workflow and the SessionStart hook read one implementation --
+# hook and the SessionStart hook read one implementation --
 # see rules/shell.instructions.md on never embedding another language's logic
 # inline, and the four-way fork of the 250-line cap on why delegation matters.
 #

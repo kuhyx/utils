@@ -147,4 +147,4 @@ godot_dev_tools/test.sh -gselect=test_dev_host  # one file
 godot_dev_tools/lint.sh
 ```
 
-CI: `.github/workflows/godot-dev-tools-tests.yml` (path-filtered).
+The night run (`scripts/test_all.sh`) runs `test.sh` too.

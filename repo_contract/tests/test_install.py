@@ -1,4 +1,4 @@
-"""The installer writes the shim, hook, workflow and Commands section once."""
+"""The installer writes the shim, hook and Commands section once."""
 
 from __future__ import annotations
 
@@ -25,7 +25,6 @@ def python_repo(root: Path) -> Path:
 def test_plan_lists_everything_for_a_bare_repo(repo: Path) -> None:
     assert inst.plan(repo) == [
         "scripts/check_repo_contract.sh",
-        ".github/workflows/repo-contract.yml",
         ".pre-commit-config.yaml (repo-contract hook)",
     ]
 
@@ -33,28 +32,12 @@ def test_plan_lists_everything_for_a_bare_repo(repo: Path) -> None:
 def test_install_writes_pieces_and_is_idempotent(repo: Path) -> None:
     python_repo(repo)
     done = inst.install(repo)
-    assert len(done) == 3
+    assert len(done) == 2
     shim = repo / inst.SHIM
     assert shim.stat().st_mode & stat.S_IXUSR
     assert "id: repo-contract" in (repo / inst.PRECOMMIT).read_text(encoding="utf-8")
     assert inst.install(repo) == []
     assert inst.plan(repo) == []
-
-
-def test_marker_skips_workflow(repo: Path) -> None:
-    write(repo, ".dep-freshness-no-workflow")
-    inst.install(repo)
-    assert not (repo / inst.WORKFLOW).exists()
-
-
-def test_a_step_in_another_job_replaces_the_workflow(repo: Path) -> None:
-    ci = ".github/workflows/ci.yml"
-    step = "      - run: bash .utils/scripts/check_repo_contract.sh\n"
-    write(repo, ci, "      # not scripts/check_repo_contract.sh\n")
-    assert str(inst.WORKFLOW) in inst.plan(repo)
-    write(repo, ci, step)
-    inst.install(repo)
-    assert not (repo / inst.WORKFLOW).exists()
 
 
 def test_utils_itself_is_not_given_a_shim(repo: Path) -> None:
@@ -129,23 +112,20 @@ def test_main_reports_bootstrap_actions(
 WEB_PIECES = [
     "repo-contract.toml ([agent_ready])",
     "scripts/check_agent_ready.sh",
-    ".github/workflows/agent-ready.yml",
     ".pre-commit-config.yaml (agent-ready hook)",
 ]
 
 
 def test_vite_repo_gets_the_agent_ready_gate(repo: Path) -> None:
     vite_repo(repo)
-    assert inst.plan(repo)[3:] == WEB_PIECES
-    assert inst.install(repo)[3:] == WEB_PIECES
+    assert inst.plan(repo)[2:] == WEB_PIECES
+    assert inst.install(repo)[2:] == WEB_PIECES
     toml = (repo / "repo-contract.toml").read_text(encoding="utf-8")
     assert 'dist = "dist"' in toml and 'build = "pnpm run build"' in toml
     hooks = (repo / inst.PRECOMMIT).read_text(encoding="utf-8")
     assert "id: repo-contract" in hooks and "id: agent-ready" in hooks
     assert (repo / "scripts/check_agent_ready.sh").stat().st_mode & stat.S_IXUSR
-    assert "check_agent_ready.sh --strict --install" in (
-        repo / ".github/workflows/agent-ready.yml"
-    ).read_text(encoding="utf-8")
+    assert not (repo / ".github").exists()
     assert inst.install(repo) == []
     assert inst.plan(repo) == []
 
@@ -153,7 +133,7 @@ def test_vite_repo_gets_the_agent_ready_gate(repo: Path) -> None:
 def test_declared_url_site_gets_gate_but_config_is_kept(repo: Path) -> None:
     body = '# mine\n[agent_ready]\nurl = "https://x.example"\n'
     write(repo, "repo-contract.toml", body)
-    assert inst.install(repo)[3:] == WEB_PIECES[1:]
+    assert inst.install(repo)[2:] == WEB_PIECES[1:]
     assert (repo / "repo-contract.toml").read_text(encoding="utf-8") == body
 
 
@@ -167,16 +147,9 @@ def test_existing_toml_without_table_gets_it_appended(repo: Path) -> None:
 
 def test_skipped_or_broken_config_installs_no_web_pieces(repo: Path) -> None:
     write(repo, "repo-contract.toml", '[agent_ready]\nskip = "auth-gated"\n')
-    assert len(inst.plan(repo)) == 3
+    assert len(inst.plan(repo)) == 2
     write(repo, "repo-contract.toml", "[agent_ready]\n")
-    assert len(inst.install(repo)) == 3
-
-
-def test_marker_skips_agent_ready_workflow(repo: Path) -> None:
-    write(repo, ".dep-freshness-no-workflow")
-    write(repo, "repo-contract.toml", '[agent_ready]\nurl = "https://x.example"\n')
-    inst.install(repo)
-    assert not (repo / ".github/workflows/agent-ready.yml").exists()
+    assert len(inst.install(repo)) == 2
 
 
 def _agent_ready_files(repo: Path) -> list[str]:

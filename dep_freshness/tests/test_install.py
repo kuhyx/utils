@@ -1,4 +1,4 @@
-"""The gate installer: three pieces in, idempotent, and no comments lost.
+"""The gate installer: two pieces in, idempotent, and no comments lost.
 
 The point of this module is that sixteen repos get byte-identical copies, so
 the assertions compare against the templates rather than against a paraphrase
@@ -25,18 +25,15 @@ def _template(name: str) -> str:
     return (TEMPLATES / name).read_text(encoding="utf-8")
 
 
-def test_a_bare_repo_gets_all_three_pieces(repo):
+def test_a_bare_repo_gets_both_pieces(repo):
     assert installer.install(repo) == [
         "scripts/check_dependency_freshness.sh",
-        ".github/workflows/dependency-freshness.yml",
         ".pre-commit-config.yaml (dependency-freshness hook)",
     ]
     delegate = repo / "scripts/check_dependency_freshness.sh"
     assert delegate.read_text(encoding="utf-8") == _template("delegate.sh")
     assert delegate.stat().st_mode & 0o111, "the hook execs it; it must be +x"
-    assert (repo / ".github/workflows/dependency-freshness.yml").read_text(
-        encoding="utf-8"
-    ) == _template("workflow.yml")
+    assert not (repo / ".github").exists(), "no repo uses GitHub Actions"
     assert "id: dependency-freshness" in (repo / ".pre-commit-config.yaml").read_text(
         encoding="utf-8"
     )
@@ -51,7 +48,6 @@ def test_a_second_run_writes_nothing(repo):
 def test_plan_names_what_is_missing_without_writing_it(repo):
     assert installer.plan(repo) == [
         "scripts/check_dependency_freshness.sh",
-        ".github/workflows/dependency-freshness.yml",
         ".pre-commit-config.yaml (dependency-freshness hook)",
     ]
     assert not (repo / "scripts").exists()
@@ -61,11 +57,8 @@ def test_a_drifted_copy_is_rewritten(repo):
     installer.install(repo)
     delegate = repo / "scripts/check_dependency_freshness.sh"
     delegate.write_text("#!/bin/bash\necho lol\n", encoding="utf-8")
-    workflow = repo / ".github/workflows/dependency-freshness.yml"
-    workflow.write_text("name: something else\n", encoding="utf-8")
     assert installer.install(repo) == [
         "scripts/check_dependency_freshness.sh",
-        ".github/workflows/dependency-freshness.yml",
     ]
     assert delegate.read_text(encoding="utf-8") == _template("delegate.sh")
 
@@ -138,7 +131,7 @@ def test_the_cli_installs_and_reports_each_piece(repo, capsys):
     assert main([str(repo)]) == 0
     out = capsys.readouterr().out
     assert "wrote: scripts/check_dependency_freshness.sh" in out
-    assert "wrote: .github/workflows/dependency-freshness.yml" in out
+    assert "wrote: .pre-commit-config.yaml (dependency-freshness hook)" in out
 
 
 def test_the_cli_check_mode_writes_nothing(repo, capsys):

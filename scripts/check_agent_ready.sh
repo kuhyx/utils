@@ -12,7 +12,7 @@
 #
 # Usage: scripts/check_agent_ready.sh [--repo PATH] [--strict] [--install]
 # In a commit or push (gate_cap.sh sets GATE_CAP_END) it gets the few seconds
-# of gate_cap/fit.sh: a slow laptop leaves the rest to the agent-ready workflow.
+# of gate_cap/fit.sh: a slow laptop leaves the rest to the PC's night run.
 # Exit: 0 pass | 1 FAIL | 2 bad config | 3 undeterminable (--strict only)
 # ============================================================================
 
