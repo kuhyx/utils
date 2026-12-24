@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import os
 import subprocess
+import time
 from pathlib import Path
 
 import pytest
@@ -189,3 +191,24 @@ def test_real_checker_fails_a_bare_build(
     root = site(tmp_path, '[agent_ready]\ndist = "dist"\n')
     write(root, "dist/index.html", "<!doctype html><title>x</title><p>hi</p>")
     assert gate.main(["--repo", str(root)]) == 1
+
+
+def test_a_slow_build_in_a_hook_is_left_to_ci(tmp_path: Path) -> None:
+    """Under the gate cap the check stops in time, passes and leaves no copy."""
+    root = site(tmp_path, '[agent_ready]\ndist = "dist"\nbuild = "sleep 30"\n')
+    copies = tmp_path / "copies"
+    copies.mkdir()
+    script = Path(gate.__file__).resolve().parents[1] / "scripts/check_agent_ready.sh"
+    env = {k: v for k, v in os.environ.items() if k != "GITHUB_ACTIONS"}
+    env |= {"GATE_CAP_END": str(int(time.time()) + 4), "TMPDIR": str(copies)}
+    done = subprocess.run(
+        [str(script), "--repo", str(root)],
+        env=env,
+        capture_output=True,
+        text=True,
+        timeout=15,
+        check=False,
+    )
+    assert done.returncode == 0, done.stderr
+    assert "CI runs them" in done.stderr
+    assert not list(copies.glob("agent-ready-*"))
