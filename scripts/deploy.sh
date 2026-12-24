@@ -105,6 +105,8 @@ verify() {
     check_tag app-errors app_errors
     check_tag kuhy-credit kuhy_credit
     check_tag platform_location platform_location
+    check_tag rtdb-relay rtdb_relay
+    check_tag relay_http_flutter relay_http_flutter
     check_sickdays
     check_app_errors
     if [[ "$FAILED" -ne 0 ]]; then

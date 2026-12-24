@@ -2,7 +2,7 @@
 
 Monorepo of shared gates and libraries (app_errors, dep_freshness, file_length, md_naming,
 repo_contract, coverage_gaps, devstats (`devstats/run.sh`: one-shot run + HTML report), crdt-sync, gatelock, freedays, sickdays, earned_time, music_theory, game_recording,
-flutter_web_drive (headless Flutter-web E2E driver + MCP), ...).
+flutter_web_drive (headless Flutter-web E2E driver + MCP), relay_http_flutter (a phone app for a PC-only server, PC half `rtdb_relay/rtdb_relay/http_bridge.py`), ...).
 `godot_dev_tools/` is a Godot addon (GDScript): `godot_dev_tools/test.sh` runs its GUT tests.
 `kuhy_credit/` is the shared "Created by kuhy" credit, one implementation per stack (web, Flutter,
 Godot, Tk, terminal, LaTeX) generated from `kuhy_credit/credit.json`; `kuhy_credit/README.md` lists each

@@ -75,4 +75,9 @@ DEFAULT_APPS: Final = (
     # state over RTDB (/pcstatus/v1) to the phone app and takes its one
     # request, headless, with a session of its own.
     "pc_status",
+    # The bridges that let the phone use a server which listens only on this
+    # PC (rtdb_relay.http_bridge): ~/src/pacman-yay-gui (/pacmangui/v1) and
+    # ~/src/issue-dashboard (/issuedash/v1), each with a session of its own.
+    "pacman_gui",
+    "issue_dashboard",
 )

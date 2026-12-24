@@ -55,6 +55,11 @@ dependencies:
       path: sync_settings_ui
 ```
 
+## `relay_http_flutter/` puts a PC web app on the phone
+
+You use the app on your phone. The app gets its data from your PC.
+`relay_http_flutter/CLAUDE.md` shows the code.
+
 ## `google_account_token/` gets a `Google` key in one tap
 
 This `Flutter` plug-in runs its code on `Android` and on no other `OS`.
