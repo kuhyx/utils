@@ -12,6 +12,8 @@ value table in [`DOCS-tokens.md`](DOCS-tokens.md); annotated component reference
 Dialog/Switch/Divider/Checkbox/SnackBar) and [`button.html`](button.html)
 (the earlier single-component exemplar that set the doc format).
 
+You can find each part in [`DOCS-components.md`](DOCS-components.md).
+
 Read `DOCS-tokens.md` for the full frozen value table before touching any
 theme/CSS/style file.
 

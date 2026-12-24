@@ -118,6 +118,22 @@ PALETTE: tuple[Token, ...] = (
         None,
         why="Tk: no light theme.",
     ),
+    Token(
+        "accent-text",
+        "accent-text",
+        "--accent-text@light",
+        "accentTextOnLight",
+        None,
+        why="Tk: no light theme; on dark the accent itself is readable as text.",
+    ),
+    Token(
+        "accent-text-dark",
+        "accent",
+        "--accent-text",
+        "accent",
+        None,
+        why="On dark the web's text accent is the accent; Tk writes it directly.",
+    ),
     # --- accent + semantic roles (all three) -------------------------------
     Token("accent", "accent", "--accent", "accent", "accent"),
     Token(

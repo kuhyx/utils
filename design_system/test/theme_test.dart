@@ -70,10 +70,10 @@ void main() {
 
       test('never leaks stock Material teal into container slots', () {
         final scheme = theme.colorScheme;
-        expect(scheme.onSecondaryContainer, AppPalette.accent);
-        expect(scheme.onTertiaryContainer, AppPalette.accent);
-        expect(scheme.secondaryContainer, scheme.outline);
-        expect(scheme.tertiaryContainer, scheme.outline);
+        expect(scheme.onSecondaryContainer, AppPalette.onFill);
+        expect(scheme.onTertiaryContainer, AppPalette.onFill);
+        expect(scheme.secondaryContainer, AppPalette.accent);
+        expect(scheme.tertiaryContainer, AppPalette.accent);
       });
 
       test('registers the status colors as a theme extension', () {

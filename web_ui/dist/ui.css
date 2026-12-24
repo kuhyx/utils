@@ -1,0 +1,1059 @@
+/*
+ * The frozen design tokens, shared by every one of kuhy's web repos.
+ *
+ * Source of truth: ~/src/utils/unified-design-system/tokens.md (values) and
+ * README.md (the CSS custom-property names). The same numbers ship for Dart in
+ * ~/src/utils/design_system, so a change here is a change there — do not edit one
+ * side alone, and do not introduce a value that is not on a scale below.
+ *
+ * Dark is the default; light is an override, matching the README.
+ */
+
+:root {
+  /* Neutrals ------------------------------------------------------------- */
+  --bg: #211d1b;
+  --surface-1: #2b2624;
+  --surface-2: #38312e;
+  --border: #463e3a;
+  --text: #eceae9;
+  --text-muted: #aaa09a;
+
+  /* Accent + semantic roles ---------------------------------------------- */
+  --accent: #b8862e;
+  --info: #b8862e; /* = accent */
+  /* The accent as text or a thin icon: 2.9:1 on a light page, so light has a
+   * darker one. */
+  --accent-text: #b8862e;
+  --success: #8a9a3c;
+  --warning: #e0a63c;
+  --danger: #e2585f;
+
+  /* Text/icons ON a filled accent/success/warning/danger surface. Never
+   * --text: every semantic fill sits in the same mid-light band, where
+   * near-white measures 2.2:1-3.6:1 against a 4.5:1 floor. */
+  --on-fill: #211d1b;
+  /* Text/icons on a dark translucent scrim/overlay — fixed, not theme-tied,
+   * because the scrim itself is always dark. */
+  --on-scrim: #eceae9;
+
+  /* Categorical ramp ------------------------------------------------------ */
+  /* For charts, tags and category dots — N mutually distinguishable colours
+   * with no inherent meaning. NEVER for semantic state; that stays
+   * success/warning/danger. Use them in ramp order for ordered data and by
+   * position for unordered data — never "the green one because green means
+   * good", which is the semantic vocabulary leaking back in.
+   *
+   * These deliberately leave the warm wedge every other token sits in: a
+   * categorical ramp has no meaning to lean on, so hue separation IS the
+   * requirement. Chosen by search under a >=20 CIE dE floor across normal
+   * vision and all three CVD types, >=3:1 on BOTH backgrounds, and a monotonic
+   * lightness staircase (58 -> 44) so the ramp survives greyscale. Do not edit
+   * a value here without re-running unified-design-system/scripts/ramp_check.py.
+   * They do not flip with prefers-color-scheme — they must hold on both. */
+  --cat-1: #c57293;
+  --cat-2: #398fc0;
+  --cat-3: #c85a32;
+  --cat-4: #228736;
+  --cat-5: #8d58bb;
+  --cat-6: #686d2c;
+
+  /* Corner radius --------------------------------------------------------- */
+  --radius-sm: 8px; /* buttons, inputs, chips */
+  --radius-md: 12px; /* cards */
+  --radius-lg: 16px; /* sheets, dialogs */
+
+  /* Spacing (4px base) ---------------------------------------------------- */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 16px;
+  --space-4: 24px;
+  --space-5: 32px;
+  --space-6: 48px;
+
+  /* Typography ------------------------------------------------------------ */
+  --font-sans: -apple-system, "Segoe UI", Roboto, system-ui, sans-serif;
+  --font-mono: ui-monospace, "Cascadia Code", monospace;
+
+  --text-display: 32px;
+  --text-title: 24px;
+  --text-subtitle: 20px;
+  --text-body: 16px; /* the floor for anything a user actually reads */
+  --text-label: 14px; /* UI chrome only */
+  --text-caption: 12px; /* UI chrome only */
+
+  --tracking-display: -0.2px;
+  --tracking-title: -0.1px;
+  --tracking-label: 0.05em;
+  --tracking-caption: 0.1em;
+
+  /* Prose line-length cap (rule 21): ~65-70 characters. */
+  --measure: 40rem;
+
+  /* Shadows: light surfaces only, and only on floating/overlay elements —
+   * never inline cards or list rows. Blur = 2x offset, tinted from ink. */
+  --shadow-1: 0 2px 4px rgba(33, 29, 27, 0.12); /* dropdown */
+  --shadow-2: 0 4px 8px rgba(33, 29, 27, 0.16); /* modal */
+
+  /* Focus ring: the platform default is black, invisible on --bg. */
+  --focus-ring: #b8862e; /* = accent */
+
+  /* Motion ----------------------------------------------------------------- */
+  /* Frozen in ~/src/utils/unified-design-system/motion.md, which carries the
+   * rationale per step. The same numbers ship for Dart as AppDuration /
+   * AppCurve — a change here is a change there. Four steps only: a longer
+   * duration vocabulary gets picked from at random, which is drift wearing a
+   * token's name. */
+  --duration-instant: 0ms; /* the reduced-motion collapse target */
+  --duration-fast: 120ms; /* hover, press, checkbox — already under the cursor */
+  --duration-base: 200ms; /* default: enters/leaves/moves within the view */
+  --duration-slow: 320ms; /* sheets, dialogs, page transitions */
+
+  /* Named for what the motion does at its END — the part the eye reads. Never
+   * ease-in-out on something that enters or exits: symmetric easing makes an
+   * arrival look like it is braking and a departure look reluctant. */
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1); /* starts and ends on screen */
+  --ease-decelerate: cubic-bezier(0, 0, 0, 1); /* entering: full speed -> rest */
+  --ease-accelerate: cubic-bezier(0.3, 0, 1, 1); /* leaving: no settle */
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    --bg: #f6f4f3;
+    --surface-1: #fcfbfb;
+    --surface-2: #fcfbfb;
+    --border: #e0dad7;
+    --text: #211d1b;
+    --text-muted: #70625b;
+    --accent-text: #7d5b1f;
+    /* --on-fill / --on-scrim stay fixed — the fills and the scrim do not
+     * change with page theme. */
+  }
+}
+
+/* Dark surfaces take no shadow at all; elevation is a fill step. Light
+ * surfaces opt in explicitly via --shadow-1 / --shadow-2. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --shadow-1: none;
+    --shadow-2: none;
+  }
+}
+
+/* Mandatory, and it collapses the tokens themselves rather than asking every
+ * consumer to branch. Easing is irrelevant at zero duration, so the curves are
+ * left alone. Sound and haptics are NOT motion and are deliberately untouched
+ * here: a user who suppressed animation did not ask to lose confirmation that
+ * a tap landed. The sound opt-out is a separate, user-facing setting. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0ms;
+    --duration-base: 0ms;
+    --duration-slow: 0ms;
+  }
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+}
+
+/* Ships here rather than being left to each consumer: an unstyled focus ring
+ * is the accessibility regression this layer exists to prevent, and several of
+ * these apps are keyboard-only by necessity. */
+:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 1px;
+}
+
+/* Print default (brennenputh.me/blog/printable-websites). Colour tokens are
+ * dropped for paper: black on white, links spelled out, code boxed. Elements
+ * marked .noPrint (nav, header, controls) vanish; .onlyPrint is the inverse
+ * and is hidden on screen by the rule below the block. */
+@media print {
+  .noPrint,
+  nav.noPrint,
+  header.noPrint {
+    display: none;
+  }
+
+  body {
+    background: white;
+    color: black;
+    font-size: 12pt;
+  }
+
+  h1 {
+    font-size: 16pt;
+  }
+
+  h2 {
+    font-size: 14pt;
+  }
+
+  h3 {
+    font-size: 13pt;
+  }
+
+  pre,
+  code {
+    border: 1px solid black;
+    font-size: 11pt;
+    break-inside: avoid;
+  }
+
+  figure,
+  img {
+    break-inside: avoid;
+  }
+
+  a {
+    color: black;
+  }
+
+  a[href^="http"]::after {
+    content: " (" attr(href) ")";
+  }
+}
+
+@media screen {
+  .onlyPrint {
+    display: none;
+  }
+}
+/*
+ * The one look of every control on every web page. Needs tokens.css before it;
+ * a page without a build step links ui.css, which is both files in one.
+ *
+ * Bare elements (button, input, select, table, dialog, progress) are styled by
+ * importing this. Everything else is a class below. The same spec ships for
+ * Flutter in ~/src/utils/design_system; the table of both names is in
+ * ~/src/utils/unified-design-system/DOCS-components.md. A page never restyles a
+ * control: it may only place it (margin, grid, width). `.bare` opts one button
+ * out, for a hit area over something that is not a button (a map, a canvas).
+ *
+ * Two rules hold everywhere: what is on, picked or current is an accent fill
+ * with --on-fill on it, and what is disabled is the same thing at half strength.
+ */
+
+[hidden]:not([hidden="until-found"]) {
+  display: none !important;
+}
+
+/* Buttons ---------------------------------------------------------------- */
+/* A plain <button> is the outlined one. .btn gives a link the same look. */
+
+button:where(:not(.bare)),
+input:where([type="submit"], [type="button"], [type="reset"]),
+.btn,
+.btn-primary,
+.btn-quiet,
+.btn-danger,
+.icon-btn,
+.fab {
+  box-sizing: border-box;
+  display: inline-flex;
+  gap: var(--space-2);
+  align-items: center;
+  justify-content: center;
+  min-width: 48px;
+  min-height: 48px;
+  padding: 11px var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background-color: var(--surface-1);
+  box-shadow: none;
+  color: var(--text);
+  font: 500 var(--text-body) / 1.5 var(--font-sans);
+  letter-spacing: normal;
+  text-align: center;
+  text-decoration: none;
+  text-transform: none;
+  cursor: pointer;
+}
+
+.btn-primary {
+  border-color: transparent;
+  background-color: var(--accent);
+  color: var(--on-fill);
+}
+
+.btn-quiet {
+  padding-inline: var(--space-3);
+  border-color: transparent;
+  background-color: transparent;
+  color: var(--accent-text);
+}
+
+.btn-danger {
+  border-color: transparent;
+  background-color: var(--danger);
+  color: var(--on-fill);
+}
+
+/* Hit without looking: an alarm, a call, a run. */
+.btn-big {
+  min-width: 72px;
+  min-height: 72px;
+  font-size: var(--text-subtitle);
+}
+
+.icon-btn {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border-color: transparent;
+  background-color: transparent;
+  color: var(--text-muted);
+}
+
+.fab {
+  position: fixed;
+  right: max(var(--space-3), env(safe-area-inset-right));
+  bottom: max(var(--space-3), env(safe-area-inset-bottom));
+  min-width: 56px;
+  min-height: 56px;
+  padding: 0 var(--space-3);
+  border-color: transparent;
+  border-radius: var(--radius-lg);
+  background-color: var(--accent);
+  color: var(--on-fill);
+}
+
+/* A control that lies on a photo or a video. */
+.on-image {
+  border-color: transparent;
+  background-color: rgb(33 29 27 / 45%);
+  color: var(--on-scrim);
+}
+
+:is(button, .btn, .btn-primary, .btn-quiet, .btn-danger, .icon-btn, .fab) > :is(svg, img) {
+  flex: none;
+  width: 20px;
+  height: 20px;
+}
+
+:is(.icon-btn, .fab) > :is(svg, img) {
+  width: 24px;
+  height: 24px;
+}
+
+/* Fields ----------------------------------------------------------------- */
+
+input:where(:not([type="checkbox"], [type="radio"], [type="range"], [type="submit"], [type="button"], [type="reset"], [type="file"], [type="color"], [type="image"], [type="hidden"])),
+select,
+textarea {
+  box-sizing: border-box;
+  max-width: 100%;
+  min-height: 48px;
+  padding: 11px var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background-color: var(--surface-2);
+  box-shadow: none;
+  color: var(--text);
+  font: 400 var(--text-body) / 1.5 var(--font-sans);
+}
+
+select:where(:not([multiple], [size])) {
+  appearance: none;
+  padding-right: 44px;
+  background-image:
+    linear-gradient(45deg, transparent 50%, currentcolor 50%),
+    linear-gradient(135deg, currentcolor 50%, transparent 50%);
+  background-position:
+    right 22px center,
+    right 16px center;
+  background-repeat: no-repeat;
+  background-size: 6px 6px;
+  cursor: pointer;
+}
+
+:is(input, textarea)::placeholder {
+  color: var(--text-muted);
+  opacity: 1;
+}
+
+:is(input, select, textarea)[aria-invalid="true"] {
+  border-color: var(--danger);
+}
+
+.field {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.field > :is(label, span, small) {
+  color: var(--text-muted);
+  font-size: var(--text-label);
+}
+
+input::file-selector-button {
+  min-height: 48px;
+  margin-right: var(--space-3);
+  padding: 0 var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background-color: var(--surface-1);
+  color: var(--text);
+  font: 500 var(--text-body) / 1.5 var(--font-sans);
+  cursor: pointer;
+}
+
+/* On and off ------------------------------------------------------------- */
+
+input:where([type="checkbox"], [type="radio"]) {
+  box-sizing: border-box;
+  position: relative;
+  display: inline-grid;
+  flex: none;
+  place-content: center;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  appearance: none;
+  border: 2px solid var(--text-muted);
+  border-radius: 4px;
+  background-color: transparent;
+  vertical-align: middle;
+  cursor: pointer;
+}
+
+/* 48 px to hit, 20 px to see. */
+input:where([type="checkbox"], [type="radio"])::after {
+  content: "";
+  position: absolute;
+  inset: -16px;
+}
+
+input:where([type="radio"]) {
+  border-radius: 50%;
+}
+
+input:where([type="checkbox"], [type="radio"]):checked,
+input:where([type="checkbox"]):indeterminate {
+  border-color: var(--accent);
+  background-color: var(--accent);
+}
+
+input:where([type="checkbox"], [type="radio"]):checked::before,
+input:where([type="checkbox"]):indeterminate::before {
+  content: "";
+  width: 12px;
+  height: 12px;
+  background: var(--on-fill);
+  clip-path: polygon(14% 44%, 0 58%, 39% 95%, 100% 26%, 86% 12%, 38% 67%);
+}
+
+input:where([type="checkbox"]):indeterminate::before {
+  clip-path: inset(42% 5%);
+}
+
+input:where([type="radio"]):checked::before {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  clip-path: none;
+}
+
+/* A switch is a checkbox that acts at once: <input type="checkbox" role="switch">. */
+input[type="checkbox"][role="switch"] {
+  place-content: center start;
+  width: 52px;
+  height: 32px;
+  border: 2px solid var(--border);
+  border-radius: 16px;
+  background-color: var(--surface-2);
+}
+
+input[type="checkbox"][role="switch"]::after {
+  inset: -10px -2px;
+}
+
+input[type="checkbox"][role="switch"]::before {
+  content: "";
+  width: 16px;
+  height: 16px;
+  margin-left: 6px;
+  border-radius: 50%;
+  background: var(--text-muted);
+  clip-path: none;
+  transition: transform var(--duration-fast) var(--ease-standard);
+}
+
+input[type="checkbox"][role="switch"]:checked {
+  border-color: var(--accent);
+  background-color: var(--accent);
+}
+
+input[type="checkbox"][role="switch"]:checked::before {
+  background: var(--on-fill);
+  transform: translateX(20px) scale(1.5);
+}
+
+input:where([type="range"]) {
+  width: 100%;
+  height: 48px;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  appearance: none;
+  background: none;
+  cursor: pointer;
+}
+
+/* The thumb draws the track: its border image is the accent on its left and the
+ * line colour on its right, cut to 4 px. A track of its own could not know
+ * where the thumb is without a script. */
+input:where([type="range"])::-webkit-slider-thumb {
+  width: 20px;
+  height: 20px;
+  appearance: none;
+  border-radius: 50%;
+  background: var(--accent);
+  border-image: linear-gradient(90deg, var(--accent) 50%, var(--border) 0) 1 / 0 100vw / 0 100vw;
+  clip-path: polygon(
+    0 12px, -100vw 12px, -100vw 8px, 0 8px, 0 0, 100% 0,
+    100% 8px, 100vw 8px, 100vw 12px, 100% 12px, 100% 100%, 0 100%
+  );
+}
+
+input:where([type="range"])::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+input:where([type="range"])::-moz-range-track {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--border);
+}
+
+input:where([type="range"])::-moz-range-progress {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--accent);
+}
+
+/* Chips, segments, tabs --------------------------------------------------- */
+
+.chip {
+  box-sizing: border-box;
+  position: relative;
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 32px;
+  padding: 5px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background-color: var(--surface-1);
+  color: var(--text);
+  font: 400 var(--text-label) / 1.4 var(--font-sans);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.chip::after {
+  content: "";
+  position: absolute;
+  inset: -8px 0;
+}
+
+.segmented {
+  display: inline-flex;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background-color: var(--surface-1);
+}
+
+.segmented > * {
+  display: inline-flex;
+  flex: 1 1 auto;
+  gap: var(--space-2);
+  align-items: center;
+  justify-content: center;
+  min-width: 48px;
+  min-height: 48px;
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: 0;
+  background-color: transparent;
+  color: var(--text);
+  font: 500 var(--text-label) / 1.4 var(--font-sans);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.segmented > * + * {
+  border-left: 1px solid var(--border);
+}
+
+/* The real radio or checkbox of a chip or a segment, read but not seen. */
+:is(.chip, .segmented > *) > input:where([type="checkbox"], [type="radio"]) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  border: 0;
+  opacity: 0;
+}
+
+:is(.chip, .segmented > *):has(> input:focus-visible) {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 1px;
+}
+
+.tabs {
+  display: flex;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--border);
+}
+
+.tabs > * {
+  display: inline-flex;
+  flex: none;
+  gap: var(--space-2);
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 var(--space-3);
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  background-color: transparent;
+  color: var(--text-muted);
+  font: 400 var(--text-label) / 1.4 var(--font-sans);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.tabs > :is([aria-selected="true"], [aria-current]:not([aria-current="false"]), .is-on) {
+  border-bottom-color: var(--accent);
+  color: var(--text);
+  font-weight: 600;
+}
+/* Second half of components.css; its States part must stay last. */
+
+/* Surfaces ---------------------------------------------------------------- */
+
+.card {
+  box-sizing: border-box;
+  display: block;
+  padding: var(--space-3);
+  border: 0;
+  border-radius: var(--radius-md);
+  background-color: var(--surface-1);
+  box-shadow: none;
+  color: var(--text);
+  text-decoration: none;
+}
+
+button.card {
+  width: 100%;
+  font-weight: 400;
+  text-align: start;
+}
+
+.card:is([aria-selected="true"], [aria-pressed="true"], .is-on) {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+dialog,
+.dialog {
+  box-sizing: border-box;
+  width: min(560px, calc(100vw - 2 * var(--space-3)));
+  max-height: calc(100dvh - 2 * var(--space-4));
+  padding: var(--space-4);
+  overflow: auto;
+  border: 0;
+  border-radius: var(--radius-lg);
+  background-color: var(--surface-1);
+  box-shadow: none;
+  color: var(--text);
+}
+
+dialog::backdrop,
+.scrim {
+  background: rgb(33 29 27 / 60%);
+}
+
+:is(dialog, .dialog) :is(h1, h2, h3) {
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-subtitle);
+  font-weight: 600;
+}
+
+/* The last row of a dialog: the way out first, the action last. */
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  justify-content: flex-end;
+  margin-top: var(--space-4);
+}
+
+/* A sheet is a dialog that rises from the bottom edge. */
+.sheet {
+  width: 100%;
+  max-width: 640px;
+  margin: auto auto 0;
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+}
+
+.sheet::before {
+  content: "";
+  display: block;
+  width: 32px;
+  height: 4px;
+  margin: 0 auto var(--space-3);
+  border-radius: 2px;
+  background: var(--text-muted);
+}
+
+.menu {
+  box-sizing: border-box;
+  display: grid;
+  min-width: 160px;
+  margin: 0;
+  padding: var(--space-1) 0;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background-color: var(--surface-2);
+  box-shadow: none;
+  list-style: none;
+}
+
+.menu :is(button, a) {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  justify-content: flex-start;
+  width: 100%;
+  min-height: 48px;
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: 0;
+  background-color: transparent;
+  color: var(--text);
+  font: 400 var(--text-body) / 1.5 var(--font-sans);
+  text-align: start;
+  text-decoration: none;
+}
+
+.list-row {
+  box-sizing: border-box;
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  justify-content: flex-start;
+  width: 100%;
+  min-height: 56px;
+  padding: var(--space-2) var(--space-3);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background-color: transparent;
+  color: var(--text);
+  font: 400 var(--text-body) / 1.5 var(--font-sans);
+  text-align: start;
+  text-decoration: none;
+}
+
+.list-row small {
+  color: var(--text-muted);
+  font-size: var(--text-label);
+}
+
+/* Messages and marks ------------------------------------------------------ */
+
+.pill {
+  display: inline-flex;
+  gap: var(--space-1);
+  align-items: center;
+  padding: 2px var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background-color: var(--surface-2);
+  color: var(--text);
+  font: 400 var(--text-label) / 1.4 var(--font-sans);
+}
+
+.badge {
+  box-sizing: border-box;
+  display: inline-grid;
+  place-content: center;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 8px;
+  background-color: var(--danger);
+  color: var(--on-fill);
+  font: 600 var(--text-caption) / 1 var(--font-sans);
+}
+
+.banner,
+.toast {
+  box-sizing: border-box;
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  min-height: 56px;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background-color: var(--surface-2);
+  box-shadow: none;
+  color: var(--text);
+}
+
+.toast {
+  position: fixed;
+  inset: auto var(--space-3) max(var(--space-3), env(safe-area-inset-bottom));
+  width: fit-content;
+  max-width: calc(100vw - 2 * var(--space-3));
+  margin-inline: auto;
+}
+
+/* Meaning is a wash of the colour behind normal text, never coloured text. */
+.is-info {
+  --tone: var(--info);
+}
+
+.is-success {
+  --tone: var(--success);
+}
+
+.is-warning {
+  --tone: var(--warning);
+}
+
+.is-danger {
+  --tone: var(--danger);
+}
+
+:is(.pill, .banner, .toast):is(.is-info, .is-success, .is-warning, .is-danger) {
+  border-color: color-mix(in srgb, var(--tone) 40%, transparent);
+  background-color: color-mix(in srgb, var(--tone) 16%, var(--surface-1));
+}
+
+:is(.pill, .banner, .toast):is(.is-info, .is-success, .is-warning, .is-danger) > svg {
+  color: var(--tone);
+}
+
+progress {
+  width: 100%;
+  height: 4px;
+  overflow: hidden;
+  appearance: none;
+  border: 0;
+  border-radius: 2px;
+  background: var(--border);
+  color: var(--accent);
+}
+
+progress::-webkit-progress-bar {
+  background: var(--border);
+}
+
+progress::-webkit-progress-value {
+  background: var(--accent);
+}
+
+progress::-moz-progress-bar {
+  background: var(--accent);
+}
+
+.spinner {
+  display: inline-block;
+  width: 36px;
+  height: 36px;
+  box-sizing: border-box;
+  border: 4px solid var(--accent);
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: ui-spin 1s linear infinite;
+}
+
+@keyframes ui-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+table {
+  border-collapse: collapse;
+}
+
+:is(th, td) {
+  padding: var(--space-2) var(--space-3);
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  text-align: start;
+}
+
+th {
+  color: var(--text-muted);
+  font-size: var(--text-label);
+  font-weight: 600;
+}
+
+/* Bars -------------------------------------------------------------------- */
+
+.top-bar {
+  box-sizing: border-box;
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  min-height: 56px;
+  padding: 4px var(--space-3);
+  border: 0;
+  background-color: var(--bg);
+  box-shadow: none;
+  color: var(--text);
+}
+
+.top-bar :is(h1, .title) {
+  margin: 0;
+  margin-inline-end: auto;
+  font-size: var(--text-title);
+  font-weight: 600;
+}
+
+.bottom-bar {
+  box-sizing: border-box;
+  display: flex;
+  min-height: 80px;
+  padding-bottom: env(safe-area-inset-bottom);
+  border: 0;
+  background-color: var(--bg);
+}
+
+.bottom-bar > * {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: var(--space-1);
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background-color: transparent;
+  color: var(--text-muted);
+  font: 400 var(--text-label) / 1.4 var(--font-sans);
+  text-decoration: none;
+}
+
+.bottom-bar > * > svg {
+  box-sizing: content-box;
+  width: 24px;
+  height: 24px;
+  padding: 4px 20px;
+  border-radius: var(--radius-lg);
+}
+
+.bottom-bar > :is([aria-selected="true"], [aria-current]:not([aria-current="false"]), .is-on) {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.bottom-bar > :is([aria-selected="true"], [aria-current]:not([aria-current="false"]), .is-on) > svg {
+  background-color: var(--accent);
+  color: var(--on-fill);
+}
+
+.side-bar {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-2);
+  border: 0;
+  background-color: var(--bg);
+}
+
+.side-bar :is(a, button) {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  justify-content: flex-start;
+  min-height: 48px;
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background-color: transparent;
+  color: var(--text);
+  font: 400 var(--text-label) / 1.4 var(--font-sans);
+  text-align: start;
+  text-decoration: none;
+}
+
+/* States ------------------------------------------------------------------ */
+
+:is(.chip, .segmented > *, .list-row, .menu :is(button, a), .side-bar :is(a, button), .icon-btn):is(
+    [aria-pressed="true"],
+    [aria-selected="true"],
+    [aria-checked="true"],
+    [aria-current]:not([aria-current="false"]),
+    .is-on,
+    :has(> input:checked)
+  ) {
+  border-color: var(--accent);
+  background-color: var(--accent);
+  color: var(--on-fill);
+}
+
+.list-row:is([aria-selected="true"], [aria-current]:not([aria-current="false"]), .is-on) small {
+  color: inherit;
+}
+
+:is(button, input, select, textarea, .btn, .btn-primary, .btn-quiet, .btn-danger, .chip, .card, .list-row):is(
+    :disabled,
+    [aria-disabled="true"]
+  ) {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Hover and press are a film of the control's own text colour. */
+@media (hover: hover) {
+  :is(
+      button:not(.bare),
+      .btn,
+      .btn-primary,
+      .btn-quiet,
+      .btn-danger,
+      .chip,
+      a.card,
+      a.list-row,
+      .segmented > *,
+      .tabs > *,
+      .menu :is(button, a),
+      .side-bar :is(a, button)
+    ):hover:not(:disabled, [aria-disabled="true"]) {
+    background-image: linear-gradient(
+      color-mix(in srgb, currentcolor 8%, transparent),
+      color-mix(in srgb, currentcolor 8%, transparent)
+    );
+  }
+}
+
+:is(button:not(.bare), .btn, .btn-primary, .btn-quiet, .btn-danger, .chip, a.card, a.list-row):active:not(
+    :disabled,
+    [aria-disabled="true"]
+  ) {
+  background-image: linear-gradient(
+    color-mix(in srgb, currentcolor 14%, transparent),
+    color-mix(in srgb, currentcolor 14%, transparent)
+  );
+}

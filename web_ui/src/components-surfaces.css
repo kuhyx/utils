@@ -1,0 +1,417 @@
+/* Second half of components.css; its States part must stay last. */
+
+/* Surfaces ---------------------------------------------------------------- */
+
+.card {
+  box-sizing: border-box;
+  display: block;
+  padding: var(--space-3);
+  border: 0;
+  border-radius: var(--radius-md);
+  background-color: var(--surface-1);
+  box-shadow: none;
+  color: var(--text);
+  text-decoration: none;
+}
+
+button.card {
+  width: 100%;
+  font-weight: 400;
+  text-align: start;
+}
+
+.card:is([aria-selected="true"], [aria-pressed="true"], .is-on) {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+dialog,
+.dialog {
+  box-sizing: border-box;
+  width: min(560px, calc(100vw - 2 * var(--space-3)));
+  max-height: calc(100dvh - 2 * var(--space-4));
+  padding: var(--space-4);
+  overflow: auto;
+  border: 0;
+  border-radius: var(--radius-lg);
+  background-color: var(--surface-1);
+  box-shadow: none;
+  color: var(--text);
+}
+
+dialog::backdrop,
+.scrim {
+  background: rgb(33 29 27 / 60%);
+}
+
+:is(dialog, .dialog) :is(h1, h2, h3) {
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-subtitle);
+  font-weight: 600;
+}
+
+/* The last row of a dialog: the way out first, the action last. */
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  justify-content: flex-end;
+  margin-top: var(--space-4);
+}
+
+/* A sheet is a dialog that rises from the bottom edge. */
+.sheet {
+  width: 100%;
+  max-width: 640px;
+  margin: auto auto 0;
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+}
+
+.sheet::before {
+  content: "";
+  display: block;
+  width: 32px;
+  height: 4px;
+  margin: 0 auto var(--space-3);
+  border-radius: 2px;
+  background: var(--text-muted);
+}
+
+.menu {
+  box-sizing: border-box;
+  display: grid;
+  min-width: 160px;
+  margin: 0;
+  padding: var(--space-1) 0;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background-color: var(--surface-2);
+  box-shadow: none;
+  list-style: none;
+}
+
+.menu :is(button, a) {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  justify-content: flex-start;
+  width: 100%;
+  min-height: 48px;
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: 0;
+  background-color: transparent;
+  color: var(--text);
+  font: 400 var(--text-body) / 1.5 var(--font-sans);
+  text-align: start;
+  text-decoration: none;
+}
+
+.list-row {
+  box-sizing: border-box;
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  justify-content: flex-start;
+  width: 100%;
+  min-height: 56px;
+  padding: var(--space-2) var(--space-3);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background-color: transparent;
+  color: var(--text);
+  font: 400 var(--text-body) / 1.5 var(--font-sans);
+  text-align: start;
+  text-decoration: none;
+}
+
+.list-row small {
+  color: var(--text-muted);
+  font-size: var(--text-label);
+}
+
+/* Messages and marks ------------------------------------------------------ */
+
+.pill {
+  display: inline-flex;
+  gap: var(--space-1);
+  align-items: center;
+  padding: 2px var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background-color: var(--surface-2);
+  color: var(--text);
+  font: 400 var(--text-label) / 1.4 var(--font-sans);
+}
+
+.badge {
+  box-sizing: border-box;
+  display: inline-grid;
+  place-content: center;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 8px;
+  background-color: var(--danger);
+  color: var(--on-fill);
+  font: 600 var(--text-caption) / 1 var(--font-sans);
+}
+
+.banner,
+.toast {
+  box-sizing: border-box;
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  min-height: 56px;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background-color: var(--surface-2);
+  box-shadow: none;
+  color: var(--text);
+}
+
+.toast {
+  position: fixed;
+  inset: auto var(--space-3) max(var(--space-3), env(safe-area-inset-bottom));
+  width: fit-content;
+  max-width: calc(100vw - 2 * var(--space-3));
+  margin-inline: auto;
+}
+
+/* Meaning is a wash of the colour behind normal text, never coloured text. */
+.is-info {
+  --tone: var(--info);
+}
+
+.is-success {
+  --tone: var(--success);
+}
+
+.is-warning {
+  --tone: var(--warning);
+}
+
+.is-danger {
+  --tone: var(--danger);
+}
+
+:is(.pill, .banner, .toast):is(.is-info, .is-success, .is-warning, .is-danger) {
+  border-color: color-mix(in srgb, var(--tone) 40%, transparent);
+  background-color: color-mix(in srgb, var(--tone) 16%, var(--surface-1));
+}
+
+:is(.pill, .banner, .toast):is(.is-info, .is-success, .is-warning, .is-danger) > svg {
+  color: var(--tone);
+}
+
+progress {
+  width: 100%;
+  height: 4px;
+  overflow: hidden;
+  appearance: none;
+  border: 0;
+  border-radius: 2px;
+  background: var(--border);
+  color: var(--accent);
+}
+
+progress::-webkit-progress-bar {
+  background: var(--border);
+}
+
+progress::-webkit-progress-value {
+  background: var(--accent);
+}
+
+progress::-moz-progress-bar {
+  background: var(--accent);
+}
+
+.spinner {
+  display: inline-block;
+  width: 36px;
+  height: 36px;
+  box-sizing: border-box;
+  border: 4px solid var(--accent);
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: ui-spin 1s linear infinite;
+}
+
+@keyframes ui-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+table {
+  border-collapse: collapse;
+}
+
+:is(th, td) {
+  padding: var(--space-2) var(--space-3);
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  text-align: start;
+}
+
+th {
+  color: var(--text-muted);
+  font-size: var(--text-label);
+  font-weight: 600;
+}
+
+/* Bars -------------------------------------------------------------------- */
+
+.top-bar {
+  box-sizing: border-box;
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  min-height: 56px;
+  padding: 4px var(--space-3);
+  border: 0;
+  background-color: var(--bg);
+  box-shadow: none;
+  color: var(--text);
+}
+
+.top-bar :is(h1, .title) {
+  margin: 0;
+  margin-inline-end: auto;
+  font-size: var(--text-title);
+  font-weight: 600;
+}
+
+.bottom-bar {
+  box-sizing: border-box;
+  display: flex;
+  min-height: 80px;
+  padding-bottom: env(safe-area-inset-bottom);
+  border: 0;
+  background-color: var(--bg);
+}
+
+.bottom-bar > * {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: var(--space-1);
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background-color: transparent;
+  color: var(--text-muted);
+  font: 400 var(--text-label) / 1.4 var(--font-sans);
+  text-decoration: none;
+}
+
+.bottom-bar > * > svg {
+  box-sizing: content-box;
+  width: 24px;
+  height: 24px;
+  padding: 4px 20px;
+  border-radius: var(--radius-lg);
+}
+
+.bottom-bar > :is([aria-selected="true"], [aria-current]:not([aria-current="false"]), .is-on) {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.bottom-bar > :is([aria-selected="true"], [aria-current]:not([aria-current="false"]), .is-on) > svg {
+  background-color: var(--accent);
+  color: var(--on-fill);
+}
+
+.side-bar {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-2);
+  border: 0;
+  background-color: var(--bg);
+}
+
+.side-bar :is(a, button) {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  justify-content: flex-start;
+  min-height: 48px;
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background-color: transparent;
+  color: var(--text);
+  font: 400 var(--text-label) / 1.4 var(--font-sans);
+  text-align: start;
+  text-decoration: none;
+}
+
+/* States ------------------------------------------------------------------ */
+
+:is(.chip, .segmented > *, .list-row, .menu :is(button, a), .side-bar :is(a, button), .icon-btn):is(
+    [aria-pressed="true"],
+    [aria-selected="true"],
+    [aria-checked="true"],
+    [aria-current]:not([aria-current="false"]),
+    .is-on,
+    :has(> input:checked)
+  ) {
+  border-color: var(--accent);
+  background-color: var(--accent);
+  color: var(--on-fill);
+}
+
+.list-row:is([aria-selected="true"], [aria-current]:not([aria-current="false"]), .is-on) small {
+  color: inherit;
+}
+
+:is(button, input, select, textarea, .btn, .btn-primary, .btn-quiet, .btn-danger, .chip, .card, .list-row):is(
+    :disabled,
+    [aria-disabled="true"]
+  ) {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Hover and press are a film of the control's own text colour. */
+@media (hover: hover) {
+  :is(
+      button:not(.bare),
+      .btn,
+      .btn-primary,
+      .btn-quiet,
+      .btn-danger,
+      .chip,
+      a.card,
+      a.list-row,
+      .segmented > *,
+      .tabs > *,
+      .menu :is(button, a),
+      .side-bar :is(a, button)
+    ):hover:not(:disabled, [aria-disabled="true"]) {
+    background-image: linear-gradient(
+      color-mix(in srgb, currentcolor 8%, transparent),
+      color-mix(in srgb, currentcolor 8%, transparent)
+    );
+  }
+}
+
+:is(button:not(.bare), .btn, .btn-primary, .btn-quiet, .btn-danger, .chip, a.card, a.list-row):active:not(
+    :disabled,
+    [aria-disabled="true"]
+  ) {
+  background-image: linear-gradient(
+    color-mix(in srgb, currentcolor 14%, transparent),
+    color-mix(in srgb, currentcolor 14%, transparent)
+  );
+}

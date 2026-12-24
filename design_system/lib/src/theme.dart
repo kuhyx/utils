@@ -5,6 +5,7 @@
 /// scheme silently replaces those values with algorithmically derived ones.
 library;
 
+import 'package:design_system/src/components.dart';
 import 'package:design_system/src/status_colors.dart';
 import 'package:design_system/src/tokens.dart';
 import 'package:material_ui/material_ui.dart';
@@ -13,27 +14,29 @@ import 'package:material_ui/material_ui.dart';
 ThemeData buildLightTheme() {
   const colorScheme = ColorScheme.light(
     surface: AppPalette.paper,
+    surfaceContainerLow: AppPalette.paperRaised,
+    surfaceContainer: AppPalette.paperRaised,
+    surfaceContainerHigh: AppPalette.paperRaised,
     surfaceContainerHighest: AppPalette.paperRaised,
     onSurface: AppPalette.textOnLight,
     onSurfaceVariant: AppPalette.mutedOnLight,
     outline: AppPalette.lineLight,
+    outlineVariant: AppPalette.lineLight,
     primary: AppPalette.accent,
     // Filled surfaces use dark text: the accent is light enough that white
     // on it fails contrast.
     onPrimary: AppPalette.onFill,
-    // secondary/tertiary — the shared palette has one accent, not a
-    // separate secondary hue, so these mirror primary. Without an explicit
-    // value here, widgets that reach for secondaryContainer (e.g.
-    // SegmentedButton's selected segment) silently fall back to Flutter's
-    // stock Material teal — confirmed live on-device, not just in theory.
+    // secondary/tertiary — the palette has one accent, so both mirror
+    // primary. The container roles are what Material draws picked things with
+    // (a date, a segment): the accent fill, like everything else that is on.
     secondary: AppPalette.accent,
     onSecondary: AppPalette.onFill,
-    secondaryContainer: AppPalette.lineLight,
-    onSecondaryContainer: AppPalette.accent,
+    secondaryContainer: AppPalette.accent,
+    onSecondaryContainer: AppPalette.onFill,
     tertiary: AppPalette.accent,
     onTertiary: AppPalette.onFill,
-    tertiaryContainer: AppPalette.lineLight,
-    onTertiaryContainer: AppPalette.accent,
+    tertiaryContainer: AppPalette.accent,
+    onTertiaryContainer: AppPalette.onFill,
     error: AppPalette.danger,
     onError: AppPalette.onFill,
   );
@@ -46,19 +49,22 @@ ThemeData buildDarkTheme() {
     surface: AppPalette.ink,
     surfaceContainerHighest: AppPalette.inkRaised2,
     surfaceContainerHigh: AppPalette.inkRaised1,
+    surfaceContainer: AppPalette.inkRaised1,
+    surfaceContainerLow: AppPalette.inkRaised1,
     onSurface: AppPalette.textOnDark,
     onSurfaceVariant: AppPalette.mutedOnDark,
     outline: AppPalette.lineDark,
+    outlineVariant: AppPalette.lineDark,
     primary: AppPalette.accent,
     onPrimary: AppPalette.onFill,
     secondary: AppPalette.accent,
     onSecondary: AppPalette.onFill,
-    secondaryContainer: AppPalette.lineDark,
-    onSecondaryContainer: AppPalette.accent,
+    secondaryContainer: AppPalette.accent,
+    onSecondaryContainer: AppPalette.onFill,
     tertiary: AppPalette.accent,
     onTertiary: AppPalette.onFill,
-    tertiaryContainer: AppPalette.lineDark,
-    onTertiaryContainer: AppPalette.accent,
+    tertiaryContainer: AppPalette.accent,
+    onTertiaryContainer: AppPalette.onFill,
     error: AppPalette.danger,
     onError: AppPalette.onFill,
   );
@@ -66,7 +72,7 @@ ThemeData buildDarkTheme() {
 }
 
 ThemeData _buildTheme(ColorScheme colorScheme) {
-  return ThemeData(
+  final base = ThemeData(
     useMaterial3: true,
     colorScheme: colorScheme,
     scaffoldBackgroundColor: colorScheme.surface,
@@ -102,4 +108,5 @@ ThemeData _buildTheme(ColorScheme colorScheme) {
       space: AppSpacing.md,
     ),
   );
+  return withAppComponents(base);
 }

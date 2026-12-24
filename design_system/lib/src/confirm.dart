@@ -1,6 +1,7 @@
 /// Confirmation for destructive actions.
 library;
 
+import 'package:design_system/src/buttons.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -69,10 +70,8 @@ class _ConfirmDialog extends StatelessWidget {
             onPressed: () => Navigator.of(context).pop(false),
             child: Text(cancelLabel),
           ),
-          TextButton(
-            style: TextButton.styleFrom(
-              foregroundColor: Theme.of(context).colorScheme.error,
-            ),
+          FilledButton(
+            style: AppButton.filled(AppButtonTone.danger),
             onPressed: () => Navigator.of(context).pop(true),
             child: Text(confirmLabel),
           ),

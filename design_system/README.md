@@ -23,7 +23,7 @@ dependencies:
   design_system:
     git:
       url: https://github.com/kuhyx/utils
-      ref: design_system-v0.1.0
+      ref: design_system-v0.6.0
       path: design_system
 ```
 
@@ -47,6 +47,8 @@ MaterialApp(
 | `AppSpacing` / `AppRadius` / `AppTextSize` | the six-repo consensus scales, transcribed per repo |
 | `buildLightTheme()` / `buildDarkTheme()` | 10 divergent `theme.dart` copies (2 byte-identical, 8 drifted) |
 | `AppStatusColors` | 4 hand-rolled `ThemeExtension`s with inconsistent field sets |
+| `AppButton`, `AppCard`, `AppPill` | local `styleFrom` calls and homemade boxes; the whole set is in [`DOCS-components.md`](../unified-design-system/DOCS-components.md) |
+| `withAppComponents()` | the same shapes for an app whose colours are a client's brand |
 | `confirmDestructive()` | ~35 inlined `AlertDialog`s |
 | `showToast()` / `showError()` | ~38 raw `SnackBar` sites and zero helpers |
 | `EmptyState` | 4 variants, only one of them reusable |

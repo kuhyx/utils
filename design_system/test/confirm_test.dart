@@ -88,15 +88,18 @@ void main() {
     expect(results, [false], reason: 'Return must not delete');
   });
 
-  testWidgets('styles the destructive action with the error color', (
+  testWidgets('fills the destructive action with the danger color', (
     tester,
   ) async {
     await _pumpConfirm(tester);
-    final button = tester.widget<TextButton>(
-      find.ancestor(of: find.text('Delete'), matching: find.byType(TextButton)),
+    final button = tester.widget<FilledButton>(
+      find.ancestor(
+        of: find.text('Delete'),
+        matching: find.byType(FilledButton),
+      ),
     );
-    final color = button.style?.foregroundColor?.resolve({});
-    expect(color, buildDarkTheme().colorScheme.error);
+    expect(button.style?.backgroundColor?.resolve({}), AppPalette.danger);
+    expect(button.style?.foregroundColor?.resolve({}), AppPalette.onFill);
   });
 
   testWidgets('honours custom labels', (tester) async {

@@ -49,6 +49,7 @@ exception.
 | Token     | Hex       |
 | --------- | --------- |
 | `accent`  | `#B8862E` |
+| `accent-text` | `#7D5B1F` |
 | `info`    | `#B8862E` (= accent) |
 | `success` | `#8A9A3C` |
 | `warning` | `#E0A63C` |
@@ -179,8 +180,7 @@ Flutter `fontSize` and CSS `px` are already pixels; no sign convention there.
 
 ## Buttons
 
-Horizontal padding = 2× vertical (rule 22). Canonical: vertical `12px`,
-horizontal `24px` (both on the spacing scale: 12 = 3×4, 24 = 6×4).
+[`DOCS-components.md`](DOCS-components.md) shows the size of each one.
 
 ## Shadow policy (rules 16, 26, 27)
 

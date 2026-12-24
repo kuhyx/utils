@@ -54,6 +54,10 @@ abstract final class AppPalette {
   /// secondary hue.
   static const Color accent = Color(0xFFB8862E);
 
+  /// The accent as text or as a thin icon on a light surface, where [accent]
+  /// itself reaches only 2.9:1. On a dark surface use [accent].
+  static const Color accentTextOnLight = Color(0xFF7D5B1F);
+
   /// Informational status — the accent, reused.
   static const Color info = accent;
 

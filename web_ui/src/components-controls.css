@@ -1,0 +1,418 @@
+/*
+ * The one look of every control on every web page. Needs tokens.css before it;
+ * a page without a build step links ui.css, which is both files in one.
+ *
+ * Bare elements (button, input, select, table, dialog, progress) are styled by
+ * importing this. Everything else is a class below. The same spec ships for
+ * Flutter in ~/src/utils/design_system; the table of both names is in
+ * ~/src/utils/unified-design-system/DOCS-components.md. A page never restyles a
+ * control: it may only place it (margin, grid, width). `.bare` opts one button
+ * out, for a hit area over something that is not a button (a map, a canvas).
+ *
+ * Two rules hold everywhere: what is on, picked or current is an accent fill
+ * with --on-fill on it, and what is disabled is the same thing at half strength.
+ */
+
+[hidden]:not([hidden="until-found"]) {
+  display: none !important;
+}
+
+/* Buttons ---------------------------------------------------------------- */
+/* A plain <button> is the outlined one. .btn gives a link the same look. */
+
+button:where(:not(.bare)),
+input:where([type="submit"], [type="button"], [type="reset"]),
+.btn,
+.btn-primary,
+.btn-quiet,
+.btn-danger,
+.icon-btn,
+.fab {
+  box-sizing: border-box;
+  display: inline-flex;
+  gap: var(--space-2);
+  align-items: center;
+  justify-content: center;
+  min-width: 48px;
+  min-height: 48px;
+  padding: 11px var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background-color: var(--surface-1);
+  box-shadow: none;
+  color: var(--text);
+  font: 500 var(--text-body) / 1.5 var(--font-sans);
+  letter-spacing: normal;
+  text-align: center;
+  text-decoration: none;
+  text-transform: none;
+  cursor: pointer;
+}
+
+.btn-primary {
+  border-color: transparent;
+  background-color: var(--accent);
+  color: var(--on-fill);
+}
+
+.btn-quiet {
+  padding-inline: var(--space-3);
+  border-color: transparent;
+  background-color: transparent;
+  color: var(--accent-text);
+}
+
+.btn-danger {
+  border-color: transparent;
+  background-color: var(--danger);
+  color: var(--on-fill);
+}
+
+/* Hit without looking: an alarm, a call, a run. */
+.btn-big {
+  min-width: 72px;
+  min-height: 72px;
+  font-size: var(--text-subtitle);
+}
+
+.icon-btn {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border-color: transparent;
+  background-color: transparent;
+  color: var(--text-muted);
+}
+
+.fab {
+  position: fixed;
+  right: max(var(--space-3), env(safe-area-inset-right));
+  bottom: max(var(--space-3), env(safe-area-inset-bottom));
+  min-width: 56px;
+  min-height: 56px;
+  padding: 0 var(--space-3);
+  border-color: transparent;
+  border-radius: var(--radius-lg);
+  background-color: var(--accent);
+  color: var(--on-fill);
+}
+
+/* A control that lies on a photo or a video. */
+.on-image {
+  border-color: transparent;
+  background-color: rgb(33 29 27 / 45%);
+  color: var(--on-scrim);
+}
+
+:is(button, .btn, .btn-primary, .btn-quiet, .btn-danger, .icon-btn, .fab) > :is(svg, img) {
+  flex: none;
+  width: 20px;
+  height: 20px;
+}
+
+:is(.icon-btn, .fab) > :is(svg, img) {
+  width: 24px;
+  height: 24px;
+}
+
+/* Fields ----------------------------------------------------------------- */
+
+input:where(:not([type="checkbox"], [type="radio"], [type="range"], [type="submit"], [type="button"], [type="reset"], [type="file"], [type="color"], [type="image"], [type="hidden"])),
+select,
+textarea {
+  box-sizing: border-box;
+  max-width: 100%;
+  min-height: 48px;
+  padding: 11px var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background-color: var(--surface-2);
+  box-shadow: none;
+  color: var(--text);
+  font: 400 var(--text-body) / 1.5 var(--font-sans);
+}
+
+select:where(:not([multiple], [size])) {
+  appearance: none;
+  padding-right: 44px;
+  background-image:
+    linear-gradient(45deg, transparent 50%, currentcolor 50%),
+    linear-gradient(135deg, currentcolor 50%, transparent 50%);
+  background-position:
+    right 22px center,
+    right 16px center;
+  background-repeat: no-repeat;
+  background-size: 6px 6px;
+  cursor: pointer;
+}
+
+:is(input, textarea)::placeholder {
+  color: var(--text-muted);
+  opacity: 1;
+}
+
+:is(input, select, textarea)[aria-invalid="true"] {
+  border-color: var(--danger);
+}
+
+.field {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.field > :is(label, span, small) {
+  color: var(--text-muted);
+  font-size: var(--text-label);
+}
+
+input::file-selector-button {
+  min-height: 48px;
+  margin-right: var(--space-3);
+  padding: 0 var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background-color: var(--surface-1);
+  color: var(--text);
+  font: 500 var(--text-body) / 1.5 var(--font-sans);
+  cursor: pointer;
+}
+
+/* On and off ------------------------------------------------------------- */
+
+input:where([type="checkbox"], [type="radio"]) {
+  box-sizing: border-box;
+  position: relative;
+  display: inline-grid;
+  flex: none;
+  place-content: center;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  appearance: none;
+  border: 2px solid var(--text-muted);
+  border-radius: 4px;
+  background-color: transparent;
+  vertical-align: middle;
+  cursor: pointer;
+}
+
+/* 48 px to hit, 20 px to see. */
+input:where([type="checkbox"], [type="radio"])::after {
+  content: "";
+  position: absolute;
+  inset: -16px;
+}
+
+input:where([type="radio"]) {
+  border-radius: 50%;
+}
+
+input:where([type="checkbox"], [type="radio"]):checked,
+input:where([type="checkbox"]):indeterminate {
+  border-color: var(--accent);
+  background-color: var(--accent);
+}
+
+input:where([type="checkbox"], [type="radio"]):checked::before,
+input:where([type="checkbox"]):indeterminate::before {
+  content: "";
+  width: 12px;
+  height: 12px;
+  background: var(--on-fill);
+  clip-path: polygon(14% 44%, 0 58%, 39% 95%, 100% 26%, 86% 12%, 38% 67%);
+}
+
+input:where([type="checkbox"]):indeterminate::before {
+  clip-path: inset(42% 5%);
+}
+
+input:where([type="radio"]):checked::before {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  clip-path: none;
+}
+
+/* A switch is a checkbox that acts at once: <input type="checkbox" role="switch">. */
+input[type="checkbox"][role="switch"] {
+  place-content: center start;
+  width: 52px;
+  height: 32px;
+  border: 2px solid var(--border);
+  border-radius: 16px;
+  background-color: var(--surface-2);
+}
+
+input[type="checkbox"][role="switch"]::after {
+  inset: -10px -2px;
+}
+
+input[type="checkbox"][role="switch"]::before {
+  content: "";
+  width: 16px;
+  height: 16px;
+  margin-left: 6px;
+  border-radius: 50%;
+  background: var(--text-muted);
+  clip-path: none;
+  transition: transform var(--duration-fast) var(--ease-standard);
+}
+
+input[type="checkbox"][role="switch"]:checked {
+  border-color: var(--accent);
+  background-color: var(--accent);
+}
+
+input[type="checkbox"][role="switch"]:checked::before {
+  background: var(--on-fill);
+  transform: translateX(20px) scale(1.5);
+}
+
+input:where([type="range"]) {
+  width: 100%;
+  height: 48px;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  appearance: none;
+  background: none;
+  cursor: pointer;
+}
+
+/* The thumb draws the track: its border image is the accent on its left and the
+ * line colour on its right, cut to 4 px. A track of its own could not know
+ * where the thumb is without a script. */
+input:where([type="range"])::-webkit-slider-thumb {
+  width: 20px;
+  height: 20px;
+  appearance: none;
+  border-radius: 50%;
+  background: var(--accent);
+  border-image: linear-gradient(90deg, var(--accent) 50%, var(--border) 0) 1 / 0 100vw / 0 100vw;
+  clip-path: polygon(
+    0 12px, -100vw 12px, -100vw 8px, 0 8px, 0 0, 100% 0,
+    100% 8px, 100vw 8px, 100vw 12px, 100% 12px, 100% 100%, 0 100%
+  );
+}
+
+input:where([type="range"])::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+input:where([type="range"])::-moz-range-track {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--border);
+}
+
+input:where([type="range"])::-moz-range-progress {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--accent);
+}
+
+/* Chips, segments, tabs --------------------------------------------------- */
+
+.chip {
+  box-sizing: border-box;
+  position: relative;
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 32px;
+  padding: 5px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background-color: var(--surface-1);
+  color: var(--text);
+  font: 400 var(--text-label) / 1.4 var(--font-sans);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.chip::after {
+  content: "";
+  position: absolute;
+  inset: -8px 0;
+}
+
+.segmented {
+  display: inline-flex;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background-color: var(--surface-1);
+}
+
+.segmented > * {
+  display: inline-flex;
+  flex: 1 1 auto;
+  gap: var(--space-2);
+  align-items: center;
+  justify-content: center;
+  min-width: 48px;
+  min-height: 48px;
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: 0;
+  background-color: transparent;
+  color: var(--text);
+  font: 500 var(--text-label) / 1.4 var(--font-sans);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.segmented > * + * {
+  border-left: 1px solid var(--border);
+}
+
+/* The real radio or checkbox of a chip or a segment, read but not seen. */
+:is(.chip, .segmented > *) > input:where([type="checkbox"], [type="radio"]) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  border: 0;
+  opacity: 0;
+}
+
+:is(.chip, .segmented > *):has(> input:focus-visible) {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 1px;
+}
+
+.tabs {
+  display: flex;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--border);
+}
+
+.tabs > * {
+  display: inline-flex;
+  flex: none;
+  gap: var(--space-2);
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 var(--space-3);
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  background-color: transparent;
+  color: var(--text-muted);
+  font: 400 var(--text-label) / 1.4 var(--font-sans);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.tabs > :is([aria-selected="true"], [aria-current]:not([aria-current="false"]), .is-on) {
+  border-bottom-color: var(--accent);
+  color: var(--text);
+  font-weight: 600;
+}

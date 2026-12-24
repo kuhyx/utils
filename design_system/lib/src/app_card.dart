@@ -1,0 +1,65 @@
+/// A card, with or without a tap.
+library;
+
+import 'package:design_system/src/tokens.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// Content on its own surface. Replaces `InkWell` or `GestureDetector` around
+/// a decorated `Container`: with [onTap] the whole card is one button that the
+/// keyboard reaches and a screen reader names.
+class AppCard extends StatelessWidget {
+  /// Creates a card around [child].
+  const AppCard({
+    required this.child,
+    this.onTap,
+    this.onLongPress,
+    this.selected = false,
+    this.padding = const EdgeInsets.all(AppSpacing.md),
+    this.margin = EdgeInsets.zero,
+    super.key,
+  });
+
+  /// What the card holds.
+  final Widget child;
+
+  /// Makes the card a button.
+  final VoidCallback? onTap;
+
+  /// A second action, which must also be reachable without a long press.
+  final VoidCallback? onLongPress;
+
+  /// Draws the accent line that marks the picked card of a group.
+  final bool selected;
+
+  /// Space between the card's edge and [child]. Zero for a picture.
+  final EdgeInsetsGeometry padding;
+
+  /// Space around the card.
+  final EdgeInsetsGeometry margin;
+
+  @override
+  Widget build(BuildContext context) {
+    final content = Padding(padding: padding, child: child);
+    final tappable = onTap != null || onLongPress != null;
+    return Card(
+      margin: margin,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        side: selected
+            ? BorderSide(color: Theme.of(context).colorScheme.primary, width: 2)
+            : BorderSide.none,
+      ),
+      child: tappable
+          ? Semantics(
+              button: true,
+              selected: selected,
+              child: InkWell(
+                onTap: onTap,
+                onLongPress: onLongPress,
+                child: content,
+              ),
+            )
+          : content,
+    );
+  }
+}

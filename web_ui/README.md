@@ -13,7 +13,7 @@ this package is its executable form for the web.
 ```jsonc
 // package.json — pnpm only, see "Why the &path: suffix" below.
 "dependencies": {
-  "@kuhyx/web-ui": "github:kuhyx/utils#web_ui-v0.5.0&path:/web_ui"
+  "@kuhyx/web-ui": "github:kuhyx/utils#web_ui-v0.6.0&path:/web_ui"
 }
 ```
 
@@ -24,6 +24,7 @@ Astro is the only supported framework (`peerDependencies.astro >=7.4.0`).
 // Layout / page frontmatter
 import RangeSlider from "@kuhyx/web-ui/RangeSlider.astro";
 import "@kuhyx/web-ui/tokens.css";        // once, in the shared layout
+import "@kuhyx/web-ui/components.css";
 import "@kuhyx/web-ui/range-slider.css";  // only if you use RangeSlider
 ---
 <RangeSlider label="Stars" />
@@ -64,6 +65,8 @@ consumer with no error.
 
 | Export | Notes |
 | --- | --- |
+| `components.css` | It gives each part its look. `demo.html` shows them. |
+| `ui.css` | It holds both files. A page with no build can use it. |
 | `tokens.css` | The `:root` block: palette, spacing, radius, type, shadows, focus ring. Also sets `:focus-visible` globally. |
 | `RangeSlider.astro` | Server-rendered shell for `<range-slider>`. Props: `values`, `lo`, `hi`, `label`, `format` (server-side, first paint of the head only). Its `<script>` registers the element. |
 | `range-slider` | The custom element. `values` and `format` properties, `lo` / `hi` / `label` attributes, bubbling `change` event with `{ lo, hi }`. Adopts the server markup, or builds it in plain HTML. |

@@ -21,6 +21,9 @@
   /* Accent + semantic roles ---------------------------------------------- */
   --accent: #b8862e;
   --info: #b8862e; /* = accent */
+  /* The accent as text or a thin icon: 2.9:1 on a light page, so light has a
+   * darker one. */
+  --accent-text: #b8862e;
   --success: #8a9a3c;
   --warning: #e0a63c;
   --danger: #e2585f;
@@ -121,6 +124,7 @@
     --border: #e0dad7;
     --text: #211d1b;
     --text-muted: #70625b;
+    --accent-text: #7d5b1f;
     /* --on-fill / --on-scrim stay fixed — the fills and the scrim do not
      * change with page theme. */
   }
