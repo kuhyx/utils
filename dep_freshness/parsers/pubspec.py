@@ -23,6 +23,7 @@ from dep_freshness._tables import (
 )
 from dep_freshness.models import Dep
 from dep_freshness.parsers._lines import index
+from dep_freshness.registries import gittag
 from dep_freshness.versions import exact_pin
 
 _SECTIONS = (("dependencies", False), ("dev_dependencies", True))
@@ -58,10 +59,11 @@ def locked_versions(lock: Path) -> dict[str, str]:
     return out
 
 
-def _git_ref(spec: dict) -> str | None:
+def _git_ref(spec: dict) -> tuple[str, str] | None:
+    """`(url, ref)` of a git dependency pinned to a ref."""
     git = spec.get("git")
-    if isinstance(git, dict):
-        return str(git.get("ref") or "") or None
+    if isinstance(git, dict) and git.get("ref"):
+        return str(git.get("url") or ""), str(git["ref"])
     return None
 
 
@@ -85,11 +87,13 @@ def parse(path: Path) -> list[Dep]:
         for name, spec in (data.get(section) or {}).items():
             name = str(name)
             override = section == PUB_OVERRIDE_KEY
-            if isinstance(spec, dict) and (ref := _git_ref(spec)):
+            if isinstance(spec, dict) and (git := _git_ref(spec)):
+                url, ref = git
                 package, _, version = ref.rpartition("-v")
                 deps.append(Dep(
-                    ecosystem=GITTAG, name=package or name, constraint=ref,
-                    path=path, line=lines.get(name, 0), pinned=version or None,
+                    ecosystem=GITTAG,
+                    name=gittag.qualified_name(url, package or name),
+                    constraint=ref, path=path, line=lines.get(name, 0), pinned=version or None,
                     dev=is_dev, override=override,
                 ))
                 continue

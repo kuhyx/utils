@@ -17,7 +17,7 @@ from urllib.parse import urlsplit
 
 from dep_freshness._tables import UTILS_TAG_REMOTE
 from dep_freshness.registries._git import ls_remote
-from dep_freshness.versions import newest_stable
+from dep_freshness.versions import reference
 
 _TAG = re.compile(r"refs/tags/(?P<name>[A-Za-z0-9_.-]+)-v(?P<version>[0-9][^\s]*)$")
 _UTILS_SOURCE = urlsplit(UTILS_TAG_REMOTE).netloc + urlsplit(UTILS_TAG_REMOTE).path
@@ -45,7 +45,8 @@ def qualified_name(url: str, package: str) -> str:
 
 
 def latest(name: str) -> str | None:
-    """Highest semver tag prefixed with `<package>-v`, or None if there is none."""
+    """Highest semver tag prefixed with `<package>-v` (a pre-release only when no
+    stable one exists), or None if there is none."""
     source, _, package = name.rpartition(":")
     remote = f"https://{source}" if source else UTILS_TAG_REMOTE
     found = []
@@ -53,4 +54,4 @@ def latest(name: str) -> str | None:
         match = _TAG.search(line)
         if match and match.group("name") == package:
             found.append(match.group("version"))
-    return newest_stable(found)
+    return reference(found)
