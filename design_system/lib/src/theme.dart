@@ -100,6 +100,15 @@ ThemeData _buildTheme(ColorScheme colorScheme) {
         borderRadius: BorderRadius.circular(AppRadius.sm),
         borderSide: BorderSide(color: colorScheme.primary, width: 2),
       ),
+      disabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(AppRadius.sm),
+        borderSide: BorderSide(
+          color: colorScheme.outline.withValues(alpha: 0.5),
+        ),
+      ),
+      // 48 px: a 24 px line of text and 12 above and below it, on a PC too.
+      contentPadding: const EdgeInsets.all(AppSpacing.md - AppSpacing.xs),
+      visualDensity: VisualDensity.standard,
       labelStyle: TextStyle(color: colorScheme.onSurfaceVariant),
     ),
     dividerTheme: DividerThemeData(

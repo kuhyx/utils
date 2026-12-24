@@ -192,11 +192,14 @@ ButtonStyle _button({
 );
 
 /// The focus ring, else the button's own [line] if it has one.
-WidgetStateProperty<BorderSide?> _side(Color? line) =>
-    WidgetStateProperty.resolveWith(
-      (states) =>
-          focusRing(states) ?? (line == null ? null : BorderSide(color: line)),
-    );
+WidgetStateProperty<BorderSide?> _side(Color? line) {
+  final faded = line == null ? null : _faded(line);
+  return WidgetStateProperty.resolveWith((states) {
+    final color = faded?.resolve(states);
+    return focusRing(states) ??
+        (color == null ? null : BorderSide(color: color));
+  });
+}
 
 /// Disabled is the same button at half strength, not a grey of its own.
 WidgetStateProperty<Color?> _faded(Color color) =>
