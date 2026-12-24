@@ -48,7 +48,7 @@ around it, offline, no INTERNET permission, about 5 seconds and no Gradle. In `r
 - `phone_only = true` in the `[site_app]` table: never on the site. For a private repo.
 - The package is `com.kuhy.<name>`, `-` as `_`. Never rename an app that is on the phone: its data stays behind.
 - The page sees the live site's paths and policy. `android/bridge.js` makes downloads (to Downloads), the clipboard
-  and the colour of the system bars work. Pyodide and the packages that `loadPackage("...")` names go into the APK.
+  and the colour of the system bars work, and points a copied link to the app's own page at the live site. Pyodide and the packages that `loadPackage("...")` names go into the APK.
 - A release name list for a new app: `~/src/app-store/shelf/names/apps.json`.
 
 ## How to port

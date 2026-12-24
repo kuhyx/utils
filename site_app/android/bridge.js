@@ -4,6 +4,7 @@
   "use strict";
   const app = window.KuhyAndroid;
   if (!app) return;
+  const LIVE = "https://kuhy.duckdns.org"; // a copied link to the app's own page must open on any device
   const CHUNK = 3 * 128 * 1024; // a multiple of 3, so the base64 pieces have no padding inside
 
   const base64 = (bytes) => {
@@ -45,7 +46,7 @@
   Object.defineProperty(navigator, "clipboard", {
     configurable: true,
     value: {
-      writeText: async (text) => app.copy(String(text)),
+      writeText: async (text) => app.copy(String(text).replaceAll(location.origin + "/", LIVE + "/")),
       readText: async () => app.paste(),
       write: (items) => real.write(items),
       read: () => real.read(),

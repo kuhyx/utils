@@ -58,6 +58,11 @@ def test_the_bridge_comes_after_the_sandbox_and_before_the_page(tmp_path: Path, 
     assert not (tmp_path / "assets/site/shared").exists()
 
 
+def test_a_copied_link_leads_to_the_live_site() -> None:
+    bridge = (Path(android.__file__).parent / "android/bridge.js").read_text(encoding="utf-8")
+    assert f'const LIVE = "{publish.URL.removesuffix("/apps")}";' in bridge
+
+
 def test_a_page_without_the_sandbox_is_refused(tmp_path: Path, shared: Path) -> None:
     root = staged(tmp_path)
     (root / "more.html").write_text("<head></head>")
