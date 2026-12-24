@@ -32,7 +32,45 @@ Color? _colorOf(WidgetTester tester, Finder finder) => tester
     .style
     ?.color;
 
+void _nothing() {}
+
+/// How well [a] and [b] can be told apart, 1 to 21 (WCAG).
+double _contrast(Color a, Color b) {
+  final lights = [a.computeLuminance(), b.computeLuminance()]..sort();
+  return (lights.last + 0.05) / (lights.first + 0.05);
+}
+
 void main() {
+  for (final (name, theme) in [
+    ('light', buildLightTheme()),
+    ('dark', buildDarkTheme()),
+  ]) {
+    testWidgets("a snack bar's action can be read, $name", (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: theme,
+          home: const Scaffold(
+            body: SnackBar(
+              animation: AlwaysStoppedAnimation(1),
+              content: Text('Deleted'),
+              action: SnackBarAction(label: 'Undo', onPressed: _nothing),
+            ),
+          ),
+        ),
+      );
+      final bar = tester.widget<Material>(
+        find
+            .descendant(
+              of: find.byType(SnackBar),
+              matching: find.byType(Material),
+            )
+            .first,
+      );
+      final action = _colorOf(tester, find.text('Undo'))!;
+      expect(_contrast(action, bar.color!), greaterThan(4.5));
+    });
+  }
+
   testWidgets('showMark shows an icon where showToast shows words', (
     tester,
   ) async {

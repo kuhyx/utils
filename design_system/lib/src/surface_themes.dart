@@ -123,6 +123,9 @@ ThemeData withSurfaceThemes(ThemeData base) {
       behavior: SnackBarBehavior.floating,
       elevation: 0,
       shape: _corners(AppRadius.sm),
+      // Material's own choice falls back to a color as dark as the light
+      // theme's bar.
+      actionTextColor: scheme.onInverseSurface,
     ),
     tooltipTheme: TooltipThemeData(
       decoration: BoxDecoration(
