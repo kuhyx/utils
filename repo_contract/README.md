@@ -119,6 +119,18 @@ The local hook does not know it.
 The hook checks only a table that is there.
 A private repo owes nothing.
 
+## Apps share one look
+
+kuhy made this rule on 2026-12-24.
+A repo can use the shared parts: `design_system` or `web_ui`.
+Such a repo keeps no look of its own.
+Version `0.6.0` starts the rule.
+The check names each line that breaks the rule.
+You can keep a look.
+You must write `one-look: <why>` above that line.
+`unified-design-system/DOCS-components.md` shows the shared parts.
+`component_styles.py` holds the check.
+
 ## Flutter apps: no Google non-free sign-in
 
 A repo with a `pubspec.yaml` beside an `android/` dir (root or one level
