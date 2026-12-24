@@ -6,7 +6,8 @@ that styles every control. unified-design-system/DOCS-components.md says what to
 write instead. A page without a build counts from the day it holds a copy of
 components-controls.css. A look that must stay (a map, a client's brand) carries
 a comment `one-look: <why>` on its line or the line above; in CSS, in or above
-its rule (inside an `@media` block, not above the block).
+its rule (inside an `@media` block, not above the block). A dated page in docs
+(`docs/**/2026-07-19-*.html`) is a record of that day, not a screen: not read.
 """
 
 from __future__ import annotations
@@ -41,6 +42,7 @@ _LOOK = re.compile(
     r"|font(?:-size|-family|-weight)?)\s*:"
 )
 _RULE = re.compile(r"([^{};]+)\{([^{}]*)\}")
+_RECORD = re.compile(r"\d{4}-\d{2}-\d{2}-.*\.html$")
 _STYLE = re.compile(r"(<style\b[^>]*>)(.*?)</style>", re.S)
 
 
@@ -94,11 +96,15 @@ def page_looks(text: str) -> list[tuple[int, str]]:
     ]
 
 
+def _is_record(path: Path, root: Path) -> bool:
+    return "docs" in path.relative_to(root).parts[:-1] and bool(_RECORD.match(path.name))
+
+
 def _sheets(root: Path) -> list[tuple[Path, int, str]]:
     return [
         (path, line, kind)
         for path in _files(root, _SHEETS + _PAGES)
-        if path.name not in _VENDORED
+        if path.name not in _VENDORED and not _is_record(path, root)
         for line, kind in (page_looks if path.suffix in _PAGES else css_looks)(read_text(path))
     ]
 

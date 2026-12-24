@@ -121,3 +121,15 @@ def test_a_page_with_a_copy_of_the_library_counts(tmp_path: Path) -> None:
     assert problems(tmp_path) == []
     (tmp_path / "site/components-controls.css").write_text("")
     assert "site/index.html:1" in problems(tmp_path)[0]
+
+
+def test_a_dated_page_in_docs_is_a_record(tmp_path: Path) -> None:
+    page = "<style>button { color: red }</style>"
+    (tmp_path / "docs/explanations").mkdir(parents=True)
+    (tmp_path / "components-controls.css").write_text("")
+    (tmp_path / "docs/explanations/2026-07-19-explanation-icons.html").write_text(page)
+    assert problems(tmp_path) == []
+    for name in ("docs/explanations/index.html", "docs/2026-07-19-notes.css", "2026-07-19-screen.html"):
+        (tmp_path / name).write_text(page if name.endswith("html") else "button { color: red }")
+    (found,) = problems(tmp_path)
+    assert found.startswith("3 local component looks")
