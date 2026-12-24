@@ -11,10 +11,13 @@ library;
 import 'package:design_system/src/tokens.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The two sizes a button can have.
+/// The three sizes a button can have.
 abstract final class AppButtonSize {
   /// Height of every button, and both sides of an icon button.
   static const double normal = 48;
+
+  /// Height where many things in view each have an action: a grid, a table.
+  static const double small = 32;
 
   /// Height for a control hit without looking: an alarm, a call, a run.
   static const double big = 72;
@@ -64,6 +67,16 @@ abstract final class AppButton {
   static ButtonStyle tinted(AppButtonTone tone) => ButtonStyle(
     foregroundColor: _faded(tone.ink),
     iconColor: _faded(tone.ink),
+  );
+
+  /// The small size, only where a screen repeats the button for each of many
+  /// things and [AppButtonSize.normal] does not fit.
+  static const ButtonStyle small = ButtonStyle(
+    minimumSize: WidgetStatePropertyAll(Size.square(AppButtonSize.small)),
+    padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 12)),
+    textStyle: WidgetStatePropertyAll(
+      TextStyle(fontSize: AppTextSize.label, fontWeight: FontWeight.w500),
+    ),
   );
 
   /// The large size. `AppButton.filled(tone).merge(AppButton.big)` has both.

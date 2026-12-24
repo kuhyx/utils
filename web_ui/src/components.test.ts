@@ -8,7 +8,7 @@ const tokens = read("tokens.css");
 
 describe("components.css", () => {
   it.each([
-    "btn", "btn-primary", "btn-quiet", "btn-danger", "btn-big", "icon-btn", "fab", "chip",
+    "btn", "btn-primary", "btn-quiet", "btn-danger", "btn-big", "btn-small", "icon-btn", "fab", "chip",
     "segmented", "tabs", "card", "dialog", "sheet", "actions", "menu", "list-row", "pill",
     "badge", "banner", "toast", "spinner", "field", "top-bar", "bottom-bar", "side-bar",
   ])("styles .%s, which DOCS-components.md promises", (name) => {
@@ -16,7 +16,7 @@ describe("components.css", () => {
   });
 
   it("uses only tokens that tokens.css declares", () => {
-    const used = new Set([...css.matchAll(/var\((--[\w-]+)/g)].map((m) => m[1] ?? ""));
+    const used = new Set(css.matchAll(/var\((--[\w-]+)/g).map((m) => m[1] ?? ""));
     used.delete("--tone"); // set by .is-info and friends, in this file
     expect([...used].filter((name) => !tokens.includes(`${name}:`))).toEqual([]);
   });

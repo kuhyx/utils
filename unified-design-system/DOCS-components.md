@@ -9,6 +9,7 @@ We draw each part in one way. You write the name from this list. The part then h
 | Quiet action (Cancel, Undo) | gold label, no fill | `TextButton` | `.btn-quiet` |
 | Dangerous action | danger fill, ink label | `FilledButton(style: AppButton.filled(AppButtonTone.danger))` | `.btn-danger` |
 | Hit without looking (alarm, call) | 72 px high | `style: AppButton.big` | add `.btn-big` |
+| One action for each of many things in view | 32 px high, 14 px label | `style: AppButton.small` | add `.btn-small` |
 | Icon alone | 48 px square, muted icon | `IconButton` with a tooltip | `.icon-btn` with `aria-label` |
 | Icon that is on | gold fill, ink icon | `IconButton.filled` | `.icon-btn` + `aria-pressed="true"` |
 | Icon on a photo | dark scrim, light icon | `AppButton.filled(AppButtonTone.onImage)` | add `.on-image` |

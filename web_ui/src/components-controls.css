@@ -75,6 +75,21 @@ input:where([type="submit"], [type="button"], [type="reset"]),
   font-size: var(--text-subtitle);
 }
 
+/* Only where a page repeats the button for each of many things. */
+.btn-small {
+  position: relative;
+  min-width: 32px;
+  min-height: 32px;
+  padding: 4px 12px;
+  font-size: var(--text-label);
+}
+
+.btn-small::after {
+  content: "";
+  position: absolute;
+  inset: -8px 0;
+}
+
 .icon-btn {
   flex: none;
   width: 48px;

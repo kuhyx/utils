@@ -154,6 +154,28 @@ void main() {
     expect(surface(tester, FilledButton).color, AppPalette.danger);
   });
 
+  testWidgets('the small button is drawn 32 px high and keeps its colours', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      FilledButton(
+        style: AppButton.small,
+        onPressed: () {},
+        child: const Text('Update'),
+      ),
+      platform: TargetPlatform.linux,
+    );
+    expect(drawn(tester, FilledButton).height, AppButtonSize.small);
+    expect(surface(tester, FilledButton).color, AppPalette.accent);
+    expect(surface(tester, FilledButton).shape, corners(AppRadius.sm));
+    // A finger still gets the full target.
+    expect(
+      tester.getSize(find.byType(FilledButton)).height,
+      AppButtonSize.normal,
+    );
+  });
+
   testWidgets('withAppComponents styles a theme of its own', (tester) async {
     final own = ThemeData(colorScheme: const ColorScheme.light());
     await pump(
