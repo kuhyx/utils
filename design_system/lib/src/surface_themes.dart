@@ -4,6 +4,7 @@
 /// shadow. Corners grow with the layer: 8 px, then 12 px, then 16 px.
 library;
 
+import 'package:design_system/src/theme_font.dart';
 import 'package:design_system/src/tokens.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -13,13 +14,17 @@ RoundedRectangleBorder _corners(double radius) =>
 /// Adds the card, dialog, sheet, menu, list row and message specs to [base].
 ThemeData withSurfaceThemes(ThemeData base) {
   final scheme = base.colorScheme;
+  final font = themeFont(base);
   final menuStyle = MenuStyle(
     backgroundColor: WidgetStatePropertyAll(scheme.surfaceContainerHighest),
     elevation: const WidgetStatePropertyAll(0),
     side: WidgetStatePropertyAll(BorderSide(color: scheme.outline)),
     shape: WidgetStatePropertyAll(_corners(AppRadius.sm)),
   );
-  final text = TextStyle(color: scheme.onSurface, fontSize: AppTextSize.body);
+  final text = font.copyWith(
+    color: scheme.onSurface,
+    fontSize: AppTextSize.body,
+  );
   return base.copyWith(
     cardTheme: CardThemeData(
       color: scheme.surfaceContainer,
@@ -66,8 +71,8 @@ ThemeData withSurfaceThemes(ThemeData base) {
     menuButtonTheme: MenuButtonThemeData(
       style: ButtonStyle(
         minimumSize: const WidgetStatePropertyAll(Size.square(48)),
-        textStyle: const WidgetStatePropertyAll(
-          TextStyle(fontSize: AppTextSize.body),
+        textStyle: WidgetStatePropertyAll(
+          font.copyWith(fontSize: AppTextSize.body),
         ),
         foregroundColor: WidgetStatePropertyAll(scheme.onSurface),
         visualDensity: VisualDensity.standard,
@@ -79,11 +84,11 @@ ThemeData withSurfaceThemes(ThemeData base) {
       shape: _corners(AppRadius.sm),
       iconColor: scheme.onSurfaceVariant,
       titleTextStyle: text,
-      subtitleTextStyle: TextStyle(
+      subtitleTextStyle: font.copyWith(
         color: scheme.onSurfaceVariant,
         fontSize: AppTextSize.label,
       ),
-      leadingAndTrailingTextStyle: TextStyle(
+      leadingAndTrailingTextStyle: font.copyWith(
         color: scheme.onSurfaceVariant,
         fontSize: AppTextSize.label,
       ),
@@ -100,7 +105,7 @@ ThemeData withSurfaceThemes(ThemeData base) {
       collapsedTextColor: scheme.onSurface,
     ),
     dataTableTheme: DataTableThemeData(
-      headingTextStyle: TextStyle(
+      headingTextStyle: font.copyWith(
         color: scheme.onSurfaceVariant,
         fontSize: AppTextSize.label,
         fontWeight: FontWeight.w600,
@@ -125,7 +130,7 @@ ThemeData withSurfaceThemes(ThemeData base) {
         borderRadius: BorderRadius.circular(AppRadius.sm),
         border: Border.all(color: scheme.outline),
       ),
-      textStyle: TextStyle(
+      textStyle: font.copyWith(
         color: scheme.onSurface,
         fontSize: AppTextSize.label,
       ),
@@ -133,7 +138,7 @@ ThemeData withSurfaceThemes(ThemeData base) {
     badgeTheme: BadgeThemeData(
       backgroundColor: scheme.error,
       textColor: scheme.onError,
-      textStyle: const TextStyle(
+      textStyle: font.copyWith(
         fontSize: AppTextSize.caption,
         fontWeight: FontWeight.w600,
       ),

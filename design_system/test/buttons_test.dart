@@ -23,6 +23,13 @@ void main() {
     find.descendant(of: find.byType(type), matching: find.byType(Material)),
   );
 
+  TextStyle labelOf(WidgetTester tester, String label) => tester
+      .widget<RichText>(
+        find.descendant(of: find.text(label), matching: find.byType(RichText)),
+      )
+      .text
+      .style!;
+
   Matcher corners(double radius) => isA<RoundedRectangleBorder>().having(
     (shape) => shape.borderRadius,
     'borderRadius',
@@ -151,6 +158,8 @@ void main() {
       ),
     );
     expect(drawn(tester, FilledButton).height, AppButtonSize.big);
+    expect(labelOf(tester, 'Stop').fontSize, AppTextSize.subtitle);
+    expect(labelOf(tester, 'Stop').fontFamily, 'Roboto');
     expect(surface(tester, FilledButton).color, AppPalette.danger);
   });
 
@@ -169,6 +178,8 @@ void main() {
     expect(drawn(tester, FilledButton).height, AppButtonSize.small);
     expect(surface(tester, FilledButton).color, AppPalette.accent);
     expect(surface(tester, FilledButton).shape, corners(AppRadius.sm));
+    expect(labelOf(tester, 'Update').fontSize, AppTextSize.label);
+    expect(labelOf(tester, 'Update').fontFamily, 'Roboto');
     // A finger still gets the full target.
     expect(
       tester.getSize(find.byType(FilledButton)).height,

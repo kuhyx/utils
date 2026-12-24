@@ -1,6 +1,7 @@
 /// Looks of the bars an app is steered with: top, bottom, side and tabs.
 library;
 
+import 'package:design_system/src/theme_font.dart';
 import 'package:design_system/src/tokens.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -8,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 /// user is at is an accent fill behind its icon.
 ThemeData withBarThemes(ThemeData base) {
   final scheme = base.colorScheme;
+  final font = themeFont(base);
   final here = IconThemeData(color: scheme.onPrimary, size: AppTextSize.title);
   final elsewhere = IconThemeData(
     color: scheme.onSurfaceVariant,
@@ -16,7 +18,7 @@ ThemeData withBarThemes(ThemeData base) {
   final corners = RoundedRectangleBorder(
     borderRadius: BorderRadius.circular(AppRadius.lg),
   );
-  TextStyle label({required bool selected}) => TextStyle(
+  TextStyle label({required bool selected}) => font.copyWith(
     fontSize: AppTextSize.label,
     fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
     color: selected ? scheme.onSurface : scheme.onSurfaceVariant,
@@ -30,7 +32,7 @@ ThemeData withBarThemes(ThemeData base) {
       scrolledUnderElevation: 0,
       centerTitle: false,
       toolbarHeight: 56,
-      titleTextStyle: TextStyle(
+      titleTextStyle: font.copyWith(
         color: scheme.onSurface,
         fontSize: AppTextSize.title,
         fontWeight: FontWeight.w600,

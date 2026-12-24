@@ -56,6 +56,30 @@ void main() {
         expect(drawer.labelTextStyle!.resolve(off)!.color, scheme.onSurface);
       });
 
+      test("every text style names the page's font", () {
+        final styles = [
+          theme.appBarTheme.titleTextStyle,
+          theme.navigationBarTheme.labelTextStyle!.resolve(on),
+          theme.navigationDrawerTheme.labelTextStyle!.resolve(off),
+          theme.filledButtonTheme.style!.textStyle!.resolve(off),
+          theme.outlinedButtonTheme.style!.textStyle!.resolve(off),
+          theme.textButtonTheme.style!.textStyle!.resolve(off),
+          theme.segmentedButtonTheme.style!.textStyle!.resolve(off),
+          theme.floatingActionButtonTheme.extendedTextStyle,
+          theme.listTileTheme.titleTextStyle,
+          theme.listTileTheme.subtitleTextStyle,
+          theme.dialogTheme.titleTextStyle,
+          theme.dialogTheme.contentTextStyle,
+          theme.chipTheme.labelStyle,
+          theme.tooltipTheme.textStyle,
+          theme.dataTableTheme.headingTextStyle,
+        ].nonNulls;
+        expect(styles, hasLength(greaterThan(10)));
+        for (final style in styles) {
+          expect(style.fontFamily, theme.textTheme.bodyMedium!.fontFamily);
+        }
+      });
+
       test('nothing has a shadow', () {
         expect([
           theme.appBarTheme.elevation,

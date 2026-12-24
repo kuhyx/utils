@@ -4,12 +4,14 @@
 /// [AppPalette.onFill] on it, the same pair as a filled button.
 library;
 
+import 'package:design_system/src/theme_font.dart';
 import 'package:design_system/src/tokens.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Adds the switch, checkbox, radio, slider, chip and segment specs to [base].
 ThemeData withSelectionThemes(ThemeData base) {
   final scheme = base.colorScheme;
+  final font = themeFont(base);
   final corners = RoundedRectangleBorder(
     borderRadius: BorderRadius.circular(AppRadius.sm),
   );
@@ -36,7 +38,7 @@ ThemeData withSelectionThemes(ThemeData base) {
       inactiveTrackColor: scheme.outline,
       thumbColor: scheme.primary,
       valueIndicatorColor: scheme.primary,
-      valueIndicatorTextStyle: TextStyle(
+      valueIndicatorTextStyle: font.copyWith(
         color: scheme.onPrimary,
         fontSize: AppTextSize.label,
       ),
@@ -45,11 +47,11 @@ ThemeData withSelectionThemes(ThemeData base) {
       color: _onOff(scheme.primary, scheme.surfaceContainer),
       side: _OnOffSide(scheme.primary, scheme.outline),
       shape: corners,
-      labelStyle: TextStyle(
+      labelStyle: font.copyWith(
         fontSize: AppTextSize.label,
         color: _OnOffColor(scheme.onPrimary, scheme.onSurface),
       ),
-      secondaryLabelStyle: TextStyle(
+      secondaryLabelStyle: font.copyWith(
         fontSize: AppTextSize.label,
         color: _OnOffColor(scheme.onPrimary, scheme.onSurface),
       ),
@@ -65,8 +67,11 @@ ThemeData withSelectionThemes(ThemeData base) {
         backgroundColor: _onOff(scheme.primary, scheme.surfaceContainer),
         foregroundColor: _onOff(scheme.onPrimary, scheme.onSurface),
         iconColor: _onOff(scheme.onPrimary, scheme.onSurface),
-        textStyle: const WidgetStatePropertyAll(
-          TextStyle(fontSize: AppTextSize.label, fontWeight: FontWeight.w500),
+        textStyle: WidgetStatePropertyAll(
+          font.copyWith(
+            fontSize: AppTextSize.label,
+            fontWeight: FontWeight.w500,
+          ),
         ),
         side: WidgetStatePropertyAll(BorderSide(color: scheme.outline)),
         shape: WidgetStatePropertyAll(corners),

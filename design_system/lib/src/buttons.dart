@@ -8,6 +8,7 @@
 /// an [AppButton] style below.
 library;
 
+import 'package:design_system/src/theme_font.dart';
 import 'package:design_system/src/tokens.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -74,17 +75,13 @@ abstract final class AppButton {
   static const ButtonStyle small = ButtonStyle(
     minimumSize: WidgetStatePropertyAll(Size.square(AppButtonSize.small)),
     padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 12)),
-    textStyle: WidgetStatePropertyAll(
-      TextStyle(fontSize: AppTextSize.label, fontWeight: FontWeight.w500),
-    ),
+    foregroundBuilder: _smallLabel,
   );
 
   /// The large size. `AppButton.filled(tone).merge(AppButton.big)` has both.
   static const ButtonStyle big = ButtonStyle(
     minimumSize: WidgetStatePropertyAll(Size.square(AppButtonSize.big)),
-    textStyle: WidgetStatePropertyAll(
-      TextStyle(fontSize: AppTextSize.subtitle, fontWeight: FontWeight.w500),
-    ),
+    foregroundBuilder: _bigLabel,
     iconSize: WidgetStatePropertyAll(AppTextSize.display),
   );
 }
@@ -94,7 +91,9 @@ ThemeData withButtonThemes(ThemeData base) {
   final scheme = base.colorScheme;
   final dark = scheme.brightness == Brightness.dark;
   final quietLabel = dark ? AppPalette.accent : AppPalette.accentTextOnLight;
+  final font = themeFont(base).merge(_label);
   final filled = _button(
+    font: font,
     side: AppSpacing.lg,
     fill: scheme.primary,
     label: scheme.onPrimary,
@@ -105,6 +104,7 @@ ThemeData withButtonThemes(ThemeData base) {
     elevatedButtonTheme: ElevatedButtonThemeData(style: filled),
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: _button(
+        font: font,
         side: AppSpacing.lg,
         fill: scheme.surfaceContainer,
         label: scheme.onSurface,
@@ -112,7 +112,7 @@ ThemeData withButtonThemes(ThemeData base) {
       ),
     ),
     textButtonTheme: TextButtonThemeData(
-      style: _button(side: AppSpacing.md, label: quietLabel),
+      style: _button(font: font, side: AppSpacing.md, label: quietLabel),
     ),
     iconButtonTheme: IconButtonThemeData(
       style: ButtonStyle(
@@ -135,13 +135,26 @@ ThemeData withButtonThemes(ThemeData base) {
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppRadius.lg),
       ),
-      extendedTextStyle: _label,
+      extendedTextStyle: font,
     ),
   );
 }
 
 final OutlinedBorder _corners = RoundedRectangleBorder(
   borderRadius: BorderRadius.circular(AppRadius.sm),
+);
+
+// A size resizes the theme's label: a text style of its own would replace the
+// theme's and lose the font.
+Widget _smallLabel(BuildContext _, Set<WidgetState> _, Widget? child) =>
+    _resized(AppTextSize.label, child);
+
+Widget _bigLabel(BuildContext _, Set<WidgetState> _, Widget? child) =>
+    _resized(AppTextSize.subtitle, child);
+
+Widget _resized(double size, Widget? child) => DefaultTextStyle.merge(
+  style: TextStyle(fontSize: size),
+  child: child ?? const SizedBox.shrink(),
 );
 
 const TextStyle _label = TextStyle(
@@ -151,6 +164,7 @@ const TextStyle _label = TextStyle(
 );
 
 ButtonStyle _button({
+  required TextStyle font,
   required double side,
   required Color label,
   Color? fill,
@@ -158,7 +172,7 @@ ButtonStyle _button({
 }) => ButtonStyle(
   minimumSize: const WidgetStatePropertyAll(Size.square(AppButtonSize.normal)),
   padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: side)),
-  textStyle: const WidgetStatePropertyAll(_label),
+  textStyle: WidgetStatePropertyAll(font),
   backgroundColor: fill == null ? null : _faded(fill),
   foregroundColor: _faded(label),
   iconColor: _faded(label),
