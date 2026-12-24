@@ -14,6 +14,8 @@ from collections.abc import Iterator
 
 import pytest
 
+SERVERS: list[subprocess.Popen[bytes]] = []
+
 
 @pytest.fixture(scope="session", autouse=True)
 def private_display() -> Iterator[None]:
@@ -21,11 +23,17 @@ def private_display() -> Iterator[None]:
     if xvfb is None:
         pytest.exit("Xvfb is required (the Tk tests never use the real display)", 2)
     read, write = os.pipe()
-    proc = subprocess.Popen(
-        [xvfb, "-displayfd", str(write), "-screen", "0", "1600x1200x24", "-nolisten", "tcp"],
+    # The kernel stops Xvfb when this process ends, not the fixture: with Python 3.15.3
+    # Tk still talks to the display at exit, and with the server gone Xlib then exits
+    # with code 1 after every test passed.
+    keep = ["setpriv", "--pdeathsig", "TERM"]
+    screen = ["-screen", "0", "1600x1200x24", "-nolisten", "tcp"]
+    server = subprocess.Popen(
+        [*keep, xvfb, "-displayfd", str(write), *screen],
         pass_fds=(write,),
         stderr=subprocess.DEVNULL,
     )
+    SERVERS.append(server)  # a dropped Popen warns that its process still runs
     os.close(write)
     with os.fdopen(read) as fd:
         number = fd.readline().strip()
@@ -36,8 +44,6 @@ def private_display() -> Iterator[None]:
         os.environ.pop("DISPLAY", None)
     else:
         os.environ["DISPLAY"] = old
-    proc.terminate()
-    proc.wait(10)
 
 
 @pytest.fixture
