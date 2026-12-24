@@ -11,12 +11,13 @@ on:
 jobs:
   drift:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     defaults:
       run:
         working-directory: kuhy_credit
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
-        with: { python-version: "3.15.2" }
+        with: { python-version: "3.15.3" }
       - name: Every stack's generated file matches credit.json, the art and the tokens
         run: python3 -m generator.generate --check
