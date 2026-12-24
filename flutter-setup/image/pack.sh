@@ -82,6 +82,7 @@ echo "$commit" >"$sdk/.git/refs/tags/$version"
 echo "$commit" >"$sdk/.git/shallow"
 [[ -z $engine ]] || git -C "$sdk" update-index --add --cacheinfo "100644,$engine,bin/internal/engine.version"
 rm -rf "${sdk:?}"/.git/hooks "${sdk:?}"/{dev,examples,engine,docs} "$sdk"/packages/*/{test,example}
+mkdir "$sdk"/{dev,examples} # flutter analyze of older versions lists both
 rm -rf "$PUB_CACHE"/_temp "$PUB_CACHE"/hosted/pub.dev/.cache "$PUB_CACHE"/hosted/pub.dev/*/{example,test,doc}
 cd "$sdk/bin/cache"
 rm -rf downloads artifacts/engine/{android-*,linux-x64-profile,linux-x64-release} artifacts/gradle_wrapper pkg/*/test
