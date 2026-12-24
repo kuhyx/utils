@@ -140,6 +140,7 @@ def test_a_passed_check_is_not_run_again(
     monkeypatch.setattr(publish, "smoke", smoke)
     monkeypatch.setattr(publish, "stage", lambda _dist, _app, into: into)
     monkeypatch.setattr(publish, "share", lambda _root, _into: None)
+    monkeypatch.setattr(publish.one_response, "fold", lambda _root, _name: {"index.html": 1})
     check = ["--repo", str(repo), "--check", "--shots", str(shots)]
     monkeypatch.setattr(publish, "load", lambda _repo: SimpleNamespace(skip="", apps=[APP]))
     assert publish.main(check) == 1, "a refused check is no pass"

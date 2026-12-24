@@ -34,6 +34,7 @@ D8_SHA256 = "7712edbae6a71f35937ffc1bd5f4c202919ef2a5e58d3c3544015a868a3cf457"
 DEX_FLAGS = ("--release", "--min-api", "30")
 KEY = Path.home() / ".android/release/key.properties"
 STORE = Path.home() / "src/app-store/scripts/store.sh"
+FIRST_SCRIPT = re.compile(r"<script\b.*?</script>", re.DOTALL)
 SHIM = "_android.js"
 PYODIDE = "/apps/shared/pyodide/"
 CORE = ("pyodide.js", "pyodide.mjs", "pyodide.asm.*", "python_stdlib.zip", "pyodide-lock.json")
@@ -94,12 +95,13 @@ def lay_out(root: Path, app: SiteApp, shared: Path, assets: Path) -> None:
     site = assets / "site" / app.name
     shutil.copytree(root, site)
     shutil.copyfile(TEMPLATE / "bridge.js", site / SHIM)
-    first = f'<script src="/apps/{app.name}/_sandbox.js"></script>'
     for page in site.rglob("*.html"):
         text = page.read_text(encoding="utf-8")
-        if first not in text:
+        first = FIRST_SCRIPT.search(text)
+        if not first or f"/apps/{app.name}/_sandbox.js" not in first.group():
             raise Failed(f"{page.relative_to(site)} is not a page publish.stage made")
-        page.write_text(text.replace(first, f'{first}<script src="/apps/{app.name}/{SHIM}"></script>', 1), encoding="utf-8")
+        tag = f'<script src="/apps/{app.name}/{SHIM}"></script>'
+        page.write_text(text[: first.end()] + tag + text[first.end() :], encoding="utf-8")
     for path in python_files(root, shared):
         target = assets / "site/shared/pyodide" / path.name
         target.parent.mkdir(parents=True, exist_ok=True)

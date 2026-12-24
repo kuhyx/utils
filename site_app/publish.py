@@ -5,11 +5,12 @@
 
 Steps: run the `build` command of each [site_app] table (env SITE_APP=1,
 SITE_NAME, SITE_BASE=/apps/<name>/), copy `dist` aside, put sandbox.js first in
-every page, scan for private strings (scan.py), load it on a desktop and a
-phone viewport (smoke.py), then swap it into the served directory in one
-rename. An app with a [site_app.android] table goes on the app store as an
-Android app too (android.py). --check stops before both, but packs the APK.
-A `phone_only` app never goes on the site. Exit 0 published or passed, 1 refused.
+every page, scan for private strings (scan.py), fold styles and scripts into the
+page (one_response.py), load it on a desktop and a phone viewport (smoke.py),
+then swap it into the served directory in one rename. An app with a
+[site_app.android] table goes on the app store as an Android app too
+(android.py). --check stops before both, but packs the APK. A `phone_only` app
+never goes on the site. Exit 0 published or passed, 1 refused.
 """
 
 from __future__ import annotations
@@ -39,7 +40,7 @@ if __package__ in (None, ""):  # pragma: no cover - plain-script import path
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from repo_contract.site_app import ConfigError, SiteApp, load
-from site_app import android, fonts, reuse, scan, serve
+from site_app import android, fonts, one_response, reuse, scan, serve
 from site_app.headers import CSP
 
 HERE = Path(__file__).resolve().parent
@@ -48,15 +49,16 @@ URL = os.environ.get("SITE_APPS_URL", "https://kuhy.duckdns.org/apps")
 HEAD = re.compile(r"<head(?:\s[^>]*)?>", re.IGNORECASE)
 ICON = re.compile(r"<link\b[^>]*\brel=[\"']?(?:shortcut )?icon\b", re.IGNORECASE)
 SITE_ICON = "/logo/favicon.svg"
-SHIM = "_sandbox.js"
+SHIM = one_response.SHIM
 SHARED = "shared"
 SHOT = "_shot.webp"
 SQUEEZE = {".js", ".mjs", ".wasm", ".json", ".css", ".html", ".svg", ".pck", ".data", ".ttf", ".otf", ".frag", ".bin"}
 SQUEEZE_MIN = 1024
+SMALL = 1 << 20
 BUILDS_AT_ONCE = 3
 HEAVY = ("pubspec.yaml", "project.godot")
 PORTS = range(20000, 30000)  # below the ports the kernel hands out by itself
-CHECKERS = ("publish.py", "smoke.py", "sandbox.js", "serve.py", "headers.py", "fonts.py")
+CHECKERS = ("publish.py", "one_response.py", "smoke.py", "sandbox.js", "serve.py", "headers.py", "fonts.py")
 
 
 class Refused(RuntimeError):
@@ -200,7 +202,8 @@ def _squeeze_one(path: Path) -> None:
     if len(packed) > len(raw) * 0.95:
         return
     path.with_name(path.name + ".gz").write_bytes(packed)
-    subprocess.run(["brotli", "-q", "9", "-f", "-k", str(path)], check=True)
+    quality = "11" if len(raw) < SMALL else "9"  # 11 saves a tenth, but takes seconds per megabyte
+    subprocess.run(["brotli", "-q", quality, "-f", "-k", str(path)], check=True)
 
 
 def commit_of(repo: Path) -> str:
@@ -259,6 +262,9 @@ def run(repo: Path, app: SiteApp, args: argparse.Namespace) -> None:
     with tempfile.TemporaryDirectory(prefix="site-app-") as tmp:
         root = stage(dist, app, Path(tmp))
         share(root, Path(tmp))
+        first = one_response.fold(root, app.name)["index.html"]
+        over = "" if first <= one_response.BUDGET else f", over the {one_response.BUDGET} that fit one round trip"
+        print(f"{app.name}: the first answer is {first} bytes{over}")
         card = args.shots / f"{app.name}-card.webp"
         proof = reuse.proof(dist, [HERE / name for name in CHECKERS])
         verdict = None if args.fresh else reuse.verdict(repo, app, proof, card)

@@ -58,6 +58,9 @@ jobs:
         run: |
           PYTHONPATH=. python -m pytest agent_ready/tests -q
 
+      # site_app/one_response.py packs scripts with it.
+      - uses: oven-sh/setup-bun@v2
+
       - name: site_app
         run: |
           PYTHONPATH=. python -m pytest site_app/tests -q

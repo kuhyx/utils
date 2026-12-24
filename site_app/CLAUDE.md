@@ -29,6 +29,10 @@ The smoke test of an app has the same port each time. The build queue keeps a pl
 - `fonts.py` keeps the engine's own Flutter fonts (Roboto, Noto fallbacks for emoji and CJK) in `/apps/shared/fonts/`
   and `sandbox.js` sends its requests there. Nothing to do for those. A `google_fonts` package still needs its
   files bundled as assets.
+- `one_response.py` folds styles, scripts and SVG pictures into each page, up to 13,500 packed bytes. A server
+  sends about 14 KB before it waits for the browser, so such a page draws after one round trip. A script that does
+  not fit stays a link: put the text and the layout in the HTML, not in that script. `publish.py` prints the size of
+  the first answer. A script that reads `document.currentScript` also stays a link.
 - The policy in `headers.py` blocks every request to another host. There are no exceptions, so bundle fonts,
   wasm, maps and sample data. A blocked request fails the smoke test.
 - `scan.py` refuses kuhy's hosts, LAN addresses, home paths, keys and mail in the build. Remove the string from
