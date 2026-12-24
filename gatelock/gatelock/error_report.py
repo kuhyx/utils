@@ -67,7 +67,7 @@ def _active_vt() -> str:
     """Return the virtual terminal on the monitor, "" where there is none."""
     try:
         return ACTIVE_VT.read_text(encoding="ascii").strip()
-    except (OSError, ValueError):
+    except OSError, ValueError:
         return ""
 
 
@@ -129,9 +129,7 @@ def watch_stalls(root: tk.Misc, reporter: Reporter) -> None:
             cause: dict[str, object] = {"pcStalledMs": stalled}
             if stack:
                 cause["stack"] = stack
-            reporter.slow(
-                "tk.mainloop", late, wait_id=f"stall-{stamp:x}", cause=cause
-            )
+            reporter.slow("tk.mainloop", late, wait_id=f"stall-{stamp:x}", cause=cause)
         try:
             root.after(STALL_TICK_MS, tick)
         except tk.TclError:  # the window is gone: the watch ends

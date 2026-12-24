@@ -57,9 +57,7 @@ def display_server(display: str) -> int | None:
     with suppress(OSError), socket.socket(socket.AF_UNIX) as link:
         link.settimeout(0.2)
         link.connect(str(SOCKETS / f"X{match[1]}"))
-        raw = link.getsockopt(
-            socket.SOL_SOCKET, socket.SO_PEERCRED, _CREDENTIALS.size
-        )
+        raw = link.getsockopt(socket.SOL_SOCKET, socket.SO_PEERCRED, _CREDENTIALS.size)
         return int(_CREDENTIALS.unpack(raw)[0]) or None
     return None
 

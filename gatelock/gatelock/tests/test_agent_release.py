@@ -129,9 +129,13 @@ def test_honoured_drops_a_bad_release_and_warns_once(
 
 
 def test_a_lock_steps_back_only_for_an_honoured_release(tmp_path: Path) -> None:
-    lock = Arbiter("leetcode_guard", 125, grab="global", disable_vt=True, runtime_dir=tmp_path)
+    lock = Arbiter(
+        "leetcode_guard", 125, grab="global", disable_vt=True, runtime_dir=tmp_path
+    )
     lock.publish()
-    other = Arbiter(AGENT_APP, 9000, grab="global", disable_vt=True, runtime_dir=tmp_path)
+    other = Arbiter(
+        AGENT_APP, 9000, grab="global", disable_vt=True, runtime_dir=tmp_path
+    )
     other.publish()  # an agent claim with no lock named: ignored
     assert stronger_claims(lock) == ()
     lock.release()
@@ -152,7 +156,9 @@ class Run:
             clock=lambda: self.now,
             sleep=self.tick,
         )
-        self.lock = Arbiter("cs2_guard", 120, grab="global", disable_vt=True, runtime_dir=tmp)
+        self.lock = Arbiter(
+            "cs2_guard", 120, grab="global", disable_vt=True, runtime_dir=tmp
+        )
 
     def tick(self, s: float) -> None:
         self.now += s
@@ -254,7 +260,10 @@ def test_notify_journal_and_main() -> None:
     sl.assert_called_once()
     with pytest.raises(SystemExit):
         AR.main(["--reason", "short"])
-    with patch.object(AR, "run", return_value=3) as r, patch.object(AR.signal, "signal"):
+    with (
+        patch.object(AR, "run", return_value=3) as r,
+        patch.object(AR.signal, "signal"),
+    ):
         assert AR.main(["--reason", "a long enough reason"]) == 3
     assert r.call_args.args[:2] == ("a long enough reason", 20)
     with pytest.raises(SystemExit):
