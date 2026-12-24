@@ -89,6 +89,38 @@ def test_a_missing_icon_says_who_draws_it(tmp_path: Path) -> None:
         android.resources(tmp_path, app(), tmp_path)
 
 
+def test_the_activity_is_compiled_once_and_again_when_a_source_changes(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    source = tmp_path / "template/java/Main.java"
+    source.parent.mkdir(parents=True)
+    source.write_text("one")
+    (tmp_path / "android.jar").write_text("sdk")
+    (tmp_path / "out").mkdir()
+    compiled: list[str] = []
+
+    def tool(name: str, *args: object, **_: object) -> str:
+        if name == "java":
+            compiled.append(source.read_text())
+            (Path(str(args[args.index("--output") + 1])) / "classes.dex").write_text(source.read_text())
+        return ""
+
+    monkeypatch.setattr(android, "TEMPLATE", tmp_path / "template")
+    monkeypatch.setattr(android, "PLATFORM", tmp_path / "android.jar")
+    monkeypatch.setattr(android, "OUT", tmp_path / "out")
+    monkeypatch.setattr(android, "dexer", lambda: tmp_path / "d8.jar")
+    monkeypatch.setattr(android, "run", tool)
+
+    def code(name: str) -> str:
+        (tmp_path / name).mkdir()
+        return android.compile_code(tmp_path / name).read_text()
+
+    assert [code("first"), code("second")] == ["one", "one"]
+    source.write_text("two")
+    assert code("third") == "two"
+    assert compiled == ["one", "two"]
+
+
 def test_only_a_changed_app_becomes_a_release(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     root, calls = staged(tmp_path), []
     plan = {

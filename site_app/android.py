@@ -3,7 +3,8 @@
 publish.py calls this for each app with a `[site_app.android]` table: the build
 it staged (sandboxed and scanned) goes into an APK with one shared WebView
 activity (android/java) around it. It works offline and has no INTERNET
-permission. No Gradle: aapt2, javac and d8 take some 5 seconds.
+permission. No Gradle: aapt2, javac and d8 take some 5 seconds, and
+the activity is compiled once for all apps.
 """
 
 from __future__ import annotations
@@ -30,6 +31,7 @@ PLATFORM = SDK / "platforms/android-36/android.jar"
 # The SDK packages of a free build have no d8, so it comes from Google's Maven, pinned.
 D8 = "https://dl.google.com/dl/android/maven2/com/android/tools/r8/8.13.19/r8-8.13.19.jar"
 D8_SHA256 = "7712edbae6a71f35937ffc1bd5f4c202919ef2a5e58d3c3544015a868a3cf457"
+DEX_FLAGS = ("--release", "--min-api", "30")
 KEY = Path.home() / ".android/release/key.properties"
 STORE = Path.home() / "src/app-store/scripts/store.sh"
 SHIM = "_android.js"
@@ -119,17 +121,30 @@ def dexer() -> Path:
     return jar
 
 
+def code_key(sources: list[Path], flags: list[str]) -> str:
+    """What the compiled activity is made of: its sources, the pinned d8, the flags and the SDK it is built against."""
+    seen = hashlib.sha256("\0".join([D8_SHA256, *flags, *DEX_FLAGS]).encode())
+    for path in [PLATFORM, *sources]:
+        seen.update(f"\0{path.name}\0{hashlib.sha256(path.read_bytes()).hexdigest()}".encode())
+    return seen.hexdigest()[:16]
+
+
 def compile_code(work: Path) -> Path:
-    """The activity as classes.dex."""
-    classes, dex = work / "classes", work / "dex"
-    dex.mkdir()
+    """The activity as classes.dex, compiled once: no app changes it, and each compile waits for a build slot."""
     sources = sorted((TEMPLATE / "java").rglob("*.java"))
     flags = ["-nowarn", "-encoding", "UTF-8", "--release", "17", "-Xlint:-options", "-XDstringConcat=inline"]
+    kept = OUT / f"classes-{code_key(sources, flags)}.dex"
+    if kept.is_file():
+        return kept
+    classes, dex = work / "classes", work / "dex"
+    dex.mkdir()
     run("javac", *flags, "-cp", PLATFORM, "-d", classes, *sources)
     found = sorted(classes.rglob("*.class"))
-    d8 = ["-cp", dexer(), "com.android.tools.r8.D8"]
-    run("java", *d8, "--release", "--min-api", "30", "--lib", PLATFORM, "--output", dex, *found)
-    return dex / "classes.dex"
+    run("java", "-cp", dexer(), "com.android.tools.r8.D8", *DEX_FLAGS, "--lib", PLATFORM, "--output", dex, *found)
+    part = kept.with_suffix(f".{os.getpid()}")
+    shutil.copyfile(dex / "classes.dex", part)
+    part.replace(kept)
+    return kept
 
 
 def resources(repo: Path, app: SiteApp, work: Path) -> Path:
