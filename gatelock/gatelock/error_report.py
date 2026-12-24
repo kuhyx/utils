@@ -17,16 +17,17 @@ a ticket. Reporting shows nothing on screen and never raises.
 
 from __future__ import annotations
 
-from contextlib import suppress
 from dataclasses import dataclass
 import logging
+import os
 from pathlib import Path
 import sys
 import threading
 import tkinter as tk
 from typing import TYPE_CHECKING
 
-from gatelock._error_spool import SLOW_KIND, Reporter, SlowWait
+from gatelock._error_spool import OVERLOAD_KIND, SLOW_KIND, Reporter, SlowWait
+from gatelock._freeze import Pressure, StackWatch, display_server, service_group
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -70,6 +71,13 @@ def _active_vt() -> str:
         return ""
 
 
+def _groups() -> list[Path]:
+    """Return the groups whose stalls freeze the loop: this app's and X's."""
+    server = display_server(os.environ.get("DISPLAY", ""))
+    pids = ["self"] if server is None else ["self", str(server)]
+    return [group for pid in pids if (group := service_group(pid)) is not None]
+
+
 def watch_stalls(root: tk.Misc, reporter: Reporter) -> None:
     """Report each time ``root``'s event loop froze past the threshold.
 
@@ -79,10 +87,19 @@ def watch_stalls(root: tk.Misc, reporter: Reporter) -> None:
     instead: X answers no window until the graphics driver has switched, and
     the window is not on the monitor. On 2026-12-23 the night lockdown moved
     to tty1 and nouveau took 32.7 s over it (diet-guard-gate:c890f31a21).
+
+    A freeze that would have been under the threshold had the PC not stood
+    still (``gatelock._freeze``) is not the app's either: it counts in the
+    board's one ticket of a PC that is too full. One that is the app's says
+    where the Tk thread stood (``stack``) and how long the PC did
+    (``pcStalledMs``).
     """
     # Lateness is monotonic: a wall-clock step (NTP at login) is not a freeze.
     last = [reporter.monotonic()]
     shown = [_active_vt()]
+    pressure = Pressure(_groups())
+    stacks = StackWatch(reporter.threshold, reporter.frame, reporter.monotonic)
+    stacks.start()
 
     def tick() -> None:
         now = reporter.monotonic()
@@ -90,6 +107,8 @@ def watch_stalls(root: tk.Misc, reporter: Reporter) -> None:
         last[0] = now
         before, shown[0] = shown[0], _active_vt()
         frozen = late > reporter.threshold * 1000
+        stack = stacks.beat()
+        stalled = round(pressure.since_last() * 1000)
         if frozen and before and shown[0] and before != shown[0]:
             _logger.warning(
                 "the Tk loop froze for %d ms while the PC switched from %s to %s:"
@@ -98,11 +117,25 @@ def watch_stalls(root: tk.Misc, reporter: Reporter) -> None:
                 before,
                 shown[0],
             )
+        elif frozen and late - stalled <= reporter.threshold * 1000:
+            text = (
+                f"the Tk loop froze for {late} ms, {stalled} ms of it the PC stood"
+                f" still; it stood at {stack[0] if stack else '?'}"
+            )
+            _logger.warning("%s", text)
+            reporter.report(OVERLOAD_KIND, text)
         elif frozen:
             stamp = int(reporter.clock() * 1000)
-            reporter.slow("tk.mainloop", late, wait_id=f"stall-{stamp:x}")
-        with suppress(tk.TclError):  # the window is gone: the watch ends
+            cause: dict[str, object] = {"pcStalledMs": stalled}
+            if stack:
+                cause["stack"] = stack
+            reporter.slow(
+                "tk.mainloop", late, wait_id=f"stall-{stamp:x}", cause=cause
+            )
+        try:
             root.after(STALL_TICK_MS, tick)
+        except tk.TclError:  # the window is gone: the watch ends
+            stacks.stop()
 
     root.after(STALL_TICK_MS, tick)
 

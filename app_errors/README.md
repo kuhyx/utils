@@ -33,6 +33,10 @@ optional fields:
 - `operation`, `durationMs`, `waitId` and `still` (slow waits)
 - `build` (versionCode, 0 when unknown) and `version`
 
+A slow wait can have `pcStalledMs`, too.
+It gives the time the PC stood still.
+A stop of the PC has its own kind, `pc.overload`.
+
 ## Commands
 
 ```bash

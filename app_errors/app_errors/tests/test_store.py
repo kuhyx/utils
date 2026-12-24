@@ -80,6 +80,38 @@ def test_slow_wait_detail_names_longest_wait() -> None:
     assert rec["build"] == 0
 
 
+def _freeze(at: str, **more: object) -> dict[str, object]:
+    base = {"app": "gate", "repo": "kuhyx/gate", "at": at, "kind": "perf.slow",
+            "error": "tk.mainloop waited", "operation": "tk.mainloop", "durationMs": 6000}  # fmt: skip
+    return base | more
+
+
+def test_slow_wait_detail_names_the_call_the_last_freeze_stood_in() -> None:
+    state = store.empty()
+    stack = [f"gate/ui.py:{n} in f{n}" for n in range(6)]
+    store.merge(state, "gate", "a", _freeze("2026-12-24T10:00:00Z", stack=stack, pcStalledMs=700))
+    store.merge(state, "gate", "b", _freeze("2026-12-24T10:01:00Z"))  # an older app: no stack
+    rec = _report(state, "gate")["errors"][0]  # type: ignore[index]
+    assert rec["detail"] == (
+        "longest wait 6000 ms, the last one stood at gate/ui.py:0 in f0 < gate/ui.py:1 in f1"
+        " < gate/ui.py:2 in f2 < gate/ui.py:3 in f3, the PC stood still 700 ms of it"
+    )
+    store.merge(state, "gate", "c", _freeze("2026-12-24T10:02:00Z", stack=["a.py:1 in g"]))
+    rec = _report(state, "gate")["errors"][0]  # type: ignore[index]
+    assert rec["detail"] == "longest wait 6000 ms, the last one stood at a.py:1 in g"
+
+
+def test_freezes_of_the_pc_share_one_record_with_the_last_ones_text() -> None:
+    state = store.empty()
+    for n, text in enumerate(("froze for 6000 ms", "the app hung, froze for 7000 ms")):
+        store.merge(
+            state, "gate", f"p{n}", _freeze(f"2026-12-24T10:00:0{n}Z", kind="pc.overload", error=text)
+        )
+    (rec,) = _report(state, "gate")["errors"]  # type: ignore[misc]
+    assert (rec["signature"], rec["kind"], rec["count"]) == ("pc-overloaded", "pc.overload", 2)
+    assert rec["detail"] == "the app hung, froze for 7000 ms"
+
+
 def test_resolve_closes_and_older_build_does_not_reopen() -> None:
     state = store.empty()
     store.merge(state, "todo", "a", _crash("2026-11-17T10:00:00Z", build=7))

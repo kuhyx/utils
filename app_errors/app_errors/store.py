@@ -21,13 +21,15 @@ import re
 import tempfile
 from typing import TYPE_CHECKING, NotRequired, TypedDict, cast
 
-from app_errors.signature import SLOW_KIND, mark_of, signature, strings, top_frame
+from app_errors.signature import OVERLOAD_KIND, SLOW_KIND, mark_of, signature, strings, top_frame
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Mapping
 
 #: Entry ids remembered for dedup (oldest dropped first).
 MAX_SEEN = 5000
+#: How many calls of a frozen thread's stack a ticket names, innermost first.
+CALLS = 4
 #: An app name the board accepts (the contract's ``app`` pattern).
 APP_NAME = re.compile(r"^[a-z0-9][a-z0-9_-]*$")
 _REPO = re.compile(r"^[^/\s]+/[^/\s]+$")
@@ -62,6 +64,8 @@ class Rec(TypedDict):
     build: int
     version_name: str | None
     longest_ms: NotRequired[int]
+    #: What the newest report of a freeze says of it.
+    last: NotRequired[str]
     resolved: Resolved | None
 
 
@@ -116,6 +120,18 @@ def _reopens(resolved: Resolved, at: str, build: int) -> bool:
     return at > resolved["at"]
 
 
+def _last(entry: Mapping[str, object], kind: str) -> str | None:
+    """Return what the ticket says of the newest freeze: the call it stood in, or the PC's own."""
+    if kind == OVERLOAD_KIND:
+        return _str(entry.get("error"))
+    stack = strings(entry.get("stack")) if kind == SLOW_KIND else []
+    if not stack:
+        return None
+    calls = " < ".join(stack[:CALLS])
+    stalled = _int(entry.get("pcStalledMs"))
+    return f"the last one stood at {calls}" + (f", the PC stood still {stalled} ms of it" if stalled else "")
+
+
 def merge(
     state: State,
     app: str,
@@ -168,6 +184,8 @@ def merge(
         rec["version_name"] = _str(entry.get("version")) or rec["version_name"]
     if kind == SLOW_KIND:
         rec["longest_ms"] = max(rec.get("longest_ms", 0), _int(entry.get("durationMs")))
+    if last := _last(entry, kind):
+        rec["last"] = last
     resolved = rec["resolved"]
     if resolved is not None and _reopens(resolved, at, build):
         rec["resolved"] = None
@@ -184,11 +202,9 @@ def resolve(state: State, app: str, sig: str, *, now: str) -> bool:
 
 
 def _detail(rec: Rec) -> str | None:
+    longest = f"longest wait {rec.get('longest_ms', 0)} ms" if rec["kind"] == SLOW_KIND else None
     route = f"route {rec['route']}" if rec["route"] else None
-    if rec["kind"] == SLOW_KIND:
-        longest = f"longest wait {rec.get('longest_ms', 0)} ms"
-        return f"{longest}, {route}" if route else longest
-    return route
+    return ", ".join(part for part in (longest, route, rec.get("last")) if part) or None
 
 
 def report(state: State, app: str) -> dict[str, object]:

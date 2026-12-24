@@ -23,11 +23,13 @@ import traceback
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Iterator
+    from collections.abc import Callable, Iterator, Mapping
     from types import TracebackType
 
 #: The kind the board files as "bring this wait under 1 s".
 SLOW_KIND = "perf.slow"
+#: The kind the board counts in its one ticket of a PC that is too full.
+OVERLOAD_KIND = "pc.overload"
 #: Seconds in the rate cap's window.
 _MINUTE = 60.0
 
@@ -121,6 +123,10 @@ class Reporter:
             with (self.spool / f"{self.app}.jsonl").open("a", encoding="utf-8") as f:
                 f.write(line)
 
+    def frame(self, f: traceback.FrameSummary) -> str:
+        """Return one stack frame as a report shows it."""
+        return f"{_short(f.filename, self.mark)}:{f.lineno} in {f.name}"
+
     def report(self, kind: str, error: object, tb: TracebackType | None = None) -> None:
         """Record ``error`` (exception or message) as ``kind``, unless suppressed."""
         if self._guard.busy:
@@ -143,10 +149,7 @@ class Reporter:
                 return
             self._guard.seen[key] = now
             frames = traceback.extract_tb(tb) if tb is not None else []
-            stack = [
-                f"{_short(f.filename, self.mark)}:{f.lineno} in {f.name}"
-                for f in reversed(frames)
-            ]
+            stack = [self.frame(f) for f in reversed(frames)]
             self._write({"kind": kind, "error": text, "stack": stack})
         except _REPORT_FAILURES:
             # Never raise into the app it watches; the log keeps the why.
@@ -162,8 +165,12 @@ class Reporter:
         wait_id: str,
         route: str | None = None,
         still: bool = False,
+        cause: Mapping[str, object] | None = None,
     ) -> None:
-        """Record one wait of ``ms`` milliseconds on ``operation``."""
+        """Record one wait of ``ms`` milliseconds on ``operation``.
+
+        ``cause`` adds what is known of it: ``stack``, ``pcStalledMs``.
+        """
         try:
             if not self._allowed("slow", self.MAX_SLOW_PER_MINUTE):
                 return
@@ -177,7 +184,7 @@ class Reporter:
             }
             if route:
                 entry["route"] = route
-            self._write(entry)
+            self._write(entry | dict(cause or {}))
         except _REPORT_FAILURES:
             _logger.exception("app-errors: slow wait not written")
 

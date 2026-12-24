@@ -1,11 +1,11 @@
 [project]
 name = "app-errors"
-version = "0.1.5"
+version = "0.1.6"
 description = "Shared app error and slow-wait ingest: RTDB and local spool reports become todoImplementer error tickets"
 requires-python = ">=3.14"
 dependencies = [
     "crdt-sync @ git+https://github.com/kuhyx/utils@crdt-sync-v0.11.1#subdirectory=crdt-sync",
-    "kuhy-credit @ git+https://github.com/kuhyx/utils@kuhy-credit-v0.3.2#subdirectory=kuhy_credit",
+    "kuhy-credit @ git+https://github.com/kuhyx/utils@kuhy-credit-v0.3.7#subdirectory=kuhy_credit",
 ]
 
 [project.optional-dependencies]

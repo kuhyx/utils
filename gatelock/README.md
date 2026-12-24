@@ -182,6 +182,11 @@ Uncaught, thread and Tk callback errors and waits over 1 s go to
 `~/.local/state/app-errors-spool/<app>.jsonl`. The `app-errors` ingest timer
 turns them into board tickets. Nothing shows on screen.
 
+One call can stop the app for more than `1 s`.
+Then the file names the call that held it up.
+A full PC can stop the app, too.
+The board counts each such stop as one of the PC.
+
 ## Evening gate chain
 
 `python3 -m gatelock.evening_chain pending|run` (0.16.0) runs book, then tutor,

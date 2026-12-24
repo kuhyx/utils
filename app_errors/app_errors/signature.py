@@ -28,6 +28,10 @@ if TYPE_CHECKING:
 MAX_MESSAGE = 160
 #: The entry kind of a user-visible wait over a second.
 SLOW_KIND = "perf.slow"
+#: The entry kind of a freeze that was the PC's, not the app's (gatelock
+#: ``_freeze``). One id for each app: the board adds them up in one ticket.
+OVERLOAD_KIND = "pc.overload"
+OVERLOAD_ID = "pc-overloaded"
 
 _TYPE = re.compile(r"^(?:Unhandled error: )?([A-Z][\w$]*(?:Exception|Error))\b")
 #: Dart errors whose ``toString`` does not name their type.
@@ -120,6 +124,8 @@ def signature(entry: Mapping[str, object], *, app: str) -> Signature:
             where,
         )
     error = str(entry.get("error", ""))
+    if kind == OVERLOAD_KIND:
+        return Signature(OVERLOAD_ID, kind, normalise(error), f"kind {kind}")
     frame = top_frame(strings(entry.get("stack")), mark_of(entry, app))
     route = entry.get("route")
     where = frame or (f"route {route}" if route else f"kind {kind}")
