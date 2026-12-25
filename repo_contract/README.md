@@ -135,6 +135,8 @@ Version `0.6.0` starts the rule.
 The check names each line that breaks the rule.
 You can keep a look.
 You must write `one-look: <why>` above that line.
+You must not give a shared part its own size or fill.
+A `ListTile` with `dense` breaks this rule.
 The check skips a `docs` page if its name starts with a date.
 `unified-design-system/DOCS-components.md` shows the shared parts.
 `component_styles.py` holds the check.

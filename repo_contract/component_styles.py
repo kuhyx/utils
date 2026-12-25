@@ -6,7 +6,9 @@ that styles every control. unified-design-system/DOCS-components.md says what to
 write instead. A page without a build counts from the day it holds a copy of
 components-controls.css. A look that must stay (a map, a client's brand) carries
 a comment `one-look: <why>` on its line or the line above; in CSS, in or above
-its rule (inside an `@media` block, not above the block). A dated page in docs
+its rule (inside an `@media` block, not above the block). A shared control also
+takes no size, density or fill of its own (kuhy, 2026-12-25: "I expect the
+components to have one exact variant"): `_OWN` lists these. A dated page in docs
 (`docs/**/2026-07-19-*.html`) is a record of that day, not a screen: not read.
 """
 
@@ -22,13 +24,39 @@ SINCE = (0, 6, 0)
 DOC = "utils/unified-design-system/DOCS-components.md"
 SHOWN = 12
 _MARK = re.compile(r"one-look:\s*\S")
-_SKIP = {"node_modules", ".venv", "venv", "build", "dist", ".dart_tool", ".git", ".astro", "coverage", "public", "audit", ".utils"}
+# Folders of tools, packages and built pages; each hidden folder too.
+_SKIP = re.compile(r"\.|dist(?:[-.]|$)|(?:node_modules|site-packages|vendor|venv|build|coverage|public|audit)$")
 _DART = (
     (re.compile(r"\.styleFrom\(|(?<!\w)ButtonStyle\("), "a button style"),
     (re.compile(r"(?<!\w)ElevatedButton\b|FilledButton\.tonal"), "a fourth kind of button"),
     (re.compile(r"(?<!\w)(?:Outline|Underline)InputBorder\("), "a field border"),
     (re.compile(r"(?<!\w)InkWell\("), "a homemade button (AppCard, ListTile)"),
+    (re.compile(r"(?<!\w)DropdownButton(?:<[^(]*>)?\("), "a menu without its field (DropdownMenu, DropdownButtonFormField)"),
+    (re.compile(r"FloatingActionButton\.(?:small|large)\("), "a second size of the floating button"),
+    (re.compile(r"InputDecoration\.collapsed\("), "a field without its look"),
+    (re.compile(r"MaterialTapTargetSize\.shrinkWrap"), "a shrunk control"),
 )
+# Arguments that give one shared control a size, a density or a fill of its own.
+_OWN = tuple(
+    (re.compile(control), re.compile(rf"(?<![\w.])({arguments})\s*:"))
+    for control, arguments in (
+        (
+            r"(?:Checkbox|Radio|Switch)?ListTile(?:\.adaptive)?|ExpansionTile",
+            "dense|visualDensity|minTileHeight|minVerticalPadding|tileColor|selectedTileColor|shape",
+        ),
+        (r"IconButton(?:\.\w+)?", "iconSize|constraints|padding|visualDensity"),
+        (
+            r"(?:Raw|Action|Choice|Filter|Input)?Chip",
+            "labelStyle|visualDensity|backgroundColor|selectedColor|color|side|shape|padding|labelPadding",
+        ),
+        (r"(?:Sliver)?AppBar", "toolbarHeight|backgroundColor|elevation|shape"),
+        (r"(?:App)?Card", "color|elevation|shape"),
+        (r"LinearProgressIndicator", "minHeight|backgroundColor|borderRadius"),
+        (r"InputDecoration", "filled|fillColor|isDense|isCollapsed|border|enabledBorder|focusedBorder|constraints"),
+        (r"FloatingActionButton(?:\.extended)?", "backgroundColor|foregroundColor|elevation|shape|mini"),
+    )
+)
+_CALL = re.compile(r"([\w.]+)(?:<[^()]*>)?\s*$")
 _SHEETS = (".css", ".scss")
 _PAGES = (".astro", ".svelte", ".vue", ".html")
 _VENDORED = ("components-controls.css", "components-surfaces.css", "components.css", "tokens.css", "ui.css")
@@ -54,21 +82,40 @@ def _version(text: str, name: str) -> tuple[int, ...] | None:
 def _files(root: Path, suffix: str | tuple[str, ...]) -> list[Path]:
     found = []
     for folder, below, names in os.walk(root):
-        below[:] = [name for name in below if name not in _SKIP]
+        below[:] = [name for name in below if not _SKIP.match(name)]
         found += [Path(folder, name) for name in names if name.endswith(suffix)]
     return sorted(found)
+
+
+def _callee(text: str, at: int) -> str:
+    """The name of the call that the argument at this place belongs to, or nothing."""
+    depth = 0
+    for place in range(at - 1, -1, -1):
+        if text[place] in ")]}":
+            depth += 1
+        elif text[place] in "([{":
+            if depth == 0:
+                name = _CALL.search(text[max(0, place - 80) : place]) if text[place] == "(" else None
+                return name[1] if name else ""
+            depth -= 1
+    return ""
 
 
 def dart_looks(text: str) -> list[tuple[int, str]]:
     """Line and kind of each local look in one Dart file."""
     lines = text.splitlines()
-    found = []
-    for number, line in enumerate(lines, 1):
-        above = lines[number - 2] if number > 1 else ""
-        if line.lstrip().startswith("//") or _MARK.search(line) or _MARK.search(above):
-            continue
-        found += [(number, kind) for pattern, kind in _DART if pattern.search(line)]
-    return found
+    kept = {
+        number
+        for number, line in enumerate(lines, 1)
+        if line.lstrip().startswith("//") or _MARK.search(line) or (number > 1 and _MARK.search(lines[number - 2]))
+    }
+    found = [(number, kind) for number, line in enumerate(lines, 1) for pattern, kind in _DART if pattern.search(line)]
+    for control, argument in _OWN:
+        for match in argument.finditer(text):
+            name = _callee(text, match.start())
+            if control.fullmatch(name):
+                found.append((text.count("\n", 0, match.start()) + 1, f"`{match[1]}` of {name}"))
+    return sorted(look for look in found if look[0] not in kept)
 
 
 def css_looks(text: str) -> list[tuple[int, str]]:

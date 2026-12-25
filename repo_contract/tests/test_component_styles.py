@@ -24,6 +24,19 @@ def _flutter(repo: Path, version: str, code: str) -> None:
         "FilledButton.tonal(onPressed: f)",
         "border: OutlineInputBorder(),",
         "child: InkWell(onTap: f)",
+        "child: DropdownButton<int?>(",
+        "FloatingActionButton.small(onPressed: f)",
+        "decoration: const InputDecoration.collapsed(hintText: x),",
+        "materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,",
+        "ListTile(title: Text(a), dense: true)",
+        "CheckboxListTile(value: v, onChanged: (v) { f(v); }, visualDensity: d)",
+        "IconButton.filled(icon: Icon(a), iconSize: 40)",
+        "ChoiceChip(label: Text(a), labelStyle: s)",
+        "AppBar(toolbarHeight: 40)",
+        "AppCard(color: red, child: x)",
+        "LinearProgressIndicator(minHeight: 8)",
+        "InputDecoration(labelText: a, isDense: true)",
+        "FloatingActionButton(mini: true)",
     ],
 )
 def test_a_local_look_in_dart_is_found(line: str) -> None:
@@ -35,6 +48,28 @@ def test_a_local_look_in_dart_is_found(line: str) -> None:
 
 def test_shared_parts_in_dart_pass() -> None:
     assert dart_looks("style: AppButton.filled(tone)\nFilledButton(onPressed: f)\nAppCard(") == []
+
+
+@pytest.mark.parametrize(
+    "code",
+    [
+        "Mine(dense: true)",
+        "ListTile(title: Mine(dense: true, color: red))",
+        "ListTile(\n  contentPadding: p,\n  trailing: Icon(a, color: red),\n)",
+        "IconButton(onPressed: () {\n  f(iconSize: 1);\n})",
+        "final Map<String, int> x = {a ? b : c};",
+        "DropdownButtonFormField<int>(items: x)",
+        "AppCard(child: Padding(padding: p))",
+    ],
+)
+def test_an_argument_of_another_call_passes(code: str) -> None:
+    assert dart_looks(code) == []
+
+
+def test_an_argument_on_its_own_line_is_found_there() -> None:
+    code = "ListTile(\n  onTap: () => f(a, [b]),\n  dense: true,\n)"
+    assert dart_looks(code) == [(3, "`dense` of ListTile")]
+    assert dart_looks(code.replace("  dense", "  // one-look: a map\n  dense")) == []
 
 
 def test_a_reason_is_needed() -> None:
@@ -102,11 +137,12 @@ def test_web_skips_packages_and_the_vendored_library(tmp_path: Path) -> None:
     (tmp_path / "node_modules").mkdir()
     (tmp_path / "audit").mkdir()
     (tmp_path / ".utils").mkdir()
-    (tmp_path / ".venv" / "site-packages").mkdir(parents=True)
-    for name in ("node_modules/a.css", "audit/saved-page.css", ".utils/doc.css", ".venv/site-packages/a.css", "tokens.css", "components-controls.css"):
+    for folder in (".venv/site-packages", ".backup/src", "php/vendor/a", "dist-admin", "dist.new", "ci/lib/site-packages"):
+        (tmp_path / folder).mkdir(parents=True)
+    for name in ("node_modules/a.css", "audit/saved-page.css", ".utils/doc.css", ".venv/site-packages/a.css", ".backup/src/a.css", "php/vendor/a/a.css", "dist-admin/a.css", "dist.new/a.css", "ci/lib/site-packages/a.css", "tokens.css", "components-controls.css"):
         (tmp_path / name).write_text("button { color: red }")
     assert problems(tmp_path) == []
-    (tmp_path / "own.css").write_text("button { color: red }\n" * (SHOWN + 2))
+    (tmp_path / "distance.css").write_text("button { color: red }\n" * (SHOWN + 2))
     (found,) = problems(tmp_path)
     assert found.startswith(f"{SHOWN + 2} local component looks")
     assert "... and 2 more" in found
