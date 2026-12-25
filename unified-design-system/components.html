@@ -4,15 +4,13 @@
 <meta charset="utf8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Components — unified-design-system</title>
-<link rel="stylesheet" href="../web_ui/src/tokens.css">
-<link rel="stylesheet" href="../web_ui/src/components-controls.css">
-<link rel="stylesheet" href="../web_ui/src/components-surfaces.css">
+<link rel="stylesheet" href="../web_ui/dist/ui.css">
 <link rel="stylesheet" href="components-doc.css">
 </head>
 <body>
 
 <div class="page">
-  <p class="eyebrow">unified-design-system · component spec</p>
+  <p class="eyebrow"><span class="dot"></span>unified-design-system · component spec</p>
   <h1>Components</h1>
   <p class="dek">
     One decision, one sentence of why, per component — grounded in real
@@ -49,9 +47,9 @@
             <path d="M 430,320 C 360,280 332,240 310,220" />
           </svg>
           <p class="callout c-tl"><b>Radius: <code>radius-sm</code>, 8px.</b> Same token as inputs and chips — one family of interactive elements, not a size picked for buttons alone.</p>
-          <p class="callout c-tr"><b>48px high, 24px at the sides.</b> Big enough to hit with a thumb, and never tuned per screen.</p>
+          <p class="callout c-tr"><b>32px high, 12px at the sides.</b> The area to touch is 48px high. Every button has this one size, on every screen.</p>
           <button class="btn-primary stage" type="button">Log meal</button>
-          <p class="callout c-bl"><b>Label: 16px, <code>body</code>.</b> A button is read, not decorative chrome — never below the 16px floor.</p>
+          <p class="callout c-bl"><b>Label: 14px, <code>label</code>.</b> Medium weight, the same on every button.</p>
           <p class="callout c-br"><b>Fill only, no shadow.</b> Dark surfaces never carry a shadow — weight comes from the fill itself.</p>
         </div>
       </div>
@@ -72,8 +70,8 @@
           <thead><tr><th>Property</th><th>Value</th><th>Rule</th></tr></thead>
           <tbody>
             <tr><td>Radius</td><td><span class="val">8px</span></td><td>shared with inputs/chips</td></tr>
-            <tr><td>Size</td><td><span class="val">48px high, 24px sides</span></td><td>touch target</td></tr>
-            <tr><td>Label</td><td><span class="val">16px on-fill</span></td><td>rule 20 floor + on-fill</td></tr>
+            <tr><td>Size</td><td><span class="val">32px high, 12px sides, 48px to touch</span></td><td>touch target</td></tr>
+            <tr><td>Label</td><td><span class="val">14px on-fill</span></td><td>the one button size + on-fill</td></tr>
             <tr><td>Depth</td><td><span class="val">fill / border only</span></td><td>shadow policy</td></tr>
             <tr><td>Disabled</td><td><span class="val">opacity 0.5</span></td><td>no separate muted token</td></tr>
           </tbody>
@@ -97,17 +95,16 @@
             <path d="M 450,250 C 390,210 360,190 334,175" />
           </svg>
           <div class="card stage" style="width:220px;height:150px;display:flex;align-items:center;justify-content:center;gap:10px;">
-            <div style="width:28px;height:28px;border-radius:6px;background:var(--surface-2);"></div>
-            <div style="width:28px;height:28px;border-radius:6px;background:var(--success);color:var(--on-fill);display:grid;place-items:center;font-size:11px;font-family:var(--font-mono)">✓</div>
-            <div style="width:28px;height:28px;border-radius:6px;background:var(--danger);color:var(--on-fill);display:grid;place-items:center;font-size:11px;font-family:var(--font-mono)">!</div>
+            <span class="pill">11</span>
+            <span class="pill is-success">✓ 12</span>
+            <span class="pill is-danger">! 13</span>
           </div>
           <p class="callout c-tl"><b>Radius: <code>radius-md</code>, 12px.</b> One step up from a button's 8px — a card contains interactive elements, so it must read as a larger unit than they are.</p>
           <p class="callout c-tr"><b>Elevation: fill step, not shadow.</b> <code>surface-1</code> against the page background — dark surfaces never use a shadow for depth.</p>
-          <p class="callout c-bl"><b>Nested radius: 6px.</b> Rule 24 — inner cell radius = outer (12px) − the gap to its edge (≈6px), not a reused constant.</p>
-          <p class="callout c-br"><b>Status cells use <code>on-fill</code>.</b> The ✓/! cells sit directly on <code>success</code>/<code>danger</code> — this is the one place in the app that already got the on-fill rule right.</p>
+          <p class="callout c-bl"><b>Nested radius: 8px.</b> A day (<code>AppDayCell</code>) has the corner of a control, one step below the card around it.</p>
+          <p class="callout c-br"><b>A status is a wash and a sign.</b> <code>success</code> and <code>danger</code> tint the cell, and ✓ or ! says the same without the colour.</p>
         </div>
       </div>
-      <p class="note">The status colors sit at mid brightness, so <code>ink</code> gives strong on-palette contrast — this is the real code comment in <code>day_status_calendar.dart</code>, written before today's <code>on-fill</code> token existed to name the pattern.</p>
     </section>
   </article>
 

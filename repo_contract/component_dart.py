@@ -55,6 +55,7 @@ _THEMED = (
     "|Menu|MenuBar|MenuButton|NavigationBar|NavigationDrawer|NavigationRail|OutlinedButton|PopupMenu"
     "|ProgressIndicator|Radio|SearchBar|SegmentedButton|Slider|SnackBar|Switch|TabBar|TextButton|Tooltip"
 )
+_CORNER = "a corner of its own (AppCard, AppPhoto)"
 _LINES = (
     (re.compile(rf"{_START}(?:{_THEMED})Theme(?:Data)?(?:\.of)?\("), "a theme of its own for one part"),
     (re.compile(rf"{_START}ThemeData(?:\.\w+)?\("), "a theme of its own (buildLightTheme, withAppComponents)"),
@@ -63,10 +64,7 @@ _LINES = (
     (re.compile(r"FloatingActionButton\.(?:small|large)\("), "a second size of the floating button"),
     (re.compile(r"InputDecoration\.collapsed\("), "a field without its look"),
     (re.compile(r"MaterialTapTargetSize\.shrinkWrap"), "a shrunk control"),
-    (
-        re.compile(rf"{_START}(?:BorderRadius(?:Directional)?|Radius)\.\w+\(|{_START}(?:Rounded|Beveled|Continuous)\w+Border\("),
-        "a corner of its own (AppCard, AppPhoto)",
-    ),
+    (re.compile(rf"{_START}BorderRadius(?:Directional)?\.\w+\(|{_START}(?:Rounded|Beveled|Continuous)\w+Border\("), _CORNER),
     (re.compile(r"""import\s+['"]package:(?:flutter/|cupertino_ui/)cupertino"""), "the look of another system"),
 )
 # Arguments that give one shared control a size, a density or a fill of its own.
@@ -92,6 +90,8 @@ _OWN = tuple(
     )
 )
 _CALL = re.compile(r"([\w.]+)(?:<[^()]*>)?\s*$")
+_RADIUS = re.compile(rf"{_START}Radius\.\w+\(")
+_DRAWN = re.compile(r"RRect\.\w+|.*\.arcToPoint")  # only a canvas takes these: a chart, a sign
 _MATERIAL = re.compile(rf"{_START}Material\((?![^()]*MaterialType\.transparency)")
 
 
@@ -120,5 +120,6 @@ def dart_looks(text: str) -> list[tuple[int, str]]:
             name = _callee(code, match.start())
             if control.fullmatch(name):
                 found.append((match.start(), f"`{match[1]}` of {name}"))
+    found += [(m.start(), _CORNER) for m in _RADIUS.finditer(code) if not _DRAWN.fullmatch(_callee(code, m.start()))]
     found += [(m.start(), "Material: AppCard or AppPanel") for m in _MATERIAL.finditer(code)]
     return sorted({(code.count("\n", 0, at) + 1, kind) for at, kind in found})
