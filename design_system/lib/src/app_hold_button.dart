@@ -41,7 +41,7 @@ class AppHoldButton extends StatefulWidget {
   /// False: only [icon] is drawn and a screen reader says [label].
   final bool showsLabel;
 
-  /// The finger left too early: the place to say "hold it".
+  /// The finger left too early, a tap too: the place to say "hold it".
   final VoidCallback? onReleased;
 
   @override
@@ -109,6 +109,13 @@ class _AppHoldButtonState extends State<AppHoldButton>
                     ..onLongPress = _press
                     ..onLongPressUp = _release
                     ..onLongPressCancel = _release,
+                ),
+          // A tap is over before the hold starts, and a scroll is not a tap.
+          if (on && widget.onReleased != null)
+            TapGestureRecognizer:
+                GestureRecognizerFactoryWithHandlers<TapGestureRecognizer>(
+                  TapGestureRecognizer.new,
+                  (tap) => tap.onTap = widget.onReleased,
                 ),
         },
         child: Padding(

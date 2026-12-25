@@ -265,6 +265,9 @@ void main() {
     await finger.up();
     await tester.pumpAndSettle();
     expect((held, early), (1, 1));
+    await tester.tap(find.byType(AppHoldButton));
+    await tester.pumpAndSettle();
+    expect((held, early), (1, 2));
   });
 
   testWidgets('a hold button without words still says its name', (

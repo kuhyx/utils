@@ -29,6 +29,7 @@ We draw each part in one way. You write the name from this list. The part then h
 | Table | muted 14 px heads, one line under each row | `DataTable` | `<table>` |
 | Dialog | 16 px corner, no shadow; quiet way out first, action last | `AlertDialog`, `confirmDestructive()` | `<dialog>` + `.actions` |
 | Sheet | 16 px top corners, drag handle | `showModalBottomSheet` | `<dialog class="sheet">` |
+| Sheet that stays on the page | same look; a drag or a tap on the handle moves it | `AppSheet` | none |
 | Menu | raised fill with a line, 48 px items | `PopupMenuButton`, `MenuAnchor` | `.menu` |
 | Message in the page | full width, 56 px, wash of the tone | `AppBanner(text, tone:, icon:, action:)` | `.banner` + `.is-warning` … |
 | Message that leaves | floating | `showToast()`, `showError()`, `showMark()` for an icon | `.toast` |

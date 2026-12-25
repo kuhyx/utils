@@ -22,6 +22,7 @@ export 'src/app_marks.dart';
 export 'src/app_menu_field.dart';
 export 'src/app_photo.dart';
 export 'src/app_pill.dart';
+export 'src/app_sheet.dart';
 export 'src/app_stepper.dart';
 export 'src/app_surfaces.dart';
 export 'src/app_tap.dart';
