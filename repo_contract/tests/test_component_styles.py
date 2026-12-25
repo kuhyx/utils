@@ -25,6 +25,9 @@ def _flutter(repo: Path, version: str, code: str) -> None:
         "border: OutlineInputBorder(),",
         "child: InkWell(onTap: f)",
         "child: DropdownButton<int?>(",
+        "child: DropdownButtonFormField<String>(",
+        "DropdownMenu<Map<int, String>>(",
+        "return DropdownMenu(",
         "FloatingActionButton.small(onPressed: f)",
         "decoration: const InputDecoration.collapsed(hintText: x),",
         "materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,",
@@ -48,6 +51,7 @@ def test_a_local_look_in_dart_is_found(line: str) -> None:
 
 def test_shared_parts_in_dart_pass() -> None:
     assert dart_looks("style: AppButton.filled(tone)\nFilledButton(onPressed: f)\nAppCard(") == []
+    assert dart_looks("AppMenuField<int>(items: [DropdownMenuItem<int>(value: 1), DropdownMenuItem(child: a)])") == []
 
 
 @pytest.mark.parametrize(
@@ -58,7 +62,7 @@ def test_shared_parts_in_dart_pass() -> None:
         "ListTile(\n  contentPadding: p,\n  trailing: Icon(a, color: red),\n)",
         "IconButton(onPressed: () {\n  f(iconSize: 1);\n})",
         "final Map<String, int> x = {a ? b : c};",
-        "DropdownButtonFormField<int>(items: x)",
+        "AppMenuField<int>(items: x)",
         "AppCard(child: Padding(padding: p))",
     ],
 )

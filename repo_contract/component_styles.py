@@ -31,7 +31,7 @@ _DART = (
     (re.compile(r"(?<!\w)ElevatedButton\b|FilledButton\.tonal"), "a fourth kind of button"),
     (re.compile(r"(?<!\w)(?:Outline|Underline)InputBorder\("), "a field border"),
     (re.compile(r"(?<!\w)InkWell\("), "a homemade button (AppCard, ListTile)"),
-    (re.compile(r"(?<!\w)DropdownButton(?:<[^(]*>)?\("), "a menu without its field (DropdownMenu, DropdownButtonFormField)"),
+    (re.compile(r"(?<!\w)Dropdown(?:Button(?:FormField)?|Menu)(?:<[^(]*>)?\("), "a menu field of its own (AppMenuField, design_system 0.6.8)"),
     (re.compile(r"FloatingActionButton\.(?:small|large)\("), "a second size of the floating button"),
     (re.compile(r"InputDecoration\.collapsed\("), "a field without its look"),
     (re.compile(r"MaterialTapTargetSize\.shrinkWrap"), "a shrunk control"),
