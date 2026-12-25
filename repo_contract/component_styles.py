@@ -30,8 +30,10 @@ DOC = "utils/unified-design-system/DOCS-components.md"
 SHOWN = 12
 RELEASED = Path(__file__).resolve().parent.parent / "web_ui/released.json"
 COPY = "ui.css"
-# A copy had these files before 0.7.0; ui.css has them all.
-_OLD = {"tokens.css", "components.css", "components-controls.css", "components-surfaces.css"}
+# ui.css is these four in this order. A repo that caps the size of a file copies them.
+_PIECES = ("tokens.css", "components-controls.css", "components-content.css", "components-surfaces.css")
+# The files of a copy that are not ui.css; one from before 0.7.0 is no release.
+_OLD = {*_PIECES, "components.css"}
 # archive: put away, nobody opens it. The others hold pages that no app shows:
 # saved government pages, and pages that a model under test wrote.
 _NOT_APPS = {"archive", "mkidn-granty", "omniroute-tetris-test"}
@@ -42,7 +44,7 @@ _SKIP = re.compile(
 _SHEETS = (".css", ".scss")
 _PAGES = (".astro", ".svelte", ".vue", ".html", ".tsx", ".jsx")
 _FRAMEWORK = re.compile(r'"(?:astro|svelte|react|preact|vue|solid-js|@angular/core)"\s*:')
-_LINKED = re.compile(r"(?<![\w-])ui\.css")
+_LINKED = re.compile(r"(?<![\w-])(?:ui|components-surfaces)\.css")
 _MODULE = re.compile(r"<script[^>]*\btype=[\"']module")
 # The page that starts a Flutter app or a Godot game: a frame, not a screen.
 _FRAME = re.compile(r"flutter(?:_bootstrap)?\.js|\$GODOT_")
@@ -88,8 +90,10 @@ def _code(files: list[Path], app: Path) -> set[tuple[Path, int, str]]:
 
 
 def _is_release(copy: Path) -> bool:
-    """Whether this ui.css is one release, not an old or an edited copy."""
-    return hashlib.sha256(copy.read_bytes()).hexdigest() in json.loads(read_text(RELEASED)).values()
+    """Whether this ui.css, or the four files it is made of, is one release: not old, not edited."""
+    names = _PIECES if copy.name in _PIECES else (copy.name,)
+    whole = b"".join(path.read_bytes() for path in (copy.parent / name for name in names) if path.is_file())
+    return hashlib.sha256(whole).hexdigest() in json.loads(read_text(RELEASED)).values()
 
 
 def _off_the_parts(files: list[Path], apps: list[Path], sites: list[Path], copies: list[Path]) -> list[tuple[Path, str]]:

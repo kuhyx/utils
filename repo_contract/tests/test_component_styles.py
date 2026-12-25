@@ -256,6 +256,20 @@ def test_an_old_copy_is_found_in_a_vendor_folder_too(repo: Path, every: None) ->
     assert found.startswith("web/vendor/web-ui/components-controls.css: an old or edited copy")
 
 
+def test_the_four_files_of_the_css_are_a_copy_too(repo: Path, every: None) -> None:
+    names = ("tokens.css", "components-controls.css", "components-content.css", "components-surfaces.css")
+    for name in names:
+        _put(repo, f"public/{name}", (UTILS / "web_ui/src" / name).read_text())
+    _put(repo, "package.json", '{"dependencies": {"astro": "7"}}')
+    _put(repo, "src/index.astro", "<p>a</p>")
+    _put(repo, "page.html", '<link href="/components-surfaces.css"><body><p>Hello</p></body>')
+    assert problems(repo) == []
+    _put(repo, "public/components-content.css", ".tap { color: red }")
+    assert [problem.split(":")[0] for problem in problems(repo)] == sorted(f"public/{name}" for name in names)
+    (repo / "public/components-content.css").unlink()
+    assert len(problems(repo)) == len(names) - 1
+
+
 def test_every_page_takes_the_shared_css(repo: Path, every: None) -> None:
     _put(repo, "a/index.html", "<body><p>Hello</p></body>")
     assert "a/index.html: a page takes" in problems(repo)[0]
