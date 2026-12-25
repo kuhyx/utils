@@ -26,6 +26,18 @@ UTILS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 readonly SCRIPT_NAME UTILS_DIR
 readonly VENV_DIR="${HOME}/.local/share/sickdays/venv"
 readonly CLI_LINK="${HOME}/.local/bin/sickdays"
+# Files no app gets from a pin: docs, lock files (pip, pub and npm resolve an
+# app's own lock, never a dependency's) and tests. A release for these alone
+# would make every pinning app update for nothing.
+readonly NOT_SHIPPED=(
+    ':(exclude,glob)**/*.md'
+    ':(exclude,glob)**/uv.lock'
+    ':(exclude,glob)**/pubspec.lock'
+    ':(exclude,glob)**/pnpm-lock.yaml'
+    ':(exclude,glob)**/tests/**'
+    ':(exclude,glob)**/test/**'
+    ':(exclude,glob)**/*.test.ts'
+)
 
 VERIFY_ONLY=0
 FAILED=0
@@ -45,10 +57,10 @@ manifest_version() {
 }
 
 # The tag <prefix>-v<version> for the version on disk must be on origin and
-# hold exactly this checkout's <dir>: code past its tag never reaches the apps
-# that pin it.
+# hold this checkout's <dir>, NOT_SHIPPED files aside: code past its tag never
+# reaches the apps that pin it.
 check_tag() {
-    local prefix="$1" dir="$2" manifest version tag
+    local prefix="$1" dir="$2" manifest version tag changed
     manifest="$UTILS_DIR/$dir/pyproject.toml"
     [[ -f "$manifest" ]] || manifest="$UTILS_DIR/$dir/pubspec.yaml"
     [[ -f "$manifest" ]] || manifest="$UTILS_DIR/$dir/addons/dev_tools/dev_tools.cfg"
@@ -57,11 +69,13 @@ check_tag() {
     tag="${prefix}-v${version}"
     if ! git -C "$UTILS_DIR" fetch -q origin "+refs/tags/${tag}:refs/tags/${tag}" 2>/dev/null; then
         bad "${tag} is not on origin: tag and push it so the app pins resolve"
-    elif [[ "$(git -C "$UTILS_DIR" rev-parse "${tag}:${dir}")" \
-        != "$(git -C "$UTILS_DIR" rev-parse "HEAD:${dir}")" ]]; then
-        bad "${dir} changed after ${tag}: bump its version and release it"
+        return
+    fi
+    changed="$(git -C "$UTILS_DIR" diff --name-only --no-renames "$tag" HEAD -- "$dir" "${NOT_SHIPPED[@]}")"
+    if [[ -n "$changed" ]]; then
+        bad "${dir} changed after ${tag}: bump its version and release it (${changed//$'\n'/, })"
     else
-        log "ok: ${tag} is on origin and matches HEAD"
+        log "ok: ${tag} is on origin and holds the code of HEAD"
     fi
 }
 
