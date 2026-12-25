@@ -2,9 +2,8 @@
 
 "ALL EXISTING AND NEW apps use ONLY components that we just defined." The parts
 are in unified-design-system/DOCS-components.md. No comment turns this off: a
-part that is missing goes into design_system or web_ui first. The rules start
-for an app when it pins 0.7.0, the first release with every part. EVERY_APP
-then makes that pin a duty, so that a new app cannot start without it.
+part that is missing goes into design_system or web_ui first. Each app pins
+0.7.0 or newer, the first release with every part, so a new app starts with it.
 """
 
 from __future__ import annotations
@@ -25,7 +24,6 @@ from repo_contract.component_dart import dart_looks
 from repo_contract.sources import read_text
 
 SINCE = (0, 7, 0)
-EVERY_APP = False  # True once each repo is on 0.7.0
 DOC = "utils/unified-design-system/DOCS-components.md"
 SHOWN = 12
 RELEASED = Path(__file__).resolve().parent.parent / "web_ui/released.json"
@@ -135,13 +133,8 @@ def problems(repo: Path) -> list[str]:
     files = [path for path in tracked if _is_own(path.relative_to(repo))]
     apps = [path.parent for path in files if path.name == "pubspec.yaml"]
     sites = [path.parent for path in files if path.name == "package.json" and _pinned(path, "web_ui")]
-    found = []
-    if EVERY_APP:
-        found += [f"{path.relative_to(repo)}: {text} ({DOC})" for path, text in _off_the_parts(files, apps, sites, copies)]
-    on_parts = [app for app in apps if EVERY_APP or _pinned(app / "pubspec.yaml", "design_system")]
-    if EVERY_APP or any(map(_is_release, copies)):
-        sites = [repo]
-    looks = {look for app in on_parts for look in _code(files, app)} | {look for site in sites for look in _web(files, site)}
+    found = [f"{path.relative_to(repo)}: {text} ({DOC})" for path, text in _off_the_parts(files, apps, sites, copies)]
+    looks = {look for app in apps for look in _code(files, app)} | _web(files, repo)
     lines = [f"{path.relative_to(repo)}:{line}: {kind}" for path, line, kind in sorted(looks)]
     if lines:
         more = [f"... and {len(lines) - SHOWN} more"] if len(lines) > SHOWN else []

@@ -18,11 +18,6 @@ NEW = '"github:kuhyx/utils#web_ui-v0.7.0&path:/web_ui"'
 
 
 @pytest.fixture
-def every(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(component_styles, "EVERY_APP", True)
-
-
-@pytest.fixture
 def repo(tmp_path: Path) -> Path:
     home = tmp_path / "some-app"
     subprocess.run(["git", "init", "-q", str(home)], check=True)
@@ -185,24 +180,18 @@ def test_a_page_is_read_in_its_style_block_and_its_style_attributes() -> None:
     assert page_looks('<div class="card" style="margin: 0"><p style="color: red">') == []
 
 
-@pytest.mark.parametrize(("version", "count"), [("0.6.8", 0), ("0.7.0", 1), ("0.10.0", 1)])
-def test_starts_at_the_first_version_with_every_part(repo: Path, version: str, count: int) -> None:
+@pytest.mark.parametrize("version", ["0.6.8", "0.7.0", "0.10.0"])
+def test_a_look_is_found_whatever_the_app_pins(repo: Path, version: str) -> None:
     _flutter(repo, version, "InkWell(")
-    found = problems(repo)
-    assert len(found) == count
-    assert all("app/lib/main.dart:1" in problem for problem in found)
+    (found,) = problems(repo)
+    assert "app/lib/main.dart:1" in found
 
 
-def test_a_site_counts_from_its_pin_or_its_copy(repo: Path) -> None:
+def test_a_look_is_found_in_a_sheet_whatever_the_site_pins(repo: Path) -> None:
     _put(repo, "a.css", "button { color: red }")
-    _put(repo, "package.json", NEW.replace("0.7.0", "0.6.9"))
-    assert problems(repo) == []
-    _put(repo, "package.json", NEW)
-    assert "a.css:1" in problems(repo)[0]
-    _put(repo, "package.json", "{}")
-    assert problems(repo) == []
-    _copy_css(repo, "site")
-    assert "a.css:1" in problems(repo)[0]
+    for manifest in ("{}", NEW.replace("0.7.0", "0.6.9"), NEW):
+        _put(repo, "package.json", manifest)
+        assert "a.css:1" in problems(repo)[0]
 
 
 def test_only_the_repos_own_files_are_read(repo: Path) -> None:
@@ -220,14 +209,14 @@ def test_only_the_repos_own_files_are_read(repo: Path) -> None:
     assert "... and 2 more" in found
 
 
-def test_a_repo_without_an_app_is_left_alone(tmp_path: Path, every: None) -> None:
+def test_a_repo_without_an_app_is_left_alone(tmp_path: Path) -> None:
     home = tmp_path / "archive"
     subprocess.run(["git", "init", "-q", str(home)], check=True)
     _flutter(home, "0.1.0", "runApp(InkWell(")
     assert problems(home) == []
 
 
-def test_every_app_pins_the_shared_parts(repo: Path, every: None) -> None:
+def test_every_app_pins_the_shared_parts(repo: Path) -> None:
     _flutter(repo, "0.6.8", "void main() => runApp(const App());")
     assert problems(repo) == [f"app/pubspec.yaml: a Flutter app pins design_system 0.7.0 or newer ({component_styles.DOC})"]
     _flutter(repo, "0.7.0", "void main() => runApp(const App());")
@@ -239,7 +228,7 @@ def test_every_app_pins_the_shared_parts(repo: Path, every: None) -> None:
     assert "app/lib/main.dart:1" in problems(repo)[0]
 
 
-def test_every_site_takes_the_shared_css(repo: Path, every: None) -> None:
+def test_every_site_takes_the_shared_css(repo: Path) -> None:
     _put(repo, "web/package.json", '{"dependencies": {"astro": "7"}}')
     assert problems(repo) == []
     _put(repo, "web/src/index.astro", "<p>a</p>")
@@ -250,13 +239,13 @@ def test_every_site_takes_the_shared_css(repo: Path, every: None) -> None:
     assert "web/src/styles/ui.css: an old or edited copy" in problems(repo)[0]
 
 
-def test_an_old_copy_is_found_in_a_vendor_folder_too(repo: Path, every: None) -> None:
+def test_an_old_copy_is_found_in_a_vendor_folder_too(repo: Path) -> None:
     _put(repo, "web/vendor/web-ui/components-controls.css", ".tap { color: red }")
     (found,) = problems(repo)
     assert found.startswith("web/vendor/web-ui/components-controls.css: an old or edited copy")
 
 
-def test_the_four_files_of_the_css_are_a_copy_too(repo: Path, every: None) -> None:
+def test_the_four_files_of_the_css_are_a_copy_too(repo: Path) -> None:
     names = ("tokens.css", "components-controls.css", "components-content.css", "components-surfaces.css")
     for name in names:
         _put(repo, f"public/{name}", (UTILS / "web_ui/src" / name).read_text())
@@ -270,7 +259,7 @@ def test_the_four_files_of_the_css_are_a_copy_too(repo: Path, every: None) -> No
     assert len(problems(repo)) == len(names) - 1
 
 
-def test_every_page_takes_the_shared_css(repo: Path, every: None) -> None:
+def test_every_page_takes_the_shared_css(repo: Path) -> None:
     _put(repo, "a/index.html", "<body><p>Hello</p></body>")
     assert "a/index.html: a page takes" in problems(repo)[0]
     _put(repo, "a/index.html", '<link href="ui.css"><body><p>Hello</p></body>')
@@ -290,7 +279,7 @@ def test_every_page_takes_the_shared_css(repo: Path, every: None) -> None:
         '<body>Loading<script src="$GODOT_URL"></script></body>',
     ],
 )
-def test_a_page_that_only_frames_an_app_passes(repo: Path, every: None, page: str) -> None:
+def test_a_page_that_only_frames_an_app_passes(repo: Path, page: str) -> None:
     _put(repo, "index.html", page)
     assert problems(repo) == []
 
