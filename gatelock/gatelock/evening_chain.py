@@ -87,6 +87,9 @@ _ANY_FAILURE: Final = (
     NameError,
 )
 
+STOP_GRACE_S: Final = 10.0
+"""How long a gate may take to close at the cutoff before it is killed."""
+
 type Clock = Callable[[], datetime]
 type Runner = Callable[[Sequence[str], float], int | None]
 """Runs one gate command with a timeout in seconds; None means it timed out."""
@@ -108,14 +111,34 @@ def pending(sources: Sources, clock: Clock, emit: Callable[[str], None]) -> int:
 
 
 def subprocess_runner(cmd: Sequence[str], timeout_s: float) -> int | None:
-    """Run a gate; on timeout kill it and return None."""
+    """Run a gate; at the timeout end it and return None.
+
+    It is asked first and killed only when it stays: a LeetCode evening that
+    LeetCode's outage left unpaid writes its charge while it closes.
+    """
     try:
-        return subprocess.run(cmd, check=False, timeout=timeout_s).returncode
-    except subprocess.TimeoutExpired:
-        return None
+        gate = subprocess.Popen(cmd)
     except OSError:
         _logger.exception("Cannot start %s", cmd[0])
         return 127
+    with gate:
+        try:
+            return gate.wait(timeout_s)
+        except subprocess.TimeoutExpired:
+            _logger.warning("%s is still up; asking it to end", cmd[0])
+            gate.terminate()
+            _wait_quietly(gate)
+            return None
+        finally:
+            if gate.poll() is None:
+                gate.kill()
+
+
+def _wait_quietly(gate: subprocess.Popen[bytes]) -> None:
+    try:
+        gate.wait(STOP_GRACE_S)
+    except subprocess.TimeoutExpired:
+        _logger.warning("It did not end in %.0f s; killing it", STOP_GRACE_S)
 
 
 def _seconds_to_cutoff(now: datetime) -> float:

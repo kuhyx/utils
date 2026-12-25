@@ -7,7 +7,7 @@ from pathlib import Path
 import runpy
 import subprocess
 import sys
-from types import SimpleNamespace
+import time
 from unittest import mock
 
 import pytest
@@ -15,22 +15,59 @@ import pytest
 from gatelock import evening_chain as chain
 
 
-def test_subprocess_runner_returns_the_exit_code_with_the_timeout() -> None:
-    done = SimpleNamespace(returncode=7)
-    with mock.patch("gatelock.evening_chain.subprocess.run", return_value=done) as run:
-        assert chain.subprocess_runner(("gate", "--x"), 12.5) == 7
-    run.assert_called_once_with(("gate", "--x"), check=False, timeout=12.5)
+def _gate(body: str) -> tuple[str, ...]:
+    return (sys.executable, "-c", body)
 
 
-def test_subprocess_runner_deadline_is_none() -> None:
-    expired = subprocess.TimeoutExpired(("gate",), 1)
-    with mock.patch("gatelock.evening_chain.subprocess.run", side_effect=expired):
-        assert chain.subprocess_runner(("gate",), 1) is None
+# Says when it is ready to be asked, so that no test depends on a start time.
+_STAYS = """
+import pathlib, signal, sys, time
+def asked(*_):
+    pathlib.Path(sys.argv[1]).write_text("charge")
+    if sys.argv[2] == "ends":
+        sys.exit(0)
+signal.signal(signal.SIGTERM, asked)
+pathlib.Path(sys.argv[1]).write_text("up")
+while True:
+    time.sleep(0.01)
+"""
+
+
+def _run_until_up(note: Path, answer: str) -> int | None:
+    """Run the staying gate with a cutoff that comes once it is up."""
+    real = subprocess.Popen.wait
+
+    def wait(gate: subprocess.Popen[bytes], timeout: float | None = None) -> int:
+        if timeout != 3600:
+            return real(gate, timeout)
+        while not note.exists() or note.read_text() != "up":
+            time.sleep(0.01)
+        raise subprocess.TimeoutExpired(gate.args, timeout)
+
+    with mock.patch.object(subprocess.Popen, "wait", wait):
+        return chain.subprocess_runner((*_gate(_STAYS), str(note), answer), 3600)
+
+
+def test_subprocess_runner_returns_the_exit_code() -> None:
+    assert chain.subprocess_runner(_gate("raise SystemExit(7)"), 60) == 7
+
+
+def test_the_cutoff_lets_a_gate_write_its_charge(tmp_path: Path) -> None:
+    note = tmp_path / "note"
+    assert _run_until_up(note, "ends") is None
+    assert note.read_text() == "charge"
+
+
+def test_a_gate_that_stays_after_the_request_is_killed(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    monkeypatch.setattr(chain, "STOP_GRACE_S", 0.5)
+    assert _run_until_up(tmp_path / "note", "stays") is None
+    assert "killing it" in caplog.text
 
 
 def test_subprocess_runner_unstartable_gate_is_a_failure() -> None:
-    with mock.patch("gatelock.evening_chain.subprocess.run", side_effect=OSError):
-        assert chain.subprocess_runner(("gate",), 1) == 127
+    assert chain.subprocess_runner(("/no/such/gate",), 1) == 127
 
 
 def test_production_sources_names_the_real_key_and_home() -> None:
