@@ -5,8 +5,7 @@ from __future__ import annotations
 import importlib
 from pathlib import Path
 import re
-import runpy
-from types import ModuleType, SimpleNamespace
+import subprocess
 from typing import TYPE_CHECKING
 
 from sql_drills import _dialect
@@ -16,12 +15,15 @@ from sql_drills._model import RunResult
 
 if TYPE_CHECKING:
     from collections.abc import Callable
+    from types import ModuleType
 
     from sql_drills._dialect import Dialect
     from sql_drills._sandbox import Executed
 
 PACKAGE = "leetcode_coach.fetch_problem"
-FETCHER_PATH = Path.home() / ".claude" / "skills" / "leetcode" / "fetch_problem.py"
+PROGRAM = Path.home() / ".local/lib/leetcode-guard/current/bin/leetcode-coach"
+PROGRAM_TIMEOUT_S = 60
+PREMIUM_EXIT = 2
 ELIDED = "..."
 _URL = re.compile(r"leetcode\.(?:com|cn)/problems/([a-z0-9-]+)")
 _BARE = re.compile(r"[a-z0-9-]+")
@@ -31,28 +33,55 @@ class ProblemUnavailableError(RuntimeError):
     pass
 
 
-def _load_fetcher() -> ModuleType | SimpleNamespace:
+def _load_fetcher() -> ModuleType | None:
     try:
         return importlib.import_module(PACKAGE)
     except ImportError:
-        pass
-    if not FETCHER_PATH.is_file():
-        msg = f"fetch_problem not importable and {FETCHER_PATH} is missing"
-        raise ProblemUnavailableError(msg) from None
-    return SimpleNamespace(**runpy.run_path(str(FETCHER_PATH)))
+        return None
+
+
+def _unavailable(slug: str) -> ProblemUnavailableError:
+    return ProblemUnavailableError(
+        f"problem {slug!r} is unknown or premium-only (paste the statement)"
+    )
+
+
+def _program_fetch(slug: str, dialect: str) -> str:
+    """The statement from the coach's own program, ``leetcode-coach fetch``."""
+    if not PROGRAM.is_file():
+        msg = f"no fetch_problem: {PACKAGE} is not installed, {PROGRAM} is missing"
+        raise ProblemUnavailableError(msg)
+    try:
+        done = subprocess.run(
+            [str(PROGRAM), "fetch", slug, "--lang", dialect],
+            capture_output=True,
+            text=True,
+            check=False,
+            timeout=PROGRAM_TIMEOUT_S,
+        )
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        msg = f"fetching {slug!r} failed: {exc}"
+        raise ProblemUnavailableError(msg) from exc
+    if done.returncode == PREMIUM_EXIT:
+        raise _unavailable(slug)
+    if done.returncode != 0:
+        msg = f"fetching {slug!r} failed: {done.stderr.strip()}"
+        raise ProblemUnavailableError(msg)
+    return done.stdout.removesuffix("\n")
 
 
 def default_fetch(slug: str, dialect: str) -> str:
-    """The statement markdown for ``slug`` via the leetcode skill's fetcher."""
+    """The statement markdown for ``slug`` via the leetcode coach's fetcher."""
     fetcher = _load_fetcher()
+    if fetcher is None:
+        return _program_fetch(slug, dialect)
     try:
         question = fetcher.fetch(slug)
     except (OSError, ValueError) as exc:
         msg = f"fetching {slug!r} failed: {exc}"
         raise ProblemUnavailableError(msg) from exc
     if question is None or question.get("isPaidOnly") or not question.get("content"):
-        msg = f"problem {slug!r} is unknown or premium-only (paste the statement)"
-        raise ProblemUnavailableError(msg)
+        raise _unavailable(slug)
     return str(fetcher.render(question, dialect))
 
 

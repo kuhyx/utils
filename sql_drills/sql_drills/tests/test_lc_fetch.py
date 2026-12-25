@@ -1,4 +1,4 @@
-"""Fetching a statement by slug: package first, skill file second."""
+"""Fetching a statement by slug: package first, the coach's program second."""
 
 from __future__ import annotations
 
@@ -34,27 +34,46 @@ def test_default_fetcher_refuses_unknown_or_premium(
 
 
 @pytest.fixture
-def no_package(monkeypatch: pytest.MonkeyPatch) -> None:
+def program(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Path:
+    """No package; the returned path is where the coach's program would be."""
+    path = tmp_path / "leetcode-coach"
     monkeypatch.setattr(_lc_run, "PACKAGE", "no_such_package.fetch_problem")
+    monkeypatch.setattr(_lc_run, "PROGRAM", path)
+    return path
 
 
-@pytest.mark.usefixtures("no_package")
-def test_load_fetcher_falls_back_to_the_skill_file(
-    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
-) -> None:
-    skill = tmp_path / "fetch_problem.py"
-    skill.write_text("MARK = 'from-file'\n")
-    monkeypatch.setattr(_lc_run, "FETCHER_PATH", skill)
-    assert _lc_run._load_fetcher().MARK == "from-file"
+def _script(path: Path, body: str) -> None:
+    path.write_text(f"#!/bin/sh\n{body}\n")
+    path.chmod(0o755)
 
 
-@pytest.mark.usefixtures("no_package")
-def test_load_fetcher_without_any_source_is_unavailable(
-    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
-) -> None:
-    monkeypatch.setattr(_lc_run, "FETCHER_PATH", tmp_path / "missing.py")
+def test_without_the_package_the_program_fetches(program: Path) -> None:
+    _script(program, 'echo "$@"')
+    assert _lc_run.default_fetch("two-sum", "mysql") == "fetch two-sum --lang mysql"
+
+
+def test_the_program_refuses_unknown_or_premium(program: Path) -> None:
+    _script(program, "exit 2")
+    with pytest.raises(sd.ProblemUnavailableError, match="premium"):
+        _lc_run.default_fetch("nope", "mysql")
+
+
+def test_the_programs_failure_is_shown(program: Path) -> None:
+    _script(program, "echo 'fetch failed: offline' >&2; exit 1")
+    with pytest.raises(sd.ProblemUnavailableError, match="offline"):
+        _lc_run.default_fetch("x", "mysql")
+
+
+def test_a_program_that_cannot_start_is_unavailable(program: Path) -> None:
+    program.write_text("not a program")
+    with pytest.raises(sd.ProblemUnavailableError, match="failed"):
+        _lc_run.default_fetch("x", "mysql")
+
+
+@pytest.mark.usefixtures("program")
+def test_without_any_source_a_fetch_is_unavailable() -> None:
     with pytest.raises(sd.ProblemUnavailableError, match="fetch_problem"):
-        _lc_run._load_fetcher()
+        _lc_run.default_fetch("x", "mysql")
 
 
 def test_load_fetcher_prefers_the_package(monkeypatch: pytest.MonkeyPatch) -> None:
