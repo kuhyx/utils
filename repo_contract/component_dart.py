@@ -55,11 +55,20 @@ _THEMED = (
     "|Menu|MenuBar|MenuButton|NavigationBar|NavigationDrawer|NavigationRail|OutlinedButton|PopupMenu"
     "|ProgressIndicator|Radio|SearchBar|SegmentedButton|Slider|SnackBar|Switch|TabBar|TextButton|Tooltip"
 )
+# A box with a height right around a button. A width stays: it is layout, a button may fill its row.
+_ARGS = r"(?:[^()]|\([^()]*\))*?"  # inside one call: a bracket of an argument is stepped over
+_TALL_BUTTON = re.compile(
+    rf"{_START}(?:SizedBox(?:\.\w+)?|Container|ConstrainedBox)\({_ARGS}(?<![\w.])"
+    r"(?:(?:height|dimension|size)\s*:|constraints\s*:\s*(?:const\s+)?BoxConstraints(?:\.\w+)?\([^()]*[hH]eight[^()]*\))"
+    rf"{_ARGS}(?<![\w.])child\s*:\s*(?:const\s+)?(?:Filled|Outlined|Text|Icon)Button\b"
+)
 _CORNER = "a corner of its own (AppCard, AppPhoto)"
 _LINES = (
     (re.compile(rf"{_START}(?:{_THEMED})Theme(?:Data)?(?:\.of)?\("), "a theme of its own for one part"),
     (re.compile(rf"{_START}ThemeData(?:\.\w+)?\("), "a theme of its own (buildLightTheme, withAppComponents)"),
-    (re.compile(r"\.styleFrom\("), "a button style of its own (AppButton.filled(tone))"),
+    # Without a bracket too: `(on ? FilledButton.styleFrom : OutlinedButton.styleFrom)(...)`.
+    (re.compile(r"\.styleFrom\b"), "a button style of its own (AppButton.filled(tone))"),
+    (_TALL_BUTTON, "a button with a height of its own (every button has one size)"),
     (re.compile(r"FilledButton\.tonal"), "a fourth kind of button (OutlinedButton)"),
     (re.compile(r"FloatingActionButton\.(?:small|large)\("), "a second size of the floating button"),
     (re.compile(r"InputDecoration\.collapsed\("), "a field without its look"),

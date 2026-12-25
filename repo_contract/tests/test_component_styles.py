@@ -43,6 +43,11 @@ def _copy_css(repo: Path, folder: str) -> None:
     "line",
     [
         "style: FilledButton.styleFrom(padding: x),",
+        "final s = (on ? FilledButton.styleFrom : null)?.call();",
+        "SizedBox(height: 72, child: FilledButton.icon(onPressed: f, label: x))",
+        "SizedBox(width: w(1), height: 72, child: const OutlinedButton(onPressed: f))",
+        "SizedBox.square(dimension: 64, child: IconButton(onPressed: f, icon: x))",
+        "ConstrainedBox(constraints: const BoxConstraints(minHeight: 60), child: TextButton(onPressed: f))",
         "final s = ButtonStyle(",
         "ElevatedButton(onPressed: f)",
         "FilledButton.tonal(onPressed: f)",
@@ -102,6 +107,10 @@ def test_a_local_look_in_dart_is_found(line: str) -> None:
         "final radius = Radius.elliptical(next(), next());\npath.arcToPoint(end, radius: radius);",
         "canvas.drawRRect(ui.RRect.fromRectAndRadius(bar, const Radius.circular(2)), paint);",
         "pw.BoxDecoration(borderRadius: pw.BorderRadius.circular(4))",
+        "SizedBox(width: double.infinity, child: FilledButton(onPressed: f, child: x))",
+        "ConstrainedBox(constraints: const BoxConstraints(maxWidth: 360), child: FilledButton(onPressed: f))",
+        "SizedBox(height: 8), Padding(padding: p, child: FilledButton(onPressed: f))",
+        "SizedBox(height: 200, child: ListView(children: [FilledButton(onPressed: f)]))",
         "final theme = Theme.of(context);",
     ],
 )
