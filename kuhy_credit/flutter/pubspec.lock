@@ -69,7 +69,7 @@ packages:
     dependency: "direct main"
     description:
       path: design_system
-      ref: "design_system-v0.7.1"
+      ref: "design_system-v0.7.2"
       resolved-ref: "629b91bb61e10dc20cac0f50c4f6fb21d48f924a"
       url: "https://github.com/kuhyx/utils"
     source: git

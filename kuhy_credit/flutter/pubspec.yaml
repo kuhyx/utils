@@ -3,7 +3,7 @@ description: >-
   The shared "Created by kuhy" credit: an M1 logo button that opens a small
   panel, whose tap opens kuhy.duckdns.org. Android and Flutter web.
 publish_to: 'none'
-version: 0.4.1
+version: 0.4.2
 
 environment:
   sdk: ^3.12.2
@@ -12,7 +12,7 @@ dependencies:
   design_system:
     git:
       url: https://github.com/kuhyx/utils
-      ref: design_system-v0.7.1
+      ref: design_system-v0.7.2
       path: design_system
   flutter:
     sdk: flutter
