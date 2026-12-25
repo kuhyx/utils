@@ -1,6 +1,6 @@
 {
   "name": "@kuhyx/kuhy-credit",
-  "version": "0.4.2",
+  "version": "0.4.3",
   "private": false,
   "type": "module",
   "description": "<kuhy-credit>: the shared 'Created by kuhy' logo credit as a dependency-free custom element.",
