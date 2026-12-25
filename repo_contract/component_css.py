@@ -40,6 +40,18 @@ def _blank(text: str, pattern: str) -> str:
     return re.sub(pattern, lambda m: re.sub(r"[^\n]", " ", m.group()), text, flags=re.S)
 
 
+def _picks(selector: str) -> list[str]:
+    """The selectors of a rule: split at each comma that no bracket holds."""
+    picks, depth = [""], 0
+    for char in selector:
+        depth += (char in "([") - (char in ")]")
+        if char == "," and depth == 0:
+            picks.append("")
+        else:
+            picks[-1] += char
+    return [pick.strip() for pick in picks]
+
+
 def _look(body: str) -> str | None:
     if _CORNER.search(body) and _BOX.search(body):
         return "is a box of its own (.card, .pill, .well)"
@@ -64,7 +76,7 @@ def css_looks(text: str, beside: frozenset[str] = frozenset()) -> list[tuple[int
     bare = _blank(text, r"/\*.*?\*/")
     found = []
     for rule in _RULE.finditer(bare):
-        picks = [pick.strip() for pick in re.split(r",(?![^()]*\))", rule[1])]
+        picks = _picks(rule[1])
         part = next((p for p in picks if _CONTROL.search(p) or beside & set(re.findall(r"\.([\w-]+)", p.split()[-1] if p else ""))), None)
         kind = "restyles a shared part" if part and _LOOK.search(rule[2]) else _look(rule[2])
         if kind:

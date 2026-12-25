@@ -91,7 +91,8 @@ _OWN = tuple(
 )
 _CALL = re.compile(r"([\w.]+)(?:<[^()]*>)?\s*$")
 _RADIUS = re.compile(rf"{_START}Radius\.\w+\(")
-_DRAWN = re.compile(r"RRect\.\w+|.*\.arcToPoint")  # only a canvas takes these: a chart, a sign
+_DRAWN = re.compile(r"(?:\w+\.)?RRect\.\w+|.*\.arcToPoint")  # only a canvas takes these: a chart, a sign
+_DRAWS = re.compile(r"\.arcToPoint\(|(?<!Clip)RRect\.\w+\(")
 _MATERIAL = re.compile(rf"{_START}Material\((?![^()]*MaterialType\.transparency)")
 
 
@@ -120,6 +121,10 @@ def dart_looks(text: str) -> list[tuple[int, str]]:
             name = _callee(code, match.start())
             if control.fullmatch(name):
                 found.append((match.start(), f"`{match[1]}` of {name}"))
-    found += [(m.start(), _CORNER) for m in _RADIUS.finditer(code) if not _DRAWN.fullmatch(_callee(code, m.start()))]
+    draws = bool(_DRAWS.search(code))  # then a radius in a variable is the drawing's
+    for match in _RADIUS.finditer(code):
+        name = _callee(code, match.start())
+        if not (_DRAWN.fullmatch(name) or (draws and not name)):
+            found.append((match.start(), _CORNER))
     found += [(m.start(), "Material: AppCard or AppPanel") for m in _MATERIAL.finditer(code)]
     return sorted({(code.count("\n", 0, at) + 1, kind) for at, kind in found})

@@ -104,6 +104,8 @@ def test_a_local_look_in_dart_is_found(line: str) -> None:
         "CustomPaint(painter: Chart())",
         "canvas.drawRRect(RRect.fromRectAndRadius(bar, const Radius.circular(2)), paint);",
         "path\n  ..moveTo(1, 2)\n  ..arcToPoint(const Offset(4, 5), radius: const Radius.circular(8));",
+        "final radius = Radius.elliptical(next(), next());\npath.arcToPoint(end, radius: radius);",
+        "canvas.drawRRect(ui.RRect.fromRectAndRadius(bar, const Radius.circular(2)), paint);",
         "pw.BoxDecoration(borderRadius: pw.BorderRadius.circular(4))",
         "final theme = Theme.of(context);",
     ],
@@ -149,6 +151,15 @@ def test_a_look_in_css_is_found(rule: str) -> None:
 )
 def test_placing_a_part_passes(rule: str) -> None:
     assert css_looks(rule) == []
+
+
+def test_a_comma_in_nested_brackets_does_not_split_a_selector() -> None:
+    rule = ":is(.a, .b:has(.c), .mark) > .d { cursor: pointer }\n.e, .f .btn { color: red }"
+    assert css_looks(rule) == [
+        (1, "`:is(.a, .b:has(.c), .mark) > .d` is a homemade button (.tap, <button>)"),
+        (2, "`.f .btn` restyles a shared part"),
+    ]
+    assert css_looks(".list:is(.a, button:has(.c)) .d { color: red }") == []
 
 
 def test_css_lines_count_through_comments() -> None:
