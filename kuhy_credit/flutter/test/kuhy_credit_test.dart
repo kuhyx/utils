@@ -1,3 +1,4 @@
+import 'package:design_system/design_system.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -148,25 +149,12 @@ void main() {
     expect(_panel, findsOneWidget);
   });
 
-  for (final (brightness, surface, text) in [
-    (Brightness.dark, kDarkSurface, kDarkText),
-    (Brightness.light, kLightSurface, kLightText),
-  ]) {
-    testWidgets('panel colours follow $brightness tokens', (tester) async {
-      await _pump(tester, brightness: brightness);
-      await tester.tap(_logo);
-      await tester.pumpAndSettle();
-      final box = tester.widget<DecoratedBox>(
-        find.descendant(of: _panel, matching: find.byType(DecoratedBox)),
-      );
-      final deco = box.decoration as BoxDecoration;
-      expect(deco.color, Color(surface));
-      expect(deco.borderRadius, BorderRadius.circular(kRadius));
-      final style = tester.widget<Text>(find.text(kCreditText)).style!;
-      expect(style.color, Color(text));
-      expect(style.fontSize, kTextBody);
-    });
-  }
+  testWidgets('the panel is the shared card', (tester) async {
+    await _pump(tester);
+    await tester.tap(_logo);
+    await tester.pumpAndSettle();
+    expect(tester.widget(_panel), isA<AppCard>());
+  });
 
   testWidgets('panel sits above and end-aligned by default', (tester) async {
     await _pump(tester);
@@ -214,7 +202,12 @@ void main() {
   testWidgets('the logo painter draws and never repaints', (tester) async {
     await _pump(tester);
     final paint = tester.widget<CustomPaint>(
-      find.descendant(of: _logo, matching: find.byType(CustomPaint)).first,
+      find.descendant(
+        of: _logo,
+        matching: find.byWidgetPredicate(
+          (widget) => widget is CustomPaint && widget.painter != null,
+        ),
+      ),
     );
     expect(paint.painter!.shouldRepaint(paint.painter!), isFalse);
   });

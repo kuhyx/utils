@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:design_system/design_system.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:kuhy_credit/src/credit_data.g.dart';
@@ -22,7 +23,7 @@ Future<void> openInBrowser(Uri uri) async {
 /// Shows the M1 logo. A tap (or Enter/Space) opens a small panel with the
 /// logo and the credit text; a tap on the panel opens the website through
 /// [launcher] and closes it. Escape, Back, a tap outside and a second logo
-/// tap close the panel. Colours follow the platform brightness.
+/// tap close the panel. The panel is a card in the app's theme.
 class KuhyCredit extends StatefulWidget {
   /// Creates the credit.
   const KuhyCredit({
@@ -58,7 +59,8 @@ class KuhyCredit extends StatefulWidget {
 class _KuhyCreditState extends State<KuhyCredit> {
   final _portal = OverlayPortalController();
   final _link = LayerLink();
-  final _logoFocus = FocusNode();
+  // Only holds the logo's own focus node, so Escape can go back to it.
+  final _logoFocus = FocusNode(canRequestFocus: false, skipTraversal: true);
   final _panelFocus = FocusNode();
 
   @override
@@ -93,7 +95,7 @@ class _KuhyCreditState extends State<KuhyCredit> {
     final key = event.logicalKey;
     if (key == LogicalKeyboardKey.escape) {
       _close();
-      _logoFocus.requestFocus();
+      _logoFocus.traversalDescendants.first.requestFocus();
       return KeyEventResult.handled;
     }
     if (key == LogicalKeyboardKey.enter || key == LogicalKeyboardKey.space) {
@@ -105,7 +107,6 @@ class _KuhyCreditState extends State<KuhyCredit> {
 
   @override
   Widget build(BuildContext context) {
-    final dark = MediaQuery.platformBrightnessOf(context) == Brightness.dark;
     final above = !widget.below;
     final end = !widget.alignStart;
     final logo = Semantics(
@@ -114,15 +115,9 @@ class _KuhyCreditState extends State<KuhyCredit> {
       label: kCreditText,
       excludeSemantics: true,
       onTap: _toggle,
-      child: FocusableActionDetector(
+      child: Focus(
         focusNode: _logoFocus,
-        mouseCursor: SystemMouseCursors.click,
-        actions: {
-          ActivateIntent: CallbackAction<ActivateIntent>(
-            onInvoke: (_) => _toggle(),
-          ),
-        },
-        child: GestureDetector(
+        child: AppTap(
           key: KuhyCredit.logoKey,
           onTap: _toggle,
           child: _Logo(size: widget.size),
@@ -159,7 +154,6 @@ class _KuhyCreditState extends State<KuhyCredit> {
                   child: TapRegion(
                     groupId: this,
                     child: _Panel(
-                      dark: dark,
                       size: widget.size,
                       focusNode: _panelFocus,
                       onKey: _onPanelKey,
@@ -179,14 +173,12 @@ class _KuhyCreditState extends State<KuhyCredit> {
 
 class _Panel extends StatelessWidget {
   const _Panel({
-    required this.dark,
     required this.size,
     required this.focusNode,
     required this.onKey,
     required this.onTap,
   });
 
-  final bool dark;
   final double size;
   final FocusNode focusNode;
   final FocusOnKeyEventCallback onKey;
@@ -202,39 +194,16 @@ class _Panel extends StatelessWidget {
       child: Focus(
         focusNode: focusNode,
         onKeyEvent: onKey,
-        child: MouseRegion(
-          cursor: SystemMouseCursors.click,
-          child: GestureDetector(
-            key: KuhyCredit.panelKey,
-            onTap: onTap,
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                color: Color(dark ? kDarkSurface : kLightSurface),
-                border: Border.all(
-                  color: Color(dark ? kDarkBorder : kLightBorder),
-                ),
-                borderRadius: BorderRadius.circular(kRadius),
-              ),
-              child: Padding(
-                padding: const EdgeInsets.all(kSpaceMd),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  spacing: kSpaceSm,
-                  children: [
-                    _Logo(size: size),
-                    Text(
-                      kCreditText,
-                      textDirection: TextDirection.ltr,
-                      style: TextStyle(
-                        color: Color(dark ? kDarkText : kLightText),
-                        fontSize: kTextBody,
-                        decoration: TextDecoration.none,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
+        child: AppCard(
+          key: KuhyCredit.panelKey,
+          onTap: onTap,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            spacing: kSpaceSm,
+            children: [
+              _Logo(size: size),
+              const Text(kCreditText, textDirection: TextDirection.ltr),
+            ],
           ),
         ),
       ),

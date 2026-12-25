@@ -74,9 +74,12 @@ dependencies:
   kuhy_credit:
     git:
       url: https://github.com/kuhyx/utils
-      ref: kuhy-credit-v0.3.6
+      ref: kuhy-credit-v0.4.0
       path: kuhy_credit/flutter
 ```
+
+Version 0.4.0 needs the new `design_system`.
+You must give your app the same `design_system` tag.
 
 ```dart
 import 'package:kuhy_credit/kuhy_credit.dart';
