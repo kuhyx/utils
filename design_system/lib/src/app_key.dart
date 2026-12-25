@@ -40,36 +40,41 @@ class AppKey extends StatelessWidget {
   /// How it looks: an outlined, a quiet or a gold button.
   final AppKeyKind kind;
 
-  static const _style = ButtonStyle(
-    minimumSize: WidgetStatePropertyAll(Size.square(AppSpacing.xxl)),
-    padding: WidgetStatePropertyAll(EdgeInsets.zero),
+  // From the theme, so that the digit has the theme's font.
+  static ButtonStyle _look(BuildContext context) => ButtonStyle(
+    minimumSize: const WidgetStatePropertyAll(Size.square(AppSpacing.xxl)),
+    padding: const WidgetStatePropertyAll(EdgeInsets.zero),
     textStyle: WidgetStatePropertyAll(
-      TextStyle(fontSize: AppTextSize.title, fontWeight: FontWeight.w500),
+      Theme.of(context).textTheme.titleLarge?.copyWith(
+        fontSize: AppTextSize.title,
+        fontWeight: FontWeight.w500,
+      ),
     ),
-    iconSize: WidgetStatePropertyAll(AppTextSize.title),
+    iconSize: const WidgetStatePropertyAll(AppTextSize.title),
   );
 
   @override
   Widget build(BuildContext context) {
+    final look = _look(context);
     final sign = FittedBox(fit: BoxFit.scaleDown, child: child);
     return Padding(
       padding: const EdgeInsets.all(AppSpacing.xs / 2),
       child: SizedBox.expand(
         child: switch (kind) {
           AppKeyKind.digit => OutlinedButton(
-            style: _style,
+            style: look,
             onPressed: onPressed,
             onLongPress: onLongPress,
             child: sign,
           ),
           AppKeyKind.function => TextButton(
-            style: _style,
+            style: look,
             onPressed: onPressed,
             onLongPress: onLongPress,
             child: sign,
           ),
           AppKeyKind.action => FilledButton(
-            style: _style,
+            style: look,
             onPressed: onPressed,
             onLongPress: onLongPress,
             child: sign,

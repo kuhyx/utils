@@ -20,7 +20,8 @@ class AppTap extends StatefulWidget {
     super.key,
   });
 
-  /// What a tap does; null: nothing now.
+  /// What a tap does; null: nothing now. With an [onLongPress] alone, the
+  /// tap goes to what is around it: a page that turns, with a held picture.
   final VoidCallback? onTap;
 
   /// A second action, which must also be reachable without a long press.
@@ -43,7 +44,25 @@ class _AppTapState extends State<AppTap> {
   bool _focused = false;
 
   @override
-  Widget build(BuildContext context) => FocusRingBox(
+  Widget build(BuildContext context) {
+    final hold = widget.onLongPress;
+    if (widget.onTap != null || widget.onSecondaryTap != null || hold == null) {
+      return _pressed();
+    }
+    // An InkWell with a long press takes each tap too, so it cannot be used.
+    return Semantics(
+      label: widget.label,
+      child: GestureDetector(
+        onLongPress: () {
+          Feedback.forLongPress(context).ignore();
+          hold();
+        },
+        child: widget.child,
+      ),
+    );
+  }
+
+  Widget _pressed() => FocusRingBox(
     focused: _focused,
     radius: AppRadius.sm,
     child: Semantics(

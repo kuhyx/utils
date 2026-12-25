@@ -44,6 +44,43 @@ void main() {
     semantics.dispose();
   });
 
+  testWidgets('a hold alone leaves the tap to the page around it', (
+    tester,
+  ) async {
+    var turns = 0;
+    var holds = 0;
+    await tester.pumpWidget(
+      page(
+        GestureDetector(
+          onTap: () => turns++,
+          child: AppTap(
+            label: 'Page 3',
+            onTap: null,
+            onLongPress: () => holds++,
+            child: const ColoredBox(
+              color: AppPalette.accent,
+              child: SizedBox.square(dimension: 60),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.byType(AppTap));
+    await tester.longPress(find.byType(AppTap));
+    expect((turns, holds), (1, 1));
+    expect(find.bySemanticsLabel('Page 3'), findsOneWidget);
+    expect(find.byType(InkWell), findsNothing);
+  });
+
+  testWidgets('a cell with no text is a tile with a line', (tester) async {
+    await tester.pumpWidget(
+      page(const AppDayCell('', label: 'Tile 1', onTap: null)),
+    );
+    expect(boxOf(tester, AppDayCell).border, isNotNull);
+    await tester.pumpWidget(page(const AppDayCell('1', onTap: null)));
+    expect(boxOf(tester, AppDayCell).border, isNull);
+  });
+
   testWidgets('a picture takes a tap only when it has one', (tester) async {
     await tester.pumpWidget(page(const AppPhoto(child: SizedBox(width: 9))));
     expect(find.byType(AppTap), findsNothing);
@@ -165,6 +202,10 @@ void main() {
       );
       await tester.tap(find.text('5'));
       expect(tester.getSize(find.bySubtype<ButtonStyleButton>()).height, 66);
+      final digit = tester.widget<RichText>(find.byType(RichText)).text.style;
+      final theme = Theme.of(tester.element(find.byType(AppKey))).textTheme;
+      expect(digit?.fontFamily, isNotNull);
+      expect(digit?.fontFamily, theme.titleLarge?.fontFamily);
     }
     expect(typed, AppKeyKind.values);
   });

@@ -36,7 +36,7 @@ We draw each part in one way. You write the name from this list. The part then h
 | Bottom bar | 80 px, gold behind the current icon | `NavigationBar` | `.bottom-bar` + `aria-current` |
 | Side bar | current place = gold fill | `NavigationRail`, `NavigationDrawer` | `.side-bar` + `aria-current` |
 | Tabs | 48 px, gold line under the current one | `TabBar` | `.tabs` + `aria-selected` |
-| Content that takes a tap (a tile, a line, a map key) | no box of its own, 8 px corner on the press | `AppTap(onTap:, label:)` | `.tap`, also on a `<tr>` |
+| Content that takes a tap (a tile, a line, a map key) | no box of its own, 8 px corner on the press | `AppTap(onTap:, label:)`; `onLongPress` alone leaves the tap to the page | `.tap`, also on a `<tr>` |
 | Photo, cover, thumbnail | 8 px corner; picked = gold line | `AppPhoto(onTap:, selected:)` | `.photo` |
 | Photo over the whole screen | dark in both themes | `showPhoto()` | `<dialog class="viewer">` |
 | Place to drop a file | dashed line, 12 px corner; gold while a file is over it | none | `.drop-zone` + `.is-on` |
@@ -47,7 +47,7 @@ We draw each part in one way. You write the name from this list. The part then h
 | Dot | 8 px | `AppDot(tone:, color:, hollow:)` | `.dot` + `.is-hollow` |
 | Dots of a few pages or steps | gold = on | `AppPageDots(upTo:)` | none |
 | Pin on a map | 2 px line, digits or an icon | `AppPin(color:)` | none |
-| Day of a calendar | tone or colour of the day; picked = gold | `AppDayCell` | none |
+| Day of a calendar, tile of a wall or a floor | colour of the day; picked = gold; a tile has a line | `AppDayCell` | none |
 | Key of a pad | digit, function or action | `AppKey(kind:)` | none |
 | Chat message | gold = mine, 16 px corner | `AppBubble(mine:)` | none |
 | Action that you hold | fills while you hold it | `AppHoldButton` | none |
