@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import importlib
 from pathlib import Path
 import re
 import subprocess
@@ -15,12 +14,10 @@ from sql_drills._model import RunResult
 
 if TYPE_CHECKING:
     from collections.abc import Callable
-    from types import ModuleType
 
     from sql_drills._dialect import Dialect
     from sql_drills._sandbox import Executed
 
-PACKAGE = "leetcode_coach.fetch_problem"
 PROGRAM = Path.home() / ".local/lib/leetcode-guard/current/bin/leetcode-coach"
 PROGRAM_TIMEOUT_S = 60
 PREMIUM_EXIT = 2
@@ -33,23 +30,16 @@ class ProblemUnavailableError(RuntimeError):
     pass
 
 
-def _load_fetcher() -> ModuleType | None:
-    try:
-        return importlib.import_module(PACKAGE)
-    except ImportError:
-        return None
-
-
 def _unavailable(slug: str) -> ProblemUnavailableError:
     return ProblemUnavailableError(
         f"problem {slug!r} is unknown or premium-only (paste the statement)"
     )
 
 
-def _program_fetch(slug: str, dialect: str) -> str:
+def default_fetch(slug: str, dialect: str) -> str:
     """The statement from the coach's own program, ``leetcode-coach fetch``."""
     if not PROGRAM.is_file():
-        msg = f"no fetch_problem: {PACKAGE} is not installed, {PROGRAM} is missing"
+        msg = f"cannot fetch {slug!r}: {PROGRAM} is missing"
         raise ProblemUnavailableError(msg)
     try:
         done = subprocess.run(
@@ -68,21 +58,6 @@ def _program_fetch(slug: str, dialect: str) -> str:
         msg = f"fetching {slug!r} failed: {done.stderr.strip()}"
         raise ProblemUnavailableError(msg)
     return done.stdout.removesuffix("\n")
-
-
-def default_fetch(slug: str, dialect: str) -> str:
-    """The statement markdown for ``slug`` via the leetcode coach's fetcher."""
-    fetcher = _load_fetcher()
-    if fetcher is None:
-        return _program_fetch(slug, dialect)
-    try:
-        question = fetcher.fetch(slug)
-    except (OSError, ValueError) as exc:
-        msg = f"fetching {slug!r} failed: {exc}"
-        raise ProblemUnavailableError(msg) from exc
-    if question is None or question.get("isPaidOnly") or not question.get("content"):
-        raise _unavailable(slug)
-    return str(fetcher.render(question, dialect))
 
 
 def _slug(text: str) -> str | None:

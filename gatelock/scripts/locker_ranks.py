@@ -5,8 +5,9 @@
 ``verify_all_lockers.py`` starts one child per entry in :data:`LOCKERS` at the
 rank written here. That only proves this table, so :func:`rank_drift` also
 imports each locker's own rank constant (as ``/usr/bin/python3`` sees it, the
-deployment path) and reports any that differ. A locker that is not installed
-is skipped, not failed: this also runs on machines without the lockers.
+deployment path) and reports any that differ. leetcode-guard is a Dart program:
+its rank is read from its source. A locker that is not installed is skipped,
+not failed: this also runs on machines without the lockers.
 """
 
 from __future__ import annotations
@@ -14,11 +15,10 @@ from __future__ import annotations
 import importlib
 from itertools import pairwise
 import json
+from pathlib import Path
+import re
 import sys
-from typing import TYPE_CHECKING, Final
-
-if TYPE_CHECKING:
-    from pathlib import Path
+from typing import Final
 
 LOCKERS: Final = {  # gatelock app -> rank; see each repo's DOCS-lock-order.md
     "screen_locker": 200,
@@ -36,13 +36,19 @@ REQUIRED_ORDER: Final = (  # kuhy's order: workout, book, tutor, diet, leetcode,
     "leetcode_guard",
     "cs2_guard",
 )
-SOURCES: Final = {  # app -> (module, constant) holding its real rank
+SOURCES: Final = {  # Python app -> (module, constant) holding its real rank
     "screen_locker": ("gatelock", "RANK_SCREEN_LOCKER"),
     "book_guard": ("book_guard._constants", "RANK_BOOK_GUARD"),
     "tutor_gate": ("tutor.gate_lock", "RANK_TUTOR_EVENING"),
     "diet_guard": ("diet_guard._constants", "RANK_DIET_GUARD"),
-    "leetcode_guard": ("leetcode_guard._constants", "RANK_LEETCODE_GUARD"),
     "cs2_guard": ("cs2_guard._constants", "RANK_CS2_GUARD"),
+}
+
+DART_SOURCES: Final = {  # Dart app -> (file, constant) holding its real rank
+    "leetcode_guard": (
+        Path.home() / "src/leetcode-guard/app/lib/guard/lock_turn.dart",
+        "rankLeetcodeGuard",
+    ),
 }
 
 
@@ -64,6 +70,14 @@ def rank_drift() -> tuple[list[str], list[str]]:
             continue
         if real != LOCKERS[app]:
             bad.append(f"{app}: installed {real}, table {LOCKERS[app]}")
+    for app, (file, name) in DART_SOURCES.items():
+        if not file.is_file():
+            skipped.append(f"{app} (no {file})")
+            continue
+        found = re.search(rf"^const {name} = (\d+);", file.read_text(), re.MULTILINE)
+        real = int(found[1]) if found else None
+        if real != LOCKERS[app]:
+            bad.append(f"{app}: source {real}, table {LOCKERS[app]}")
     return bad, skipped
 
 
