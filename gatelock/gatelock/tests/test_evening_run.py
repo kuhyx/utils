@@ -65,10 +65,11 @@ def _run(
 
 def test_gate_commands_match_the_contract() -> None:
     py = "/usr/bin/python3"
+    guard = f"{Path.home()}/.local/lib/leetcode-guard/current/bin/leetcode-guard"
     expected = {
         "reading": (py, "-m", "book_guard", "lock", "--production", "--evening"),
         "tutor": (py, "-m", "tutor.gate", "--production", "--evening"),
-        "leetcode": (py, "-m", "leetcode_guard", "--production", "--evening"),
+        "leetcode": (guard, "--production", "--evening"),
     }
     assert expected == chain.GATE_COMMANDS
 

@@ -47,10 +47,14 @@ CUTOFF: Final = time(23, 0)
 MAX_FAILURES_IN_A_ROW: Final = 2
 
 _PYTHON: Final = "/usr/bin/python3"
+# The built Dart guard: leetcode-guard's scripts/build_dart.sh puts it there.
+_LEETCODE_GUARD: Final = str(
+    Path.home() / ".local/lib/leetcode-guard/current/bin/leetcode-guard"
+)
 GATE_COMMANDS: Final[Mapping[str, tuple[str, ...]]] = {
     "reading": (_PYTHON, "-m", "book_guard", "lock", "--production", "--evening"),
     "tutor": (_PYTHON, "-m", "tutor.gate", "--production", "--evening"),
-    "leetcode": (_PYTHON, "-m", "leetcode_guard", "--production", "--evening"),
+    "leetcode": (_LEETCODE_GUARD, "--production", "--evening"),
 }
 TUTOR: Final = "tutor"
 LEETCODE: Final = "leetcode"
