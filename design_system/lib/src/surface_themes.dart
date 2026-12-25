@@ -66,7 +66,13 @@ ThemeData withSurfaceThemes(ThemeData base) {
     dropdownMenuTheme: DropdownMenuThemeData(
       menuStyle: menuStyle,
       textStyle: text,
-      inputDecorationTheme: base.inputDecorationTheme,
+      // Flutter puts 4 px around the 48 px arrow; the field stays 48 px high.
+      inputDecorationTheme: base.inputDecorationTheme.copyWith(
+        suffixIconConstraints: const BoxConstraints(
+          minWidth: 48,
+          maxHeight: 48,
+        ),
+      ),
     ),
     menuButtonTheme: MenuButtonThemeData(
       style: ButtonStyle(

@@ -13,6 +13,7 @@ library;
 
 export 'src/app_banner.dart';
 export 'src/app_card.dart';
+export 'src/app_menu_field.dart';
 export 'src/app_pill.dart';
 export 'src/buttons.dart' hide withButtonThemes;
 export 'src/components.dart';

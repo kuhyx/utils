@@ -20,7 +20,7 @@ We draw each part in one way. You write the name from this list. The part then h
 | Status or count beside a thing | 16 % wash of the tone, normal text | `AppPill(label, tone:, icon:)`, `AppPill.icon(icon, label:)` | `.pill` + `.is-success` … |
 | Unread count on an icon | danger dot with ink digits | `Badge` | `.badge` |
 | One of 2 to 4 | segments, on = gold fill | `SegmentedButton` | `.segmented` |
-| One of many | field with a menu | `DropdownMenu`, `DropdownButtonFormField` | `<select>` |
+| One of many | field with a menu | `AppMenuField` | `<select>` |
 | Text field | 48 px, 8 px corner, raised fill with a line | `TextField` | `<input>`, `.field` around it |
 | On or off at once | switch, on = gold | `Switch`, `SwitchListTile` | `<input type="checkbox" role="switch">` |
 | Tick in a list or a form | 20 px box, on = gold with an ink tick | `Checkbox`, `CheckboxListTile` | `<input type="checkbox">` |
