@@ -75,6 +75,9 @@ ThemeData _buildTheme(ColorScheme colorScheme) {
   final base = ThemeData(
     useMaterial3: true,
     colorScheme: colorScheme,
+    // Material's own choice is smaller on a PC: a chip of 30 px and not 34.
+    visualDensity: VisualDensity.standard,
+    materialTapTargetSize: MaterialTapTargetSize.padded,
     scaffoldBackgroundColor: colorScheme.surface,
     extensions: const [AppStatusColors.standard()],
     textTheme: const TextTheme(
