@@ -72,7 +72,9 @@ The script adds these parts to the repo:
 
 The script gives back 1 while you still have a `<FILL IN>` to fill.
 This repo holds the real gate, so you must not copy its `scripts/check_repo_contract.sh`.
-The hook reads a commit that has `CLAUDE.md`, `AGENTS.md`, or `test_changed.sh` in it.
+The hook reads a commit that has `CLAUDE.md`, `AGENTS.md` or `test_changed.sh` in it.
+It also reads a commit that has a screen file in it.
+`hook_sync.py --apply` gives the new hook to each old repo.
 Some repos never ran the script, so `sweep.py` finds them.
 
 ## GitHub runs no checks

@@ -51,6 +51,11 @@ def template_regex() -> re.Pattern[str]:
         "repo-contract.toml",
         "focus-owner/repo-contract.toml",
         "pubspec.yaml",
+        "app/lib/ui/home.dart",
+        "web/src/styles/app.css",
+        "web/src/pages/index.astro",
+        "index.html",
+        "web/package.json",
     ],
 )
 def test_template_fires_on_launcher_files(path: str) -> None:
@@ -59,7 +64,7 @@ def test_template_fires_on_launcher_files(path: str) -> None:
 
 @pytest.mark.parametrize(
     "path",
-    ["lib/main.dart", "docs/CLAUDE.md", "assets/icon/sub/x.png", "x.desktop.bak"],
+    ["lib/main.dart.bak", "server/app.py", "docs/CLAUDE.md", "assets/icon/sub/x.png", "x.desktop.bak"],
 )
 def test_template_ignores_other_files(path: str) -> None:
     assert not template_regex().search(path)

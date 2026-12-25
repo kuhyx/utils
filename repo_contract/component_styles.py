@@ -9,11 +9,16 @@ then makes that pin a duty, so that a new app cannot start without it.
 
 from __future__ import annotations
 
+import argparse
 import hashlib
 import json
 import re
 import subprocess
+import sys
 from pathlib import Path
+
+if __package__ in (None, ""):  # pragma: no cover - plain-script import path
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from repo_contract.component_css import companions, css_looks, page_looks
 from repo_contract.component_dart import dart_looks
@@ -139,3 +144,18 @@ def problems(repo: Path) -> list[str]:
         head = f"{len(lines)} looks of its own; {DOC} has the shared part:"
         found.append("\n    ".join([head, *lines[:SHOWN], *more]))
     return found
+
+
+def main(argv: list[str] | None = None) -> int:
+    """Check the looks alone: the night run asks this of a repo that never took the whole contract."""
+    parser = argparse.ArgumentParser(description=main.__doc__)
+    parser.add_argument("--repo", type=Path, default=Path.cwd())
+    repo = parser.parse_args(argv).repo.resolve()
+    found = problems(repo)
+    for problem in found:
+        print(f"repo-contract: {repo.name}: {problem}", file=sys.stderr)
+    return 1 if found else 0
+
+
+if __name__ == "__main__":  # pragma: no cover
+    sys.exit(main())

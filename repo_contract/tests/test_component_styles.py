@@ -11,7 +11,7 @@ import pytest
 from repo_contract import component_styles
 from repo_contract.component_css import companions, css_looks, page_looks
 from repo_contract.component_dart import dart_looks
-from repo_contract.component_styles import RELEASED, SHOWN, problems
+from repo_contract.component_styles import RELEASED, SHOWN, main, problems
 
 UTILS = Path(__file__).resolve().parents[2]
 NEW = '"github:kuhyx/utils#web_ui-v0.7.0&path:/web_ui"'
@@ -274,3 +274,12 @@ def test_the_release_list_has_the_css_of_this_version() -> None:
     version = json.loads((UTILS / "web_ui/package.json").read_text())["version"]
     assert version in json.loads(RELEASED.read_text())
     assert component_styles._is_release(UTILS / "web_ui/dist/ui.css"), "run `pnpm run build` in web_ui"
+
+
+def test_the_check_runs_alone(repo: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    _flutter(repo, "0.7.0", "AppCard(child: x)")
+    assert main(["--repo", str(repo)]) == 0
+    assert capsys.readouterr() == ("", "")
+    _flutter(repo, "0.7.0", "Card(child: x)")
+    assert main(["--repo", str(repo)]) == 1
+    assert "repo-contract: some-app: 1 looks of its own" in capsys.readouterr().err
