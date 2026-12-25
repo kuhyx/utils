@@ -201,12 +201,49 @@ void main() {
     expect(undone, 2);
   });
 
+  testWidgets('a mark can have one icon button', (tester) async {
+    final semantics = tester.ensureSemantics();
+    var picked = 0;
+    for (final error in [false, true]) {
+      await _pumpMessengerScreen(
+        tester,
+        (context) => showMark(
+          context,
+          const Icon(Icons.cloud_off),
+          error: error,
+          action: (
+            icon: Icons.replay,
+            label: 'Pick again',
+            onPressed: () => picked++,
+          ),
+        ),
+      );
+      await tester.tap(find.text('go'));
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pump(const Duration(seconds: 6));
+      expect(find.bySemanticsLabel('Pick again'), findsOneWidget);
+      await tester.tap(find.byIcon(Icons.replay));
+      await tester.pumpAndSettle();
+      expect(find.byIcon(Icons.cloud_off), findsNothing);
+    }
+    expect(picked, 2);
+    semantics.dispose();
+  });
+
   testWidgets('says nothing once its screen is gone', (tester) async {
     late BuildContext gone;
     await _pumpMessengerScreen(tester, (context) => gone = context);
     await tester.tap(find.text('go'));
     await tester.pumpWidget(const SizedBox());
     expect(showToast(gone, 'Saved'), isNull);
+    expect(
+      showMark(
+        gone,
+        const Icon(Icons.check),
+        action: (icon: Icons.replay, label: 'Again', onPressed: () {}),
+      ),
+      isNull,
+    );
   });
 
   testWidgets('returns null instead of throwing with no messenger above', (

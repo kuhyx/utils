@@ -50,13 +50,42 @@ ScaffoldFeatureController<SnackBar, SnackBarClosedReason>? showError(
 /// The same bar with [mark] in place of words, for an app that says things
 /// with icons and numbers. Give [mark] its words in a `Semantics` label.
 ///
-/// [error] makes it look and last like [showError].
+/// [error] makes it look and last like [showError]. [action] is one icon
+/// button in it, with a label for a screen reader; the bar then stays as long
+/// as one with a button in words.
 ScaffoldFeatureController<SnackBar, SnackBarClosedReason>? showMark(
   BuildContext context,
   Widget mark, {
   bool error = false,
+  ({IconData icon, String label, VoidCallback onPressed})? action,
 }) {
-  return _show(context, mark, error: error);
+  if (action == null) return _show(context, mark, error: error);
+  final messenger = context.mounted ? ScaffoldMessenger.maybeOf(context) : null;
+  if (messenger == null) return null;
+  return _show(
+    context,
+    Row(
+      children: [
+        Expanded(child: mark),
+        Semantics(
+          label: action.label,
+          child: IconButton(
+            icon: Icon(action.icon),
+            // The bar has a fill of its own, so not the ink of the page.
+            color: error
+                ? context.statusColors.onStatus
+                : Theme.of(context).colorScheme.onInverseSurface,
+            onPressed: () {
+              messenger.hideCurrentSnackBar();
+              action.onPressed();
+            },
+          ),
+        ),
+      ],
+    ),
+    error: error,
+    duration: _actionDuration,
+  );
 }
 
 ScaffoldFeatureController<SnackBar, SnackBarClosedReason>? _show(
@@ -64,6 +93,7 @@ ScaffoldFeatureController<SnackBar, SnackBarClosedReason>? _show(
   Widget content, {
   bool error = false,
   ({String label, VoidCallback onPressed})? action,
+  Duration? duration,
 }) {
   final messenger = context.mounted ? ScaffoldMessenger.maybeOf(context) : null;
   if (messenger == null) {
@@ -94,11 +124,13 @@ ScaffoldFeatureController<SnackBar, SnackBarClosedReason>? _show(
               onPressed: action.onPressed,
             ),
       persist: false,
-      duration: action != null
-          ? _actionDuration
-          : error
-          ? _errorDuration
-          : _toastDuration,
+      duration:
+          duration ??
+          (action != null
+              ? _actionDuration
+              : error
+              ? _errorDuration
+              : _toastDuration),
       behavior: SnackBarBehavior.floating,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppRadius.sm),
