@@ -67,19 +67,18 @@ ScaffoldFeatureController<SnackBar, SnackBarClosedReason>? showMark(
     Row(
       children: [
         Expanded(child: mark),
-        Semantics(
-          label: action.label,
-          child: IconButton(
-            icon: Icon(action.icon),
-            // The bar has a fill of its own, so not the ink of the page.
-            color: error
-                ? context.statusColors.onStatus
-                : Theme.of(context).colorScheme.onInverseSurface,
-            onPressed: () {
-              messenger.hideCurrentSnackBar();
-              action.onPressed();
-            },
-          ),
+        IconButton(
+          // The name sits on the icon: around the button it would be a node of
+          // its own, and the button itself would have none.
+          icon: Icon(action.icon, semanticLabel: action.label),
+          // The bar has a fill of its own, so not the ink of the page.
+          color: error
+              ? context.statusColors.onStatus
+              : Theme.of(context).colorScheme.onInverseSurface,
+          onPressed: () {
+            messenger.hideCurrentSnackBar();
+            action.onPressed();
+          },
         ),
       ],
     ),

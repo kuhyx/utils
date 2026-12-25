@@ -222,6 +222,11 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
       await tester.pump(const Duration(seconds: 6));
       expect(find.bySemanticsLabel('Pick again'), findsOneWidget);
+      // One node with the name and the tap: a screen reader stops on it once.
+      expect(
+        tester.getSemantics(find.byType(IconButton)),
+        isSemantics(label: 'Pick again', isButton: true, hasTapAction: true),
+      );
       await tester.tap(find.byIcon(Icons.replay));
       await tester.pumpAndSettle();
       expect(find.byIcon(Icons.cloud_off), findsNothing);

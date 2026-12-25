@@ -25,6 +25,7 @@ We draw each part in one way. You write the name from this list. The part then h
 | One of a few, in a form | 20 px ring, gold dot | `RadioListTile`, `Radio` | `<input type="radio">` |
 | Face or first letter of a person | circle | `CircleAvatar` | none |
 | Number on a line | 4 px track, 20 px gold thumb | `Slider` | `<input type="range">` |
+| Slider with marks | same look; spans of color in the track | `AppSliderMarks(marks:, child: Slider)` | none |
 | Progress | 4 px bar, or a ring when the end is unknown | `LinearProgressIndicator`, `CircularProgressIndicator` | `<progress>`, `.spinner` |
 | Table | muted 14 px heads, one line under each row | `DataTable` | `<table>` |
 | Dialog | 16 px corner, no shadow; quiet way out first, action last | `AlertDialog`, `confirmDestructive()` | `<dialog>` + `.actions` |
