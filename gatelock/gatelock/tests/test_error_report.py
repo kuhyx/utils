@@ -157,6 +157,7 @@ def test_stall_watch_logs_a_terminal_switch(
     active = tmp_path / "active"
     active.write_text("tty7\n")
     monkeypatch.setattr(error_report, "ACTIVE_VT", active)
+    monkeypatch.setattr(error_report, "_server_vt", lambda: "")  # an Xvfb
     root = MagicMock()
     error_report.watch_stalls(root, reporter)
     tick = root.after.call_args.args[1]
@@ -164,13 +165,46 @@ def test_stall_watch_logs_a_terminal_switch(
     clock.t += 32.8
     tick()
     assert spool_lines(tmp_path) == []
-    assert "froze for 32700 ms while the PC switched from tty7 to tty1" in caplog.text
+    assert "32700 ms with its window off the monitor (tty7 before, tty1" in caplog.text
     clock.t += 2.5  # a freeze with no switch in it is still reported
     tick()
     active.unlink()  # so is one where the terminal cannot be told
     clock.t += 3.5
     tick()
     assert [e["durationMs"] for e in spool_lines(tmp_path)] == [2400, 3400]
+
+
+def test_stall_watch_logs_a_freeze_off_the_monitor(
+    reporter: Reporter,
+    tmp_path: Path,
+    clock: Clock,
+    monkeypatch: pytest.MonkeyPatch,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    # tty1 had been on the monitor since the evening before when the driver
+    # held X on tty7 for 85.9 s (2026-12-25): no switch, and nobody waited.
+    active = tmp_path / "active"
+    active.write_text("tty1\n")
+    monkeypatch.setattr(error_report, "ACTIVE_VT", active)
+    monkeypatch.setattr(error_report, "_server_vt", lambda: "tty7")
+    root = MagicMock()
+    error_report.watch_stalls(root, reporter)
+    tick = root.after.call_args.args[1]
+    clock.t += 86
+    tick()
+    active.write_text("tty7\n")  # the way back is off the monitor too
+    clock.t += 3
+    tick()
+    assert spool_lines(tmp_path) == []
+    assert "froze for 85900 ms with its window off the monitor" in caplog.text
+    clock.t += 2.5  # on the monitor from start to end: reported
+    tick()
+    assert [e["durationMs"] for e in spool_lines(tmp_path)] == [2400]
+
+
+def test_server_vt_without_a_local_display(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("DISPLAY", "far:0")
+    assert error_report._server_vt() == ""
 
 
 def test_stall_watch_stops_with_the_window(reporter: Reporter, clock: Clock) -> None:

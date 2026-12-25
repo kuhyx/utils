@@ -12,6 +12,7 @@ PC's, not the app's.
 from __future__ import annotations
 
 from contextlib import suppress
+import os
 from pathlib import Path
 import re
 import socket
@@ -25,7 +26,13 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from collections.abc import Callable
 
-__all__ = ["Pressure", "StackWatch", "display_server", "service_group"]
+__all__ = [
+    "Pressure",
+    "StackWatch",
+    "display_server",
+    "service_group",
+    "terminal_of",
+]
 
 CGROUPS = Path("/sys/fs/cgroup")
 SOCKETS = Path("/tmp/.X11-unix")  # noqa: S108 -- where X puts its sockets
@@ -35,6 +42,11 @@ _LOCAL_DISPLAY = re.compile(r"^(?:unix)?:(\d+)")
 _CREDENTIALS = struct.Struct("3i")
 #: Seconds between two looks of the stack watch.
 _LOOK = 0.25
+#: Where ``/proc/<pid>/stat`` names the terminal, counted after the command.
+_TTY_FIELD = 4
+#: The device numbers of the virtual terminals: major 4, minors 1 to 63.
+_VT_MAJOR = 4
+_VT_MINORS = range(1, 64)
 
 
 def service_group(pid: int | str) -> Path | None:
@@ -60,6 +72,19 @@ def display_server(display: str) -> int | None:
         raw = link.getsockopt(socket.SOL_SOCKET, socket.SO_PEERCRED, _CREDENTIALS.size)
         return int(_CREDENTIALS.unpack(raw)[0]) or None
     return None
+
+
+def terminal_of(pid: int | None) -> str:
+    """Return the virtual terminal of ``pid`` (``tty7``), "" when it has none.
+
+    An X server on the monitor sits on the terminal it draws to; Xvfb has none.
+    """
+    with suppress(OSError):
+        stat = Path(f"/proc/{pid}/stat").read_text(encoding="utf-8")
+        device = int(stat.rpartition(")")[2].split()[_TTY_FIELD])
+        if os.major(device) == _VT_MAJOR and os.minor(device) in _VT_MINORS:
+            return f"tty{os.minor(device)}"
+    return ""
 
 
 class Pressure:

@@ -27,7 +27,13 @@ import tkinter as tk
 from typing import TYPE_CHECKING
 
 from gatelock._error_spool import OVERLOAD_KIND, SLOW_KIND, Reporter, SlowWait
-from gatelock._freeze import Pressure, StackWatch, display_server, service_group
+from gatelock._freeze import (
+    Pressure,
+    StackWatch,
+    display_server,
+    service_group,
+    terminal_of,
+)
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -71,6 +77,11 @@ def _active_vt() -> str:
         return ""
 
 
+def _server_vt() -> str:
+    """Return the terminal this display is drawn on, "" when it has none."""
+    return terminal_of(display_server(os.environ.get("DISPLAY", "")))
+
+
 def _groups() -> list[Path]:
     """Return the groups whose stalls freeze the loop: this app's and X's."""
     server = display_server(os.environ.get("DISPLAY", ""))
@@ -83,10 +94,13 @@ def watch_stalls(root: tk.Misc, reporter: Reporter) -> None:
 
     The operation is ``tk.mainloop``: a blocking call on the Tk thread.
 
-    A freeze during which the PC switched virtual terminals goes to the log
-    instead: X answers no window until the graphics driver has switched, and
-    the window is not on the monitor. On 2026-12-23 the night lockdown moved
-    to tty1 and nouveau took 32.7 s over it (diet-guard-gate:c890f31a21).
+    A freeze while the monitor showed another virtual terminal than the X
+    server's goes to the log instead: the window is not on the monitor, so
+    nobody waits for it, and X answers no window while the graphics driver is
+    busy. On 2026-12-23 the night lockdown moved to tty1 and nouveau took
+    32.7 s over it (diet-guard-gate:c890f31a21); on 2026-12-25 tty1 had been on
+    the monitor for 16 h when nouveau held X for 85.9 s (book-guard:c890f31a21).
+    A server that names no terminal (Xvfb) counts as on the one shown before.
 
     A freeze that would have been under the threshold had the PC not stood
     still (``gatelock._freeze``) is not the app's either: it counts in the
@@ -97,6 +111,7 @@ def watch_stalls(root: tk.Misc, reporter: Reporter) -> None:
     # Lateness is monotonic: a wall-clock step (NTP at login) is not a freeze.
     last = [reporter.monotonic()]
     shown = [_active_vt()]
+    home = _server_vt()
     pressure = Pressure(_groups())
     stacks = StackWatch(reporter.threshold, reporter.frame, reporter.monotonic)
     stacks.start()
@@ -109,13 +124,15 @@ def watch_stalls(root: tk.Misc, reporter: Reporter) -> None:
         frozen = late > reporter.threshold * 1000
         stack = stacks.beat()
         stalled = round(pressure.since_last() * 1000)
-        if frozen and before and shown[0] and before != shown[0]:
+        own = home or before
+        if frozen and before and shown[0] and {before, shown[0]} != {own}:
             _logger.warning(
-                "the Tk loop froze for %d ms while the PC switched from %s to %s:"
-                " the X server's wait, not reported",
+                "the Tk loop froze for %d ms with its window off the monitor (%s"
+                " before, %s after, the window on %s): nobody waited, not reported",
                 late,
                 before,
                 shown[0],
+                own,
             )
         elif frozen and late - stalled <= reporter.threshold * 1000:
             text = (

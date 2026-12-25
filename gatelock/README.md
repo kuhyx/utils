@@ -186,6 +186,8 @@ One call can stop the app for more than `1 s`.
 Then the file names the call that held it up.
 A full PC can stop the app, too.
 The board counts each such stop as one of the PC.
+The screen can hide the app.
+Then the app writes a stop to its log.
 
 ## Evening gate chain
 

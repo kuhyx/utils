@@ -77,6 +77,20 @@ def test_display_server_is_the_process_behind_the_socket(
     assert _freeze.display_server("far:0") is None
 
 
+def test_terminal_of_names_a_virtual_terminal_only(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    stat = tmp_path / "stat"
+    monkeypatch.setattr(_freeze, "Path", lambda _name: stat)
+    seen = []
+    # tty7, a terminal window's pts, a serial line, no terminal at all
+    for device in (os.makedev(4, 7), os.makedev(136, 7), os.makedev(4, 64), 0):
+        stat.write_text(f"9 (X (org) 1) S 1 9 9 {device} -1 0\n")
+        seen.append(_freeze.terminal_of(9))
+    stat.unlink()  # the process is gone
+    assert [*seen, _freeze.terminal_of(9)] == ["tty7", "", "", "", ""]
+
+
 def test_stack_watch_names_the_blocking_call_once() -> None:
     clock = Clock()
     watch = _freeze.StackWatch(1.0, _name, clock)
