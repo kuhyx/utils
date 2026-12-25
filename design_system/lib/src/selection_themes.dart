@@ -54,7 +54,7 @@ ThemeData withSelectionThemes(ThemeData base) {
     chipTheme: ChipThemeData(
       color: _onOff(scheme.primary, scheme.surfaceContainer),
       side: _OnOffSide(scheme.primary, scheme.outline),
-      shape: corners,
+      shape: _LineInside(borderRadius: corners.borderRadius),
       labelStyle: font.copyWith(
         fontSize: AppTextSize.label,
         color: _OnOffColor(scheme.onPrimary, scheme.onSurface),
@@ -132,4 +132,25 @@ class _OnOffSide extends WidgetStateBorderSide {
   @override
   BorderSide resolve(Set<WidgetState> states) =>
       focusRing(states) ?? BorderSide(color: _resolve(states, on, off));
+}
+
+/// Corners whose line lies inside the size of the control.
+///
+/// Flutter puts the line around a chip's 32 px, which made it 34 high while
+/// buttons and the chips on the web are 32 with their line.
+class _LineInside extends RoundedRectangleBorder {
+  const _LineInside({super.side, super.borderRadius});
+
+  @override
+  EdgeInsetsGeometry get dimensions => EdgeInsets.zero;
+
+  // A chip puts its own line on the shape and keeps what this returns.
+  @override
+  _LineInside copyWith({
+    BorderSide? side,
+    BorderRadiusGeometry? borderRadius,
+  }) => _LineInside(
+    side: side ?? this.side,
+    borderRadius: borderRadius ?? this.borderRadius,
+  );
 }

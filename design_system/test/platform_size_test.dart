@@ -67,4 +67,20 @@ void main() {
       expect(pc, phone);
     });
   }
+
+  for (final name in [
+    'FilterChip',
+    'ChoiceChip',
+    'ActionChip',
+    'InputChip',
+    'Chip',
+  ]) {
+    testWidgets('$name is 32 high with its line, like a button', (
+      tester,
+    ) async {
+      final drawn = await sizes(tester, controls[name]!());
+
+      expect(drawn[1].height, 32);
+    });
+  }
 }
