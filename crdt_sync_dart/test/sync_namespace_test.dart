@@ -8,6 +8,14 @@ import 'package:test/test.dart';
 
 const _databaseUrl = 'https://example-default-rtdb.firebasedatabase.app';
 
+/// The `dart` program. Under `flutter test` this process is `flutter_tester`,
+/// which would hang on the probe until the test times out; the SDK has both.
+final String _dart = () {
+  final self = Platform.resolvedExecutable;
+  final sdk = self.split('/bin/cache/artifacts/');
+  return sdk.length == 1 ? self : '${sdk.first}/bin/cache/dart-sdk/bin/dart';
+}();
+
 FirebaseTokenProvider _auth() => FirebaseTokenProvider(
   apiKey: 'fake-api-key',
   store: InMemoryCredentialStore(
@@ -144,7 +152,7 @@ void main() {
       'a bad compile-time define stops firebaseClientFor at startup',
       () async {
         // The define is compile-time, so only a fresh process can set it.
-        final result = await Process.run(Platform.resolvedExecutable, [
+        final result = await Process.run(_dart, [
           '-DSYNC_NAMESPACE=sandbox/Typo',
           'run',
           'tool/namespace_probe.dart',
@@ -158,7 +166,7 @@ void main() {
     );
 
     test('a good compile-time define reaches the request path', () async {
-      final result = await Process.run(Platform.resolvedExecutable, [
+      final result = await Process.run(_dart, [
         '-DSYNC_NAMESPACE=sandbox/slot3',
         'run',
         'tool/namespace_probe.dart',
