@@ -56,7 +56,9 @@ main() {
     # A progress line is redrawn with \r: each state becomes a line of its own.
     tr '\r' '\n' <"$LOG" | tail -n 40
     if ((rc != 124 && rc != 137)); then return "$rc"; fi
-    if grep -Eq "$FAILED" < <(tr '\r' '\n' <"$LOG"); then
+    # Stopped by the time limit, flutter counts each test still running as failed
+    # ("did not complete [E]"): only what came before the first of them counts.
+    if grep -Eq "$FAILED" < <(tr '\r' '\n' <"$LOG" | sed '/ did not complete \[E\]/,$d'); then
         echo "fit: a test failed before the $sec s were up" >&2
         return 1
     fi
