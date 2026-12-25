@@ -21,3 +21,35 @@ BorderSide? focusRing(Set<WidgetState> states) =>
     states.contains(WidgetState.focused) && showsFocusRing
     ? focusRingSide
     : null;
+
+/// Draws [focusRingSide] around [child] while [focused], outside its own edge.
+class FocusRingBox extends StatelessWidget {
+  /// Creates the box around a control with corners of [radius].
+  const FocusRingBox({
+    required this.focused,
+    required this.radius,
+    required this.child,
+    super.key,
+  });
+
+  /// Whether the keyboard is on the control.
+  final bool focused;
+
+  /// The corners of the control.
+  final double radius;
+
+  /// The control.
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => DecoratedBox(
+    position: DecorationPosition.foreground,
+    decoration: ShapeDecoration(
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(radius),
+        side: focused && showsFocusRing ? focusRingSide : BorderSide.none,
+      ),
+    ),
+    child: child,
+  );
+}

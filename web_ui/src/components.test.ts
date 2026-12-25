@@ -3,21 +3,44 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 const read = (name: string): string => readFileSync(new URL(name, import.meta.url), "utf8");
-const css = `${read("components-controls.css")}${read("components-surfaces.css")}`.replaceAll(/\/\*[\s\S]*?\*\//g, "");
+const sources = ["components-controls.css", "components-content.css", "components-surfaces.css"].map((name) => read(name)).join("");
+const css = sources.replaceAll(/\/\*[\s\S]*?\*\//g, "");
 const tokens = read("tokens.css");
 
 describe("components.css", () => {
   it.each([
-    "btn", "btn-primary", "btn-quiet", "btn-danger", "btn-big", "btn-small", "icon-btn", "fab", "chip",
+    "btn", "btn-primary", "btn-quiet", "btn-danger", "icon-btn", "fab", "chip",
     "segmented", "tabs", "card", "dialog", "sheet", "actions", "menu", "list-row", "pill",
     "badge", "banner", "toast", "spinner", "field", "top-bar", "bottom-bar", "side-bar",
+    "tap", "photo", "viewer", "drop-zone", "well", "mono", "dot", "quote", "bar", "tooltip", "empty", "stepper", "sticky-head",
   ])("styles .%s, which DOCS-components.md promises", (name) => {
     expect(css).toMatch(new RegExp(String.raw`\.${name}\b`));
   });
 
+  it("has one size of button, 32 px to see and 48 px to hit", () => {
+    expect(css).not.toMatch(/\.btn-(?:big|small|large|sm|lg)\b/);
+    expect(css).toMatch(/\.fab \{[^}]*min-height: 32px;[^}]*font: 500 var\(--text-label\)/);
+    expect(css).toMatch(/:where\(button:not\(\.bare\)[^)]*\)::after \{[^}]*inset: min\(0px, \(100% - 48px\) \/ 2\);/);
+  });
+
+  it.each(["summary", "pre", "kbd", "blockquote", "table"])("styles a bare <%s>", (name) => {
+    expect(css).toMatch(new RegExp(String.raw`^${name}(?: \{|,$)`, "m"));
+  });
+
+  it("marks a picked, a sorted and a sticky part of a table", () => {
+    expect(css).toMatch(/tr:is\(\[aria-selected="true"\], \.is-on\) > :is\(td, th\) \{\s*background-color: var\(--accent\);/);
+    expect(css).toMatch(/th\[aria-sort="descending"\] > button::before/);
+    expect(css).toMatch(/\.sticky-head > thead > tr > th \{\s*position: sticky;/);
+  });
+
+  it("takes the colour of a category as --tone wherever a tone fits", () => {
+    expect(css.match(/\.has-tone, \.is-info/g)).toHaveLength(3);
+    expect(css.match(/var\(--tone, var\(--(?:accent|text-muted)\)\)/g)).toHaveLength(4);
+  });
+
   it("uses only tokens that tokens.css declares", () => {
     const used = new Set(css.matchAll(/var\((--[\w-]+)/g).map((m) => m[1] ?? ""));
-    used.delete("--tone"); // set by .is-info and friends, in this file
+    used.delete("--tone"); // set by .is-info and friends, or by the page beside .has-tone
     expect([...used].filter((name) => !tokens.includes(`${name}:`))).toEqual([]);
   });
 
@@ -33,7 +56,6 @@ describe("components.css", () => {
   });
 
   it("is what dist holds, which is the copy that a pinned page gets", () => {
-    const sources = ["components-controls.css", "components-surfaces.css"].map((name) => read(name)).join("");
     expect(read("../dist/components.css")).toBe(sources);
     expect(read("../dist/tokens.css")).toBe(tokens);
     expect(read("../dist/ui.css")).toBe(`${tokens}${sources}`);

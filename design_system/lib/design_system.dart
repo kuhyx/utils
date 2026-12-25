@@ -12,9 +12,19 @@
 library;
 
 export 'src/app_banner.dart';
+export 'src/app_bubble.dart';
 export 'src/app_card.dart';
+export 'src/app_day_cell.dart';
+export 'src/app_fab.dart';
+export 'src/app_hold_button.dart';
+export 'src/app_key.dart';
+export 'src/app_marks.dart';
 export 'src/app_menu_field.dart';
+export 'src/app_photo.dart';
 export 'src/app_pill.dart';
+export 'src/app_stepper.dart';
+export 'src/app_surfaces.dart';
+export 'src/app_tap.dart';
 export 'src/buttons.dart' hide withButtonThemes;
 export 'src/components.dart';
 export 'src/confirm.dart';

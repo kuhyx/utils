@@ -128,18 +128,26 @@ A private repo owes nothing.
 
 ## Apps share one look
 
-kuhy made this rule on 2026-12-24.
-A repo can use the shared parts: `design_system` or `web_ui`.
-Such a repo keeps no look of its own.
-Version `0.6.0` starts the rule.
-The check names each line that breaks the rule.
-You can keep a look.
-You must write `one-look: <why>` above that line.
-You must not give a shared part its own size or fill.
-A `ListTile` with `dense` breaks this rule.
-The check skips a `docs` page if its name starts with a date.
-`unified-design-system/DOCS-components.md` shows the shared parts.
+kuhy made this rule on 2026-12-25.
+Each app must use only the shared parts.
+You can not turn the check off.
+`unified-design-system/DOCS-components.md` lists the parts.
+You must first add a new part to the shared code.
+
+A Flutter app must pin `design_system` `0.7.0` or later.
+A site must pin `web_ui` `0.7.0` or later.
+A page with no build holds a copy of `web_ui/dist/ui.css`.
+You must not change that copy.
+`web_ui/released.json` holds the sum of each version.
+The check reads the copy and finds its sum in this list.
+
+The check names each line that draws a box of its own.
+It also names each part that has its own size or fill.
+It reads only the files that git tracks.
+It does not read the tests.
 `component_styles.py` holds the check.
+`component_dart.py` reads the Flutter code.
+`component_css.py` reads the web code.
 
 ## Flutter apps: no Google non-free sign-in
 

@@ -1,0 +1,274 @@
+/* The middle part of components.css: what holds or marks the content itself.
+ * A category colour comes in as --tone, with .has-tone beside it. */
+
+/* Content that takes a tap ------------------------------------------------ */
+
+/* A photo, a tile or a line of text that is the button: no box of its own. */
+.tap {
+  position: relative;
+  cursor: pointer;
+}
+
+.tap:not(tr) {
+  display: block;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background-color: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  text-decoration: none;
+}
+
+.photo,
+.tap > img:only-child {
+  display: block;
+  max-width: 100%;
+  border-radius: var(--radius-sm);
+}
+
+.photo:is([aria-selected="true"], [aria-pressed="true"], .is-on),
+.tap:not(tr):is([aria-selected="true"], [aria-pressed="true"], .is-on) {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+/* The picture over the whole screen, dark in both themes: <dialog class="viewer">. */
+.viewer {
+  width: 100%;
+  max-width: 100%;
+  height: 100%;
+  max-height: 100%;
+  margin: 0;
+  padding: 0;
+  border-radius: 0;
+  background-color: rgb(33 29 27 / 100%);
+  color: var(--on-scrim);
+}
+
+.drop-zone {
+  box-sizing: border-box;
+  display: grid;
+  gap: var(--space-2);
+  place-content: center;
+  justify-items: center;
+  min-height: 144px;
+  padding: var(--space-4);
+  border: 2px dashed var(--border);
+  border-radius: var(--radius-md);
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.drop-zone.is-on {
+  border-color: var(--accent);
+  background-color: color-mix(in srgb, var(--accent) 16%, transparent);
+  color: var(--text);
+}
+
+/* What opens and closes: <details>. */
+summary {
+  box-sizing: border-box;
+  min-height: 48px;
+  padding-block: 12px;
+  color: var(--text);
+  font: 500 var(--text-label) / 24px var(--font-sans);
+  cursor: pointer;
+}
+
+/* Program text ------------------------------------------------------------ */
+
+:is(pre, code, kbd, samp, .mono) {
+  font-family: var(--font-mono);
+}
+
+:is(code, samp) {
+  font-size: 0.9em;
+}
+
+/* Code, a log, a result set. */
+pre,
+.well {
+  box-sizing: border-box;
+  max-width: 100%;
+  margin: 0;
+  padding: 12px;
+  overflow: auto;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background-color: var(--surface-2);
+  color: var(--text);
+  font-size: var(--text-label);
+}
+
+pre code {
+  font-size: inherit;
+}
+
+kbd {
+  display: inline-block;
+  min-width: 1.6em;
+  padding: 0 var(--space-1);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background-color: var(--surface-2);
+  color: var(--text);
+  font-size: 0.85em;
+  text-align: center;
+}
+
+/* Marks ------------------------------------------------------------------- */
+
+.dot {
+  box-sizing: border-box;
+  display: inline-block;
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: var(--tone, var(--text-muted));
+}
+
+.dot.is-hollow {
+  border: 1.5px solid var(--tone, var(--text-muted));
+  background-color: transparent;
+}
+
+/* Someone else's words, or what belongs to the thing above. */
+blockquote,
+.quote {
+  margin: 0;
+  padding-inline-start: 12px;
+  border-inline-start: 3px solid var(--tone, var(--accent));
+}
+
+.card:is(.has-tone, .is-info, .is-success, .is-warning, .is-danger) {
+  border-inline-start: 3px solid var(--tone);
+}
+
+/* A share of a whole beside other shares; what still runs is a <progress>.
+ * <span class="bar"><i style="width: 40%"></i></span> */
+.bar {
+  display: block;
+  height: 4px;
+  overflow: hidden;
+  border-radius: 2px;
+  background-color: var(--border);
+}
+
+.bar > * {
+  display: block;
+  height: 100%;
+  background-color: var(--tone, var(--accent));
+}
+
+/* The page places it. */
+.tooltip {
+  box-sizing: border-box;
+  width: max-content;
+  max-width: min(320px, calc(100vw - 2 * var(--space-3)));
+  padding: var(--space-2) 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background-color: var(--surface-2);
+  color: var(--text);
+  font: 400 var(--text-label) / 1.5 var(--font-sans);
+}
+
+/* There is nothing here yet, and why. */
+.empty {
+  display: grid;
+  gap: var(--space-2);
+  justify-items: center;
+  padding: var(--space-4) var(--space-3);
+  color: var(--text-muted);
+  text-align: center;
+}
+
+/* Numbers and colours ------------------------------------------------------ */
+
+/* Two .icon-btn with the number in an <output> between them. */
+.stepper {
+  display: inline-flex;
+  align-items: center;
+}
+
+.stepper > output {
+  min-width: 48px;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+input:where([type="color"]) {
+  box-sizing: border-box;
+  width: 56px;
+  height: 48px;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background-color: var(--surface-2);
+  cursor: pointer;
+}
+
+/* Tables ------------------------------------------------------------------- */
+
+table {
+  border-collapse: collapse;
+}
+
+:is(th, td) {
+  padding: var(--space-2) var(--space-3);
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  text-align: start;
+}
+
+th {
+  color: var(--text-muted);
+  font-size: var(--text-label);
+  font-weight: 600;
+}
+
+/* A head that sorts is a button in the <th>; aria-sort on the <th> draws the arrow. */
+th > button {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background-color: transparent;
+  color: inherit;
+  font: inherit;
+}
+
+th:is([aria-sort="ascending"], [aria-sort="descending"]) {
+  color: var(--text);
+}
+
+th:is([aria-sort="ascending"], [aria-sort="descending"]) > button::before {
+  content: "▲" / "";
+  order: 1;
+  font-size: 0.7em;
+}
+
+th[aria-sort="descending"] > button::before {
+  content: "▼" / "";
+}
+
+/* The heads stay in sight; they take the fill of what the table lies on. */
+.sticky-head > thead > tr > th {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  background-color: var(--bg);
+}
+
+:where(.card, dialog, .dialog) .sticky-head > thead > tr > th {
+  background-color: var(--surface-1);
+}
+
+tr:is([aria-selected="true"], .is-on) > :is(td, th) {
+  background-color: var(--accent);
+  color: var(--on-fill);
+}

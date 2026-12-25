@@ -1,18 +1,47 @@
-"""The gate that keeps local component looks out of repos on the shared parts."""
+"""The gate: an app uses only the shared parts and has no look of its own."""
 
 from __future__ import annotations
 
+import json
+import subprocess
 from pathlib import Path
 
 import pytest
 
-from repo_contract.component_styles import SHOWN, css_looks, dart_looks, page_looks, problems
+from repo_contract import component_styles
+from repo_contract.component_css import companions, css_looks, page_looks
+from repo_contract.component_dart import dart_looks
+from repo_contract.component_styles import RELEASED, SHOWN, problems
+
+UTILS = Path(__file__).resolve().parents[2]
+NEW = '"github:kuhyx/utils#web_ui-v0.7.0&path:/web_ui"'
+
+
+@pytest.fixture
+def every(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(component_styles, "EVERY_APP", True)
+
+
+@pytest.fixture
+def repo(tmp_path: Path) -> Path:
+    home = tmp_path / "some-app"
+    subprocess.run(["git", "init", "-q", str(home)], check=True)
+    return home
+
+
+def _put(repo: Path, name: str, text: str) -> None:
+    (repo / name).parent.mkdir(parents=True, exist_ok=True)
+    (repo / name).write_text(text)
+    subprocess.run(["git", "-C", str(repo), "add", "-f", name], check=True)
 
 
 def _flutter(repo: Path, version: str, code: str) -> None:
-    (repo / "app/lib").mkdir(parents=True)
-    (repo / "app/pubspec.yaml").write_text(f"ref: design_system-v{version}\n")
-    (repo / "app/lib/main.dart").write_text(code)
+    _put(repo, "app/pubspec.yaml", f"ref: design_system-v{version}\n")
+    _put(repo, "app/lib/main.dart", code)
+
+
+def _copy_css(repo: Path, folder: str) -> None:
+    _put(repo, f"{folder}/ui.css", (UTILS / "web_ui/dist/ui.css").read_text())
 
 
 @pytest.mark.parametrize(
@@ -25,9 +54,7 @@ def _flutter(repo: Path, version: str, code: str) -> None:
         "border: OutlineInputBorder(),",
         "child: InkWell(onTap: f)",
         "child: DropdownButton<int?>(",
-        "child: DropdownButtonFormField<String>(",
         "DropdownMenu<Map<int, String>>(",
-        "return DropdownMenu(",
         "FloatingActionButton.small(onPressed: f)",
         "decoration: const InputDecoration.collapsed(hintText: x),",
         "materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,",
@@ -40,44 +67,49 @@ def _flutter(repo: Path, version: str, code: str) -> None:
         "LinearProgressIndicator(minHeight: 8)",
         "InputDecoration(labelText: a, isDense: true)",
         "FloatingActionButton(mini: true)",
+        "Card(child: x)",
+        "Chip(label: x)",
+        "messenger.showSnackBar(SnackBar(content: x))",
+        "Dialog.fullscreen(child: x)",
+        "decoration: const BoxDecoration(color: red),",
+        "borderRadius: BorderRadius.circular(8),",
+        "shape: RoundedRectangleBorder(side: s),",
+        "Material(color: red, child: x)",
+        "GestureDetector(onTap: f, child: x)",
+        "theme: ThemeData.dark(),",
+        "CardTheme(data: d, child: x)",
+        "import 'package:flutter/cupertino.dart';",
     ],
 )
 def test_a_local_look_in_dart_is_found(line: str) -> None:
-    assert [number for number, _ in dart_looks(f"a\n{line}")] == [2]
-    assert dart_looks(f"// one-look: a key of the map\n{line}") == []
-    assert dart_looks(f"{line} // one-look: brand") == []
+    assert {number for number, _ in dart_looks(f"a\n{line}")} == {2}
     assert dart_looks(f"// {line}") == []
-
-
-def test_shared_parts_in_dart_pass() -> None:
-    assert dart_looks("style: AppButton.filled(tone)\nFilledButton(onPressed: f)\nAppCard(") == []
-    assert dart_looks("AppMenuField<int>(items: [DropdownMenuItem<int>(value: 1), DropdownMenuItem(child: a)])") == []
 
 
 @pytest.mark.parametrize(
     "code",
     [
+        "style: AppButton.filled(tone)\nFilledButton(onPressed: f)\nAppCard(",
+        "AppMenuField<int>(items: [DropdownMenuItem<int>(value: 1), DropdownMenuItem(child: a)])",
         "Mine(dense: true)",
         "ListTile(title: Mine(dense: true, color: red))",
         "ListTile(\n  contentPadding: p,\n  trailing: Icon(a, color: red),\n)",
         "IconButton(onPressed: () {\n  f(iconSize: 1);\n})",
         "final Map<String, int> x = {a ? b : c};",
-        "AppMenuField<int>(items: x)",
         "AppCard(child: Padding(padding: p))",
+        "Material(type: MaterialType.transparency, child: x)",
+        "GestureDetector(onTapUp: f, onPanUpdate: g, child: map)",
+        "CustomPaint(painter: Chart())",
+        "pw.BoxDecoration(borderRadius: pw.BorderRadius.circular(4))",
+        "final theme = Theme.of(context);",
     ],
 )
-def test_an_argument_of_another_call_passes(code: str) -> None:
+def test_a_shared_part_in_dart_passes(code: str) -> None:
     assert dart_looks(code) == []
 
 
 def test_an_argument_on_its_own_line_is_found_there() -> None:
-    code = "ListTile(\n  onTap: () => f(a, [b]),\n  dense: true,\n)"
-    assert dart_looks(code) == [(3, "`dense` of ListTile")]
-    assert dart_looks(code.replace("  dense", "  // one-look: a map\n  dense")) == []
-
-
-def test_a_reason_is_needed() -> None:
-    assert dart_looks("InkWell( // one-look:") != []
+    assert dart_looks("ListTile(\n  onTap: () => f(a, [b]),\n  dense: true,\n)") == [(3, "`dense` of ListTile")]
 
 
 @pytest.mark.parametrize(
@@ -87,11 +119,16 @@ def test_a_reason_is_needed() -> None:
         ".bar input { border: 0 }",
         ".a, .chip.on:hover { background: red }",
         ".btn-primary { font-size: 1rem }",
+        ".mine { border-radius: 4px; background: red }",
+        ".mine { border-top-left-radius: 4px; border: 1px solid red }",
+        ".mine { cursor: pointer }",
+        ".mine { box-shadow: 0 1px 2px red }",
+        ".row:has(.chip, .pill) .btn { color: red }",
     ],
 )
-def test_a_restyled_control_in_css_is_found(rule: str) -> None:
+def test_a_look_in_css_is_found(rule: str) -> None:
     assert len(css_looks(rule)) == 1
-    assert css_looks(f"/* one-look: brand */ {rule}") == []
+    assert css_looks(f"/* {rule} */") == []
 
 
 @pytest.mark.parametrize(
@@ -100,76 +137,136 @@ def test_a_restyled_control_in_css_is_found(rule: str) -> None:
         ".bar button { margin-left: auto; width: 9rem }",
         ".chip-row { background: red }",
         "button .icon { color: red }",
-        "/* button { color: red } */",
         ".buttons { color: red }",
+        ".mine { border-radius: 0; background: red }",
+        ".mine { border-radius: 4px; background: none }",
+        ".mine { box-shadow: none }",
     ],
 )
-def test_placing_a_control_passes(rule: str) -> None:
+def test_placing_a_part_passes(rule: str) -> None:
     assert css_looks(rule) == []
 
 
-def test_a_rule_in_a_media_block_has_its_own_reason() -> None:
-    assert len(css_looks("@media (x) { .card { border-radius: 4px } }")) == 1
-    assert css_looks("@media (x) { /* one-look: brand */ .card { border-radius: 4px } }") == []
-
-
-def test_the_style_block_of_a_page_is_read() -> None:
-    page = "<p>button { color: red }</p>\n<style lang='x'>\nbutton { color: red }\n</style>"
-    assert page_looks(page) == [(3, "`button` restyled")]
-
-
 def test_css_lines_count_through_comments() -> None:
-    assert css_looks("/* a\nb */\n\nselect {\n  color: red;\n}") == [(4, "`select` restyled")]
+    assert css_looks("/* a\nb */\n\nselect {\n  color: red;\n}") == [(4, "`select` restyles a shared part")]
 
 
-@pytest.mark.parametrize(("version", "count"), [("0.5.3", 0), ("0.6.0", 1), ("0.10.0", 1)])
-def test_starts_at_the_first_version_that_styles_all(tmp_path: Path, version: str, count: int) -> None:
-    _flutter(tmp_path, version, "InkWell(")
-    found = problems(tmp_path)
+def test_a_class_beside_a_shared_part_may_not_draw() -> None:
+    page = '<button class="btn save is-on">a</button><p class="text">b</p><Row className={cx("card", "wide")} />'
+    assert companions(page) == {"save"}
+    assert companions('<div class="card wide">') == {"wide"}
+    beside = frozenset({"save"})
+    assert css_looks(".save { color: red }", beside) == [(1, "`.save` restyles a shared part")]
+    assert css_looks(".save { margin: 0 }", beside) == []
+    assert css_looks(".save { color: red }") == []
+
+
+def test_a_page_is_read_in_its_style_block_and_its_style_attributes() -> None:
+    page = "<p>button { color: red }</p>\n<style lang='x'>\nbutton { color: red }\n</style>"
+    assert page_looks(page) == [(3, "`button` restyles a shared part")]
+    assert page_looks("<script>const a = `<style>button { color: red }</style>`</script>") == []
+    assert page_looks('\n<div class="card" style="color: red">') == [(2, "style on <div> restyles a shared part")]
+    assert page_looks('<div style="cursor: pointer">') == [(1, "style on <div> is a homemade button (.tap, <button>)")]
+    assert page_looks('<div class="card" style="margin: 0"><p style="color: red">') == []
+
+
+@pytest.mark.parametrize(("version", "count"), [("0.6.8", 0), ("0.7.0", 1), ("0.10.0", 1)])
+def test_starts_at_the_first_version_with_every_part(repo: Path, version: str, count: int) -> None:
+    _flutter(repo, version, "InkWell(")
+    found = problems(repo)
     assert len(found) == count
     assert all("app/lib/main.dart:1" in problem for problem in found)
 
 
-def test_a_repo_without_the_shared_parts_passes(tmp_path: Path) -> None:
-    (tmp_path / "package.json").write_text("{}")
-    (tmp_path / "a.css").write_text("button { color: red }")
-    assert problems(tmp_path) == []
+def test_a_site_counts_from_its_pin_or_its_copy(repo: Path) -> None:
+    _put(repo, "a.css", "button { color: red }")
+    _put(repo, "package.json", NEW.replace("0.7.0", "0.6.9"))
+    assert problems(repo) == []
+    _put(repo, "package.json", NEW)
+    assert "a.css:1" in problems(repo)[0]
+    _put(repo, "package.json", "{}")
+    assert problems(repo) == []
+    _copy_css(repo, "site")
+    assert "a.css:1" in problems(repo)[0]
 
 
-def test_web_skips_packages_and_the_vendored_library(tmp_path: Path) -> None:
-    (tmp_path / "package.json").write_text('"github:kuhyx/utils#web_ui-v0.6.1&path:/web_ui"')
-    (tmp_path / "node_modules").mkdir()
-    (tmp_path / "audit").mkdir()
-    (tmp_path / ".utils").mkdir()
-    for folder in (".venv/site-packages", ".backup/src", "php/vendor/a", "dist-admin", "dist.new", "ci/lib/site-packages"):
-        (tmp_path / folder).mkdir(parents=True)
-    for name in ("node_modules/a.css", "audit/saved-page.css", ".utils/doc.css", ".venv/site-packages/a.css", ".backup/src/a.css", "php/vendor/a/a.css", "dist-admin/a.css", "dist.new/a.css", "ci/lib/site-packages/a.css", "tokens.css", "components-controls.css"):
-        (tmp_path / name).write_text("button { color: red }")
-    assert problems(tmp_path) == []
-    (tmp_path / "distance.css").write_text("button { color: red }\n" * (SHOWN + 2))
-    (found,) = problems(tmp_path)
-    assert found.startswith(f"{SHOWN + 2} local component looks")
+def test_only_the_repos_own_files_are_read(repo: Path) -> None:
+    _put(repo, "package.json", NEW)
+    for folder in ("node_modules", "audit", ".utils", "ci/lib/site-packages", "php/vendor/a", "dist-admin", "dist.new", "tests", "docs"):
+        _put(repo, f"{folder}/a.css", "button { color: red }")
+    _put(repo, "docs/2026-07-19-notes.html", "<style>button { color: red }</style>")
+    _put(repo, "gone.css", "button { color: red }")
+    (repo / "gone.css").unlink()
+    (repo / "untracked.css").write_text("button { color: red }")
+    assert problems(repo) == []
+    _put(repo, "distance.css", "button { color: red }\n" * (SHOWN + 2))
+    (found,) = problems(repo)
+    assert found.startswith(f"{SHOWN + 2} looks of its own")
     assert "... and 2 more" in found
 
 
-def test_a_page_with_a_copy_of_the_library_counts(tmp_path: Path) -> None:
-    page = "<style>button { color: red }</style>"
-    for name in ("web_ui/src", "site"):
-        (tmp_path / name).mkdir(parents=True)
-    (tmp_path / "site/index.html").write_text(page)
-    (tmp_path / "web_ui/src/components-controls.css").write_text("")
-    assert problems(tmp_path) == []
-    (tmp_path / "site/components-controls.css").write_text("")
-    assert "site/index.html:1" in problems(tmp_path)[0]
+def test_a_repo_without_an_app_is_left_alone(tmp_path: Path, every: None) -> None:
+    home = tmp_path / "archive"
+    subprocess.run(["git", "init", "-q", str(home)], check=True)
+    _flutter(home, "0.1.0", "runApp(InkWell(")
+    assert problems(home) == []
 
 
-def test_a_dated_page_in_docs_is_a_record(tmp_path: Path) -> None:
-    page = "<style>button { color: red }</style>"
-    (tmp_path / "docs/explanations").mkdir(parents=True)
-    (tmp_path / "components-controls.css").write_text("")
-    (tmp_path / "docs/explanations/2026-07-19-explanation-icons.html").write_text(page)
-    assert problems(tmp_path) == []
-    for name in ("docs/explanations/index.html", "docs/2026-07-19-notes.css", "2026-07-19-screen.html"):
-        (tmp_path / name).write_text(page if name.endswith("html") else "button { color: red }")
-    (found,) = problems(tmp_path)
-    assert found.startswith("3 local component looks")
+def test_every_app_pins_the_shared_parts(repo: Path, every: None) -> None:
+    _flutter(repo, "0.6.8", "void main() => runApp(const App());")
+    assert problems(repo) == [f"app/pubspec.yaml: a Flutter app pins design_system 0.7.0 or newer ({component_styles.DOC})"]
+    _flutter(repo, "0.7.0", "void main() => runApp(const App());")
+    assert problems(repo) == []
+    # A package draws no app, so it owes no pin; it may not draw a look either.
+    _flutter(repo, "0.6.8", "class A {}")
+    assert problems(repo) == []
+    _flutter(repo, "0.6.8", "InkWell(")
+    assert "app/lib/main.dart:1" in problems(repo)[0]
+
+
+def test_every_site_takes_the_shared_css(repo: Path, every: None) -> None:
+    _put(repo, "web/package.json", '{"dependencies": {"astro": "7"}}')
+    assert problems(repo) == []
+    _put(repo, "web/src/index.astro", "<p>a</p>")
+    assert ["web/package.json" in problem for problem in problems(repo)] == [True]
+    _copy_css(repo, "web/src/styles")
+    assert problems(repo) == []
+    _put(repo, "web/src/styles/ui.css", ".tap { color: red }")
+    assert "web/src/styles/ui.css: an old or edited copy" in problems(repo)[0]
+
+
+def test_an_old_copy_is_found_in_a_vendor_folder_too(repo: Path, every: None) -> None:
+    _put(repo, "web/vendor/web-ui/components-controls.css", ".tap { color: red }")
+    (found,) = problems(repo)
+    assert found.startswith("web/vendor/web-ui/components-controls.css: an old or edited copy")
+
+
+def test_every_page_takes_the_shared_css(repo: Path, every: None) -> None:
+    _put(repo, "a/index.html", "<body><p>Hello</p></body>")
+    assert "a/index.html: a page takes" in problems(repo)[0]
+    _put(repo, "a/index.html", '<link href="ui.css"><body><p>Hello</p></body>')
+    assert problems(repo) == []
+    _put(repo, "a/index.html", '<body><p>Hello</p><script type="module" src="m.ts"></script></body>')
+    assert len(problems(repo)) == 1
+    _copy_css(repo, "src")
+    assert problems(repo) == []
+
+
+@pytest.mark.parametrize(
+    "page",
+    [
+        "<title>a</title>",
+        "<body class='x'><iframe title='game'></iframe><script>run()</script></body>",
+        '<body>Loading<script src="flutter_bootstrap.js"></script></body>',
+        '<body>Loading<script src="$GODOT_URL"></script></body>',
+    ],
+)
+def test_a_page_that_only_frames_an_app_passes(repo: Path, every: None, page: str) -> None:
+    _put(repo, "index.html", page)
+    assert problems(repo) == []
+
+
+def test_the_release_list_has_the_css_of_this_version() -> None:
+    version = json.loads((UTILS / "web_ui/package.json").read_text())["version"]
+    assert version in json.loads(RELEASED.read_text())
+    assert component_styles._is_release(UTILS / "web_ui/dist/ui.css"), "run `pnpm run build` in web_ui"

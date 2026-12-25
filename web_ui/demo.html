@@ -11,7 +11,7 @@
   h2 { flex-basis: 100%; margin: 0; font-size: 20px; }
   .fab, .toast { position: static; margin: 0; }
   .side-bar { width: 220px; }
-  .bottom-bar, .list-row, .tabs, .banner { flex: 1 1 340px; }
+  .bottom-bar, .list-row, .tabs, .banner, .drop-zone { flex: 1 1 340px; }
 </style>
 <header class="top-bar"><button class="icon-btn" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><h1>Every shared control</h1><button class="btn-quiet">Help</button></header>
 <main>
@@ -21,11 +21,12 @@
     <button class="icon-btn" aria-label="Add"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></button>
     <button class="icon-btn" aria-label="Pinned" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></button>
     <button class="fab" aria-label="New"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></button>
-    <button class="btn-primary btn-big">Stop the alarm</button></section>
+    <button class="btn-primary">Stop the alarm</button></section>
   <section><h2>Fields</h2>
     <label class="field"><span>Name</span><input value="Anna"></label><label class="field"><span>Search</span><input type="search" placeholder="Type a word"></label>
     <label class="field"><span>Country</span><select><option>Poland</option></select></label><textarea rows="2">Two lines
-of text</textarea><input type="file"></section>
+of text</textarea><input type="file"><input type="color" value="#8a5f12" aria-label="Colour">
+    <div class="stepper"><button class="icon-btn" aria-label="Fewer">&minus;</button><output>3</output><button class="icon-btn" aria-label="More">+</button></div></section>
   <section><h2>On and off</h2>
     <input type="checkbox" aria-label="a"><input type="checkbox" checked aria-label="b"><input type="checkbox" checked disabled aria-label="c">
     <input type="radio" name="r" aria-label="d"><input type="radio" name="r" checked aria-label="e">
@@ -48,5 +49,11 @@ of text</textarea><input type="file"></section>
   <section><h2>Bars and a table</h2>
     <nav class="side-bar"><a href="#x" aria-current="page">Home</a><a href="#x">Settings</a></nav>
     <nav class="bottom-bar"><a href="#x" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12l8-8 8 8v8H4z"/></svg>Home</a><a href="#x"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/></svg>Stats</a></nav>
-    <table><tr><th>Name<th>Size</tr><tr><td>One<td>12</tr><tr><td>Two<td>7</tr></table></section>
+    <table class="sticky-head"><thead><tr><th aria-sort="ascending"><button>Name</button><th><button>Size</button></tr></thead><tr class="tap"><td>One<td>12</tr><tr class="tap" aria-selected="true"><td>Two<td>7</tr></table></section>
+  <section><h2>Content</h2>
+    <button class="tap"><b>A tile to press</b><br>with no box of its own</button><div class="drop-zone">Drop a file here</div><div class="drop-zone is-on">Let go now</div>
+    <div class="card has-tone" style="--tone:var(--cat-2)">A card of one category</div><blockquote>Someone else's words</blockquote>
+    <details><summary>More</summary><p>What was folded</p></details><pre>select 1;</pre><span><kbd>Ctrl</kbd> <kbd>K</kbd> and <code>code</code></span>
+    <span><i class="dot is-success"></i> on <i class="dot is-hollow"></i> off <i class="dot has-tone" style="--tone:var(--cat-3)"></i> trams</span>
+    <span class="pill has-tone" style="--tone:var(--cat-3)">Tram 4</span><span class="bar" style="width:120px"><i style="width:40%"></i></span><div class="tooltip">A tooltip</div><div class="empty">Nothing here yet</div></section>
 </main>

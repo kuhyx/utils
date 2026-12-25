@@ -27,7 +27,9 @@ enum AppPillTone {
   final Color? color;
 
   /// The wash and the line of a part in this tone.
-  BoxDecoration decoration(ColorScheme scheme) => BoxDecoration(
+  BoxDecoration decoration(ColorScheme scheme) => _wash(color, scheme);
+
+  static BoxDecoration _wash(Color? color, ColorScheme scheme) => BoxDecoration(
     color: color?.withValues(alpha: 0.16) ?? scheme.surfaceContainerHighest,
     borderRadius: BorderRadius.circular(AppRadius.sm),
     border: Border.all(color: color?.withValues(alpha: 0.4) ?? scheme.outline),
@@ -45,6 +47,7 @@ class AppPill extends StatelessWidget {
     this.label, {
     this.tone = AppPillTone.neutral,
     this.icon,
+    this.color,
     super.key,
   }) : _showsLabel = true;
 
@@ -53,6 +56,7 @@ class AppPill extends StatelessWidget {
     IconData this.icon, {
     required this.label,
     this.tone = AppPillTone.neutral,
+    this.color,
     super.key,
   }) : _showsLabel = false;
 
@@ -68,11 +72,15 @@ class AppPill extends StatelessWidget {
   /// Icon before [label], in the tone's colour.
   final IconData? icon;
 
+  /// The colour of the thing itself, when it is content: a bus line, a
+  /// category. It takes the place of the tone's.
+  final Color? color;
+
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return DecoratedBox(
-      decoration: tone.decoration(scheme),
+      decoration: AppPillTone._wash(color ?? tone.color, scheme),
       child: Padding(
         padding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.sm,
@@ -86,7 +94,7 @@ class AppPill extends StatelessWidget {
               Icon(
                 icon,
                 size: 16,
-                color: tone.iconColor(scheme),
+                color: color ?? tone.iconColor(scheme),
                 semanticLabel: _showsLabel ? null : label,
               ),
             if (_showsLabel)

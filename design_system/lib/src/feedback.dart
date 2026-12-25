@@ -17,16 +17,21 @@ const Duration _toastDuration = Duration(seconds: 3);
 /// is an error they will hit again.
 const Duration _errorDuration = Duration(seconds: 5);
 
+/// How long a bar with a button stays up: it must be read and then reached.
+const Duration _actionDuration = Duration(seconds: 8);
+
 /// Shows a neutral, transient confirmation ("Saved", "Copied").
 ///
-/// Returns null when [context] has no `ScaffoldMessenger` above it — which
-/// happens routinely when an async callback completes after its screen was
-/// popped, and should not throw.
+/// [action] is one button in it: Undo, Open. Returns null when [context] is
+/// gone or has no `ScaffoldMessenger` above it — which happens routinely when
+/// an async callback completes after its screen was popped, and should not
+/// throw.
 ScaffoldFeatureController<SnackBar, SnackBarClosedReason>? showToast(
   BuildContext context,
-  String message,
-) {
-  return _show(context, Text(message));
+  String message, {
+  ({String label, VoidCallback onPressed})? action,
+}) {
+  return _show(context, Text(message), action: action);
 }
 
 /// Shows a transient error, in the danger hue.
@@ -36,9 +41,10 @@ ScaffoldFeatureController<SnackBar, SnackBarClosedReason>? showToast(
 /// real failure invisible.
 ScaffoldFeatureController<SnackBar, SnackBarClosedReason>? showError(
   BuildContext context,
-  String message,
-) {
-  return _show(context, Text(message), error: true);
+  String message, {
+  ({String label, VoidCallback onPressed})? action,
+}) {
+  return _show(context, Text(message), error: true, action: action);
 }
 
 /// The same bar with [mark] in place of words, for an app that says things
@@ -57,8 +63,9 @@ ScaffoldFeatureController<SnackBar, SnackBarClosedReason>? _show(
   BuildContext context,
   Widget content, {
   bool error = false,
+  ({String label, VoidCallback onPressed})? action,
 }) {
-  final messenger = ScaffoldMessenger.maybeOf(context);
+  final messenger = context.mounted ? ScaffoldMessenger.maybeOf(context) : null;
   if (messenger == null) {
     return null;
   }
@@ -79,7 +86,19 @@ ScaffoldFeatureController<SnackBar, SnackBarClosedReason>? _show(
         ),
       ),
       backgroundColor: error ? colors.danger : null,
-      duration: error ? _errorDuration : _toastDuration,
+      action: action == null
+          ? null
+          : SnackBarAction(
+              label: action.label,
+              textColor: error ? foreground : null,
+              onPressed: action.onPressed,
+            ),
+      persist: false,
+      duration: action != null
+          ? _actionDuration
+          : error
+          ? _errorDuration
+          : _toastDuration,
       behavior: SnackBarBehavior.floating,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppRadius.sm),

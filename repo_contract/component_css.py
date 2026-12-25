@@ -1,0 +1,92 @@
+"""What a web page may not draw by itself (kuhy, 2026-12-25).
+
+The page places the shared parts (margin, grid, width). A rule that gives a part
+a look, or that draws a box of its own, is a second look for the same thing.
+"""
+
+from __future__ import annotations
+
+import re
+
+_PARTS = (
+    r"btn(?:-\w+)?|icon-btn|fab|chip|card|banner|badge|pill|toast|top-bar|bottom-bar|side-bar|list-row"
+    r"|segmented|tabs|menu|sheet|dialog|field|spinner|tap|photo|viewer|drop-zone|well|dot|quote|bar|tooltip|stepper|empty"
+)
+_TAGS = r"button|input|select|textarea|dialog|progress|table|summary|pre|kbd|blockquote"
+_CONTROL = re.compile(rf"(?:^|[\s>+~(])(?:(?:{_TAGS})(?![\w-])|\.(?:{_PARTS})(?![\w-]))[^\s>+~]*$")
+_NOTHING = r"(?!\s*(?:0(?:px)?|none|transparent|inherit|unset|initial)\s*(?:!important\s*)?(?:;|$))"
+_LOOK = re.compile(
+    r"(?:^|;)\s*(?:background(?:-color)?|color|border(?:-(?:color|radius|style|width))?|box-shadow"
+    r"|font(?:-(?:size|family|weight))?|cursor)\s*:"
+)
+_CORNER = re.compile(rf"(?:^|;)\s*border(?:-\w+)*-radius\s*:{_NOTHING}")
+_BOX = re.compile(rf"(?:^|;)\s*(?:background(?:-color)?|border(?:-(?:color|style|width))?)\s*:{_NOTHING}")
+_SHADOW = re.compile(rf"(?:^|;)\s*box-shadow\s*:{_NOTHING}")
+_POINTER = re.compile(r"(?:^|;)\s*cursor\s*:\s*pointer")
+_RULE = re.compile(r"([^{};]+)\{([^{}]*)\}")
+_STYLE = re.compile(r"(<style\b[^>]*>)(.*?)</style>", re.S)
+_TAG = re.compile(r"<([a-z][\w-]*)\b((?:[^<>\"'{]|\"[^\"]*\"|'[^']*'|\{[^{}]*\})*)>")
+_CLASS = re.compile(r"(?<![\w-])class(?:Name)?\s*=\s*(\"[^\"]*\"|'[^']*'|\{[^{}]*\})")
+_INLINE = re.compile(r"(?<![\w-])style\s*=\s*(?:\"([^\"{]*)\"|'([^'{]*)')")
+_WORD = re.compile(r"(?<![\w-])[a-zA-Z][\w-]*")
+_IS_PART = re.compile(rf"(?:{_PARTS})$")
+_IS_TAG = re.compile(rf"(?:{_TAGS})$")
+# The names that the shared CSS itself reads beside a part.
+_STATE = re.compile(r"(?:is-(?:on|info|success|warning|danger|hollow)|has-tone|on-image|sticky-head|mono|actions|bare)$")
+
+
+def _blank(text: str, pattern: str) -> str:
+    """The text without these matches; each keeps its length and its lines."""
+    return re.sub(pattern, lambda m: re.sub(r"[^\n]", " ", m.group()), text, flags=re.S)
+
+
+def _look(body: str) -> str | None:
+    if _CORNER.search(body) and _BOX.search(body):
+        return "is a box of its own (.card, .pill, .well)"
+    if _SHADOW.search(body):
+        return "casts a shadow"
+    return "is a homemade button (.tap, <button>)" if _POINTER.search(body) else None
+
+
+def companions(page: str) -> set[str]:
+    """The page's own classes that sit on a shared part."""
+    found: set[str] = set()
+    for tag in _TAG.finditer(page):
+        for value in _CLASS.finditer(tag[2]):
+            names = set(_WORD.findall(value[1]))
+            if _IS_TAG.match(tag[1]) or any(_IS_PART.match(name) for name in names):
+                found |= {name for name in names if not _IS_PART.match(name) and not _STATE.match(name)}
+    return found
+
+
+def css_looks(text: str, beside: frozenset[str] = frozenset()) -> list[tuple[int, str]]:
+    """Line and selector of each rule that draws; `beside`: classes on shared parts."""
+    bare = _blank(text, r"/\*.*?\*/")
+    found = []
+    for rule in _RULE.finditer(bare):
+        picks = [pick.strip() for pick in re.split(r",(?![^()]*\))", rule[1])]
+        part = next((p for p in picks if _CONTROL.search(p) or beside & set(re.findall(r"\.([\w-]+)", p.split()[-1] if p else ""))), None)
+        kind = "restyles a shared part" if part and _LOOK.search(rule[2]) else _look(rule[2])
+        if kind:
+            start = rule.start() + len(rule[1]) - len(rule[1].lstrip())
+            found.append((bare.count("\n", 0, start) + 1, f"`{part or picks[0]}` {kind}"))
+    return found
+
+
+def page_looks(text: str, beside: frozenset[str] = frozenset()) -> list[tuple[int, str]]:
+    """The same for the <style> blocks and the style="" of a page or a component."""
+    found = [
+        (text.count("\n", 0, block.start(2)) + line, look)
+        for block in _STYLE.finditer(_blank(text, r"<script\b.*?</script>|<!--.*?-->"))
+        for line, look in css_looks(block[2], beside)
+    ]
+    markup = _blank(text, r"<(style|script)\b.*?</\1>|<!--.*?-->")
+    for tag in _TAG.finditer(markup):
+        for style in _INLINE.finditer(tag[2]):
+            body = style[1] or style[2] or ""
+            names = {name for value in _CLASS.finditer(tag[2]) for name in _WORD.findall(value[1])}
+            shared = _IS_TAG.match(tag[1]) or any(_IS_PART.match(name) for name in names)
+            kind = "restyles a shared part" if shared and _LOOK.search(body) else _look(body)
+            if kind:
+                found.append((text.count("\n", 0, tag.start()) + 1, f"style on <{tag[1]}> {kind}"))
+    return sorted(found)

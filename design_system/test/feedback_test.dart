@@ -174,6 +174,41 @@ void main() {
     expect(find.text('Second'), findsOneWidget);
   });
 
+  testWidgets('a bar with a button does its work and leaves by itself', (
+    tester,
+  ) async {
+    var undone = 0;
+    for (final show in [showToast, showError]) {
+      await _pumpMessengerScreen(
+        tester,
+        (context) => show(
+          context,
+          'Deleted',
+          action: (label: 'Undo', onPressed: () => undone++),
+        ),
+      );
+      await tester.tap(find.text('go'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Undo'));
+      await tester.pumpAndSettle();
+      expect(find.text('Deleted'), findsNothing);
+      await tester.tap(find.text('go'));
+      await tester.pumpAndSettle();
+      await tester.pump(const Duration(seconds: 9));
+      await tester.pumpAndSettle();
+      expect(find.text('Deleted'), findsNothing);
+    }
+    expect(undone, 2);
+  });
+
+  testWidgets('says nothing once its screen is gone', (tester) async {
+    late BuildContext gone;
+    await _pumpMessengerScreen(tester, (context) => gone = context);
+    await tester.tap(find.text('go'));
+    await tester.pumpWidget(const SizedBox());
+    expect(showToast(gone, 'Saved'), isNull);
+  });
+
   testWidgets('returns null instead of throwing with no messenger above', (
     tester,
   ) async {

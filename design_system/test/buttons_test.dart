@@ -24,13 +24,6 @@ void main() {
     find.descendant(of: find.byType(type), matching: find.byType(Material)),
   );
 
-  TextStyle labelOf(WidgetTester tester, String label) => tester
-      .widget<RichText>(
-        find.descendant(of: find.text(label), matching: find.byType(RichText)),
-      )
-      .text
-      .style!;
-
   Matcher corners(double radius) => isA<RoundedRectangleBorder>().having(
     (shape) => shape.borderRadius,
     'borderRadius',
@@ -51,18 +44,24 @@ void main() {
   for (final MapEntry(key: name, value: build) in emphases.entries) {
     for (final platform in [TargetPlatform.android, TargetPlatform.linux]) {
       testWidgets(
-        '$name is 48 px high with an 8 px corner on ${platform.name}',
+        '$name is 32 px high with an 8 px corner on ${platform.name}',
         (tester) async {
           final button = build(() {});
           await pump(tester, button, platform: platform);
           expect(
             drawn(tester, button.runtimeType).height,
-            AppButtonSize.normal,
+            AppButtonSize.height,
+          );
+          // A finger still gets the full target.
+          expect(
+            tester.getSize(find.byWidget(button)).height,
+            AppButtonSize.touch,
           );
           final material = surface(tester, button.runtimeType);
           expect(material.shape, corners(AppRadius.sm));
           expect(material.elevation, 0);
-          expect(material.textStyle?.fontSize, AppTextSize.body);
+          expect(material.textStyle?.fontSize, AppTextSize.label);
+          expect(material.textStyle?.fontFamily, 'Roboto');
         },
       );
     }
@@ -84,7 +83,7 @@ void main() {
       IconButton(onPressed: () {}, icon: const Icon(Icons.add)),
       platform: TargetPlatform.linux,
     );
-    expect(drawn(tester, IconButton), const Size.square(AppButtonSize.normal));
+    expect(drawn(tester, IconButton), const Size.square(AppButtonSize.touch));
     expect(surface(tester, IconButton).shape, corners(AppRadius.sm));
   });
 
@@ -112,7 +111,7 @@ void main() {
       final material = surface(tester, FilledButton);
       expect(material.color, tone.fill);
       expect(material.textStyle?.color, tone.onFill);
-      expect(drawn(tester, FilledButton).height, AppButtonSize.normal);
+      expect(drawn(tester, FilledButton).height, AppButtonSize.height);
     });
 
     testWidgets('tinted ${tone.name} colours only the icon', (tester) async {
@@ -149,45 +148,6 @@ void main() {
     );
   });
 
-  testWidgets('big is 72 px and keeps the tone', (tester) async {
-    await pump(
-      tester,
-      FilledButton(
-        style: AppButton.filled(AppButtonTone.danger).merge(AppButton.big),
-        onPressed: () {},
-        child: const Text('Stop'),
-      ),
-    );
-    expect(drawn(tester, FilledButton).height, AppButtonSize.big);
-    expect(labelOf(tester, 'Stop').fontSize, AppTextSize.subtitle);
-    expect(labelOf(tester, 'Stop').fontFamily, 'Roboto');
-    expect(surface(tester, FilledButton).color, AppPalette.danger);
-  });
-
-  testWidgets('the small button is drawn 32 px high and keeps its colours', (
-    tester,
-  ) async {
-    await pump(
-      tester,
-      FilledButton(
-        style: AppButton.small,
-        onPressed: () {},
-        child: const Text('Update'),
-      ),
-      platform: TargetPlatform.linux,
-    );
-    expect(drawn(tester, FilledButton).height, AppButtonSize.small);
-    expect(surface(tester, FilledButton).color, AppPalette.accent);
-    expect(surface(tester, FilledButton).shape, corners(AppRadius.sm));
-    expect(labelOf(tester, 'Update').fontSize, AppTextSize.label);
-    expect(labelOf(tester, 'Update').fontFamily, 'Roboto');
-    // A finger still gets the full target.
-    expect(
-      tester.getSize(find.byType(FilledButton)).height,
-      AppButtonSize.normal,
-    );
-  });
-
   testWidgets('withAppComponents styles a theme of its own', (tester) async {
     final own = ThemeData(colorScheme: const ColorScheme.light());
     await pump(
@@ -195,7 +155,7 @@ void main() {
       emphases['OutlinedButton']!(() {}),
       theme: withAppComponents(own),
     );
-    expect(drawn(tester, OutlinedButton).height, AppButtonSize.normal);
+    expect(drawn(tester, OutlinedButton).height, AppButtonSize.height);
   });
 
   group('focus ring', () {
@@ -271,15 +231,11 @@ void main() {
       );
     });
 
-    testWidgets('every size and tone of AppButton keeps the ring', (
-      tester,
-    ) async {
+    testWidgets('every tone of AppButton keeps the ring', (tester) async {
       drive(FocusHighlightStrategy.alwaysTraditional);
       for (final style in [
         AppButton.filled(AppButtonTone.danger),
         AppButton.tinted(AppButtonTone.onImage),
-        AppButton.small,
-        AppButton.big,
       ]) {
         await pump(tester, const SizedBox());
         await pump(

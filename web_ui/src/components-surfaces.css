@@ -1,4 +1,4 @@
-/* Second half of components.css; its States part must stay last. */
+/* The last part of components.css; its States part must stay last. */
 
 /* Surfaces ---------------------------------------------------------------- */
 
@@ -203,12 +203,12 @@ dialog::backdrop,
   --tone: var(--danger);
 }
 
-:is(.pill, .banner, .toast):is(.is-info, .is-success, .is-warning, .is-danger) {
+:is(.pill, .banner, .toast):is(.has-tone, .is-info, .is-success, .is-warning, .is-danger) {
   border-color: color-mix(in srgb, var(--tone) 40%, transparent);
   background-color: color-mix(in srgb, var(--tone) 16%, var(--surface-1));
 }
 
-:is(.pill, .banner, .toast):is(.is-info, .is-success, .is-warning, .is-danger) > svg {
+:is(.pill, .banner, .toast):is(.has-tone, .is-info, .is-success, .is-warning, .is-danger) > svg {
   color: var(--tone);
 }
 
@@ -250,23 +250,6 @@ progress::-moz-progress-bar {
   to {
     transform: rotate(1turn);
   }
-}
-
-table {
-  border-collapse: collapse;
-}
-
-:is(th, td) {
-  padding: var(--space-2) var(--space-3);
-  border: 0;
-  border-bottom: 1px solid var(--border);
-  text-align: start;
-}
-
-th {
-  color: var(--text-muted);
-  font-size: var(--text-label);
-  font-weight: 600;
 }
 
 /* Bars -------------------------------------------------------------------- */
@@ -406,6 +389,7 @@ th {
       .chip,
       a.card,
       a.list-row,
+      .tap,
       .segmented > *,
       .tabs > *,
       .menu :is(button, a),
@@ -418,7 +402,7 @@ th {
   }
 }
 
-:is(button:not(.bare), .btn, .btn-primary, .btn-quiet, .btn-danger, .chip, a.card, a.list-row):active:not(
+:is(button:not(.bare), .btn, .btn-primary, .btn-quiet, .btn-danger, .chip, a.card, a.list-row, .tap):active:not(
     :disabled,
     [aria-disabled="true"]
   ) {

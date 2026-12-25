@@ -78,16 +78,7 @@ class _AppCardState extends State<AppCard> {
     // Around the card: the card clips what is drawn on it to its own edge.
     return Padding(
       padding: widget.margin,
-      child: DecoratedBox(
-        position: DecorationPosition.foreground,
-        decoration: ShapeDecoration(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppRadius.md),
-            side: _focused && showsFocusRing ? focusRingSide : BorderSide.none,
-          ),
-        ),
-        child: card,
-      ),
+      child: FocusRingBox(focused: _focused, radius: AppRadius.md, child: card),
     );
   }
 }

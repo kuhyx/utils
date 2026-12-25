@@ -4,8 +4,8 @@
 /// `FilledButton` (the main action), `OutlinedButton` (the other actions) and
 /// `TextButton` (quiet). `IconButton` and `FloatingActionButton` are styled the
 /// same way. An app never writes its own `styleFrom`: what a theme cannot know
-/// (a dangerous action, a control over a photo, a button hit half asleep) is
-/// an [AppButton] style below.
+/// (a dangerous action, a control over a photo) is an [AppButton] style below.
+/// Every button has the same size (kuhy, 2026-12-25): there is no other one.
 library;
 
 import 'package:design_system/src/focus_ring.dart';
@@ -13,16 +13,16 @@ import 'package:design_system/src/theme_font.dart';
 import 'package:design_system/src/tokens.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The three sizes a button can have.
+/// The one size of a button.
 abstract final class AppButtonSize {
-  /// Height of every button, and both sides of an icon button.
-  static const double normal = 48;
+  /// Height of every button with a label. Its touch area is [touch] high.
+  static const double height = 32;
 
-  /// Height where many things in view each have an action: a grid, a table.
-  static const double small = 32;
+  /// Touch area of every button, and both sides of an icon button.
+  static const double touch = 48;
 
-  /// Height for a control hit without looking: an alarm, a call, a run.
-  static const double big = 72;
+  /// Space on the left and the right of the label.
+  static const double side = 12;
 
   /// Icon beside a button's label.
   static const double icon = 20;
@@ -70,21 +70,6 @@ abstract final class AppButton {
     foregroundColor: _faded(tone.ink),
     iconColor: _faded(tone.ink),
   );
-
-  /// The small size, only where a screen repeats the button for each of many
-  /// things and [AppButtonSize.normal] does not fit.
-  static const ButtonStyle small = ButtonStyle(
-    minimumSize: WidgetStatePropertyAll(Size.square(AppButtonSize.small)),
-    padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 12)),
-    foregroundBuilder: _smallLabel,
-  );
-
-  /// The large size. `AppButton.filled(tone).merge(AppButton.big)` has both.
-  static const ButtonStyle big = ButtonStyle(
-    minimumSize: WidgetStatePropertyAll(Size.square(AppButtonSize.big)),
-    foregroundBuilder: _bigLabel,
-    iconSize: WidgetStatePropertyAll(AppTextSize.display),
-  );
 }
 
 /// Adds the button spec to [base].
@@ -95,7 +80,6 @@ ThemeData withButtonThemes(ThemeData base) {
   final font = themeFont(base).merge(_label);
   final filled = _button(
     font: font,
-    side: AppSpacing.lg,
     fill: scheme.primary,
     label: scheme.onPrimary,
   );
@@ -106,19 +90,18 @@ ThemeData withButtonThemes(ThemeData base) {
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: _button(
         font: font,
-        side: AppSpacing.lg,
         fill: scheme.surfaceContainer,
         label: scheme.onSurface,
         line: scheme.outline,
       ),
     ),
     textButtonTheme: TextButtonThemeData(
-      style: _button(font: font, side: AppSpacing.md, label: quietLabel),
+      style: _button(font: font, label: quietLabel),
     ),
     iconButtonTheme: IconButtonThemeData(
       style: ButtonStyle(
         minimumSize: const WidgetStatePropertyAll(
-          Size.square(AppButtonSize.normal),
+          Size.square(AppButtonSize.touch),
         ),
         iconSize: const WidgetStatePropertyAll(AppTextSize.title),
         shape: WidgetStatePropertyAll(_corners),
@@ -150,34 +133,22 @@ final OutlinedBorder _corners = RoundedRectangleBorder(
   borderRadius: BorderRadius.circular(AppRadius.sm),
 );
 
-// A size resizes the theme's label: a text style of its own would replace the
-// theme's and lose the font.
-Widget _smallLabel(BuildContext _, Set<WidgetState> _, Widget? child) =>
-    _resized(AppTextSize.label, child);
-
-Widget _bigLabel(BuildContext _, Set<WidgetState> _, Widget? child) =>
-    _resized(AppTextSize.subtitle, child);
-
-Widget _resized(double size, Widget? child) => DefaultTextStyle.merge(
-  style: TextStyle(fontSize: size),
-  child: child ?? const SizedBox.shrink(),
-);
-
 const TextStyle _label = TextStyle(
-  fontSize: AppTextSize.body,
+  fontSize: AppTextSize.label,
   fontWeight: FontWeight.w500,
   height: 1.5,
 );
 
 ButtonStyle _button({
   required TextStyle font,
-  required double side,
   required Color label,
   Color? fill,
   Color? line,
 }) => ButtonStyle(
-  minimumSize: const WidgetStatePropertyAll(Size.square(AppButtonSize.normal)),
-  padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: side)),
+  minimumSize: const WidgetStatePropertyAll(Size.square(AppButtonSize.height)),
+  padding: const WidgetStatePropertyAll(
+    EdgeInsets.symmetric(horizontal: AppButtonSize.side),
+  ),
   textStyle: WidgetStatePropertyAll(font),
   backgroundColor: fill == null ? null : _faded(fill),
   foregroundColor: _faded(label),
