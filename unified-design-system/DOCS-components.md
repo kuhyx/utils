@@ -10,6 +10,7 @@ We draw each part in one way. You write the name from this list. The part then h
 | Dangerous action | danger fill, ink label | `FilledButton(style: AppButton.filled(AppButtonTone.danger))` | `.btn-danger` |
 | Icon alone | 48 px square, muted icon | `IconButton` with a tooltip | `.icon-btn` with `aria-label` |
 | Icon that is on | gold fill, ink icon | `IconButton.filled` | `.icon-btn` + `aria-pressed="true"` |
+| Main or dangerous action, icon alone | the same square, in the fill of that button | `IconButton.filled(style: AppButton.filled(tone))` | `.icon-btn.btn-primary`, `.icon-btn.btn-danger` |
 | Icon on a photo | dark scrim, light icon | `AppButton.filled(AppButtonTone.onImage)` | add `.on-image` |
 | Floating button | 56 px, gold, 16 px corner; one per screen at most | `FloatingActionButton` | `.fab` |
 | Card | one fill step, 12 px corner, no line, no shadow | `AppCard(onTap:, selected:)` | `.card` |

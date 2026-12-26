@@ -55,20 +55,20 @@ _THEMED = (
     "|Menu|MenuBar|MenuButton|NavigationBar|NavigationDrawer|NavigationRail|OutlinedButton|PopupMenu"
     "|ProgressIndicator|Radio|SearchBar|SegmentedButton|Slider|SnackBar|Switch|TabBar|TextButton|Tooltip"
 )
-# A box with a height right around a button. A width stays: it is layout, a button may fill its row.
-_ARGS = r"(?:[^()]|\([^()]*\))*?"  # inside one call: a bracket of an argument is stepped over
-_TALL_BUTTON = re.compile(
-    rf"{_START}(?:SizedBox(?:\.\w+)?|Container|ConstrainedBox)\({_ARGS}(?<![\w.])"
-    r"(?:(?:height|dimension|size)\s*:|constraints\s*:\s*(?:const\s+)?BoxConstraints(?:\.\w+)?\([^()]*[hH]eight[^()]*\))"
-    rf"{_ARGS}(?<![\w.])child\s*:\s*(?:const\s+)?(?:Filled|Outlined|Text|Icon)Button\b"
+# A box with a height around a button, or a Row that stretches it. A width stays: it is layout, a button may fill its row.
+_BUTTON = re.compile(rf"{_START}(?:Filled|Outlined|Text|Icon)Button(?:\.\w+)?\(")
+_BOXES = re.compile(r"SizedBox(?:\.\w+)?|Container|ConstrainedBox")
+_HEIGHT = re.compile(
+    r"(?<![\w.])(?:(?:height|dimension|size)\s*:|constraints\s*:\s*(?:const\s+)?BoxConstraints(?:\.\w+)?\([^()]*[hH]eight)"
 )
+_STRETCH = re.compile(r"(?<![\w.])crossAxisAlignment\s*:\s*[\w.]*\bstretch\b")
+_HANDS_ON = {"Expanded", "Flexible", "Padding", "Tooltip", "Semantics", "Focus"}  # the child gets the height it is given
 _CORNER = "a corner of its own (AppCard, AppPhoto)"
 _LINES = (
     (re.compile(rf"{_START}(?:{_THEMED})Theme(?:Data)?(?:\.of)?\("), "a theme of its own for one part"),
     (re.compile(rf"{_START}ThemeData(?:\.\w+)?\("), "a theme of its own (buildLightTheme, withAppComponents)"),
     # Without a bracket too: `(on ? FilledButton.styleFrom : OutlinedButton.styleFrom)(...)`.
     (re.compile(r"\.styleFrom\b"), "a button style of its own (AppButton.filled(tone))"),
-    (_TALL_BUTTON, "a button with a height of its own (every button has one size)"),
     (re.compile(r"FilledButton\.tonal"), "a fourth kind of button (OutlinedButton)"),
     (re.compile(r"FloatingActionButton\.(?:small|large)\("), "a second size of the floating button"),
     (re.compile(r"InputDecoration\.collapsed\("), "a field without its look"),
@@ -105,18 +105,37 @@ _DRAWS = re.compile(r"\.arcToPoint\(|(?<!Clip)RRect\.\w+\(")
 _MATERIAL = re.compile(rf"{_START}Material\((?![^()]*MaterialType\.transparency)")
 
 
-def _callee(text: str, at: int) -> str:
-    """The name of the call that the argument at this place belongs to, or nothing."""
+def _bracket(text: str, at: int) -> int:
+    """Where the bracket opens that this place is in; -1 outside of all."""
     depth = 0
     for place in range(at - 1, -1, -1):
         if text[place] in ")]}":
             depth += 1
         elif text[place] in "([{":
             if depth == 0:
-                name = _CALL.search(text[max(0, place - 80) : place]) if text[place] == "(" else None
-                return name[1] if name else ""
+                return place
             depth -= 1
-    return ""
+    return -1
+
+
+def _callee(text: str, at: int) -> str:
+    """The name of the call that the argument at this place belongs to, or nothing."""
+    place = _bracket(text, at)
+    name = _CALL.search(text[max(0, place - 80) : place]) if text[place : place + 1] == "(" else None
+    return name[1] if name else ""
+
+
+def _gives_height(code: str, at: int) -> int | None:
+    """Where the box or the Row opens that makes the button at this place higher."""
+    while (place := _bracket(code, at)) >= 0:
+        name = _callee(code, at)
+        own = _HEIGHT if _BOXES.fullmatch(name) else _STRETCH if name == "Row" else None
+        if own and any(_bracket(code, m.start()) == place for m in own.finditer(code, place)):
+            return place
+        if code[place] != "[" and name not in _HANDS_ON:
+            return None
+        at = place
+    return None
 
 
 def dart_looks(text: str) -> list[tuple[int, str]]:
@@ -130,6 +149,8 @@ def dart_looks(text: str) -> list[tuple[int, str]]:
             name = _callee(code, match.start())
             if control.fullmatch(name):
                 found.append((match.start(), f"`{match[1]}` of {name}"))
+    tall = {place for m in _BUTTON.finditer(code) if (place := _gives_height(code, m.start())) is not None}
+    found += [(at, "a button with a height of its own (every button has one size)") for at in tall]
     draws = bool(_DRAWS.search(code))  # then a radius in a variable is the drawing's
     for match in _RADIUS.finditer(code):
         name = _callee(code, match.start())

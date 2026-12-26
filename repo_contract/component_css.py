@@ -31,6 +31,7 @@ _INLINE = re.compile(r"(?<![\w-])style\s*=\s*(?:\"([^\"{]*)\"|'([^'{]*)')")
 _WORD = re.compile(r"(?<![\w-])[a-zA-Z][\w-]*")
 _IS_PART = re.compile(rf"(?:{_PARTS})$")
 _IS_TAG = re.compile(rf"(?:{_TAGS})$")
+_ICON_ONLY = re.compile(r">\s*(?:<svg\b[^>]*>(?:(?!</?svg\b).)*</svg>|<\w*Icon\b[^<>]*/>)\s*</(?:a|button)>", re.S)
 # The names that the shared CSS itself reads beside a part.
 _STATE = re.compile(r"(?:is-(?:on|info|success|warning|danger|hollow)|has-tone|on-image|sticky-head|mono|actions|bare)$")
 
@@ -71,6 +72,13 @@ def companions(page: str) -> set[str]:
     return found
 
 
+def _has_words(tag: re.Match[str]) -> bool:
+    """Whether the tag is the button for words: by a class, or a <button> that is no other part."""
+    names = {name for value in _CLASS.finditer(tag[2]) for name in _WORD.findall(value[1])}
+    parts = {name for name in names if _IS_PART.match(name)}
+    return "icon-btn" not in parts and (any(re.match(r"btn(?:-|$)", name) for name in parts) or (tag[1] == "button" and not parts))
+
+
 def css_looks(text: str, beside: frozenset[str] = frozenset()) -> list[tuple[int, str]]:
     """Line and selector of each rule that draws; `beside`: classes on shared parts."""
     bare = _blank(text, r"/\*.*?\*/")
@@ -94,6 +102,8 @@ def page_looks(text: str, beside: frozenset[str] = frozenset()) -> list[tuple[in
     ]
     markup = _blank(text, r"<(style|script)\b.*?</\1>|<!--.*?-->")
     for tag in _TAG.finditer(markup):
+        if _has_words(tag) and _ICON_ONLY.match(markup, tag.end() - 1):
+            found.append((markup.count("\n", 0, tag.start()) + 1, f"<{tag[1]}> with only an icon (.icon-btn)"))
         for style in _INLINE.finditer(tag[2]):
             body = style[1] or style[2] or ""
             names = {name for value in _CLASS.finditer(tag[2]) for name in _WORD.findall(value[1])}

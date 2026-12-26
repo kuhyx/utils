@@ -1,6 +1,6 @@
 // `pnpm run build` writes the sum of this version's ui.css into released.json.
 // repo_contract/component_styles.py compares a copy with that list, so an
-// edited or an old copy is found without a look at git tags.
+// edited or an old copy is found without a look at the tags.
 import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
 

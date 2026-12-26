@@ -145,6 +145,8 @@ The check reads the copy and finds its sum in this list.
 
 The check names each line that draws a box of its own.
 It also names each part that has its own size or fill.
+It names a button that a box or a `Row` makes too big.
+It names a word button that has no words.
 It reads only the files that git tracks.
 It does not read the tests.
 `component_styles.py` holds the check.

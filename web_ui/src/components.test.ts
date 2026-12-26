@@ -17,6 +17,12 @@ describe("components.css", () => {
     expect(css).toMatch(new RegExp(String.raw`\.${name}\b`));
   });
 
+  it("draws an icon alone in a tone: the fill of the button, the square of the icon", () => {
+    const [icon, ...filled] = [".icon-btn {", ".btn-primary {", ".btn-danger {"].map((rule) => css.indexOf(`\n\n${rule}`));
+    expect(icon).toBeGreaterThan(0);
+    for (const place of filled) expect(place).toBeGreaterThan(icon!);
+  });
+
   it("has one size of button, 32 px to see and 48 px to hit", () => {
     expect(css).not.toMatch(/\.btn-(?:big|small|large|sm|lg)\b/);
     expect(css).toMatch(/\.fab \{[^}]*min-height: 32px;[^}]*font: 500 var\(--text-label\)/);
