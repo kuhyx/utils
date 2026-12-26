@@ -1,5 +1,5 @@
 group = "dev.kuhy.calendar_handoff"
-version = "0.1.0"
+version = "0.1.1"
 
 buildscript {
     val kotlinVersion = "2.4.0"
@@ -28,7 +28,7 @@ plugins {
 android {
     namespace = "dev.kuhy.calendar_handoff"
 
-    compileSdk = 37
+    compileSdk = 36
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
