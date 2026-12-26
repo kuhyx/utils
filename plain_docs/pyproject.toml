@@ -8,10 +8,15 @@ version = "0.1.0"
 description = "Lint docs for plain English and Polish: short words, short sentences, active voice, subject-verb-object"
 requires-python = ">=3.14"
 # Exact pins, enforced by the shared dependency-freshness gate.
-dependencies = ["spacy==3.8.18", "pyyaml==6.0.4"]
+dependencies = ["spacy==3.8.21", "pyyaml==6.0.5"]
 
 [project.optional-dependencies]
 dev = ["pytest==9.2.0", "pytest-cov==7.1.0"]
+# The two spaCy models every check reads; PyPI has no spaCy models.
+models = [
+    "en-core-web-lg @ https://github.com/explosion/spacy-models/releases/download/en_core_web_lg-3.8.0/en_core_web_lg-3.8.0-py3-none-any.whl",
+    "pl-core-news-md @ https://github.com/explosion/spacy-models/releases/download/pl_core_news_md-3.8.0/pl_core_news_md-3.8.0-py3-none-any.whl",
+]
 
 [project.scripts]
 plain-docs = "plain_docs.cli:main"

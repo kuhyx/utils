@@ -3,11 +3,16 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+import os
 from typing import TYPE_CHECKING, Any
 
 import pytest
 
 from sql_drills import _engine, _pg_engine
+
+# Some tests list the drills while pytest collects, before any fixture runs: without this
+# they would also get the drills generated on this PC, which have no shipped files.
+os.environ["SQL_DRILLS_DATA"] = os.devnull
 
 if TYPE_CHECKING:
     from pathlib import Path

@@ -10,10 +10,7 @@ readonly BIN_DIR="${HOME}/.local/bin"
 
 [[ -x "${VENV}/bin/python" ]] || python3 -m venv "${VENV}"
 "${VENV}/bin/python" -m pip install -q --upgrade pip
-"${VENV}/bin/python" -m pip install -q -e "${REPO_DIR}[dev]"
-for model in en_core_web_lg pl_core_news_md; do
-  "${VENV}/bin/python" -c "import ${model}" 2>/dev/null || "${VENV}/bin/python" -m spacy download "${model}"
-done
+"${VENV}/bin/python" -m pip install -q -e "${REPO_DIR}[dev,models]"
 # A lean copy, so that a commit on a small laptop fits in its 10 s.
 "${VENV}/bin/python" -m plain_docs.model
 

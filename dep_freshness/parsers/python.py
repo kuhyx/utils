@@ -39,6 +39,10 @@ _DIRECT = re.compile(
     r"\s*@\s*git\+(?P<url>\S+?)@(?P<ref>[A-Za-z0-9_.-]+-v[0-9][^\s#]*)"
 )
 
+# `en-core-web-lg @ https://.../en_core_web_lg-3.8.0-py3-none-any.whl`: one file, which PyPI does not have
+# (spaCy's models), so there is no newer version to ask for.
+_FILE = re.compile(r"\s@\s*https?://")
+
 
 def _direct_reference(requirement: str, path: Path, line: int) -> Dep | None:
     """A `<name> @ git+<url>@<pkg>-vX.Y.Z` requirement as a git-tag dep."""
@@ -77,7 +81,7 @@ def _split(requirement: str) -> tuple[str, str] | None:
     if not text or text.startswith(_SKIP_PREFIXES):
         return None
     match = _REQ.match(text)
-    if not match:
+    if not match or _FILE.search(text):
         return None
     return (match.group("name"), match.group("constraint").strip())
 

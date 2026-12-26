@@ -196,6 +196,14 @@ def test_a_plain_git_url_without_a_version_tag_is_still_skipped(tmp_path):
     )[0].ecosystem == "pypi"
 
 
+def test_a_requirement_that_names_its_file_is_skipped(tmp_path):
+    """spaCy's models are not on PyPI, so asking there leaves the gate undecided for ever."""
+    url = "https://github.com/explosion/spacy-models/releases/download/m-3.8.0/m-3.8.0-py3-none-any.whl"
+    body = f"m @ {url}\nruff==0.16.5\n"
+    found = python.parse_requirements(write(tmp_path, "requirements.txt", body))
+    assert [d.name for d in found] == ["ruff"]
+
+
 def test_an_unreadable_manifest_gives_the_direct_reference_no_line(tmp_path):
     """`_ref_line` degrades to 0 rather than raising, like the key indexer."""
     missing = tmp_path / "gone.txt"

@@ -14,10 +14,11 @@ MODES = pytest.mark.parametrize("extra", [[], ["-n", "2"]], ids=["plain", "xdist
 
 
 def _run(folder: Path, body: str, *args: str) -> subprocess.CompletedProcess[str]:
+    # The bodies count on their order, so a pytest-randomly on this PC must not shuffle them.
     (folder / "test_x.py").write_text(body, encoding="utf-8")
     return subprocess.run(
         [sys.executable, "-m", "pytest", "-q", "-p", "gate_budget",
-         "-p", "no:cacheprovider", *args],
+         "-p", "no:cacheprovider", "-p", "no:randomly", *args],
         cwd=folder, env={"PYTHONPATH": str(PLUGIN_DIR), "PATH": "/usr/bin:/bin"},
         capture_output=True, text=True, check=False, timeout=30,
     )

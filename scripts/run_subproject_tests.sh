@@ -9,6 +9,11 @@
 # supplies the missing `cd`, and fails loudly if the subproject is gone,
 # rather than silently testing nothing.
 #
+# The tests run in an environment uv makes from that pyproject.toml, never on
+# the packages this PC happens to have: when pacman dropped python-coverage,
+# 17 of these suites went red at once with nothing wrong in them (2026-12-24).
+# Only the interpreter is the system one, as uv's own has no matching Tk.
+#
 # Usage: scripts/run_subproject_tests.sh <subproject> [pytest args...]
 # ============================================================================
 
@@ -16,6 +21,9 @@ set -euo pipefail
 
 readonly REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 readonly SCRIPT_NAME="$(basename "$0")"
+readonly PYTHON=/usr/bin/python3
+# The same pins as the packages that name pytest themselves (app_errors, plain_docs).
+readonly PYTEST=(--with pytest==9.2.0 --with pytest-cov==7.1.0)
 
 usage() {
     echo "Usage: $SCRIPT_NAME <subproject> [pytest args...]"
@@ -38,7 +46,13 @@ main() {
     fi
 
     cd "$project_dir"
-    exec python -m pytest "$@"
+    local extras
+    extras="$("$PYTHON" -c 'import tomllib
+project = tomllib.load(open("pyproject.toml", "rb"))["project"]
+print(",".join(project.get("optional-dependencies", {})))')"
+    exec uv run --quiet --no-project --isolated --python "$PYTHON" \
+        --with-editable ".${extras:+[$extras]}" "${PYTEST[@]}" \
+        python -m pytest "$@"
 }
 
 main "$@"
