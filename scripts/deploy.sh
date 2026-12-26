@@ -120,6 +120,7 @@ verify() {
     check_tag app-errors app_errors
     check_tag kuhy-credit kuhy_credit
     check_tag platform_location platform_location
+    check_tag calendar_handoff calendar_handoff
     check_tag rtdb-relay rtdb_relay
     check_tag relay_http_flutter relay_http_flutter
     check_tag fuzzy_search fuzzy_search

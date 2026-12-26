@@ -26,5 +26,6 @@ overwrite it with `repo_contract/templates/check_repo_contract.shim.sh`.
 ## Rules
 
 - Search: no search in any app may ever show an empty list while there is something to search (kuhy, 2026-12-24). Use `fuzzy_search` (Dart) or `ts_core` (web), never a `contains` of your own; both read `fuzzy_search/test/cases.json`.
+- Calendar: every app, present or future, that adds events hands them to kuhy's own calendar app and never to Google Calendar or Android's calendar store (kuhy, 2026-12-26: "ALL my existing AND future apps should use MY own calendar app to add events"). Use `calendar_handoff`; missing something there? Change the calendar app (`~/src/google-calendar-client`).
 - Browser version: every repo that is public on GitHub works, as fully as it can, when deployed at `kuhy.duckdns.org/apps/<name>/`, with no backend and all data in the visitor's browser (kuhy, 2026-12-22). How: `site_app/CLAUDE.md`.
 - Offline-first: every app that syncs or shares data, whatever the transport, saves each write locally first (readable at once) and keeps all pulled data, details included (`~/.claude/rules/offline-first.instructions.md`; audit `DOCS-offline-first.md`). The `crdt_sync_dart` contract is in its README ("Offline-first contract"), check `cd crdt_sync_dart && dart test test/offline_first_test.dart`.
