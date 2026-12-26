@@ -1,0 +1,6 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Android hides other apps unless they are named. -->
+    <queries>
+        <package android:name="com.kuhy.google_calendar_client" />
+    </queries>
+</manifest>

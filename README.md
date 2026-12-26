@@ -103,6 +103,22 @@ dependencies:
       path: platform_location
 ```
 
+## `calendar_handoff/` sends events to `google-calendar-client`
+
+This `Flutter` package sends events to `google-calendar-client`.
+It sends them to no other app.
+
+An app pulls it in like this:
+
+```yaml
+dependencies:
+  calendar_handoff:
+    git:
+      url: https://github.com/kuhyx/utils
+      ref: calendar_handoff-v0.1.0
+      path: calendar_handoff
+```
+
 ## `crdt-sync/` syncs the `Python` apps
 
 This `Python` package syncs data as a `CRDT`.

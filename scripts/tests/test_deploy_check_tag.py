@@ -25,6 +25,7 @@ PINS = {
     "app-errors": "app_errors",
     "kuhy-credit": "kuhy_credit",
     "platform_location": "platform_location",
+    "calendar_handoff": "calendar_handoff",
     "rtdb-relay": "rtdb_relay",
     "relay_http_flutter": "relay_http_flutter",
     "fuzzy_search": "fuzzy_search",
