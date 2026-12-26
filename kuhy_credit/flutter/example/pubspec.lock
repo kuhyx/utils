@@ -69,11 +69,11 @@ packages:
     dependency: "direct main"
     description:
       path: design_system
-      ref: "design_system-v0.7.4"
-      resolved-ref: "2efadbdd3ab458ed5b52e4d5d7b5b5b08ce994e2"
+      ref: "design_system-v0.7.6"
+      resolved-ref: "0bb4f3dacc7086d82742e3152b2b9e36231b516c"
       url: "https://github.com/kuhyx/utils"
     source: git
-    version: "0.7.4"
+    version: "0.7.6"
   fake_async:
     dependency: transitive
     description:
@@ -148,7 +148,7 @@ packages:
       path: ".."
       relative: true
     source: path
-    version: "0.4.3"
+    version: "0.4.4"
   leak_tracker:
     dependency: transitive
     description:
