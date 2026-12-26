@@ -136,7 +136,7 @@ You can not turn the check off.
 `unified-design-system/DOCS-components.md` lists the parts.
 You must first add a new part to the shared code.
 
-A Flutter app must pin `design_system` `0.7.0` or later.
+A Flutter app must pin `design_system` `0.7.6` or later.
 A site must pin `web_ui` `0.7.0` or later.
 A page with no build holds a copy of `web_ui/dist/ui.css`.
 You must not change that copy.

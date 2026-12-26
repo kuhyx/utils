@@ -23,7 +23,7 @@ from repo_contract.component_css import companions, css_looks, page_looks
 from repo_contract.component_dart import dart_looks
 from repo_contract.sources import read_text
 
-SINCE = (0, 7, 0)
+SINCE = {"design_system": (0, 7, 6), "web_ui": (0, 7, 0)}
 DOC = "utils/unified-design-system/DOCS-components.md"
 SHOWN = 12
 RELEASED = Path(__file__).resolve().parent.parent / "web_ui/released.json"
@@ -71,8 +71,13 @@ def _within(files: list[Path], home: Path, suffix: str | tuple[str, ...]) -> lis
 
 
 def _pinned(manifest: Path, name: str) -> bool:
-    found = re.search(rf"{name}-v(\d+)\.(\d+)\.(\d+)", read_text(manifest))
-    return found is not None and tuple(map(int, found.groups())) >= SINCE
+    """Whether every pin of the library is new enough; the oldest counts, an override wins over the pin."""
+    found = re.findall(rf"(?m)^(?!\s*#).*{name}-v(\d+)\.(\d+)\.(\d+)", read_text(manifest))
+    return bool(found) and min(tuple(map(int, version)) for version in found) >= SINCE[name]
+
+
+def _since(name: str) -> str:
+    return f"{name} {'.'.join(map(str, SINCE[name]))} or newer"
 
 
 def _web(files: list[Path], home: Path) -> set[tuple[Path, int, str]]:
@@ -97,7 +102,7 @@ def _is_release(copy: Path) -> bool:
 def _off_the_parts(files: list[Path], apps: list[Path], sites: list[Path], copies: list[Path]) -> list[tuple[Path, str]]:
     """Each app, page project and page that does not take the shared parts."""
     found = [
-        (app / "pubspec.yaml", "a Flutter app pins design_system 0.7.0 or newer")
+        (app / "pubspec.yaml", f"a Flutter app pins {_since('design_system')}")
         for app in apps
         if not _pinned(app / "pubspec.yaml", "design_system")
         and any(_STARTS.search(read_text(path)) for path in _within(files, app / "lib", ".dart"))
@@ -109,7 +114,7 @@ def _off_the_parts(files: list[Path], apps: list[Path], sites: list[Path], copie
         if path.name == "package.json" and _FRAMEWORK.search(read_text(path)) and _within(files, path.parent, _PAGES)
     ]
     found += [
-        (home / "package.json", "a site pins web_ui 0.7.0 or newer")
+        (home / "package.json", f"a site pins {_since('web_ui')}")
         for home in projects
         if home not in sites and not any(home in copy.parents for copy in copies)
     ]

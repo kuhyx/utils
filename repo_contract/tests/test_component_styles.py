@@ -86,10 +86,16 @@ def test_a_repo_without_an_app_is_left_alone(tmp_path: Path) -> None:
 def test_every_app_pins_the_shared_parts(repo: Path) -> None:
     _flutter(repo, "0.6.8", "void main() => runApp(const App());")
     assert problems(repo) == [
-        f"app/pubspec.yaml: a Flutter app pins design_system 0.7.0 or newer ({component_styles.DOC})"
+        f"app/pubspec.yaml: a Flutter app pins design_system 0.7.6 or newer ({component_styles.DOC})"
     ]
-    _flutter(repo, "0.7.0", "void main() => runApp(const App());")
+    _flutter(repo, "0.7.6", "void main() => runApp(const App());")
     assert problems(repo) == []
+    # An older override wins over the newer pin above it; an older name in a comment pins nothing.
+    pins = "ref: design_system-v0.7.6\n  # Pinned by design_system-v0.5.1\n"
+    _put(repo, "app/pubspec.yaml", pins)
+    assert problems(repo) == []
+    _put(repo, "app/pubspec.yaml", pins + "dependency_overrides:\n  ref: design_system-v0.7.5\n")
+    assert "design_system 0.7.6" in problems(repo)[0]
     # A package draws no app, so it owes no pin; it may not draw a look either.
     _flutter(repo, "0.6.8", "class A {}")
     assert problems(repo) == []
@@ -179,9 +185,9 @@ def test_the_release_list_has_the_css_of_this_version() -> None:
 
 
 def test_the_check_runs_alone(repo: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    _flutter(repo, "0.7.0", "AppCard(child: x)")
+    _flutter(repo, "0.7.6", "AppCard(child: x)")
     assert main(["--repo", str(repo)]) == 0
     assert capsys.readouterr() == ("", "")
-    _flutter(repo, "0.7.0", "Card(child: x)")
+    _flutter(repo, "0.7.6", "Card(child: x)")
     assert main(["--repo", str(repo)]) == 1
     assert "repo-contract: some-app: 1 looks of its own" in capsys.readouterr().err
