@@ -115,8 +115,25 @@ dependencies:
   calendar_handoff:
     git:
       url: https://github.com/kuhyx/utils
-      ref: calendar_handoff-v0.1.1
+      ref: calendar_handoff-v0.1.2
       path: calendar_handoff
+```
+
+## `trip_map/` shows a trip of `osm-transit-planner` on a map
+
+This `Flutter` package keeps a trip as one link.
+It draws the trip on a map in any app.
+A tap on the link shows the trip in `osm-transit-planner`.
+
+An app pulls it in like this:
+
+```yaml
+dependencies:
+  trip_map:
+    git:
+      url: https://github.com/kuhyx/utils
+      ref: trip_map-v0.1.0
+      path: trip_map
 ```
 
 ## `crdt-sync/` syncs the `Python` apps

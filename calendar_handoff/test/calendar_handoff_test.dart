@@ -83,6 +83,19 @@ void main() {
     expect(event.containsKey('rule'), isFalse);
   });
 
+  test('says which trip an event is', () async {
+    await addToCalendar([
+      CalendarEvent(
+        title: 'To work',
+        start: DateTime(2027),
+        end: DateTime(2027, 1, 1, 1),
+        trip: 'osmtransit://trip?mode=walk',
+      ),
+    ]);
+    final event = sent().single as Map<String, dynamic>;
+    expect(event['trip'], 'osmtransit://trip?mode=walk');
+  });
+
   test('says no when the calendar app is missing', () async {
     answer = false;
     expect(await addToCalendar([slot]), isFalse);

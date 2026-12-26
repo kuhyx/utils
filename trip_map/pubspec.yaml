@@ -1,0 +1,21 @@
+name: trip_map
+description: >-
+  A trip of kuhy's Transit app as one link, and the map of it for his other
+  apps. A tap opens the trip in Transit itself.
+publish_to: 'none'
+version: 0.1.0
+
+environment:
+  sdk: ^3.12.2
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_map: 8.4.0
+  latlong2: 0.10.1
+  material_ui: 1.14.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  very_good_analysis: ^11.1.0

@@ -16,4 +16,6 @@ await keepInCalendar({
 `keepInCalendar` needs no tap.
 It makes the events there the same as the list you give.
 It needs `google-calendar-client` `0.1.8`.
+An event can also hold the link of a trip from `trip_map`.
+`google-calendar-client` `0.1.10` shows its map.
 Both give `false` when that app is not there.

@@ -23,6 +23,7 @@ class CalendarEvent {
     this.location = '',
     this.description = '',
     this.weeklyUntil,
+    this.trip = '',
   }) : allDay = false;
 
   /// An event that takes the whole of [day], and [days] in all.
@@ -33,6 +34,7 @@ class CalendarEvent {
     this.location = '',
     this.description = '',
     this.weeklyUntil,
+    this.trip = '',
   }) : allDay = true,
        start = DateTime(day.year, day.month, day.day),
        end = DateTime(day.year, day.month, day.day + days);
@@ -59,6 +61,10 @@ class CalendarEvent {
   /// when it happens once.
   final DateTime? weeklyUntil;
 
+  /// The trip it is, as the link of a `TripRoute` (package `trip_map`): the
+  /// calendar app shows its map. Empty when it is none.
+  final String trip;
+
   // `lib/core/handed.dart` of the calendar app reads this.
   Map<String, Object> _toJson([String? id]) => {
     'id': ?id,
@@ -69,6 +75,7 @@ class CalendarEvent {
     'location': location,
     'description': description,
     if (weeklyUntil case final last?) 'rule': 'FREQ=WEEKLY;UNTIL=${_end(last)}',
+    if (trip.isNotEmpty) 'trip': trip,
   };
 
   // Android counts whole days in UTC, whatever the time zone of the phone.
