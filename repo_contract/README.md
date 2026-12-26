@@ -153,6 +153,14 @@ It does not read the tests.
 `component_dart.py` reads the Flutter code.
 `component_css.py` reads the web code.
 
+## Where apps put dates
+
+An app gives its dates to `google-calendar-client`.
+The Flutter package `calendar_handoff` does it.
+`calendar_app.py` finds code that gives them to `Google Calendar` or to Android.
+Tests and docs may name those two.
+A repo writes `[calendar] skip = "<why>"` in `repo-contract.toml` to turn this off.
+
 ## Flutter apps: no Google non-free sign-in
 
 A repo with a `pubspec.yaml` beside an `android/` dir (root or one level

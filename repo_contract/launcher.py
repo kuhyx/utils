@@ -146,7 +146,7 @@ def desktop_problems(repo: Path) -> list[str]:
     return out
 
 
-def _skip(folder: Path, name: str) -> str | None:
+def table_skip(folder: Path, name: str) -> str | None:
     """The `[<name>] skip` reason in `folder`'s config; None without the table."""
     path = folder / CONFIG
     if not path.is_file():
@@ -171,12 +171,12 @@ def _skip(folder: Path, name: str) -> str | None:
 
 def icon_skip(app: Path) -> str | None:
     """The `[launcher_icon] skip` reason; None when the icon rule applies."""
-    return _skip(app, TABLE)
+    return table_skip(app, TABLE)
 
 
 def repo_skip(repo: Path) -> str | None:
     """The root `[launcher] skip` reason; None when the launcher rules apply."""
-    return _skip(repo, REPO_TABLE)
+    return table_skip(repo, REPO_TABLE)
 
 
 def _icon(app: Path) -> list[str]:
