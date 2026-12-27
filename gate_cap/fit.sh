@@ -29,6 +29,19 @@ LOG=""
 cleanup() { [[ -z "$LOG" ]] || rm -f -- "$LOG"; }
 trap cleanup EXIT
 
+# The log up to the first test that only the time limit ended. Flutter counts a
+# test it was running as failed ("did not complete [E]"), and also a file it was
+# loading: "loading x_test.dart [E]", then "Cannot close sink". A file that does
+# not compile says "Failed to load" there, and stays a failure.
+before_the_stop() {
+    tr '\r' '\n' <"$LOG" | awk '
+        / did not complete \[E\]/ { exit }
+        /Cannot close sink while adding stream/ && held ~ /loading .*\[E\]/ { held = ""; exit }
+        NR > 1 { print held }
+        { held = $0 }
+        END { if (held != "") print held }'
+}
+
 main() {
     local sec=$DEFAULT_SEC rc=0
     if [[ "${1:-}" == -t && "${2:-}" =~ ^[1-9]$ ]]; then sec=$2; shift 2; fi
@@ -56,9 +69,7 @@ main() {
     # A progress line is redrawn with \r: each state becomes a line of its own.
     tr '\r' '\n' <"$LOG" | tail -n 40
     if ((rc != 124 && rc != 137)); then return "$rc"; fi
-    # Stopped by the time limit, flutter counts each test still running as failed
-    # ("did not complete [E]"): only what came before the first of them counts.
-    if grep -Eq "$FAILED" < <(tr '\r' '\n' <"$LOG" | sed '/ did not complete \[E\]/,$d'); then
+    if grep -Eq "$FAILED" < <(before_the_stop); then
         echo "fit: a test failed before the $sec s were up" >&2
         return 1
     fi

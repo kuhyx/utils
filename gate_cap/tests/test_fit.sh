@@ -18,6 +18,10 @@ is "time up, flutter test failed" 1 "$(code 'printf "00:01 +3: a\r00:02 +3 -1: b
 is "time up, flutter skipped and failed" 1 "$(code 'echo "00:02 +3 ~2 -1: b"; sleep 9')"
 is "time up, flutter tests cut off by the limit" 0 "$(code 'trap "printf \"00:01 +3 -1: b - did not complete [E]\\n00:01 +3 -1: Some tests failed.\\n\"; exit 1" TERM; echo "00:01 +3: a"; sleep 9 & wait')"
 is "time up, flutter failed before the cut" 1 "$(code 'trap "printf \"00:01 +3 -2: b - did not complete [E]\\n\"; exit 1" TERM; echo "00:01 +3 -1: a [E]"; sleep 9 & wait')"
+CUT_LOAD='printf "+3 -1: loading b_test.dart [E]\\n  Bad state: Cannot close sink while adding stream.\\n+3 -2: loading c_test.dart [E]\\n  Bad state: Cannot close sink while adding stream.\\n"; exit 1'
+is "time up, flutter files cut off while they loaded" 0 "$(code "trap '$CUT_LOAD' TERM; echo '+3: a'; sleep 9 & wait")"
+is "time up, flutter failed before a file was cut off" 1 "$(code "trap '$CUT_LOAD' TERM; echo '+3 -1: a [E]'; echo '  Expected: 1'; sleep 9 & wait")"
+is "time up, a flutter file does not compile" 1 "$(code 'printf "+0 -1: loading a_test.dart [E]\n  Failed to load \"a_test.dart\":\n"; sleep 9')"
 is "time up, vitest failed" 1 "$(code 'echo " FAIL  src/a.test.ts"; sleep 9')"
 is "time up, bats failed" 1 "$(code 'echo "not ok 2 x"; sleep 9')"
 is "time up, pytest failed" 1 "$(code 'echo "..F.. [ 10%]"; sleep 9')"
