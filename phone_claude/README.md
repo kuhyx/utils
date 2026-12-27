@@ -11,7 +11,7 @@ On a PC, you get `PhoneClaudeException(not_installed)`.
   phone_claude:
     git:
       url: https://github.com/kuhyx/utils
-      ref: phone_claude-v0.1.0
+      ref: phone_claude-v0.1.1
       path: phone_claude
 ```
 
@@ -37,6 +37,14 @@ You give `patience`: how long to wait for the PC.
 You give `withdraw`: it takes the request back.
 You see `true` if the PC never ran it.
 If the phone then fails, you queue the request again.
+
+## You take a request back
+
+You can close your app.
+The phone still runs your request.
+You can still call `cancel(id)`.
+It gives `true`: the phone stops your request.
+It gives `false`: do not send it to the PC.
 
 ## You get error codes
 

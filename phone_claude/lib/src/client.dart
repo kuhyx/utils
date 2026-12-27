@@ -19,8 +19,14 @@ abstract class PhoneClaude {
     void Function(PhoneState state)? onState,
   });
 
-  /// Stops the request [id]; its [ask] ends with `cancelled`.
-  Future<void> cancel(String id);
+  /// Withdraws the request [id], also one an earlier run of this app sent:
+  /// claude-phone keeps running it after the app is killed. An [ask] of this
+  /// run ends with `cancelled` at once.
+  ///
+  /// True when the phone no longer runs [id]: claude-phone got the withdrawal,
+  /// or there is no claude-phone. False when it could not be handed over, so
+  /// the request may still run. Never throws for that.
+  Future<bool> cancel(String id);
 
   /// What the phone can do now.
   Future<PhoneStatus> status();
@@ -68,7 +74,7 @@ class ChannelPhoneClaude implements PhoneClaude {
   /// How long a request may wait behind other apps' requests.
   final Duration queueWait;
 
-  /// How long [status] waits.
+  /// How long [status] and [cancel] wait.
   final Duration statusWait;
 
   /// How long [backend] waits.
@@ -111,14 +117,9 @@ class ChannelPhoneClaude implements PhoneClaude {
   }
 
   @override
-  Future<void> cancel(String id) async {
-    final pending = _pending.remove(id);
-    if (pending == null) return;
-    pending.timer?.cancel();
-    pending.completer.completeError(
-      const PhoneClaudeException(PhoneClaudeException.cancelled),
-    );
-    await _tellCancel(id);
+  Future<bool> cancel(String id) {
+    _fail(id, const PhoneClaudeException(PhoneClaudeException.cancelled));
+    return _tellCancel(id);
   }
 
   @override
@@ -168,7 +169,7 @@ class ChannelPhoneClaude implements PhoneClaude {
     Map<String, Object?>? body,
     List<Map<String, Object?>> files = const [],
   }) async {
-    if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) {
+    if (!_onAndroid) {
       throw const PhoneClaudeException(PhoneClaudeException.notInstalled);
     }
     if (!_listening) {
@@ -214,13 +215,24 @@ class ChannelPhoneClaude implements PhoneClaude {
     });
   }
 
-  Future<void> _tellCancel(String id) async {
+  static bool get _onAndroid =>
+      !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
+
+  /// The plugin answers only once the service has the message.
+  Future<bool> _tellCancel(String id) async {
+    // Nothing ever runs from here.
+    if (!_onAndroid) return true;
     try {
-      await channel.invokeMethod<void>('send', {'what': _cancel, 'id': id});
+      await channel
+          .invokeMethod<void>('send', {'what': _cancel, 'id': id})
+          .timeout(statusWait);
+      return true;
     } on MissingPluginException {
-      // Nothing is running then.
+      return true;
     } on PlatformException {
-      // The request has already ended for the caller.
+      return false;
+    } on TimeoutException {
+      return false;
     }
   }
 

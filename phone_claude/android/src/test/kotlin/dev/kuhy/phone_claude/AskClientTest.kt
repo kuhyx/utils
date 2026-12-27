@@ -151,13 +151,62 @@ class AskClientTest {
     }
 
     @Test
-    fun cancelBeforeTheBindSendsNothing() {
+    fun cancelBeforeTheBindDropsTheAskButSendsTheCancel() {
         client.send(1, "A", "{}", emptyList())
         client.send(AskClient.CANCEL, "A", null, emptyList())
         idle()
 
-        assertTrue(got.isEmpty())
+        assertEquals(listOf(2), got.map { it.what })
         assertTrue(replies.isEmpty())
+        assertEquals(1, unbound())
+    }
+
+    @Test
+    fun cancelOfAnUnknownIdBindsAndIsConfirmedOnceSent() {
+        val told = mutableListOf<String?>()
+        client.send(AskClient.CANCEL, "OLD", null, emptyList()) { told.add(it) }
+        assertTrue(told.isEmpty())
+        idle()
+
+        assertEquals(listOf("2 OLD"), got.map { "${it.what} ${it.id}" })
+        assertEquals(listOf<String?>(null), told)
+        assertEquals(1, unbound())
+    }
+
+    @Test
+    fun everyWaitingCancelIsSent() {
+        val told = mutableListOf<String?>()
+        client.send(AskClient.CANCEL, "A", null, emptyList()) { told.add(it) }
+        client.send(AskClient.CANCEL, "B", null, emptyList()) { told.add(it) }
+        idle()
+
+        assertEquals(listOf("A", "B"), got.map { it.id })
+        assertEquals(listOf<String?>(null, null), told)
+        assertEquals(1, unbound())
+    }
+
+    @Test
+    fun aCancelTheServiceNeverGetsIsNotConfirmed() {
+        val told = mutableListOf<String?>()
+        shadowOf(app).setUnbindServiceCallsOnServiceDisconnected(false)
+        client.send(AskClient.CANCEL, "A", null, emptyList()) { told.add(it) }
+        // The io task has posted the delivery; the connection is not there yet.
+        shadowOf(Looper.getMainLooper()).runOneTask()
+        shadowOf(app).boundServiceConnections.single().onServiceDisconnected(component)
+        idle()
+
+        assertEquals(listOf<String?>("disconnected"), told)
+        assertTrue(got.isEmpty())
+    }
+
+    @Test
+    fun withoutClaudePhoneACancelIsConfirmed() {
+        val told = mutableListOf<String?>()
+        shadowOf(app).declareComponentUnbindable(component)
+        client.send(AskClient.CANCEL, "A", null, emptyList()) { told.add(it) }
+        idle()
+
+        assertEquals(listOf<String?>(null), told)
     }
 
     @Test

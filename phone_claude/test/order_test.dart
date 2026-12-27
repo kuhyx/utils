@@ -107,6 +107,16 @@ void main() {
     expect(answered.by, AnsweredBy.desktop);
   });
 
+  test('the fake withdraws a request of an earlier run', () async {
+    final phone = FakePhoneClaude()..running.add('01OLD');
+    phone.cancelConfirmed = false;
+    expect(await phone.cancel('01OLD'), isFalse);
+    expect(phone.running, ['01OLD']);
+    phone.cancelConfirmed = true;
+    expect(await phone.cancel('01OLD'), isTrue);
+    expect(phone.running, isEmpty);
+  });
+
   test('the fake records, fails and cancels', () async {
     final never = Completer<PhoneAnswer>();
     phone.onAsk = (_) => never.future;

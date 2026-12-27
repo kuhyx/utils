@@ -24,6 +24,8 @@ private class Outgoing(
     val body: ParcelFileDescriptor?,
     val files: ArrayList<ParcelFileDescriptor>,
     val names: ArrayList<String>,
+    /** For a CANCEL: null once the service has it, else why it has not. */
+    val done: (String?) -> Unit,
 )
 
 /**
@@ -50,12 +52,23 @@ class AskClient(
         },
     )
 
-    fun send(what: Int, id: String, body: String?, files: List<Attachment>) {
+    /**
+     * [done] is called once: at once for everything but a CANCEL, and for a
+     * CANCEL when the service has it (null) or cannot get it (a code). A CANCEL
+     * is sent also for an id this process never asked: claude-phone may still
+     * run it for an earlier one.
+     */
+    fun send(what: Int, id: String, body: String?, files: List<Attachment>, done: (String?) -> Unit = {}) {
         // Everything goes through io, so a cancel never overtakes its ask.
-        if (what != CANCEL) live.add(id)
+        if (what != CANCEL) {
+            live.add(id)
+            done(null)
+        } else {
+            live.remove(id)
+        }
         io.execute {
             val outgoing = try {
-                prepare(what, id, body, files)
+                prepare(what, id, body, files, done)
             } catch (error: Exception) {
                 main.post { fail(id, "bad_request", "cannot read a file: ${error.message}") }
                 return@execute
@@ -67,13 +80,20 @@ class AskClient(
     /** Cancels what still runs and unbinds. */
     fun close() {
         for (id in live.toList()) {
-            service?.let { transmit(it, Outgoing(CANCEL, id, null, arrayListOf(), arrayListOf())) }
+            service?.let { transmit(it, Outgoing(CANCEL, id, null, arrayListOf(), arrayListOf()) {}) }
         }
         live.clear()
+        takeCancels().forEach { it.done("disconnected") }
         unbindIfIdle()
     }
 
-    private fun prepare(what: Int, id: String, body: String?, files: List<Attachment>): Outgoing {
+    private fun prepare(
+        what: Int,
+        id: String,
+        body: String?,
+        files: List<Attachment>,
+        done: (String?) -> Unit,
+    ): Outgoing {
         val opened = arrayListOf<ParcelFileDescriptor>()
         try {
             val names = ArrayList(files.map { it.name })
@@ -87,7 +107,7 @@ class AskClient(
                 )
             }
             val bodyFd = body?.let { unnamed(it.toByteArray()) }
-            return Outgoing(what, id, bodyFd, opened, names)
+            return Outgoing(what, id, bodyFd, opened, names, done)
         } catch (error: Exception) {
             opened.forEach { it.close() }
             throw error
@@ -107,11 +127,17 @@ class AskClient(
 
     private fun deliver(outgoing: Outgoing) {
         if (outgoing.what == CANCEL) {
-            waiting.filter { it.id == outgoing.id }.forEach(::discard)
-            val unsent = waiting.removeAll { it.id == outgoing.id }
-            if (!unsent) service?.let { transmit(it, outgoing) }
-            live.remove(outgoing.id)
-            unbindIfIdle()
+            val unsent = waiting.filter { it.id == outgoing.id && it.what != CANCEL }
+            unsent.forEach(::discard)
+            waiting.removeAll(unsent)
+            val bound = service
+            if (bound != null) {
+                outgoing.done(if (transmit(bound, outgoing)) null else "disconnected")
+                unbindIfIdle()
+                return
+            }
+            waiting.add(outgoing)
+            if (connection == null) bind()
             return
         }
         if (outgoing.id !in live) {
@@ -127,7 +153,8 @@ class AskClient(
         if (connection == null) bind()
     }
 
-    private fun transmit(to: Messenger, outgoing: Outgoing) {
+    /** False when the service did not get it; every request has ended then. */
+    private fun transmit(to: Messenger, outgoing: Outgoing): Boolean {
         val message = Message.obtain(null, outgoing.what)
         message.replyTo = replies
         message.data = Bundle().apply {
@@ -140,8 +167,10 @@ class AskClient(
         }
         try {
             to.send(message)
+            return true
         } catch (error: RemoteException) {
             lost("disconnected", "${error.message}")
+            return false
         } finally {
             // The transaction holds its own copies.
             discard(outgoing)
@@ -159,9 +188,8 @@ class AskClient(
                 if (connection !== this) return
                 val messenger = Messenger(binder)
                 service = messenger
-                val queued = waiting.toList()
-                waiting.clear()
-                queued.forEach(::deliver)
+                // One by one: a cancel still waiting keeps the binding.
+                while (service != null && waiting.isNotEmpty()) deliver(waiting.removeAt(0))
             }
 
             override fun onServiceDisconnected(name: ComponentName) = gone()
@@ -188,8 +216,17 @@ class AskClient(
     /** Ends every request with [code]. */
     private fun lost(code: String, detail: String) {
         val ids = live.toList()
+        val cancels = takeCancels()
         ids.forEach { fail(it, code, detail) }
+        // Without claude-phone nothing runs, so there is nothing to withdraw.
+        cancels.forEach { it.done(code.takeIf { c -> c != "not_installed" }) }
         unbindIfIdle()
+    }
+
+    private fun takeCancels(): List<Outgoing> {
+        val cancels = waiting.filter { it.what == CANCEL }
+        waiting.removeAll(cancels)
+        return cancels
     }
 
     private fun fail(id: String, code: String, detail: String) {
@@ -199,7 +236,7 @@ class AskClient(
     }
 
     private fun unbindIfIdle() {
-        if (live.isNotEmpty()) return
+        if (live.isNotEmpty() || waiting.any { it.what == CANCEL }) return
         waiting.forEach(::discard)
         waiting.clear()
         service = null

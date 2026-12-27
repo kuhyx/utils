@@ -37,6 +37,14 @@ class FakePhoneClaude implements PhoneClaude {
   /// Every id cancelled.
   final List<String> cancelled = [];
 
+  /// The ids claude-phone is running. Add one to play a request that an
+  /// earlier run of the app sent and that still runs.
+  final Set<String> running = {};
+
+  /// What [cancel] gives. False: the withdrawal does not arrive, and the id
+  /// stays in [running].
+  bool cancelConfirmed = true;
+
   final _running = <String, Completer<PhoneAnswer>>{};
 
   @override
@@ -49,13 +57,18 @@ class FakePhoneClaude implements PhoneClaude {
     if (failure != null) return Future.error(failure);
     onState?.call(const PhoneState('thinking'));
     final done = _running[ask.id] = Completer<PhoneAnswer>();
+    running.add(ask.id);
     unawaited(
       Future.sync(() => onAsk?.call(ask) ?? answer).then(
         (value) {
-          if (!done.isCompleted) done.complete(value);
+          if (done.isCompleted) return;
+          running.remove(ask.id);
+          done.complete(value);
         },
         onError: (Object failed, StackTrace stack) {
-          if (!done.isCompleted) done.completeError(failed, stack);
+          if (done.isCompleted) return;
+          running.remove(ask.id);
+          done.completeError(failed, stack);
         },
       ),
     );
@@ -63,13 +76,16 @@ class FakePhoneClaude implements PhoneClaude {
   }
 
   @override
-  Future<void> cancel(String id) async {
+  Future<bool> cancel(String id) async {
     cancelled.add(id);
     final done = _running.remove(id);
-    if (done == null || done.isCompleted) return;
-    done.completeError(
-      const PhoneClaudeException(PhoneClaudeException.cancelled),
-    );
+    if (done != null && !done.isCompleted) {
+      done.completeError(
+        const PhoneClaudeException(PhoneClaudeException.cancelled),
+      );
+    }
+    if (cancelConfirmed) running.remove(id);
+    return cancelConfirmed;
   }
 
   @override

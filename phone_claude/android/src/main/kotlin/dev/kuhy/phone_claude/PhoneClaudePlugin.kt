@@ -48,7 +48,9 @@ class PhoneClaudePlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
         val files = call.argument<List<Map<String, Any?>>>("files").orEmpty().map {
             Attachment(it["name"] as String, it["bytes"] as ByteArray?, it["path"] as String?)
         }
-        client?.send(what, id, call.argument<String>("body"), files)
-        result.success(null)
+        val attached = client ?: return result.success(null)
+        attached.send(what, id, call.argument<String>("body"), files) { error ->
+            if (error == null) result.success(null) else result.error(error, "not handed to claude-phone", null)
+        }
     }
 }

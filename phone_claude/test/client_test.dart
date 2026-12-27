@@ -162,11 +162,36 @@ void main() {
   test('cancel ends the ask and reaches the service', () async {
     final ask = PhoneAsk(prompt: 'p');
     final answer = expectLater(claude.ask(ask), code('cancelled'));
-    await claude.cancel(ask.id);
-    await claude.cancel('unknown');
+    expect(await claude.cancel(ask.id), isTrue);
 
     await answer;
     expect(wire.calls.map((c) => c['what']), [1, 2]);
+  });
+
+  test('cancel of an id this run never asked reaches the service', () async {
+    // The app was killed; claude-phone still runs what it sent before.
+    expect(await claude.cancel('01OLD'), isTrue);
+
+    expect(wire.calls.single['what'], 2);
+    expect(wire.calls.single['id'], '01OLD');
+  });
+
+  test('cancel says when the service did not get it', () async {
+    wire.failure = PlatformException(code: 'disconnected');
+    expect(await claude.cancel('x'), isFalse);
+    wire.messenger.setMockMethodCallHandler(
+      ChannelPhoneClaude.channel,
+      (_) => Completer<Object?>().future,
+    );
+    expect(await claude.cancel('x'), isFalse);
+  });
+
+  test('with no claude-phone there is nothing to withdraw', () async {
+    wire.messenger.setMockMethodCallHandler(ChannelPhoneClaude.channel, null);
+    expect(await claude.cancel('x'), isTrue);
+    debugDefaultTargetPlatformOverride = TargetPlatform.linux;
+    expect(await claude.cancel('x'), isTrue);
+    expect(wire.calls, isEmpty);
   });
 
   test('status reads the phone', () async {
