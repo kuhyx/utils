@@ -12,7 +12,7 @@ from pathlib import Path
 
 import pytest
 
-from dep_freshness._tables import TTL_SECONDS
+from dep_freshness._tables import TTL_MISS_SECONDS, TTL_SECONDS
 from dep_freshness.cache import Cache, Entry, ttl_for
 from dep_freshness.models import Dep
 from dep_freshness.registries import http
@@ -40,6 +40,16 @@ def test_a_cold_cache_fetches_and_stores(resolver, monkeypatch):
     monkeypatch.setattr("dep_freshness.resolve._fetch", lambda *_a: "1.6.0")
     assert resolver.latest(dep()).version == "1.6.0"
     assert resolver.cache.get("pub", "http").version == "1.6.0"
+
+
+def test_a_package_without_a_version_is_asked_for_again_soon(resolver, monkeypatch):
+    """The first tag of phone_claude came out hours after a lookup found none."""
+    resolver.cache.put("gittag", "phone_claude", None)
+    monkeypatch.setattr("dep_freshness.resolve._fetch", _explode)
+    assert resolver.latest(dep("gittag", "phone_claude")).version is None
+    resolver.cache._data["gittag/phone_claude"]["fetched_at"] -= TTL_MISS_SECONDS
+    monkeypatch.setattr("dep_freshness.resolve._fetch", lambda *_a: "0.1.1")
+    assert resolver.latest(dep("gittag", "phone_claude")).version == "0.1.1"
 
 
 def test_an_expired_entry_is_served_when_the_network_is_gone(resolver, monkeypatch):

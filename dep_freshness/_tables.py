@@ -102,6 +102,8 @@ DEFAULT_CACHE_DIR: Final = "~/.cache/dep-freshness"
 CACHE_FILE: Final = "registry.json"
 TTL_SECONDS: Final = 6 * 3600
 TTL_GITTAG_SECONDS: Final = 24 * 3600  # also gitcommit: both cost a subprocess
+# "No version" is no answer to keep: the first release of a new package ends it.
+TTL_MISS_SECONDS: Final = 10 * 60
 HTTP_TIMEOUT: Final = 10.0
 # JitPack generates maven-metadata on request and routinely takes longer than
 # the first timeout; one such read failed a whole CI gates run on 2026-09-12.

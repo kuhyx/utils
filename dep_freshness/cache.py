@@ -23,6 +23,7 @@ from dep_freshness._tables import (
     GITTAG,
     TTL_ENV,
     TTL_GITTAG_SECONDS,
+    TTL_MISS_SECONDS,
     TTL_SECONDS,
 )
 
@@ -56,7 +57,10 @@ class Entry:
         return (time.time() if now is None else now) - self.fetched_at
 
     def fresh(self, ecosystem: str, now: float | None = None) -> bool:
-        return self.age(now) < ttl_for(ecosystem)
+        ttl = ttl_for(ecosystem)
+        if self.version is None:
+            ttl = min(ttl, TTL_MISS_SECONDS)
+        return self.age(now) < ttl
 
 
 class Cache:
