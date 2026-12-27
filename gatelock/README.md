@@ -188,6 +188,8 @@ A full PC can stop the app, too.
 The board counts each such stop as one of the PC.
 The screen can hide the app.
 Then the app writes a stop to its log.
+The screen can stop each app on the PC.
+The board counts this stop as one of the PC, too.
 
 ## Evening gate chain
 

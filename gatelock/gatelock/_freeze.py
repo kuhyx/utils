@@ -31,6 +31,7 @@ __all__ = [
     "StackWatch",
     "display_server",
     "service_group",
+    "socket_of",
     "terminal_of",
 ]
 
@@ -61,14 +62,20 @@ def service_group(pid: int | str) -> Path | None:
     return None
 
 
+def socket_of(display: str) -> Path | None:
+    """Return the socket of the X server of ``display``, None when it is not local."""
+    match = _LOCAL_DISPLAY.match(display)
+    return None if match is None else SOCKETS / f"X{match[1]}"
+
+
 def display_server(display: str) -> int | None:
     """Return the pid of the X server behind ``display``, None when unknown."""
-    match = _LOCAL_DISPLAY.match(display)
-    if match is None:
+    path = socket_of(display)
+    if path is None:
         return None
     with suppress(OSError), socket.socket(socket.AF_UNIX) as link:
         link.settimeout(0.2)
-        link.connect(str(SOCKETS / f"X{match[1]}"))
+        link.connect(str(path))
         raw = link.getsockopt(socket.SOL_SOCKET, socket.SO_PEERCRED, _CREDENTIALS.size)
         return int(_CREDENTIALS.unpack(raw)[0]) or None
     return None
@@ -142,9 +149,14 @@ class StackWatch:
         self._beat = monotonic()
         self._stack: list[str] = []
         self._over = threading.Event()
+        self._looks: tuple[Callable[[], None], ...] = ()
 
-    def start(self) -> None:
-        """Look every quarter second until ``stop``; never keeps the app alive."""
+    def start(self, *others: Callable[[], None]) -> None:
+        """Look every quarter second until ``stop``; never keeps the app alive.
+
+        ``others`` are looks of other watches, done on the same thread.
+        """
+        self._looks = (self.look, *others)
         threading.Thread(target=self._run, name="stall-stack", daemon=True).start()
 
     def stop(self) -> None:
@@ -153,7 +165,8 @@ class StackWatch:
 
     def _run(self) -> None:
         while not self._over.wait(_LOOK):
-            self.look()
+            for look in self._looks:
+                look()
 
     def look(self) -> None:
         """Take the stack when the loop is past the threshold and none is taken."""

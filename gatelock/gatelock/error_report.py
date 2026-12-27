@@ -34,6 +34,7 @@ from gatelock._freeze import (
     service_group,
     terminal_of,
 )
+from gatelock._server_watch import ServerWatch
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -50,6 +51,11 @@ __all__ = [
 
 #: How often the stall watch ticks, milliseconds.
 STALL_TICK_MS = 100
+
+#: A freeze is the X server's when it was stuck for this much of it. A server
+#: that gets a request in now and then, between two long waits, answers some
+#: questions at once, and those count nothing (12 stops of 0.75 s: 90 %).
+SERVER_SHARE = 0.8
 
 #: Names the virtual terminal on the monitor (``tty7``).
 ACTIVE_VT = Path("/sys/class/tty/tty0/active")
@@ -104,8 +110,11 @@ def watch_stalls(root: tk.Misc, reporter: Reporter) -> None:
 
     A freeze that would have been under the threshold had the PC not stood
     still (``gatelock._freeze``) is not the app's either: it counts in the
-    board's one ticket of a PC that is too full. One that is the app's says
-    where the Tk thread stood (``stack``) and how long the PC did
+    board's one ticket of a PC that is too full. The same goes for the time in
+    which the X server was stuck in the kernel and answered nobody
+    (``gatelock._server_watch``): on 2026-12-27 nouveau held it for up to 27
+    minutes at a time (diet-guard-gate:c890f31a21). A freeze that is the app's
+    says where the Tk thread stood (``stack``) and how long the PC did
     (``pcStalledMs``).
     """
     # Lateness is monotonic: a wall-clock step (NTP at login) is not a freeze.
@@ -114,7 +123,10 @@ def watch_stalls(root: tk.Misc, reporter: Reporter) -> None:
     home = _server_vt()
     pressure = Pressure(_groups())
     stacks = StackWatch(reporter.threshold, reporter.frame, reporter.monotonic)
-    stacks.start()
+    server = ServerWatch(
+        os.environ.get("DISPLAY", ""), reporter.threshold / 4, reporter.monotonic
+    )
+    stacks.start(server.look)
 
     def tick() -> None:
         now = reporter.monotonic()
@@ -124,6 +136,7 @@ def watch_stalls(root: tk.Misc, reporter: Reporter) -> None:
         frozen = late > reporter.threshold * 1000
         stack = stacks.beat()
         stalled = round(pressure.since_last() * 1000)
+        held = round(server.beat() * 1000)
         own = home or before
         if frozen and before and shown[0] and {before, shown[0]} != {own}:
             _logger.warning(
@@ -134,10 +147,16 @@ def watch_stalls(root: tk.Misc, reporter: Reporter) -> None:
                 shown[0],
                 own,
             )
-        elif frozen and late - stalled <= reporter.threshold * 1000:
+        elif frozen and (
+            late - max(stalled, held) <= reporter.threshold * 1000
+            or held >= late * SERVER_SHARE
+        ):
+            blame = f"{stalled} ms of it the PC stood still"
+            if held > stalled:
+                blame = f"{held} ms of it the X server was stuck and answered nobody"
             text = (
-                f"the Tk loop froze for {late} ms, {stalled} ms of it the PC stood"
-                f" still; it stood at {stack[0] if stack else '?'}"
+                f"the Tk loop froze for {late} ms, {blame};"
+                f" it stood at {stack[0] if stack else '?'}"
             )
             _logger.warning("%s", text)
             reporter.report(OVERLOAD_KIND, text)
