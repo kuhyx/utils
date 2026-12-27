@@ -13,7 +13,7 @@ check that the package seals and opens exactly those bytes.
 Python 3.14+ (tested on 3.15.2). Install from a release tag:
 
 ```toml
-"rtdb-relay @ git+https://github.com/kuhyx/utils@rtdb-relay-v0.3.1#subdirectory=rtdb_relay"
+"rtdb-relay @ git+https://github.com/kuhyx/utils@rtdb-relay-v0.3.2#subdirectory=rtdb_relay"
 ```
 
 ## Wire format (under the app's root, e.g. `todoimpl/v1-e2e`)
@@ -31,6 +31,9 @@ a path. A sealed unit is `{"_e2e": <XChaCha20-Poly1305 blob>, <clear
 siblings>}`, the blob being crdt_sync's `E2eCipher` over compact JSON with the
 unit's full path (`<root>/<path>`) as AAD, so a blob moved elsewhere does not
 open.
+
+The PC saves its claim, and then it reads `req` again.
+It does not run a request that the phone took back.
 
 ## Python API (the PC worker)
 

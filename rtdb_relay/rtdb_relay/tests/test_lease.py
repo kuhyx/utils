@@ -34,6 +34,7 @@ def test_take_renew_and_races(
     async def go() -> None:
         db = fake.rtdb()
         lease = Lease(db, RID, "pc", lambda: 1.0)
+        fake.set(f"{ROOT}/requests/{RID}/req", {"kind": "echo"})
         fake.set(f"{ROOT}/{lease.path}", {"attempt": 2, "lease_until": 0})
         assert await lease.take()
         assert lease.attempt == 3

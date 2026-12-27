@@ -13,7 +13,7 @@ import logging
 import re
 from typing import TYPE_CHECKING, Any, Final
 
-from rtdb_relay.rtdb import ConflictError
+from rtdb_relay.rtdb import ConflictError, RtdbError
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -76,18 +76,60 @@ class Lease:
         }
 
     async def take(self) -> bool:
-        """Claim the request (False: someone else holds it, or lost the race)."""
+        """Claim the request and check that it still exists.
+
+        False: someone else holds it, the race was lost, the client withdrew
+        it, or that could not be checked. The caller must not run it then.
+
+        A client withdraws an unclaimed request by deleting the whole node on
+        that node's ETag. Once the claim is written that delete fails, but one
+        that landed before it leaves no trace in the claim node (``None`` is
+        claimable), so ``req`` is read back after the claim is won.
+        """
         current, etag = await self._rtdb.get_etag(self.path)
         if not claimable(current, self._now(), self._worker):
             return False
         before = current.get("attempt", 0) if isinstance(current, dict) else 0
         self.attempt = (before if isinstance(before, int) else 0) + 1
         try:
-            _, self._etag = await self._rtdb.put_etag(self.path, self._node(), etag)
+            written, self._etag = await self._rtdb.put_etag(
+                self.path, self._node(), etag
+            )
         except ConflictError:
             _logger.warning("another worker claimed %s first", self.rid)
             return False
-        return True
+        if await self._still_requested():
+            return True
+        await self._release(written)
+        return False
+
+    async def _still_requested(self) -> bool:
+        """Whether ``req`` is surely there (False when it cannot be read).
+
+        Raw and shallow: a sealed or large body is neither opened nor fetched.
+        """
+        raw = self._rtdb.at(self._rtdb.root)
+        try:
+            req = await raw.get(f"requests/{self.rid}/req", {"shallow": "true"})
+        except RtdbError as err:
+            _logger.warning("not running %s, cannot check it: %s", self.rid, err)
+            return False
+        if req is None:
+            _logger.warning("%s was withdrawn before it was claimed", self.rid)
+        return req is not None
+
+    async def _release(self, written: object) -> None:
+        """Delete the claim if it is still the one ``written`` by :meth:`take`.
+
+        A failure is only logged: the lease runs out, and this worker may
+        claim it again before that.
+        """
+        try:
+            current, etag = await self._rtdb.get_etag(self.path)
+            if current == written:
+                await self._rtdb.delete(self.path, if_match=etag)
+        except RtdbError as err:
+            _logger.warning("could not release the claim on %s: %s", self.rid, err)
 
     async def renew(self, phase: str | None = None) -> None:
         """Extend the lease (and move to ``phase``); a lost race is only logged."""
