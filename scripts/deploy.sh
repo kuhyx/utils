@@ -126,6 +126,7 @@ verify() {
     check_tag relay_http_flutter relay_http_flutter
     check_tag fuzzy_search fuzzy_search
     check_tag ts_core ts_core
+    check_tag phone_claude phone_claude
     check_sickdays
     check_app_errors
     if [[ "$FAILED" -ne 0 ]]; then

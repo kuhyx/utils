@@ -31,6 +31,7 @@ PINS = {
     "relay_http_flutter": "relay_http_flutter",
     "fuzzy_search": "fuzzy_search",
     "ts_core": "ts_core",
+    "phone_claude": "phone_claude",
 }
 
 

@@ -60,6 +60,12 @@ dependencies:
 You use the app on your phone. The app gets its data from your PC.
 `relay_http_flutter/CLAUDE.md` shows the code.
 
+## `phone_claude/` asks Claude on the phone
+
+My apps use this when they cannot reach my PC.
+It asks `Claude Code` or a small model on the phone.
+You find the steps in [`phone_claude/README.md`](phone_claude/README.md).
+
 ## `fuzzy_search/` finds things in a list
 
 You type some text. You get the things that match it. It finds them when you make
