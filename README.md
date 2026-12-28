@@ -122,7 +122,7 @@ dependencies:
   calendar_handoff:
     git:
       url: https://github.com/kuhyx/utils
-      ref: calendar_handoff-v0.1.2
+      ref: calendar_handoff-v0.1.3
       path: calendar_handoff
 ```
 

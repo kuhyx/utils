@@ -106,4 +106,46 @@ void main() {
     expect(await addToCalendar([slot]), isFalse);
     expect(await keepInCalendar(const {}), isFalse);
   });
+
+  group('a to-do that Tasks asks for', () {
+    late String? waiting;
+    final opened = <String>[];
+
+    setUp(() {
+      opened.clear();
+      messenger.setMockMethodCallHandler(
+        calendarHandoffChannel,
+        (call) async => call.method == 'todo' ? waiting : null,
+      );
+    });
+    tearDown(() => calendarHandoffChannel.setMethodCallHandler(null));
+
+    Future<void> ask(String method, String id) =>
+        messenger.handlePlatformMessage(
+          calendarHandoffChannel.name,
+          calendarHandoffChannel.codec.encodeMethodCall(MethodCall(method, id)),
+          null,
+        );
+
+    test('opens when it started the app', () async {
+      waiting = 'due ZUS';
+      await listenForTodo(opened.add);
+      expect(opened, ['due ZUS']);
+    });
+
+    test('opens while the app runs, and nothing else does', () async {
+      waiting = null;
+      await listenForTodo(opened.add);
+      expect(opened, isEmpty);
+      await ask('todo', 'step PIT-36');
+      await ask('other', 'x');
+      expect(opened, ['step PIT-36']);
+    });
+
+    test('never comes where there is no Android', () async {
+      messenger.setMockMethodCallHandler(calendarHandoffChannel, null);
+      await listenForTodo(opened.add);
+      expect(opened, isEmpty);
+    });
+  });
 }

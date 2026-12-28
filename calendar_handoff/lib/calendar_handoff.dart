@@ -112,6 +112,23 @@ Future<bool> keepInCalendar(Map<String, CalendarEvent> events) =>
         event._toJson(id),
     ]);
 
+/// Calls [open] with the key of an event of [keepInCalendar] when kuhy's Tasks
+/// app asks this one to show it: at once if that started this app, and each
+/// time it asks while this app runs. The key may be of something that is done
+/// by now. The activity needs an intent filter for `com.kuhy.OPEN_TODO`, see
+/// the README.
+Future<void> listenForTodo(void Function(String key) open) async {
+  calendarHandoffChannel.setMethodCallHandler((call) async {
+    if (call.method == 'todo') open(call.arguments as String);
+  });
+  try {
+    final first = await calendarHandoffChannel.invokeMethod<String>('todo');
+    if (first != null) open(first);
+  } on MissingPluginException {
+    // Not on Android: nothing asks there.
+  }
+}
+
 Future<bool> _send(String method, List<Map<String, Object>> events) async =>
     await calendarHandoffChannel.invokeMethod<bool>(method, {
       'events': jsonEncode(events),
