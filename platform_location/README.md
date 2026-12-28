@@ -16,7 +16,7 @@ dependencies:
   platform_location:
     git:
       url: https://github.com/kuhyx/utils
-      ref: platform_location-v0.2.0
+      ref: platform_location-v0.3.0
       path: platform_location
 ```
 
@@ -54,11 +54,18 @@ final sub = loc.fixes(interval: const Duration(seconds: 2)).listen((f) {});
 - `LocationFix.speed` gives the speed in `m/s`.
 - `LocationFix.heading` gives the way the phone moves, as `degrees` from north.
 - Both hold `null` when the phone does not know them.
+- `compass()` gives a stream with the way the phone points.
+  The phone needs no move for that.
+  Each value gives the `degrees` from true north, from `0` to `360`.
+  The phone sends about 50 of them each second.
+  A phone with no such part ends the stream at once.
 
 A web browser makes some of its own rules:
 
 - The browser picks the time of each fix, so it skips `interval` and `precise`.
 - `isLocationEnabled` gives `true` at all times.
 - `deniedForever` means the user said no.
+- `compass()` gives `magnetic` north, not true north.
+- `iOS` sends no values.
 
 Tests replace `PlatformLocation.instance` with a fake subclass.

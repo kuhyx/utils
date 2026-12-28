@@ -35,6 +35,8 @@ class PlatformLocationPlugin :
     private var channel: MethodChannel? = null
     private var events: EventChannel? = null
     private var fixStream: FixStream? = null
+    private var compass: EventChannel? = null
+    private var compassStream: CompassStream? = null
     private var binding: ActivityPluginBinding? = null
     private var pendingPermission: MethodChannel.Result? = null
 
@@ -49,15 +51,24 @@ class PlatformLocationPlugin :
         events = EventChannel(flutter.binaryMessenger, "$CHANNEL/fixes").also {
             it.setStreamHandler(stream)
         }
+        val held = CompassStream(ctx)
+        compassStream = held
+        compass = EventChannel(flutter.binaryMessenger, "$CHANNEL/compass").also {
+            it.setStreamHandler(held)
+        }
     }
 
     override fun onDetachedFromEngine(flutter: FlutterPlugin.FlutterPluginBinding) {
         channel?.setMethodCallHandler(null)
         events?.setStreamHandler(null)
         fixStream?.onCancel(null)
+        compass?.setStreamHandler(null)
+        compassStream?.onCancel(null)
         channel = null
         events = null
         fixStream = null
+        compass = null
+        compassStream = null
         context = null
     }
 

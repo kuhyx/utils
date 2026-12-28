@@ -83,6 +83,30 @@ class WebPlatformLocation extends PlatformLocation {
     return fixes.stream;
   }
 
+  /// Magnetic north. Silent in a browser that does not tell (all on iOS).
+  @override
+  Stream<double> compass() {
+    late final StreamController<double> headings;
+    final listener = ((web.DeviceOrientationEvent e) {
+      final (alpha, beta, gamma) = (e.alpha, e.beta, e.gamma);
+      // A computer has the event, but no sensor.
+      if (alpha == null || beta == null || gamma == null) return;
+      headings.add(
+        headingOf(
+          rotationOf(alpha, beta, gamma),
+          turns: web.window.screen.orientation.angle ~/ 90,
+        ),
+      );
+    }).toJS;
+    headings = StreamController(
+      onListen: () => web.window.addEventListener(_held, listener),
+      onCancel: () => web.window.removeEventListener(_held, listener),
+    );
+    return headings.stream;
+  }
+
+  static const _held = 'deviceorientationabsolute';
+
   static LocationFix _fix(web.GeolocationPosition p) {
     final at = p.coords;
     final heading = at.heading;

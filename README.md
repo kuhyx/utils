@@ -106,7 +106,7 @@ dependencies:
   platform_location:
     git:
       url: https://github.com/kuhyx/utils
-      ref: platform_location-v0.2.0
+      ref: platform_location-v0.3.0
       path: platform_location
 ```
 

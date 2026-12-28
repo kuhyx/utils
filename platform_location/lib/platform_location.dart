@@ -17,12 +17,20 @@
 library;
 
 import 'package:flutter/services.dart';
+import 'package:platform_location/src/compass.dart';
+
+export 'package:platform_location/src/compass.dart';
 
 /// The method channel `PlatformLocationPlugin.kt` answers on.
 const kPlatformLocationChannel = MethodChannel('dev.kuhy/platform_location');
 
 /// The event channel that streams fixes.
 const kPlatformLocationFixes = EventChannel('dev.kuhy/platform_location/fixes');
+
+/// The event channel that streams how the phone is held.
+const kPlatformLocationCompass = EventChannel(
+  'dev.kuhy/platform_location/compass',
+);
 
 /// Whether the app may read the location.
 enum LocationPermissionState {
@@ -119,6 +127,12 @@ abstract class PlatformLocation {
 
   /// Fixes about every [interval], best accuracy, until cancelled.
   Stream<LocationFix> fixes({Duration interval = const Duration(seconds: 2)});
+
+  /// The way the phone points, also while it stands still, in degrees clockwise
+  /// from north: about 50 times a second, until cancelled. Empty without a
+  /// compass. It needs no permission, but only with one, and once a position is
+  /// known, is it true north and not magnetic north.
+  Stream<double> compass() => const Stream.empty();
 }
 
 /// [PlatformLocation] over [kPlatformLocationChannel].
@@ -158,4 +172,15 @@ class MethodChannelPlatformLocation extends PlatformLocation {
       kPlatformLocationFixes
           .receiveBroadcastStream({'intervalMs': interval.inMilliseconds})
           .map((e) => LocationFix.fromMap(e as Map<Object?, Object?>));
+
+  @override
+  Stream<double> compass() =>
+      kPlatformLocationCompass.receiveBroadcastStream().map((event) {
+        final held = event as Map<Object?, Object?>;
+        return headingOf(
+          held['matrix']! as List<double>,
+          turns: held['turns']! as int,
+          declination: held['declination']! as double,
+        );
+      });
 }

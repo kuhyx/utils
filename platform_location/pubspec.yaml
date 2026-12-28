@@ -5,7 +5,7 @@ description: >-
   fix stream. No Google Play services in the APK, unlike geolocator.
   In a browser: the Geolocation API.
 publish_to: 'none'
-version: 0.2.0
+version: 0.3.0
 
 environment:
   sdk: ^3.12.2
