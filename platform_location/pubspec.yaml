@@ -3,8 +3,9 @@ description: >-
   Android location through the platform LocationManager (AOSP,
   LocationManagerCompat): permission, location switch, one-shot fix and a
   fix stream. No Google Play services in the APK, unlike geolocator.
+  In a browser: the Geolocation API.
 publish_to: 'none'
-version: 0.1.2
+version: 0.2.0
 
 environment:
   sdk: ^3.12.2
@@ -12,6 +13,9 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  flutter_web_plugins:
+    sdk: flutter
+  web: 1.1.2
 
 dev_dependencies:
   flutter_test:
@@ -24,3 +28,6 @@ flutter:
       android:
         package: dev.kuhy.platform_location
         pluginClass: PlatformLocationPlugin
+      web:
+        pluginClass: WebPlatformLocation
+        fileName: platform_location_web.dart

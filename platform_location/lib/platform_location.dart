@@ -1,5 +1,6 @@
 /// Android location through the platform `LocationManager`, owned once for
-/// every app.
+/// every app. In a browser the Geolocation API answers instead
+/// (`platform_location_web.dart`).
 ///
 /// Why a plugin and not geolocator: geolocator_android links
 /// `com.google.android.gms:play-services-location` (and with it
@@ -50,6 +51,8 @@ class LocationFix {
     required this.longitude,
     this.altitude = 0,
     this.accuracy = 0,
+    this.speed,
+    this.heading,
     this.isMock = false,
   });
 
@@ -63,6 +66,8 @@ class LocationFix {
     longitude: (map['longitude']! as num).toDouble(),
     altitude: (map['altitude'] as num?)?.toDouble() ?? 0,
     accuracy: (map['accuracy'] as num?)?.toDouble() ?? 0,
+    speed: (map['speed'] as num?)?.toDouble(),
+    heading: (map['heading'] as num?)?.toDouble(),
     isMock: map['isMock'] as bool? ?? false,
   );
 
@@ -80,6 +85,12 @@ class LocationFix {
 
   /// Horizontal accuracy radius in metres; 0 when unknown.
   final double accuracy;
+
+  /// Metres per second over the ground; null when unknown.
+  final double? speed;
+
+  /// Direction of travel in degrees clockwise from north; null when unknown.
+  final double? heading;
 
   /// Whether a mock-location app produced this fix.
   final bool isMock;

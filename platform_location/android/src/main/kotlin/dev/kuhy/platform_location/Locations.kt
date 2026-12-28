@@ -49,12 +49,14 @@ internal object Locations {
     fun pickProvider(ctx: Context, lm: LocationManager): String? =
         candidates(ctx, lm).firstOrNull()
 
-    fun toMap(l: Location): Map<String, Any> = mapOf(
+    fun toMap(l: Location): Map<String, Any?> = mapOf(
         "time" to l.time,
         "latitude" to l.latitude,
         "longitude" to l.longitude,
         "altitude" to if (l.hasAltitude()) l.altitude else 0.0,
         "accuracy" to if (l.hasAccuracy()) l.accuracy.toDouble() else 0.0,
+        "speed" to if (l.hasSpeed()) l.speed.toDouble() else null,
+        "heading" to if (l.hasBearing()) l.bearing.toDouble() else null,
         "isMock" to LocationCompat.isMock(l),
     )
 }

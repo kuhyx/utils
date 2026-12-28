@@ -91,12 +91,13 @@ dependencies:
 
 ## `platform_location/` finds where the phone is
 
-This `Flutter` plug-in runs its code on `Android` and on no other `OS`.
-It finds where the phone is through the `AOSP` `LocationManager`.
+This `Flutter` plug-in serves `Android` and the web browser.
+On `Android` it finds where the phone is through the `AOSP` `LocationManager`.
 It calls that through the `androidx` `LocationManagerCompat`.
 It takes the place of `geolocator`.
 On `Android`, `geolocator` links `play-services-location`, which is not free code.
-Two apps pull it in: `umbrella` and `workout_app`.
+Four apps pull it in: `umbrella`, `workout_app`, `pielgrzymka` and `osm-transit-planner`.
+In a browser it asks the `Geolocation` `API`.
 
 An app pulls it in like this:
 
@@ -105,7 +106,7 @@ dependencies:
   platform_location:
     git:
       url: https://github.com/kuhyx/utils
-      ref: platform_location-v0.1.0
+      ref: platform_location-v0.2.0
       path: platform_location
 ```
 

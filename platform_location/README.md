@@ -7,6 +7,8 @@ Android location through AOSP's `LocationManager` (androidx
 -basement and -tasks, all non-free) even with `forceLocationManager: true`.
 An APK built with this package has no `com/google/android/gms` classes.
 
+In a web browser it asks the `Geolocation` `API`.
+
 ## Install
 
 ```yaml
@@ -14,7 +16,7 @@ dependencies:
   platform_location:
     git:
       url: https://github.com/kuhyx/utils
-      ref: platform_location-v0.1.2
+      ref: platform_location-v0.2.0
       path: platform_location
 ```
 
@@ -49,5 +51,14 @@ final sub = loc.fixes(interval: const Duration(seconds: 2)).listen((f) {});
   `no_fix`. Stream errors: `unavailable`, `denied`, `provider_disabled`.
 - `LocationFix`: `time` (UTC), `latitude`, `longitude`, `altitude` (0 when
   the provider has none), `accuracy` (m, 0 when unknown), `isMock`.
+- `LocationFix.speed` gives the speed in `m/s`.
+- `LocationFix.heading` gives the way the phone moves, as `degrees` from north.
+- Both hold `null` when the phone does not know them.
+
+A web browser makes some of its own rules:
+
+- The browser picks the time of each fix, so it skips `interval` and `precise`.
+- `isLocationEnabled` gives `true` at all times.
+- `deniedForever` means the user said no.
 
 Tests replace `PlatformLocation.instance` with a fake subclass.

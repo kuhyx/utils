@@ -28,6 +28,8 @@ void main() {
     'longitude': 21.0122,
     'altitude': 110.5,
     'accuracy': 4,
+    'speed': 5,
+    'heading': 90,
     'isMock': true,
   };
 
@@ -78,11 +80,13 @@ void main() {
     expect(fix.time.isUtc, isTrue);
     expect((fix.latitude, fix.longitude), (52.2297, 21.0122));
     expect((fix.altitude, fix.accuracy, fix.isMock), (110.5, 4.0, true));
+    expect((fix.speed, fix.heading), (5.0, 90.0));
   });
 
-  test('missing optional fields default to 0 / not mocked', () {
+  test('missing optional fields: 0, not mocked, no speed or heading', () {
     final fix = LocationFix.fromMap({'time': 0, 'latitude': 1, 'longitude': 2});
     expect((fix.altitude, fix.accuracy, fix.isMock), (0.0, 0.0, false));
+    expect((fix.speed, fix.heading), (null, null));
   });
 
   test('currentLocation throws when there is no fix', () async {
