@@ -3,4 +3,15 @@
     <queries>
         <package android:name="com.kuhy.google_calendar_client" />
     </queries>
+    <application>
+        <!-- kuhy's Tasks app finds every app that has this action. The provider itself checks who asks. -->
+        <provider
+            android:name="dev.kuhy.calendar_handoff.GivenTasksProvider"
+            android:authorities="${applicationId}.given_tasks"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="com.kuhy.TASKS" />
+            </intent-filter>
+        </provider>
+    </application>
 </manifest>

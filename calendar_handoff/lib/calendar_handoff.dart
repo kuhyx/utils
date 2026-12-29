@@ -1,5 +1,6 @@
 /// Hands events to kuhy's own calendar app (repo google-calendar-client), and
-/// never to Google Calendar or another one.
+/// never to Google Calendar or another one. What there is to do goes to his
+/// Tasks app (repo universal-todo-lock) too, straight from this app.
 library;
 
 import 'dart:convert';
@@ -105,12 +106,71 @@ Future<bool> addToCalendar(List<CalendarEvent> events) =>
 /// it adds the new ones, changes the known ones and deletes those that are
 /// gone. The keys are this app's own ids, the same each time. An event that
 /// is kept happens once. False when the calendar app is not on this device or
-/// this app is not signed with the same key.
+/// this app is not signed with the same key. The Tasks app gets the same list
+/// from this app itself, whatever the calendar says.
 Future<bool> keepInCalendar(Map<String, CalendarEvent> events) =>
     _send('keep', [
       for (final MapEntry(key: id, value: event) in events.entries)
         event._toJson(id),
     ]);
+
+/// Something to do that has no place in the calendar, for [giveTasks].
+@immutable
+class HandedTask {
+  /// Creates it. A line `Takes 2 h` or `Takes 15 min` in [notes] says how long
+  /// it is.
+  const HandedTask({
+    required this.title,
+    this.notes = '',
+    this.starts,
+    this.deadline,
+  });
+
+  /// What to do.
+  final String title;
+
+  /// What there is to know about it.
+  final String notes;
+
+  /// The first day it can be done, if there is one.
+  final DateTime? starts;
+
+  /// The last day for it, if there is one.
+  final DateTime? deadline;
+
+  // `jobsOf` in `app/lib/tasks.dart` of the Tasks app reads this.
+  Map<String, Object> _toJson(String id) => {
+    'id': id,
+    'title': title,
+    'notes': notes,
+    'starts': ?_day(starts),
+    'deadline': ?_day(deadline),
+  };
+
+  static String? _day(DateTime? time) =>
+      time?.toIso8601String().substring(0, 10);
+}
+
+/// Gives the Tasks app exactly [tasks], which are not in the calendar. The keys
+/// are this app's own ids, the same each time; [listenForTodo] gives them back.
+/// He can choose other days for them there: those stay on this device.
+Future<void> giveTasks(Map<String, HandedTask> tasks) => _give({
+  'tasks': jsonEncode([
+    for (final MapEntry(key: id, value: task) in tasks.entries)
+      task._toJson(id),
+  ]),
+});
+
+/// Gives the Tasks app exactly [events], which something else than this app
+/// puts into the calendar, as they were [at] that time. The Tasks app knows
+/// them there by their descriptions and takes the newer list of the two.
+Future<void> giveEventsOfOthers(
+  List<CalendarEvent> events, {
+  required DateTime at,
+}) => _give({
+  'others': jsonEncode([for (final event in events) event._toJson()]),
+  'othersAt': at.toUtc().toIso8601String(),
+});
 
 /// Calls [open] with the key of an event of [keepInCalendar] when kuhy's Tasks
 /// app asks this one to show it: at once if that started this app, and each
@@ -128,6 +188,9 @@ Future<void> listenForTodo(void Function(String key) open) async {
     // Not on Android: nothing asks there.
   }
 }
+
+Future<void> _give(Map<String, String> what) =>
+    calendarHandoffChannel.invokeMethod<void>('give', what);
 
 Future<bool> _send(String method, List<Map<String, Object>> events) async =>
     await calendarHandoffChannel.invokeMethod<bool>(method, {

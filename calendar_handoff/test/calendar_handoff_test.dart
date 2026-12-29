@@ -107,6 +107,58 @@ void main() {
     expect(await keepInCalendar(const {}), isFalse);
   });
 
+  group('what only Tasks gets', () {
+    Map<String, dynamic> given() =>
+        (calls.single.arguments as Map).cast<String, dynamic>();
+
+    test('is a task with the days it has', () async {
+      await giveTasks({
+        'call': HandedTask(
+          title: 'Call the owner',
+          notes: 'Takes 1 h',
+          starts: DateTime(2027, 1, 2, 9),
+          deadline: DateTime(2027, 11, 30),
+        ),
+        'post': const HandedTask(title: 'Send the parcel'),
+      });
+      expect(calls.single.method, 'give');
+      expect(jsonDecode(given()['tasks'] as String), [
+        {
+          'id': 'call',
+          'title': 'Call the owner',
+          'notes': 'Takes 1 h',
+          'starts': '2027-01-02',
+          'deadline': '2027-11-30',
+        },
+        {'id': 'post', 'title': 'Send the parcel', 'notes': ''},
+      ]);
+    });
+
+    test('is what others put into the calendar, and since when', () async {
+      await giveEventsOfOthers([
+        CalendarEvent.allDay(
+          title: 'PIT',
+          day: DateTime(2027, 3),
+          description: '[finanse-duty id=pit v=1]',
+        ),
+      ], at: DateTime.utc(2027, 1, 2, 9));
+      expect(calls.single.method, 'give');
+      expect(given()['othersAt'], '2027-01-02T09:00:00.000Z');
+      final event =
+          (jsonDecode(given()['others'] as String) as List).single as Map;
+      expect(event['title'], 'PIT');
+      expect(event['description'], '[finanse-duty id=pit v=1]');
+      expect(event['start'], DateTime.utc(2027, 3).millisecondsSinceEpoch);
+    });
+
+    test('goes nowhere without an Android side', () async {
+      messenger.setMockMethodCallHandler(calendarHandoffChannel, null);
+      await giveTasks(const {});
+      await giveEventsOfOthers(const [], at: DateTime(2027));
+      expect(calls, isEmpty);
+    });
+  });
+
   group('a to-do that Tasks asks for', () {
     late String? waiting;
     final opened = <String>[];

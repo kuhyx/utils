@@ -20,9 +20,27 @@ An event can also hold the link of a trip from `trip_map`.
 `google-calendar-client` `0.1.10` shows its map.
 Both give `false` when that app is not there.
 
+## Kuhy's Tasks app gets the tasks from your app
+
+Kuhy's Tasks app finds each app that has this package.
+It shows what the app gave to `keepInCalendar`.
+It does this without `google-calendar-client` too.
+Your app needs no new code for it.
+Some tasks have no place in `google-calendar-client`.
+Your app gives them to the Tasks app with `giveTasks`:
+
+```dart
+await giveTasks({
+  'call': HandedTask(title: 'Call the owner', deadline: day),
+});
+```
+
+A script can put events in `google-calendar-client` too.
+Your app gives those to the Tasks app with `giveEventsOfOthers`.
+The Tasks app then shows the list with the last change.
+
 ## The user taps a task
 
-Kuhy's Tasks app lists what `keepInCalendar` keeps.
 A tap there starts your app and gives you the key.
 `listenForTodo` calls you with it.
 

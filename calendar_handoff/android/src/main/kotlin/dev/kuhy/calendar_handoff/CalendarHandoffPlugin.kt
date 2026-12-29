@@ -21,7 +21,7 @@ import kotlin.concurrent.thread
  * The Dart side is `lib/calendar_handoff.dart`. Both ways answer whether that app took them.
  *
  * The way back: kuhy's Tasks app (repo universal-todo-lock) starts this app with [OPEN_TODO] and the id of what it
- * keeps there, and the Dart side shows it.
+ * keeps there, and the Dart side shows it. Tasks asks [GivenTasksProvider] for what there is to do.
  */
 class CalendarHandoffPlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodCallHandler {
     private var context: Context? = null
@@ -54,12 +54,19 @@ class CalendarHandoffPlugin : FlutterPlugin, ActivityAware, MethodChannel.Method
             todo = null
             return
         }
-        val events = call.argument<String>(EVENTS)
         val here = context
+        if (call.method == "give") {
+            if (here != null) GivenTasksProvider.give(here, call.arguments<Map<String, String>>().orEmpty())
+            return result.success(null)
+        }
+        val events = call.argument<String>(EVENTS)
         if (events == null || here == null) return result.success(false)
         when (call.method) {
             "add" -> result.success(add(here, events))
-            "keep" -> keep(here, events, result)
+            "keep" -> {
+                GivenTasksProvider.give(here, mapOf(EVENTS to events))
+                keep(here, events, result)
+            }
             else -> result.notImplemented()
         }
     }
