@@ -70,11 +70,11 @@ packages:
     dependency: "direct main"
     description:
       path: crdt_sync_flutter
-      ref: "crdt_sync_flutter-v0.10.2"
-      resolved-ref: "4ca418dd941194b47fc7ad5e0a2124bf3d0a4100"
+      ref: "crdt_sync_flutter-v0.10.3"
+      resolved-ref: "048d824043dc566eb49faa662a362ca835d90837"
       url: "https://github.com/kuhyx/utils"
     source: git
-    version: "0.10.2"
+    version: "0.10.3"
   crypto:
     dependency: transitive
     description:
