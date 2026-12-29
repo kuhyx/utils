@@ -35,6 +35,38 @@ await giveTasks({
 });
 ```
 
+## No step of a task takes more than 15 minutes
+
+A task can be long, but it has steps.
+Each step takes 15 minutes or less.
+So the user can do one step on a full day.
+Each app that gives tasks to the user keeps this rule.
+Your app names the steps of a long task:
+
+```dart
+await giveTasks({
+  'tap': HandedTask(
+    title: 'Change the tap',
+    steps: [
+      HandedStep('Take the old tap off', 15),
+      HandedStep('Put the new tap on', 15),
+      HandedStep('Look for leaks', 5),
+    ],
+  ),
+});
+```
+
+`CalendarEvent` has `steps` too.
+A step of more than 15 minutes stops your app in a test.
+Each step of a task has its own name.
+Your app keeps that name the same each day.
+The Tasks app knows a done step by its name.
+A script writes the same as lines in the text of the event: `- 15 min: Take the old tap off`.
+The Tasks app cuts a long task with no steps into parts of 15 minutes.
+Those parts have no names.
+
+## A script has tasks too
+
 A script can put events in `google-calendar-client` too.
 Your app gives those to the Tasks app with `giveEventsOfOthers`.
 The Tasks app then shows the list with the last change.

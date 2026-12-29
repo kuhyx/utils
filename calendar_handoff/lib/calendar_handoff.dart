@@ -13,6 +13,45 @@ const calendarHandoffChannel = OptionalMethodChannel(
   'dev.kuhy/calendar_handoff',
 );
 
+/// The most minutes of a [HandedStep]. kuhy, 2026-12-29: every task of every
+/// app consists of subtasks of which the smallest "is NO LONGER than 15
+/// minutes", so that each task goes on on an office day too.
+const longestStep = 15;
+
+/// A subtask, done in one go: something to do in at most [longestStep]
+/// minutes, worst case.
+@immutable
+class HandedStep {
+  /// Creates it. Cut what takes longer into several, each with a [title] of its
+  /// own that says what to do.
+  const HandedStep(this.title, this.minutes)
+    : assert(title != '', 'A step says what to do'),
+      assert(
+        minutes > 0 && minutes <= longestStep,
+        'A step takes 1 to 15 minutes: cut it into smaller ones',
+      );
+
+  /// What to do. The Tasks app knows the step by it: it is the same each time,
+  /// and no other step of the task has it.
+  final String title;
+
+  /// How long it takes at most.
+  final int minutes;
+}
+
+/// [text] with a line for each of [steps], as `_step` in `app/lib/tasks.dart`
+/// of the Tasks app reads them.
+String _withSteps(String text, List<HandedStep> steps) {
+  assert(
+    {for (final step in steps) step.title}.length == steps.length,
+    'Two steps have the same title',
+  );
+  return [
+    if (text.isNotEmpty) text,
+    for (final HandedStep(:title, :minutes) in steps) '- $minutes min: $title',
+  ].join('\n');
+}
+
 /// An event for the calendar app.
 @immutable
 class CalendarEvent {
@@ -25,6 +64,7 @@ class CalendarEvent {
     this.description = '',
     this.weeklyUntil,
     this.trip = '',
+    this.steps = const [],
   }) : allDay = false;
 
   /// An event that takes the whole of [day], and [days] in all.
@@ -36,6 +76,7 @@ class CalendarEvent {
     this.description = '',
     this.weeklyUntil,
     this.trip = '',
+    this.steps = const [],
   }) : allDay = true,
        start = DateTime(day.year, day.month, day.day),
        end = DateTime(day.year, day.month, day.day + days);
@@ -66,6 +107,9 @@ class CalendarEvent {
   /// calendar app shows its map. Empty when it is none.
   final String trip;
 
+  /// What is left to do, when it is a task of more than [longestStep] minutes.
+  final List<HandedStep> steps;
+
   // `lib/core/handed.dart` of the calendar app reads this.
   Map<String, Object> _toJson([String? id]) => {
     'id': ?id,
@@ -74,7 +118,7 @@ class CalendarEvent {
     'end': _time(end),
     'allDay': allDay,
     'location': location,
-    'description': description,
+    'description': _withSteps(description, steps),
     if (weeklyUntil case final last?) 'rule': 'FREQ=WEEKLY;UNTIL=${_end(last)}',
     if (trip.isNotEmpty) 'trip': trip,
   };
@@ -117,13 +161,15 @@ Future<bool> keepInCalendar(Map<String, CalendarEvent> events) =>
 /// Something to do that has no place in the calendar, for [giveTasks].
 @immutable
 class HandedTask {
-  /// Creates it. A line `Takes 2 h` or `Takes 15 min` in [notes] says how long
-  /// it is.
+  /// Creates it. When it takes more than [longestStep] minutes, [steps] says
+  /// how it is done. For a shorter one a line `Takes 10 min` in [notes] is
+  /// enough.
   const HandedTask({
     required this.title,
     this.notes = '',
     this.starts,
     this.deadline,
+    this.steps = const [],
   });
 
   /// What to do.
@@ -138,11 +184,14 @@ class HandedTask {
   /// The last day for it, if there is one.
   final DateTime? deadline;
 
+  /// What is left to do, the first one first.
+  final List<HandedStep> steps;
+
   // `jobsOf` in `app/lib/tasks.dart` of the Tasks app reads this.
   Map<String, Object> _toJson(String id) => {
     'id': id,
     'title': title,
-    'notes': notes,
+    'notes': _withSteps(notes, steps),
     'starts': ?_day(starts),
     'deadline': ?_day(deadline),
   };

@@ -83,6 +83,45 @@ void main() {
     expect(event.containsKey('rule'), isFalse);
   });
 
+  test('an event names its steps too', () async {
+    await keepInCalendar({
+      'read': CalendarEvent.allDay(
+        title: 'Read',
+        day: DateTime(2027),
+        description: 'Takes 20 min.',
+        steps: const [HandedStep('Page 1-5', 10), HandedStep('Page 6-9', 10)],
+      ),
+      'write': CalendarEvent(
+        title: 'Write',
+        start: DateTime(2027),
+        end: DateTime(2027, 1, 1, 1),
+        steps: const [HandedStep('One page', 15)],
+      ),
+    });
+    final [read, write] = sent();
+    expect(
+      (read as Map)['description'],
+      'Takes 20 min.\n- 10 min: Page 1-5\n- 10 min: Page 6-9',
+    );
+    expect((write as Map)['description'], '- 15 min: One page');
+  });
+
+  test('no step is longer than 15 minutes, and each has a title', () {
+    HandedStep step(String title, int minutes) => HandedStep(title, minutes);
+    expect(step('Read', longestStep).minutes, 15);
+    expect(() => step('Read', 16), throwsAssertionError);
+    expect(() => step('Read', 0), throwsAssertionError);
+    expect(() => step('', 5), throwsAssertionError);
+  });
+
+  test('two steps of one task cannot have the same title', () {
+    final task = HandedTask(
+      title: 'Paint',
+      steps: [for (var i = 0; i < 2; i++) const HandedStep('Paint', 15)],
+    );
+    expect(() => giveTasks({'wall': task}), throwsAssertionError);
+  });
+
   test('says which trip an event is', () async {
     await addToCalendar([
       CalendarEvent(
@@ -132,6 +171,28 @@ void main() {
         },
         {'id': 'post', 'title': 'Send the parcel', 'notes': ''},
       ]);
+    });
+
+    test('names its steps, one line each', () async {
+      await giveTasks({
+        'tap': const HandedTask(
+          title: 'Change the tap',
+          notes: 'The water is off until noon.',
+          steps: [HandedStep('Take the old one off', 15), HandedStep('Dry', 5)],
+        ),
+        'post': const HandedTask(
+          title: 'Send the parcel',
+          steps: [HandedStep('Go to the post office', 15)],
+        ),
+      });
+      final [tap, post] = jsonDecode(given()['tasks'] as String) as List;
+      expect(
+        (tap as Map)['notes'],
+        'The water is off until noon.\n'
+        '- 15 min: Take the old one off\n'
+        '- 5 min: Dry',
+      );
+      expect((post as Map)['notes'], '- 15 min: Go to the post office');
     });
 
     test('is what others put into the calendar, and since when', () async {
