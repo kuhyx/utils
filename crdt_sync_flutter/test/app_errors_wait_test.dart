@@ -61,6 +61,34 @@ void main() {
       await tester.pumpWidget(const SizedBox());
       expect(queue.entries, isEmpty, reason: 'background time is no wait');
     });
+
+    testWidgets('built off screen, it is timed once the app is shown', (
+      tester,
+    ) async {
+      var now = DateTime.utc(2026);
+      final errors = AppErrors.forTest(config, queue, now: () => now);
+      AppErrors.instance = errors;
+      addTearDown(
+        () => tester.binding.handleAppLifecycleStateChanged(
+          AppLifecycleState.resumed,
+        ),
+      );
+      // Opened with the display off: paused before its first screen.
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      // runApp's warm-up frame is drawn even then; no other one is.
+      tester.binding.scheduleForcedFrame();
+      await tester.pumpWidget(
+        const WaitWatch(operation: 'op', child: SizedBox()),
+      );
+      now = now.add(const Duration(seconds: 30));
+      await tester.pump(const Duration(seconds: 30));
+      expect(queue.entries, isEmpty, reason: 'nobody saw the loader');
+
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      now = now.add(const Duration(seconds: 2));
+      await tester.pumpWidget(const SizedBox());
+      expect(queue.entries.single.durationMs, 2000);
+    });
   });
 
   test('route observer follows pop and replace', () {

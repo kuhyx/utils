@@ -39,7 +39,13 @@ class _WaitWatchState extends State<WaitWatch> with WidgetsBindingObserver {
     super.initState();
     final reporter = _reporter = AppErrors.instance?.waits;
     if (reporter == null) return;
-    _wait = reporter.begin(widget.operation);
+    // Opened with the display off, the app is paused before its first screen
+    // and no frame replaces the loader: nobody sees that wait. It starts once
+    // the app is shown (null: no state sent yet, the app is starting).
+    final state = WidgetsBinding.instance.lifecycleState;
+    if (state == null || state == AppLifecycleState.resumed) {
+      _wait = reporter.begin(widget.operation);
+    }
     WidgetsBinding.instance.addObserver(this);
   }
 
