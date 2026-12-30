@@ -47,11 +47,10 @@ _WAITING = frozenset(
     """
     app-store bolero-flavor-keeper book-guard claude-phone cs2-coach cs2-guard design-gallery diet-guard
     digital-wellbeing diskmap draft-studio dufs-cloud epopeja_karta foss-phone-suite google-calendar-client gpu-mvs
-    herosi kartka ksiegowosc leetcode-guard macro-cam mail-client margin-call octoforge osm-transit-planner
-    pacman-yay-gui pc-status personal-activity-tracker personal-finance personal-website phd-roadmap-app
-    phone-focus-mode pielgrzymka plainfix remont screen-locker signal-bot sufler system-maintenance teatr-pw
-    testsAndMisc todo-app todoImplementer tunedeck tutor unified-messenger universal-todo-lock wake-alarm
-    wsg-grabber
+    herosi kartka ksiegowosc leetcode-guard macro-cam mail-client margin-call osm-transit-planner pacman-yay-gui
+    pc-status personal-activity-tracker personal-finance phone-focus-mode pielgrzymka plainfix remont screen-locker
+    signal-bot system-maintenance teatr-pw testsAndMisc todo-app todoImplementer tunedeck tutor unified-messenger
+    universal-todo-lock wake-alarm wsg-grabber
     """.split()
 )
 _SKIP = re.compile(
