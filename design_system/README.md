@@ -23,7 +23,7 @@ dependencies:
   design_system:
     git:
       url: https://github.com/kuhyx/utils
-      ref: design_system-v0.8.0
+      ref: design_system-v0.9.0
       path: design_system
 ```
 
@@ -51,6 +51,7 @@ MaterialApp(
 | `withAppComponents()` | the same shapes for an app whose colours are a client's brand |
 | `confirmDestructive()` | ~35 inlined `AlertDialog`s |
 | `showToast()` / `showError()` / `showMark()` (an icon instead of words) | ~38 raw `SnackBar` sites and zero helpers |
+| `AppTip`, `AppDemo` | long hints; it shows one word and what a click does |
 | `EmptyState` | 4 variants, only one of them reusable |
 | `SectionHeader` | 3 near-identical private widgets |
 | `KLogo` (+ `KLogoSmall`/`Medium`/`Large`/`XLarge`: 24/32/48/96 px) | per-app copies of the kuhy logo; the SVG ships as a package asset |

@@ -34,7 +34,7 @@ _ASSIGNED = re.compile(r"([\w.\]\[]+)\s*=\s*$")
 # Arguments a widget paints, in any call.
 PAINTED = re.compile(
     r"(?:\w*(?:[tT]itle|[tT]ooltip|[hH]int|[lL]abel|[mM]essage|[cC]aption|[hH]eadline|[hH]eading|[pP]laceholder)"
-    r"|text|helperText|errorText|prefixText|suffixText|counterText|body|detail|summary|note|tip)$"
+    r"|text|word|helperText|errorText|prefixText|suffixText|counterText|body|detail|summary|note|tip)$"
 )
 SPOKEN = re.compile(r"[sS]emantic|[aA]11y|[aA]ria|contentDescription|content_desc|accessib")
 UNSEEN = re.compile(  # arguments that name a thing for the code

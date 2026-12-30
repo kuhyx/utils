@@ -13,7 +13,7 @@ this package is its executable form for the web.
 ```jsonc
 // package.json — pnpm only, see "Why the &path: suffix" below.
 "dependencies": {
-  "@kuhyx/web-ui": "github:kuhyx/utils#web_ui-v0.8.0&path:/web_ui"
+  "@kuhyx/web-ui": "github:kuhyx/utils#web_ui-v0.9.0&path:/web_ui"
 }
 ```
 
@@ -73,6 +73,7 @@ consumer with no error.
 | `range-slider.css` | Its styling, entirely in tokens. |
 | `quantile.ts` helpers | `nth`, `clamp01`, `quantileValue`, `valueQuantile`, `fractionFromPointer`. |
 | `stepped-value.ts` helpers | `keyTarget`, `steppedValue`. |
+| `tips.js` | It shows one word and what a click does. A page needs `tip-demos.js` too. |
 | `fuzzyMatch` | Case-insensitive subsequence match. |
 
 The element writes `lo` / `hi` itself on every change, so it works without any

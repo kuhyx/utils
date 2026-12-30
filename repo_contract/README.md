@@ -160,7 +160,7 @@ Each part of a screen must use one word or no word.
 The rule reads each name, button, hint and message.
 It does not count the name of the app.
 You can put one word next to an image.
-You can also show what a click does.
+You can also show what a click does: `AppTip` in `design_system`, `data-demo` in `web_ui`.
 
 The rule does not read the log or the tests.
 
