@@ -1,0 +1,81 @@
+@TestOn('browser')
+library;
+
+import 'dart:js_interop';
+import 'dart:js_interop_unsafe';
+import 'dart:ui' as ui;
+
+import 'package:design_system/src/smooth_web_browser.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+ui.Picture _square(Color color, Rect rect) {
+  final recorder = ui.PictureRecorder();
+  Canvas(recorder).drawRect(rect, Paint()..color = color);
+  return recorder.endRecording();
+}
+
+/// Fades in all shapes: moved, turned, cut, one in another, and an empty one.
+Future<List<int>> _draw() async {
+  final red = _square(
+    const Color(0xffff0000),
+    const Rect.fromLTWH(5, 5, 40, 20),
+  );
+  final blue = _square(
+    const Color(0xff0000ff),
+    const Rect.fromLTWH(20, 0, 30, 50),
+  );
+  final builder = ui.SceneBuilder()
+    ..addPicture(Offset.zero, blue)
+    ..pushOpacity(100, offset: const Offset(30, 30))
+    ..addPicture(const Offset(3, 4), red)
+    ..pushTransform((Matrix4.rotationZ(0.5)..scaleByDouble(2, 2, 1, 1)).storage)
+    ..addPicture(Offset.zero, blue)
+    ..pop()
+    ..pushClipRect(const Rect.fromLTWH(0, 0, 60, 60))
+    ..pushOpacity(128, offset: const Offset(20, 20))
+    ..addPicture(Offset.zero, red)
+    ..pop()
+    ..pop()
+    ..pop()
+    ..pushOpacity(50)
+    ..pop()
+    ..addPicture(const Offset(100, 100), red);
+  final image = await builder.build().toImage(200, 200);
+  return (await image.toByteData())!.buffer.asUint8List();
+}
+
+void main() {
+  testWidgets('a fade in a layer of its own size looks the same', (
+    tester,
+  ) async {
+    await tester.runAsync(() async {
+      final before = await _draw();
+      final kit = globalContext['flutterCanvasKit']! as JSObject;
+      final drawing = (kit['Canvas']! as JSObject)['prototype']! as JSObject;
+      final real = drawing['saveLayer']! as JSFunction;
+      final sizes = <double>[];
+      drawing['saveLayer'] =
+          ((
+                JSObject canvas,
+                JSAny? paint,
+                JSFloat32Array? box,
+                JSAny? backdrop,
+                JSAny? flags,
+                JSAny? mode,
+              ) {
+                final [left, _, right, _] = box!.toDart;
+                sizes.add(right - left);
+                return real.callMethodVarArgs<JSAny?>('call'.toJS, [
+                  canvas, paint, box, backdrop, flags, mode, //
+                ]);
+              })
+              .toJSCaptureThis;
+      shrinkFades(kit);
+      expect(await _draw(), before);
+      // The fade inside another one lies in the layer of that one.
+      expect(sizes.where((size) => size < 200), hasLength(1));
+      expect(before.toSet().length, greaterThan(4));
+    });
+  });
+}
