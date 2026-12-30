@@ -127,6 +127,7 @@ def shown(src: str, *, ui: bool, hashes: bool = False, page: Callable[[str], Ite
     stack: list[list] = [["", 0, ""]]  # [call, where the current argument starts, the name a list stands under]
     at, wait, ended = 0, None, 0  # `wait`: a text whose other half may follow
     unseen = -1  # where a text ended that is not painted; its other half is not either
+    line, counted = 1, 0  # `line` is the line at `counted`: a data file has 80,000 texts, so no count starts at the top again
     while token := _TOKEN.search(src, at):
         kind, start, at = token.lastgroup, token.start(), token.end()
         if (kind == "hash" and not hashes) or (kind == "slash" and hashes):
@@ -150,7 +151,7 @@ def shown(src: str, *, ui: bool, hashes: bool = False, page: Callable[[str], Ite
         elif kind == "comma":
             stack[-1][1] = at
         elif kind in ("quote", "long"):
-            line = src.count("\n", 0, start) + 1
+            line, counted = line + src.count("\n", counted, start), start
             at, text, holes = _literal(src, at, token[0])
             call, since, under = stack[-1]
             before = src[since:start]
