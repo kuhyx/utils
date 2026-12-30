@@ -155,6 +155,28 @@ def test_deleted_code_needs_a_release(utils: Path) -> None:
     assert _verify(utils).returncode == 1
 
 
+@pytest.mark.parametrize(
+    ("part", "text"),
+    [
+        ("flutter/pubspec.yaml", "name: kuhy_credit\nversion: 0.1.10\n"),
+        ("web/package.json", '{\n  "name": "x",\n  "version": "0.1.10",\n}\n'),
+    ],
+)
+def test_a_release_of_one_part_is_the_librarys_release(utils: Path, part: str, text: str) -> None:
+    _change(utils, "kuhy_credit/code.py")
+    _write(utils / "kuhy_credit" / part, text)
+    git(utils, "add", "-A")
+    git(utils, "commit", "-q", "-m", "release one part")
+    proc = _verify(utils)
+    assert proc.returncode == 1
+    assert "kuhy-credit-v0.1.10 is not on origin" in proc.stderr
+    git(utils, "tag", "kuhy-credit-v0.1.10")
+    git(utils, "push", "-q", "--tags", "origin")
+    proc = _verify(utils)
+    assert proc.returncode == 0, proc.stderr
+    assert "ok: kuhy-credit-v0.1.10" in proc.stderr
+
+
 def test_a_version_without_a_tag_fails(utils: Path) -> None:
     _change(utils, "README.md")
     _write(utils / "sickdays/pyproject.toml", '[project]\nversion = "0.2.0"\n')

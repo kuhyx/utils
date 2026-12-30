@@ -56,6 +56,18 @@ manifest_version() {
     sed -nE 's/^(version( =|:)|  "version":) *"?([^",]+)"?,?$/\3/p' "$1" | head -n 1
 }
 
+# The newest version among a library's own manifest and those of its Flutter and
+# web parts: a release that changes one part raises only that part's version.
+newest_version() {
+    local dir="$UTILS_DIR/$1" manifest="$2" part
+    {
+        manifest_version "$manifest"
+        for part in "$dir/flutter/pubspec.yaml" "$dir/web/package.json"; do
+            [[ ! -f "$part" ]] || manifest_version "$part"
+        done
+    } | sort -V | tail -n 1
+}
+
 # The tag <prefix>-v<version> for the version on disk must be on origin and
 # hold this checkout's <dir>, NOT_SHIPPED files aside: code past its tag never
 # reaches the apps that pin it.
@@ -65,7 +77,7 @@ check_tag() {
     [[ -f "$manifest" ]] || manifest="$UTILS_DIR/$dir/pubspec.yaml"
     [[ -f "$manifest" ]] || manifest="$UTILS_DIR/$dir/addons/dev_tools/dev_tools.cfg"
     [[ -f "$manifest" ]] || manifest="$UTILS_DIR/$dir/package.json"
-    version="$(manifest_version "$manifest")"
+    version="$(newest_version "$dir" "$manifest")"
     tag="${prefix}-v${version}"
     if ! git -C "$UTILS_DIR" fetch -q origin "+refs/tags/${tag}:refs/tags/${tag}" 2>/dev/null; then
         bad "${tag} is not on origin: tag and push it so the app pins resolve"

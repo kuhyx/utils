@@ -40,9 +40,10 @@ Nothing loads over the network and nothing opens without a click.
   kuhyx/teatr-pw (the Teatr PW site, handed to the theatre and hosted by PW
   IT) bans `@kuhyx/*` dependencies and sends `style-src 'self'`; its owner
   decides on any credit, not this package (automatic choice, 2026-11-21).
-- Distribution: a git dependency pinned to the tag `kuhy-credit-v<version>`
-  (version in `pyproject.toml`, `web/package.json` and
-  `flutter/pubspec.yaml`, kept equal). Never copy the files into a repo by hand.
+- Your app pins the tag `kuhy-credit-v<version>` in git.
+- Three files hold a version: `pyproject.toml`, `web/package.json` and
+  `flutter/pubspec.yaml`. The tag takes the last version of the three.
+- You never copy the files into a repo by hand.
 
 ## Web (plain HTML, Astro, React/Vite)
 
