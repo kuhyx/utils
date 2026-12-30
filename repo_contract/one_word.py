@@ -45,13 +45,13 @@ _NOT_APPS = {"archive", "mkidn-granty", "omniroute-tetris-test"}
 # (one_word_hook.py) reads new texts in these too.
 _WAITING = frozenset(
     """
-    app-store awesome-mcp-explorer bolero-flavor-keeper book-guard claude-phone cs2-coach cs2-guard design-gallery
-    diet-guard digital-wellbeing diskmap draft-studio dufs-cloud epopeja_karta foss-phone-suite
-    google-calendar-client gpu-mvs herosi issue-dashboard kartka ksiegowosc leetcode-guard macro-cam mail-client
-    margin-call octoforge osm-transit-planner pacman-yay-gui parody-factory-builder pc-status
-    personal-activity-tracker personal-finance personal-website phd-roadmap-app phone-focus-mode pielgrzymka
-    plainfix remont screen-locker signal-bot sufler system-maintenance teatr-pw testsAndMisc todo-app
-    todoImplementer tunedeck tutor unified-messenger universal-todo-lock wake-alarm wsg-grabber
+    app-store bolero-flavor-keeper book-guard claude-phone cs2-coach cs2-guard design-gallery diet-guard
+    digital-wellbeing diskmap draft-studio dufs-cloud epopeja_karta foss-phone-suite google-calendar-client gpu-mvs
+    herosi kartka ksiegowosc leetcode-guard macro-cam mail-client margin-call octoforge osm-transit-planner
+    pacman-yay-gui pc-status personal-activity-tracker personal-finance personal-website phd-roadmap-app
+    phone-focus-mode pielgrzymka plainfix remont screen-locker signal-bot sufler system-maintenance teatr-pw
+    testsAndMisc todo-app todoImplementer tunedeck tutor unified-messenger universal-todo-lock wake-alarm
+    wsg-grabber
     """.split()
 )
 _SKIP = re.compile(
