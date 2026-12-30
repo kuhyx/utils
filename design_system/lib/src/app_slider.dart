@@ -73,9 +73,8 @@ class AppSlider extends StatelessWidget {
     return marks.isEmpty
         ? slider
         : SliderTheme(
-            data: SliderTheme.of(
-              context,
-            ).copyWith(trackShape: _MarkedTrack(marks)),
+            data: SliderTheme.of(context)
+                .copyWith(trackShape: _MarkedTrack(marks)),
             child: slider,
           );
   }

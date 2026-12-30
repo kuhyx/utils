@@ -57,23 +57,11 @@ ThemeData withSurfaceThemes(ThemeData base) {
     popupMenuTheme: PopupMenuThemeData(
       color: scheme.surfaceContainerHighest,
       elevation: 0,
-      shape: _corners(
-        AppRadius.sm,
-      ).copyWith(side: BorderSide(color: scheme.outline)),
+      shape: _corners(AppRadius.sm)
+          .copyWith(side: BorderSide(color: scheme.outline)),
       textStyle: text,
     ),
     menuTheme: MenuThemeData(style: menuStyle),
-    dropdownMenuTheme: DropdownMenuThemeData(
-      menuStyle: menuStyle,
-      textStyle: text,
-      // Flutter puts 4 px around the 48 px arrow; the field stays 48 px high.
-      inputDecorationTheme: base.inputDecorationTheme.copyWith(
-        suffixIconConstraints: const BoxConstraints(
-          minWidth: 48,
-          maxHeight: 48,
-        ),
-      ),
-    ),
     menuButtonTheme: MenuButtonThemeData(
       style: ButtonStyle(
         minimumSize: const WidgetStatePropertyAll(Size.square(48)),
@@ -157,7 +145,6 @@ ThemeData withSurfaceThemes(ThemeData base) {
       linearTrackColor: scheme.outline,
       linearMinHeight: AppSpacing.xs,
       borderRadius: BorderRadius.circular(AppSpacing.xs / 2),
-      strokeWidth: AppSpacing.xs,
     ),
   );
 }

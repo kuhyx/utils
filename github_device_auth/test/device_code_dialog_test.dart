@@ -81,7 +81,7 @@ void main() {
     expect(find.bySemanticsLabel('Authorize on GitHub'), findsOneWidget);
     expect(find.text('ABCD-1234'), findsOneWidget);
     expect(find.bySemanticsLabel('Waiting for authorization…'), findsOneWidget);
-    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(find.byType(LinearProgressIndicator), findsOneWidget);
   });
 
   testWidgets('pops the token once authorized', (tester) async {
@@ -114,7 +114,7 @@ void main() {
     await _showDialog(tester, auth);
     await tester.pump();
 
-    expect(find.byType(CircularProgressIndicator), findsNothing);
+    expect(find.byType(LinearProgressIndicator), findsNothing);
     expect(find.bySemanticsLabel(RegExp('access_denied')), findsOneWidget);
   });
 
@@ -129,7 +129,7 @@ void main() {
     await _showDialog(tester, auth);
     await tester.pump();
 
-    expect(find.byType(CircularProgressIndicator), findsNothing);
+    expect(find.byType(LinearProgressIndicator), findsNothing);
     expect(find.bySemanticsLabel(RegExp('No host specified')), findsOneWidget);
   });
 

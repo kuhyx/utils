@@ -4,7 +4,7 @@ description: >-
   modal that drives it. Extracted from four apps that each carried a copy,
   two of them byte-identical.
 publish_to: 'none'
-version: 0.5.3
+version: 0.5.4
 
 environment:
   sdk: ^3.13.0

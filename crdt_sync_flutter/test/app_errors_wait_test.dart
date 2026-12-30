@@ -28,12 +28,17 @@ void main() {
     tearDown(() => AppErrors.instance = null);
 
     testWidgets('without AppErrors it only shows the child', (tester) async {
-      await tester.pumpWidget(const WaitWatch.centered('x'));
-      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      await tester.pumpWidget(
+        const Directionality(
+          textDirection: TextDirection.ltr,
+          child: WaitWatch.centered('x'),
+        ),
+      );
+      expect(find.byType(LinearProgressIndicator), findsOneWidget);
       await tester.pumpWidget(const SizedBox());
     });
 
-    testWidgets('a spinner shown 2 s is a perf.slow entry', (tester) async {
+    testWidgets('a bar shown 2 s is a perf.slow entry', (tester) async {
       var now = DateTime.utc(2026);
       final errors = AppErrors.forTest(config, queue, now: () => now);
       AppErrors.instance = errors;
@@ -107,8 +112,13 @@ void main() {
   });
 
   testWidgets('WaitWatch built at runtime', (tester) async {
-    // ignore: prefer_const_constructors
-    await tester.pumpWidget(WaitWatch.centered('x'));
+    await tester.pumpWidget(
+      Directionality(
+        textDirection: TextDirection.ltr,
+        // ignore: prefer_const_constructors
+        child: WaitWatch.centered('x'),
+      ),
+    );
     // ignore: prefer_const_constructors
     await tester.pumpWidget(WaitWatch(operation: 'y', child: SizedBox()));
     expect(find.byType(SizedBox), findsOneWidget);

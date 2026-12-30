@@ -30,16 +30,12 @@ void main() {
           theme.checkboxTheme.checkColor!.resolve(on),
           theme.segmentedButtonTheme.style!.foregroundColor!.resolve(on),
           theme.navigationBarTheme.iconTheme!.resolve(on)!.color,
-          theme.navigationDrawerTheme.iconTheme!.resolve(on)!.color,
-          theme.navigationDrawerTheme.labelTextStyle!.resolve(on)!.color,
-          theme.navigationRailTheme.selectedIconTheme!.color,
           theme.listTileTheme.selectedColor,
           scheme.onSecondaryContainer,
         ];
         expect(marks, everyElement(AppPalette.onFill));
         expect(theme.listTileTheme.selectedTileColor, AppPalette.accent);
         expect(theme.navigationBarTheme.indicatorColor, AppPalette.accent);
-        expect(theme.navigationRailTheme.indicatorColor, AppPalette.accent);
       });
 
       test('what is not on keeps the text colours', () {
@@ -50,16 +46,12 @@ void main() {
           scheme.onSurfaceVariant,
         );
         expect(bar.labelTextStyle!.resolve(on)!.color, scheme.onSurface);
-        final drawer = theme.navigationDrawerTheme;
-        expect(drawer.iconTheme!.resolve(off)!.color, scheme.onSurfaceVariant);
-        expect(drawer.labelTextStyle!.resolve(off)!.color, scheme.onSurface);
       });
 
       test("every text style names the page's font", () {
         final styles = [
           theme.appBarTheme.titleTextStyle,
           theme.navigationBarTheme.labelTextStyle!.resolve(on),
-          theme.navigationDrawerTheme.labelTextStyle!.resolve(off),
           theme.filledButtonTheme.style!.textStyle!.resolve(off),
           theme.outlinedButtonTheme.style!.textStyle!.resolve(off),
           theme.textButtonTheme.style!.textStyle!.resolve(off),
@@ -87,7 +79,6 @@ void main() {
           theme.cardTheme.elevation,
           theme.chipTheme.elevation,
           theme.dialogTheme.elevation,
-          theme.drawerTheme.elevation,
           theme.navigationBarTheme.elevation,
           theme.popupMenuTheme.elevation,
           theme.snackBarTheme.elevation,

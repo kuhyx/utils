@@ -93,9 +93,8 @@ class _DeviceCodeDialogState extends State<DeviceCodeDialog> {
             Semantics(
               label: 'Waiting for authorization…',
               child: const SizedBox(
-                width: 16,
-                height: 16,
-                child: CircularProgressIndicator(strokeWidth: 2),
+                width: 24,
+                child: LinearProgressIndicator(),
               ),
             ),
         ],

@@ -67,9 +67,8 @@ void _drawRealPixels() {
 
   _append(box);
   try {
-    _ResizeObserver(
-      look.toJS,
-    ).observe(box, JSObject()..['box'] = 'device-pixel-content-box'.toJS);
+    _ResizeObserver(look.toJS)
+        .observe(box, JSObject()..['box'] = 'device-pixel-content-box'.toJS);
   } on Object {
     box.remove(); // Safari does not know this box
   }
@@ -108,8 +107,11 @@ void shrinkFades(JSObject kit) {
   });
 }
 
-typedef _Take =
-    JSAny? Function(JSFunction real, JSObject canvas, JSArray<JSAny?> args);
+typedef _Take = JSAny? Function(
+  JSFunction real,
+  JSObject canvas,
+  JSArray<JSAny?> args,
+);
 
 JSObject _wrap(JSFunction real, _Take take) =>
     _Proxy(real, JSObject()..['apply'] = take.toJS);

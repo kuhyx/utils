@@ -73,6 +73,7 @@ consumer with no error.
 | `range-slider.css` | Its styling, entirely in tokens. |
 | `quantile.ts` helpers | `nth`, `clamp01`, `quantileValue`, `valueQuantile`, `fractionFromPointer`. |
 | `stepped-value.ts` helpers | `keyTarget`, `steppedValue`. |
+| `progress.js` | `<app-progress steps="Read,Save" at="0">` shows a bar, the step and the time. |
 | `tips.js` | It shows one word and what a click does. A page needs `tip-demos.js` too. |
 | `fuzzyMatch` | Case-insensitive subsequence match. |
 

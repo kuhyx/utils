@@ -20,33 +20,32 @@ We draw each part in one way. You write the name from this list. The part then h
 | Status or count beside a thing | 16 % wash of the tone, normal text | `AppPill(label, tone:, icon:)`, `AppPill.icon(icon, label:)` | `.pill` + `.is-success` … |
 | Unread count on an icon | danger dot with ink digits | `Badge` | `.badge` |
 | One of 2 to 4 | segments, on = gold fill | `SegmentedButton` | `.segmented` |
-| One of many | field with a menu | `AppMenuField` | `<select>` |
-| One of many, in the space of a button | the button for other actions, with an arrow | `AppMenuField.small` | none |
+| One of many | a plain button with an arrow; a form puts its name above it | `AppMenuField(tooltip:, showsLabel:)` | `<select>` |
 | Text field | 48 px, 8 px corner, raised fill with a line | `TextField` | `<input>`, `.field` around it |
 | On or off at once | switch, on = gold | `Switch`, `SwitchListTile` | `<input type="checkbox" role="switch">` |
 | Tick in a list or a form; one of a few too | 20 px box, on = gold with an ink tick | `Checkbox`, `CheckboxListTile` | `<input type="checkbox">` |
 | Face or first letter of a person | circle | `CircleAvatar` | none |
 | Slider: number on a line | 4 px track, 20 px gold thumb | `Slider`, `AppSlider` | `<input type="range">` |
 | Slider (with marks) | same look; spans of color in the track | `AppSlider(marks:)` | none |
-| Progress | 4 px bar, or a ring when the end is unknown | `LinearProgressIndicator`, `CircularProgressIndicator` | `<progress>`, `.spinner` |
+| Progress | 4 px bar; beneath it the step, how many there are, and the times | `AppProgress(steps:, at:)` | `<app-progress steps="" at="">` |
+| Progress (in a button or a row) | the same bar, 24 px wide | `AppProgress.small()` | `<progress class="is-small">` |
 | Progress (share of a whole) | the same 4 px bar, in the colour of its part | `LinearProgressIndicator(value:, color:)` | `.bar` |
 | Table | muted 14 px heads, one line under each row | `DataTable` | `<table>` |
 | Dialog | 16 px corner, no shadow; quiet way out first, action last | `AlertDialog`, `confirmDestructive()` | `<dialog>` + `.actions` |
 | Sheet | 16 px top corners, drag handle | `showModalBottomSheet` | `<dialog class="sheet">` |
-| Sheet that stays on the page | same look; a drag or a tap on the handle moves it | `AppSheet` | none |
 | Menu | raised fill with a line, 48 px items | `PopupMenuButton`, `MenuAnchor` | `.menu` |
 | Message in the page | full width, 56 px, wash of the tone | `AppBanner(text, tone:, icon:, action:)` | `.banner` + `.is-warning` … |
 | Message that leaves | floating | `showToast()`, `showError()`, `showMark()` for an icon | `.toast` |
 | Top bar | 56 px, the page's own fill, title at the start | `AppBar` | `.top-bar` |
 | Bottom bar | 80 px, gold behind the current icon | `NavigationBar` | `.bottom-bar` + `aria-current` |
-| Side bar | current place = gold fill | `NavigationRail`, `NavigationDrawer` | `.side-bar` + `aria-current` |
+| Places on a wide window | tabs with icons in the top bar | `AppPlaces` | `.tabs` in `.top-bar` |
 | Tabs | 48 px, gold line under the current one | `TabBar` | `.tabs` + `aria-selected` |
 | Content that takes a tap (a tile, a line, a map key) | no box of its own, 8 px corner on the press | `AppTap(onTap:, label:)`; `onLongPress` alone leaves the tap to the page | `.tap`, also on a `<tr>` |
 | Photo, cover, thumbnail | 8 px corner; picked = gold line | `AppPhoto(onTap:, selected:)` | `.photo` |
 | Photo over the whole screen | dark in both themes | `showPhoto()` | `<dialog class="viewer">` |
 | Place to drop a file | dashed line, 12 px corner; gold while a file is over it | none | `.drop-zone` + `.is-on` |
 | Part that folds | 48 px head | `ExpansionTile` | `<details>` |
-| Strip from edge to edge | one fill step, no corner | `AppPanel` | `.top-bar`, `.side-bar` |
+| Strip from edge to edge | one fill step, no corner | `AppPanel` | `.top-bar` |
 | Code, a log, a result set | raised fill, 8 px corner, monospace | `AppWell`, `AppWell.code()` | `<pre>`, `.well`, `.mono` |
 | Quote | 3 px line at the start, gold or the colour of the category | `AppQuote(tone:, color:)` | `<blockquote>`, `.quote`, `.card.has-tone` |
 | Dot | 8 px | `AppDot(tone:, color:, hollow:)` | `.dot` + `.is-hollow` |
@@ -55,7 +54,6 @@ We draw each part in one way. You write the name from this list. The part then h
 | Day of a calendar, tile of a wall or a floor | colour of the day; picked = gold; a tile has a line | `AppDayCell` | none |
 | Key of a pad | digit, function or action | `AppKey(kind:)` | none |
 | Chat message | gold = mine, 16 px corner | `AppBubble(mine:)` | none |
-| Number with less and more | two icon buttons, the number between them | `AppStepper` | `.stepper` |
 | Colour field | 56 x 48 px | none | `<input type="color">` |
 | Tooltip | raised fill with a line, 14 px text | `Tooltip` | `.tooltip` |
 | Nothing here yet | muted text in the middle | `EmptyState` | `.empty` |
@@ -70,9 +68,20 @@ You can also use a `SegmentedButton`, a `ChoiceChip` or an `AppMenuField`.
 The check finds a `Radio` and stops you.
 It also finds a ring that looks like one.
 
+## You can not draw a ring
+
+You use `AppProgress`.
+You give it the names of the steps when you know them.
+It counts the time.
+
+## You draw no side bar
+
+You use a `NavigationBar` on a phone.
+You use `AppPlaces` in a wide window, at the top.
+
 ## You draw no `child:` for a `PopupMenuButton`
 
-You use `AppMenuField.small` when the button shows the choice.
+You use `AppMenuField` when the button shows the choice.
 You use `icon:` when the button shows no text.
 
 ## Keys show a gold ring
@@ -85,7 +94,6 @@ Touch does not show it.
 You can drop a ring of your own.
 These draw no ring: `ListTile`, `Switch`, `Slider` and `TabBar`.
 `SegmentedButton`, `PopupMenuButton` and `NavigationBar` draw no ring too.
-`NavigationRail` and `NavigationDrawer` show only a soft wash.
 
 ## You can use this
 

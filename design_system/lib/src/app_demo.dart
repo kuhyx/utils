@@ -215,8 +215,7 @@ class AppDemoPainter extends CustomPainter {
       ..scale(size.width / AppDemoView.width, size.height / AppDemoView.height)
       ..drawRRect(
         RRect.fromRectAndRadius(
-          Offset.zero &
-              const Size(AppDemoView.width, AppDemoView.height),
+          Offset.zero & const Size(AppDemoView.width, AppDemoView.height),
           const Radius.circular(AppRadius.sm),
         ),
         Paint()..color = colors['s']!,

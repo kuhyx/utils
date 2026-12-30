@@ -55,38 +55,6 @@ ThemeData withBarThemes(ThemeData base) {
         (states) => label(selected: isOn(states)),
       ),
     ),
-    navigationRailTheme: NavigationRailThemeData(
-      backgroundColor: scheme.surface,
-      elevation: 0,
-      useIndicator: true,
-      indicatorColor: scheme.primary,
-      indicatorShape: corners,
-      selectedIconTheme: here,
-      unselectedIconTheme: elsewhere,
-      selectedLabelTextStyle: label(selected: true),
-      unselectedLabelTextStyle: label(selected: false),
-    ),
-    drawerTheme: DrawerThemeData(
-      backgroundColor: scheme.surface,
-      elevation: 0,
-      shape: const RoundedRectangleBorder(),
-    ),
-    navigationDrawerTheme: NavigationDrawerThemeData(
-      backgroundColor: scheme.surface,
-      elevation: 0,
-      indicatorColor: scheme.primary,
-      indicatorShape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppRadius.sm),
-      ),
-      iconTheme: WidgetStateProperty.resolveWith(
-        (states) => isOn(states) ? here : elsewhere,
-      ),
-      labelTextStyle: WidgetStateProperty.resolveWith(
-        (states) => label(
-          selected: isOn(states),
-        ).copyWith(color: isOn(states) ? scheme.onPrimary : scheme.onSurface),
-      ),
-    ),
     tabBarTheme: TabBarThemeData(
       indicatorColor: scheme.primary,
       indicatorSize: TabBarIndicatorSize.tab,

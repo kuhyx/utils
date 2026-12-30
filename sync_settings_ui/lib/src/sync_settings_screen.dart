@@ -186,7 +186,9 @@ class _SyncSettingsScreenState extends State<SyncSettingsScreen> {
     if (_loading) {
       return Scaffold(
         appBar: AppBar(title: title),
-        body: const Center(child: CircularProgressIndicator()),
+        body: const Center(
+          child: SizedBox(width: 360, child: LinearProgressIndicator()),
+        ),
       );
     }
     final backup = widget.backup;

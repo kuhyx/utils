@@ -5,20 +5,23 @@ import 'package:crdt_sync_flutter/src/errors/app_errors.dart';
 import 'package:crdt_sync_flutter/src/errors/slow_wait.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Times how long its [child] (a loader or spinner) stays on screen and
+/// Times how long its [child] (a progress bar) stays on screen and
 /// reports a wait over a second as `perf.slow` for [operation], so the PC
 /// files a ticket to cut it.
 ///
-/// The one shared hook for every loader: wrap the spinner instead of timing
+/// The one shared hook for every loader: wrap the bar instead of timing
 /// the future at each call site. Without [AppErrors.instance] (a bare widget
 /// test) it only shows [child].
 class WaitWatch extends StatefulWidget {
   /// Watches [child] as a wait on [operation].
   const WaitWatch({required this.operation, required this.child, super.key});
 
-  /// Watches a centred spinner, the usual full-page loader.
+  /// Watches a centred bar. An app with design_system gives its own [child]:
+  /// `Center(child: AppProgress())`, which also shows the time.
   const WaitWatch.centered(this.operation, {super.key})
-    : child = const Center(child: CircularProgressIndicator());
+    : child = const Center(
+        child: SizedBox(width: 360, child: LinearProgressIndicator()),
+      );
 
   /// What the user waits for, dotted by area (`list.load`). Never an id.
   final String operation;

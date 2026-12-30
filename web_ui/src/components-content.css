@@ -172,19 +172,7 @@ blockquote,
   text-align: center;
 }
 
-/* Numbers and colours ------------------------------------------------------ */
-
-/* Two .icon-btn with the number in an <output> between them. */
-.stepper {
-  display: inline-flex;
-  align-items: center;
-}
-
-.stepper > output {
-  min-width: 48px;
-  font-variant-numeric: tabular-nums;
-  text-align: center;
-}
+/* Colours ----------------------------------------------------------------- */
 
 input:where([type="color"]) {
   box-sizing: border-box;

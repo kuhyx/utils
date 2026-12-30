@@ -45,10 +45,8 @@ class AppKey extends StatelessWidget {
     minimumSize: const WidgetStatePropertyAll(Size.square(AppSpacing.xxl)),
     padding: const WidgetStatePropertyAll(EdgeInsets.zero),
     textStyle: WidgetStatePropertyAll(
-      Theme.of(context).textTheme.titleLarge?.copyWith(
-        fontSize: AppTextSize.title,
-        fontWeight: FontWeight.w500,
-      ),
+      Theme.of(context).textTheme.titleLarge
+          ?.copyWith(fontSize: AppTextSize.title, fontWeight: FontWeight.w500),
     ),
     iconSize: const WidgetStatePropertyAll(AppTextSize.title),
   );

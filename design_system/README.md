@@ -52,6 +52,8 @@ MaterialApp(
 | `withAppComponents()` | the same shapes for an app whose colours are a client's brand |
 | `confirmDestructive()` | ~35 inlined `AlertDialog`s |
 | `showToast()` / `showError()` / `showMark()` (an icon instead of words) | ~38 raw `SnackBar` sites and zero helpers |
+| `AppProgress` | every `CircularProgressIndicator`; it shows the step and the time |
+| `AppPlaces` | every `NavigationRail` and `Drawer`; the places are in the top bar |
 | `AppTip`, `AppDemo` | long hints; it shows one word and what a click does |
 | `EmptyState` | 4 variants, only one of them reusable |
 | `SectionHeader` | 3 near-identical private widgets |

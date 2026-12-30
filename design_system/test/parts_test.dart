@@ -320,37 +320,6 @@ void main() {
     semantics.dispose();
   });
 
-  testWidgets('four steppers fit side by side on a phone', (tester) async {
-    var count = 3;
-    await tester.pumpWidget(
-      page(
-        SizedBox(
-          width: 360,
-          child: Row(
-            children: [
-              for (final name in ['A', 'B', 'C', 'D'])
-                Expanded(
-                  child: AppStepper(
-                    label: name,
-                    value: '3',
-                    showsLabel: true,
-                    onMinus: name == 'D' ? null : () => count--,
-                    onPlus: () => count++,
-                  ),
-                ),
-            ],
-          ),
-        ),
-      ),
-    );
-    expect(tester.takeException(), isNull);
-    await tester.tap(find.byTooltip('A +'));
-    await tester.tap(find.byTooltip('B −'));
-    await tester.tap(find.byTooltip('A +'));
-    await tester.tap(find.byTooltip('D −'), warnIfMissed: false);
-    expect(count, 4);
-  });
-
   testWidgets('dots, pins and surfaces draw their one look', (tester) async {
     await tester.pumpWidget(
       page(

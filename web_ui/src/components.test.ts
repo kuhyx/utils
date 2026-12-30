@@ -11,8 +11,8 @@ describe("components.css", () => {
   it.each([
     "btn", "btn-primary", "btn-quiet", "btn-danger", "icon-btn", "fab", "chip",
     "segmented", "tabs", "card", "dialog", "sheet", "actions", "menu", "list-row", "pill",
-    "badge", "banner", "toast", "spinner", "field", "top-bar", "bottom-bar", "side-bar",
-    "tap", "photo", "viewer", "drop-zone", "well", "mono", "dot", "quote", "bar", "tooltip", "empty", "stepper", "sticky-head",
+    "badge", "banner", "toast", "progress", "field", "top-bar", "bottom-bar",
+    "tap", "photo", "viewer", "drop-zone", "well", "mono", "dot", "quote", "bar", "tooltip", "empty", "sticky-head",
   ])("styles .%s, which DOCS-components.md promises", (name) => {
     expect(css).toMatch(new RegExp(String.raw`\.${name}\b`));
   });
@@ -27,6 +27,15 @@ describe("components.css", () => {
     expect(css).not.toMatch(/\.btn-(?:big|small|large|sm|lg)\b/);
     expect(css).toMatch(/\.fab \{[^}]*min-height: 32px;[^}]*font: 500 var\(--text-label\)/);
     expect(css).toMatch(/:where\(button:not\(\.bare\)[^)]*\)::after \{[^}]*inset: min\(0px, \(100% - 48px\) \/ 2\);/);
+  });
+
+  it.each(["spinner", "side-bar", "stepper"])("has no .%s any more", (name) => {
+    expect(css).not.toMatch(new RegExp(String.raw`\.${name}\b`));
+  });
+
+  it("moves a bar without a value, and has one height for a choice and a button", () => {
+    expect(css).toMatch(/progress:indeterminate \{[^}]*animation: ui-wait/);
+    expect(css).toMatch(/select:where\([^{]*\{[^}]*min-height: 32px;/);
   });
 
   it.each(["summary", "pre", "kbd", "blockquote", "table"])("styles a bare <%s>", (name) => {

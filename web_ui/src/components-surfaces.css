@@ -252,20 +252,46 @@ progress::-moz-progress-bar {
   background: var(--accent);
 }
 
-.spinner {
-  display: inline-block;
-  width: 36px;
-  height: 36px;
-  box-sizing: border-box;
-  border: 4px solid var(--accent);
-  border-right-color: transparent;
-  border-radius: 50%;
-  animation: ui-spin 1s linear infinite;
+/* No value: it is under way, nobody knows how far. */
+progress:indeterminate {
+  background: linear-gradient(var(--accent), var(--accent)) 0 0 / 40% 100% no-repeat var(--border);
+  animation: ui-wait 1.4s ease-in-out infinite alternate;
 }
 
-@keyframes ui-spin {
+progress:indeterminate::-webkit-progress-bar {
+  background: transparent;
+}
+
+progress:indeterminate::-moz-progress-bar {
+  background: transparent;
+}
+
+/* In a button or at the end of a row. */
+progress.is-small {
+  flex: none;
+  width: 24px;
+  vertical-align: middle;
+}
+
+/* A wait with its steps and times beneath the bar: progress.ts fills it. */
+.progress {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--space-1) var(--space-2);
+  width: 100%;
+  max-width: 360px;
+  color: var(--text-muted);
+  font-size: var(--text-caption);
+  font-variant-numeric: tabular-nums;
+}
+
+.progress > progress {
+  grid-column: 1 / -1;
+}
+
+@keyframes ui-wait {
   to {
-    transform: rotate(1turn);
+    background-position-x: 100%;
   }
 }
 
@@ -335,34 +361,8 @@ progress::-moz-progress-bar {
   color: var(--on-fill);
 }
 
-.side-bar {
-  box-sizing: border-box;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-  padding: var(--space-2);
-  border: 0;
-  background-color: var(--bg);
-}
-
-.side-bar :is(a, button) {
-  display: flex;
-  gap: var(--space-3);
-  align-items: center;
-  justify-content: flex-start;
-  min-height: 48px;
-  padding: 0 var(--space-3);
-  border: 0;
-  border-radius: var(--radius-sm);
-  background-color: transparent;
-  color: var(--text);
-  font: 400 var(--text-label) / 1.4 var(--font-sans);
-  text-align: start;
-  text-decoration: none;
-}
-
 /* An icon beside the words of a row has one size and never shrinks. */
-:is(.menu :is(button, a), .side-bar :is(a, button), .list-row, .banner, .toast) > svg {
+:is(.menu :is(button, a), .list-row, .banner, .toast) > svg {
   flex: none;
   width: 24px;
   height: 24px;
@@ -370,7 +370,7 @@ progress::-moz-progress-bar {
 
 /* States ------------------------------------------------------------------ */
 
-:is(.chip, .segmented > *, .list-row, .menu :is(button, a), .side-bar :is(a, button), .icon-btn):is(
+:is(.chip, .segmented > *, .list-row, .menu :is(button, a), .icon-btn):is(
     [aria-pressed="true"],
     [aria-selected="true"],
     [aria-checked="true"],
@@ -409,8 +409,7 @@ progress::-moz-progress-bar {
       .tap,
       .segmented > *,
       .tabs > *,
-      .menu :is(button, a),
-      .side-bar :is(a, button)
+      .menu :is(button, a)
     ):hover:not(:disabled, [aria-disabled="true"]) {
     background-image: linear-gradient(
       color-mix(in srgb, currentcolor 8%, transparent),

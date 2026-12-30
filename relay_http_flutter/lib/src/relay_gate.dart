@@ -72,7 +72,7 @@ class _RelayGateState extends State<RelayGate> {
   @override
   Widget build(BuildContext context) => switch (_step) {
     _Step.open => widget.builder(context, widget.door.client),
-    _Step.wait => const _Middle([CircularProgressIndicator()]),
+    _Step.wait => const _Middle([AppProgress()]),
     _Step.noConfig => const _Middle([
       Icon(Icons.storage, size: _mark, color: AppPalette.danger),
       Text('Unconfigured'),
