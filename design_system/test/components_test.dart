@@ -14,7 +14,6 @@ void main() {
         final fills = [
           theme.switchTheme.trackColor,
           theme.checkboxTheme.fillColor,
-          theme.radioTheme.fillColor,
           theme.chipTheme.color,
           theme.segmentedButtonTheme.style!.backgroundColor,
         ];

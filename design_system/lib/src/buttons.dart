@@ -1,10 +1,12 @@
 /// The one button spec: every button in every app is one of these.
 ///
-/// The three emphases are Flutter's own widgets, styled by the shared theme:
-/// `FilledButton` (the main action), `OutlinedButton` (the other actions) and
-/// `TextButton` (quiet). `IconButton` and `FloatingActionButton` are styled the
-/// same way. An app never writes its own `styleFrom`: what a theme cannot know
-/// (a dangerous action, a control over a photo) is an [AppButton] style below.
+/// Its variants are Flutter's own widgets, styled by the shared theme:
+/// `FilledButton` (the main action), `OutlinedButton` (the other actions),
+/// `TextButton` (quiet), `IconButton` (an icon alone) and
+/// `FloatingActionButton`. What Flutter lacks is a constructor of `AppButton`:
+/// `AppButton.hold` and `AppButton.floating` with a tone. An app never writes
+/// its own `styleFrom`: what a theme cannot know (a dangerous action, a control
+/// over a photo) is a style of `AppButton`.
 /// Every button has the same size (kuhy, 2026-12-25): there is no other one.
 library;
 
@@ -52,24 +54,6 @@ enum AppButtonTone {
 
   /// Icon of a button without a fill.
   Color get ink => this == onImage ? onFill : fill;
-}
-
-/// The only button styles an app may pass to a button's `style`.
-abstract final class AppButton {
-  /// For a `FilledButton` or an `IconButton` that carries [tone].
-  static ButtonStyle filled(AppButtonTone tone) => ButtonStyle(
-    backgroundColor: _faded(tone.fill),
-    foregroundColor: _faded(tone.onFill),
-    iconColor: _faded(tone.onFill),
-  );
-
-  /// For an `IconButton` without a fill that carries [tone], and for any
-  /// button without a fill on a photo. A label is never coloured by a tone:
-  /// danger red as text is under 4.5:1, so a dangerous label is [filled].
-  static ButtonStyle tinted(AppButtonTone tone) => ButtonStyle(
-    foregroundColor: _faded(tone.ink),
-    iconColor: _faded(tone.ink),
-  );
 }
 
 /// Adds the button spec to [base].
@@ -150,9 +134,9 @@ ButtonStyle _button({
     EdgeInsets.symmetric(horizontal: AppButtonSize.side),
   ),
   textStyle: WidgetStatePropertyAll(font),
-  backgroundColor: fill == null ? null : _faded(fill),
-  foregroundColor: _faded(label),
-  iconColor: _faded(label),
+  backgroundColor: fill == null ? null : faded(fill),
+  foregroundColor: faded(label),
+  iconColor: faded(label),
   iconSize: const WidgetStatePropertyAll(AppButtonSize.icon),
   side: _side(line),
   shape: WidgetStatePropertyAll(_corners),
@@ -164,16 +148,16 @@ ButtonStyle _button({
 
 /// The focus ring, else the button's own [line] if it has one.
 WidgetStateProperty<BorderSide?> _side(Color? line) {
-  final faded = line == null ? null : _faded(line);
+  final own = line == null ? null : faded(line);
   return WidgetStateProperty.resolveWith((states) {
-    final color = faded?.resolve(states);
+    final color = own?.resolve(states);
     return focusRing(states) ??
         (color == null ? null : BorderSide(color: color));
   });
 }
 
 /// Disabled is the same button at half strength, not a grey of its own.
-WidgetStateProperty<Color?> _faded(Color color) =>
+WidgetStateProperty<Color?> faded(Color color) =>
     WidgetStateProperty.resolveWith(
       (states) => states.contains(WidgetState.disabled)
           ? color.withValues(alpha: 0.5)

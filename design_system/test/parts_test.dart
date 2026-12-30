@@ -142,7 +142,12 @@ void main() {
     ]) {
       await tester.pumpWidget(
         page(
-          AppFab(icon: Icons.mic, label: 'Go', tone: tone, onPressed: action),
+          AppButton.floating(
+            icon: Icons.mic,
+            label: 'Go',
+            tone: tone,
+            onPressed: action,
+          ),
         ),
       );
       expect(fill(), color);
@@ -241,7 +246,7 @@ void main() {
     var early = 0;
     await tester.pumpWidget(
       page(
-        AppHoldButton(
+        AppButton.hold(
           label: 'Power off',
           icon: Icons.power_settings_new,
           onHeld: () => held++,
@@ -249,8 +254,8 @@ void main() {
         ),
       ),
     );
-    expect(tester.getSize(find.byType(AppHoldButton)).height, 48);
-    final middle = tester.getCenter(find.byType(AppHoldButton));
+    expect(tester.getSize(find.byType(AppButton)).height, 48);
+    final middle = tester.getCenter(find.byType(AppButton));
     var finger = await tester.startGesture(middle);
     await tester.pump(const Duration(milliseconds: 150));
     await tester.pump(const Duration(milliseconds: 500));
@@ -265,7 +270,7 @@ void main() {
     await finger.up();
     await tester.pumpAndSettle();
     expect((held, early), (1, 1));
-    await tester.tap(find.byType(AppHoldButton));
+    await tester.tap(find.byType(AppButton));
     await tester.pumpAndSettle();
     expect((held, early), (1, 2));
   });
@@ -276,7 +281,7 @@ void main() {
     final semantics = tester.ensureSemantics();
     await tester.pumpWidget(
       page(
-        const AppHoldButton(
+        const AppButton.hold(
           label: 'Panic',
           icon: Icons.warning,
           showsLabel: false,

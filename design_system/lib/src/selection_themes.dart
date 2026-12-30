@@ -9,7 +9,7 @@ import 'package:design_system/src/theme_font.dart';
 import 'package:design_system/src/tokens.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Adds the switch, checkbox, radio, slider, chip and segment specs to [base].
+/// Adds the switch, checkbox, slider, chip and segment specs to [base].
 ThemeData withSelectionThemes(ThemeData base) {
   final scheme = base.colorScheme;
   final font = themeFont(base);
@@ -36,9 +36,6 @@ ThemeData withSelectionThemes(ThemeData base) {
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppSpacing.xs),
       ),
-    ),
-    radioTheme: RadioThemeData(
-      fillColor: _onOff(scheme.primary, scheme.onSurfaceVariant),
     ),
     sliderTheme: SliderThemeData(
       trackHeight: AppSpacing.xs,

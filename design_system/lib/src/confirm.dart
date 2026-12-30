@@ -1,6 +1,7 @@
 /// Confirmation for destructive actions.
 library;
 
+import 'package:design_system/src/app_button.dart';
 import 'package:design_system/src/buttons.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';

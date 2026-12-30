@@ -13,11 +13,6 @@ void main() {
     'InputChip': () => InputChip(label: const Text('A'), onDeleted: () {}),
     'Chip': () => const Chip(label: Text('A')),
     'Checkbox': () => Checkbox(value: true, onChanged: (_) {}),
-    'Radio': () => RadioGroup<int>(
-      groupValue: 1,
-      onChanged: (_) {},
-      child: const Radio<int>(value: 1),
-    ),
     'Switch': () => Switch(value: true, onChanged: (_) {}),
     'FilledButton': () =>
         FilledButton(onPressed: () {}, child: const Text('A')),

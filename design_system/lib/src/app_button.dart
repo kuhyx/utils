@@ -1,4 +1,4 @@
-/// A button that works only when it is held.
+/// The regular button's special variants, and the styles a plain one may take.
 library;
 
 import 'package:design_system/src/buttons.dart';
@@ -7,33 +7,65 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// A button that no slip of a finger can press: it fills up while it is held
-/// and runs [onHeld] when it is full. For an action that a dialog would only
-/// slow down (power off, panic). A screen reader runs it with a long press.
-class AppHoldButton extends StatefulWidget {
-  /// Creates the button.
-  const AppHoldButton({
+/// There is one button, and everything a finger presses is a variant of it
+/// (kuhy, 2026-12-30). Flutter's own widgets are the plain variants, styled by
+/// the theme: `FilledButton`, `OutlinedButton`, `TextButton`, and `IconButton`
+/// for an icon alone. The two that Flutter lacks are the widgets of this class:
+/// [AppButton.floating] and [AppButton.hold].
+///
+/// [filled] and [tinted] are the only styles an app may pass to a button.
+class AppButton extends StatelessWidget {
+  /// Floats over a page and may carry a [tone]: record, answer a call, end a
+  /// call. Without a tone it is the main action of the page, and a plain
+  /// `FloatingActionButton` is the same thing.
+  const AppButton.floating({
+    required IconData this.icon,
+    required this.label,
+    required this.onPressed,
+    this.tone,
+    this.heroTag,
+    super.key,
+  }) : _floats = true,
+       onHeld = null,
+       onReleased = null,
+       hold = Duration.zero,
+       showsLabel = false;
+
+  /// No slip of a finger can press it: it fills up while it is held and runs
+  /// [onHeld] when it is full. For an action that a dialog would only slow
+  /// down (power off, panic). A screen reader runs it with a long press.
+  const AppButton.hold({
     required this.label,
     required this.onHeld,
     this.icon,
-    this.tone = AppButtonTone.danger,
+    AppButtonTone this.tone = AppButtonTone.danger,
     this.hold = const Duration(seconds: 1),
     this.showsLabel = true,
     this.onReleased,
     super.key,
-  });
+  }) : _floats = false,
+       onPressed = null,
+       heroTag = null;
 
-  /// What it does.
+  final bool _floats;
+
+  /// What it does. A floating button says it in its tooltip.
   final String label;
-
-  /// Runs once it was held to the end; null: off.
-  final VoidCallback? onHeld;
 
   /// Icon before [label], or alone.
   final IconData? icon;
 
-  /// Its meaning.
-  final AppButtonTone tone;
+  /// Its meaning; null: the main action of the page.
+  final AppButtonTone? tone;
+
+  /// What a floating button does; null: off.
+  final VoidCallback? onPressed;
+
+  /// Give each floating button its own tag when a page has two.
+  final Object? heroTag;
+
+  /// Runs once it was held to the end; null: off.
+  final VoidCallback? onHeld;
 
   /// How long to hold.
   final Duration hold;
@@ -44,15 +76,52 @@ class AppHoldButton extends StatefulWidget {
   /// The finger left too early, a tap too: the place to say "hold it".
   final VoidCallback? onReleased;
 
+  /// For a `FilledButton` or an `IconButton` that carries [tone].
+  static ButtonStyle filled(AppButtonTone tone) => ButtonStyle(
+    backgroundColor: faded(tone.fill),
+    foregroundColor: faded(tone.onFill),
+    iconColor: faded(tone.onFill),
+  );
+
+  /// For an `IconButton` without a fill that carries [tone], and for any
+  /// button without a fill on a photo. A label is never coloured by a tone:
+  /// danger red as text is under 4.5:1, so a dangerous label is [filled].
+  static ButtonStyle tinted(AppButtonTone tone) =>
+      ButtonStyle(foregroundColor: faded(tone.ink), iconColor: faded(tone.ink));
+
   @override
-  State<AppHoldButton> createState() => _AppHoldButtonState();
+  Widget build(BuildContext context) {
+    if (!_floats) return _Hold(this);
+    final scheme = Theme.of(context).colorScheme;
+    final strength = onPressed == null ? 0.5 : 1.0;
+    return FloatingActionButton(
+      heroTag: heroTag ?? label,
+      tooltip: label,
+      backgroundColor: (tone?.fill ?? scheme.primary).withValues(
+        alpha: strength,
+      ),
+      foregroundColor: (tone?.onFill ?? scheme.onPrimary).withValues(
+        alpha: strength,
+      ),
+      onPressed: onPressed,
+      child: Icon(icon),
+    );
+  }
 }
 
-class _AppHoldButtonState extends State<AppHoldButton>
-    with SingleTickerProviderStateMixin {
+class _Hold extends StatefulWidget {
+  const _Hold(this.button);
+
+  final AppButton button;
+
+  @override
+  State<_Hold> createState() => _HoldState();
+}
+
+class _HoldState extends State<_Hold> with SingleTickerProviderStateMixin {
   late final AnimationController _fill = AnimationController(
     vsync: this,
-    duration: widget.hold,
+    duration: widget.button.hold,
     reverseDuration: AppDuration.base,
   )..addStatusListener(_step);
 
@@ -60,20 +129,20 @@ class _AppHoldButtonState extends State<AppHoldButton>
     if (status != AnimationStatus.completed) return;
     HapticFeedback.heavyImpact().ignore();
     _fill.value = 0;
-    widget.onHeld?.call();
+    widget.button.onHeld?.call();
   }
 
   void _press() {
     HapticFeedback.selectionClick().ignore();
     _fill
-      ..duration = widget.hold
+      ..duration = widget.button.hold
       ..forward(from: 0).ignore();
   }
 
   void _release() {
     if (_fill.status != AnimationStatus.forward) return;
     _fill.reverse().ignore();
-    widget.onReleased?.call();
+    widget.button.onReleased?.call();
   }
 
   @override
@@ -84,14 +153,14 @@ class _AppHoldButtonState extends State<AppHoldButton>
 
   @override
   Widget build(BuildContext context) {
-    final on = widget.onHeld != null;
+    final on = widget.button.onHeld != null;
     final strength = on ? 1.0 : 0.5;
-    final ink = widget.tone.onFill.withValues(alpha: strength);
+    final ink = widget.button.tone!.onFill.withValues(alpha: strength);
     return Semantics(
       button: true,
       enabled: on,
-      label: widget.label,
-      onLongPress: widget.onHeld,
+      label: widget.button.label,
+      onLongPress: widget.button.onHeld,
       excludeSemantics: true,
       child: RawGestureDetector(
         behavior: HitTestBehavior.opaque,
@@ -111,11 +180,11 @@ class _AppHoldButtonState extends State<AppHoldButton>
                     ..onLongPressCancel = _release,
                 ),
           // A tap is over before the hold starts, and a scroll is not a tap.
-          if (on && widget.onReleased != null)
+          if (on && widget.button.onReleased != null)
             TapGestureRecognizer:
                 GestureRecognizerFactoryWithHandlers<TapGestureRecognizer>(
                   TapGestureRecognizer.new,
-                  (tap) => tap.onTap = widget.onReleased,
+                  (tap) => tap.onTap = widget.button.onReleased,
                 ),
         },
         child: Padding(
@@ -125,7 +194,7 @@ class _AppHoldButtonState extends State<AppHoldButton>
           child: ClipRRect(
             borderRadius: BorderRadius.circular(AppRadius.sm),
             child: ColoredBox(
-              color: widget.tone.fill.withValues(alpha: strength),
+              color: widget.button.tone!.fill.withValues(alpha: strength),
               child: Stack(
                 alignment: Alignment.center,
                 children: [
@@ -153,16 +222,17 @@ class _AppHoldButtonState extends State<AppHoldButton>
                       mainAxisAlignment: MainAxisAlignment.center,
                       spacing: AppSpacing.sm,
                       children: [
-                        if (widget.icon != null)
+                        if (widget.button.icon != null)
                           Icon(
-                            widget.icon,
+                            widget.button.icon,
                             color: ink,
                             size: AppButtonSize.icon,
                           ),
-                        if (widget.showsLabel || widget.icon == null)
+                        if (widget.button.showsLabel ||
+                            widget.button.icon == null)
                           Flexible(
                             child: Text(
-                              widget.label,
+                              widget.button.label,
                               textAlign: TextAlign.center,
                               style: Theme.of(context).textTheme.labelLarge
                                   ?.copyWith(

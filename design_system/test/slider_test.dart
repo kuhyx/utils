@@ -15,14 +15,15 @@ Future<Rect> pump(
       home: Scaffold(
         body: Directionality(
           textDirection: direction,
-          child: AppSliderMarks(
+          child: AppSlider(
+            value: 0.1,
+            onChanged: (_) {},
             marks: const [
               (start: 0.25, end: 0.5, color: _green),
               (start: 0.75, end: 0.75, color: _pink),
               // Past the end, as when the length came out short.
               (start: 0.875, end: 1.5, color: _green),
             ],
-            child: Slider(value: 0.1, onChanged: (_) {}),
           ),
         ),
       ),
@@ -76,5 +77,27 @@ void main() {
         color: _green,
       ),
     );
+  });
+
+  testWidgets('without marks it is the plain slider', (tester) async {
+    double? picked;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildDarkTheme(),
+        home: Scaffold(
+          body: AppSlider(
+            value: 2,
+            max: 4,
+            divisions: 4,
+            onChanged: (value) => picked = value,
+          ),
+        ),
+      ),
+    );
+    final theme = SliderTheme.of(tester.element(find.byType(Slider)));
+    expect(theme.trackShape, isNull);
+    await tester.tapAt(tester.getCenter(find.byType(Slider)));
+    await tester.drag(find.byType(Slider), const Offset(800, 0));
+    expect(picked, 4);
   });
 }
