@@ -13,7 +13,6 @@ We draw each part in one way. You write the name from this list. The part then h
 | Button (icon alone, main or dangerous action) | the same square, in the fill of that button | `IconButton.filled(style: AppButton.filled(tone))` | `.icon-btn.btn-primary`, `.icon-btn.btn-danger` |
 | Button (icon on a photo) | dark scrim, light icon | `AppButton.filled(AppButtonTone.onImage)` | add `.on-image` |
 | Button (floating) | 56 px, gold or a tone, 16 px corner; one per screen | `FloatingActionButton`, `AppButton.floating(tone:)` | `.fab` |
-| Button (hold) | fills while you hold it | `AppButton.hold(label:, onHeld:)` | none |
 | Card | one fill step, 12 px corner, no line, no shadow | `AppCard(onTap:, selected:)` | `.card` |
 | Row in a list | 56 px, 16 px sides; picked = gold fill | `ListTile` | `.list-row` |
 | Chip (filter, choice) | 32 px, 8 px corner; on = gold fill | `FilterChip`, `ChoiceChip`, `ActionChip` | `.chip` + `aria-pressed` |
@@ -25,16 +24,14 @@ We draw each part in one way. You write the name from this list. The part then h
 | On or off at once | switch, on = gold | `Switch`, `SwitchListTile` | `<input type="checkbox" role="switch">` |
 | Tick in a list or a form; one of a few too | 20 px box, on = gold with an ink tick | `Checkbox`, `CheckboxListTile` | `<input type="checkbox">` |
 | Face or first letter of a person | circle | `CircleAvatar` | none |
-| Slider: number on a line | 4 px track, 20 px gold thumb | `Slider`, `AppSlider` | `<input type="range">` |
-| Slider (with marks) | same look; spans of color in the track | `AppSlider(marks:)` | none |
+| Slider: number on a line | 4 px track, 20 px gold thumb | `Slider` | `<input type="range">` |
 | Progress | 4 px bar; beneath it the step, how many there are, and the times | `AppProgress(steps:, at:)` | `<app-progress steps="" at="">` |
 | Progress (in a button or a row) | the same bar, 24 px wide | `AppProgress.small()` | `<progress class="is-small">` |
-| Progress (share of a whole) | the same 4 px bar, in the colour of its part | `LinearProgressIndicator(value:, color:)` | `.bar` |
+| Progress (a part of a whole) | the same gold bar, with no time | `LinearProgressIndicator(value:)` | `<progress value="" max="">` |
 | Table | muted 14 px heads, one line under each row | `DataTable` | `<table>` |
 | Dialog | 16 px corner, no shadow; quiet way out first, action last | `AlertDialog`, `confirmDestructive()` | `<dialog>` + `.actions` |
 | Sheet | 16 px top corners, drag handle | `showModalBottomSheet` | `<dialog class="sheet">` |
 | Menu | raised fill with a line, 48 px items | `PopupMenuButton`, `MenuAnchor` | `.menu` |
-| Message in the page | full width, 56 px, wash of the tone | `AppBanner(text, tone:, icon:, action:)` | `.banner` + `.is-warning` … |
 | Message that leaves | floating | `showToast()`, `showError()`, `showMark()` for an icon | `.toast` |
 | Top bar | 56 px, the page's own fill, title at the start | `AppBar` | `.top-bar` |
 | Bottom bar | 80 px, gold behind the current icon | `NavigationBar` | `.bottom-bar` + `aria-current` |
@@ -71,6 +68,26 @@ It also finds a ring that looks like one.
 You use `AppProgress`.
 You give it the names of the steps when you know them.
 It counts the time.
+
+## You can not give a bar a `color:`
+
+You put an `AppDot` next to the name.
+It has the `color:` of the group.
+The bar stays gold.
+
+## You do not use a `MaterialBanner`
+
+You put text that stays in an `AppCard` with a `ListTile`.
+The `Icon` shows the tone.
+You use `.card` and `.list-row.is-warning` on the web.
+You use `showToast()` for text that leaves.
+You use `errorText:` for a wrong field.
+
+## You do not hold a button
+
+You use `confirmDestructive(wait:)` when a wrong tap can do harm.
+It shows a bar.
+You can tap the button when the bar is full.
 
 ## You draw no side bar
 

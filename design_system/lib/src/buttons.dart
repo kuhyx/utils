@@ -3,10 +3,10 @@
 /// Its variants are Flutter's own widgets, styled by the shared theme:
 /// `FilledButton` (the main action), `OutlinedButton` (the other actions),
 /// `TextButton` (quiet), `IconButton` (an icon alone) and
-/// `FloatingActionButton`. What Flutter lacks is a constructor of `AppButton`:
-/// `AppButton.hold` and `AppButton.floating` with a tone. An app never writes
-/// its own `styleFrom`: what a theme cannot know (a dangerous action, a control
-/// over a photo) is a style of `AppButton`.
+/// `FloatingActionButton`. What Flutter lacks, `AppButton.floating` with a
+/// tone, is a constructor of `AppButton`. An app never writes its own
+/// `styleFrom`: what a theme cannot know (a dangerous action, a control over a
+/// photo) is a style of `AppButton`.
 /// Every button has the same size (kuhy, 2026-12-25): there is no other one.
 library;
 

@@ -11,10 +11,14 @@ describe("components.css", () => {
   it.each([
     "btn", "btn-primary", "btn-quiet", "btn-danger", "icon-btn", "fab", "chip",
     "segmented", "tabs", "card", "dialog", "sheet", "actions", "menu", "list-row", "pill",
-    "badge", "banner", "toast", "progress", "field", "top-bar", "bottom-bar",
-    "tap", "photo", "viewer", "well", "mono", "dot", "quote", "bar", "tooltip", "empty", "sticky-head",
+    "badge", "toast", "progress", "field", "top-bar", "bottom-bar",
+    "tap", "photo", "viewer", "well", "mono", "dot", "quote", "tooltip", "empty", "sticky-head",
   ])("styles .%s, which DOCS-components.md promises", (name) => {
     expect(css).toMatch(new RegExp(String.raw`\.${name}\b`));
+  });
+
+  it("has no banner, and no bar in the color of a group", () => {
+    expect(css).not.toMatch(/\.(?:banner|bar)\b(?!-)/);
   });
 
   it("draws an icon alone in a tone: the fill of the button, the square of the icon", () => {
@@ -50,7 +54,7 @@ describe("components.css", () => {
 
   it("takes the colour of a category as --tone wherever a tone fits", () => {
     expect(css.match(/\.has-tone, \.is-info/g)).toHaveLength(3);
-    expect(css.match(/var\(--tone, var\(--(?:accent|text-muted)\)\)/g)).toHaveLength(4);
+    expect(css.match(/var\(--tone, var\(--(?:accent|text-muted)\)\)/g)).toHaveLength(3);
   });
 
   it("uses only tokens that tokens.css declares", () => {

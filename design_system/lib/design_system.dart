@@ -11,7 +11,6 @@
 /// to edit.
 library;
 
-export 'src/app_banner.dart';
 export 'src/app_bubble.dart';
 export 'src/app_button.dart';
 export 'src/app_card.dart';
@@ -24,7 +23,6 @@ export 'src/app_photo.dart';
 export 'src/app_pill.dart';
 export 'src/app_places.dart';
 export 'src/app_progress.dart';
-export 'src/app_slider.dart';
 export 'src/app_surfaces.dart';
 export 'src/app_tap.dart';
 export 'src/app_tip.dart';

@@ -61,9 +61,6 @@
   .variant { display: flex; flex-direction: column; gap: var(--space-2); align-items: flex-start; }
   .variant .label { font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); }
 
-  .banner { margin-top: var(--space-3); }
-  .banner code { font-family: var(--font-mono); font-size: 12.5px; }
-
   .stage .toast { position: static; }
 
   p.note { font-size: 14px; color: var(--text-muted); margin: var(--space-2) 0 0; }

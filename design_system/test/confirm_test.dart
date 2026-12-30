@@ -9,6 +9,7 @@ Future<List<bool?>> _pumpConfirm(
   WidgetTester tester, {
   String confirmLabel = 'Delete',
   String cancelLabel = 'Cancel',
+  Duration wait = Duration.zero,
 }) async {
   final results = <bool?>[];
   await tester.pumpWidget(
@@ -25,6 +26,7 @@ Future<List<bool?>> _pumpConfirm(
                   message: 'This cannot be undone.',
                   confirmLabel: confirmLabel,
                   cancelLabel: cancelLabel,
+                  wait: wait,
                 ),
               );
             },
@@ -35,7 +37,12 @@ Future<List<bool?>> _pumpConfirm(
     ),
   );
   await tester.tap(find.text('open'));
-  await tester.pumpAndSettle();
+  if (wait == Duration.zero) {
+    await tester.pumpAndSettle();
+  } else {
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+  }
   return results;
 }
 
@@ -110,6 +117,50 @@ void main() {
     );
     expect(find.text('Discard'), findsOneWidget);
     await tester.tap(find.text('Keep'));
+    await tester.pumpAndSettle();
+    expect(results, [false]);
+  });
+
+  testWidgets('without a wait there is no bar', (tester) async {
+    await _pumpConfirm(tester);
+    expect(find.byType(LinearProgressIndicator), findsNothing);
+  });
+
+  for (final still in [false, true]) {
+    testWidgets('a wait keeps the button off until the bar is full'
+        '${still ? ', animations off too' : ''}', (tester) async {
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          FakeAccessibilityFeatures(disableAnimations: still);
+      addTearDown(
+        tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+      );
+      final results = await _pumpConfirm(
+        tester,
+        wait: const Duration(seconds: 3),
+      );
+      double bar() => tester
+          .widget<LinearProgressIndicator>(find.byType(LinearProgressIndicator))
+          .value!;
+      final delete = find.widgetWithText(FilledButton, 'Delete');
+      expect(bar(), inExclusiveRange(0, 0.5));
+      await tester.tap(delete);
+      await tester.pump(const Duration(seconds: 1));
+      expect(results, isEmpty);
+      expect(tester.widget<FilledButton>(delete).onPressed, isNull);
+      await tester.pumpAndSettle();
+      expect(bar(), 1);
+      await tester.tap(delete);
+      await tester.pumpAndSettle();
+      expect(results, [true]);
+    });
+  }
+
+  testWidgets('a wait can be left at once', (tester) async {
+    final results = await _pumpConfirm(
+      tester,
+      wait: const Duration(seconds: 3),
+    );
+    await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();
     expect(results, [false]);
   });

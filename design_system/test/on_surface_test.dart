@@ -57,60 +57,7 @@ void main() {
       );
       expect(hover, isNot(scheme.surfaceContainer));
     });
-
-    for (final tone in AppPillTone.values) {
-      testWidgets('$name: a ${tone.name} banner looks like a pill, 56 high', (
-        tester,
-      ) async {
-        await pump(
-          tester,
-          Column(
-            children: [
-              AppBanner('Offline', tone: tone, icon: Icons.cloud_off),
-              AppPill('Due', tone: tone),
-            ],
-          ),
-        );
-        final looks = tester
-            .widgetList<DecoratedBox>(
-              find.descendant(
-                of: find.byWidgetPredicate(
-                  (widget) => widget is AppBanner || widget is AppPill,
-                ),
-                matching: find.byType(DecoratedBox),
-              ),
-            )
-            .map((box) => box.decoration)
-            .toSet();
-        expect(looks, {tone.decoration(scheme)});
-        expect(tester.getSize(find.byType(AppBanner)).height, 56);
-        expect(
-          tester.widget<Text>(find.text('Offline')).style?.color,
-          scheme.onSurface,
-        );
-      });
-    }
   }
-
-  testWidgets('a banner shows its action', (tester) async {
-    var taps = 0;
-    await tester.pumpWidget(
-      MaterialApp(
-        theme: buildDarkTheme(),
-        home: Scaffold(
-          body: AppBanner(
-            'Offline',
-            action: TextButton(
-              onPressed: () => taps++,
-              child: const Text('Retry'),
-            ),
-          ),
-        ),
-      ),
-    );
-    await tester.tap(find.text('Retry'));
-    expect(taps, 1);
-  });
 
   testWidgets('an icon pill is even on both sides and has a name', (
     tester,

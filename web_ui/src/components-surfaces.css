@@ -131,6 +131,12 @@ dialog::backdrop,
   text-decoration: none;
 }
 
+/* A message that stays in the page: a card that holds one row. The row has the
+ * space already. <div class="card"><p class="list-row is-warning"><svg/>...</p></div> */
+.card:has(> .list-row:only-child) {
+  padding: 0;
+}
+
 .list-row small {
   color: var(--text-muted);
   font-size: var(--text-label);
@@ -163,7 +169,6 @@ dialog::backdrop,
   font: 600 var(--text-caption) / 1 var(--font-sans);
 }
 
-.banner,
 .toast {
   box-sizing: border-box;
   display: flex;
@@ -203,41 +208,26 @@ dialog::backdrop,
   --tone: var(--danger);
 }
 
-:is(.pill, .banner, .toast):is(.has-tone, .is-info, .is-success, .is-warning, .is-danger) {
+:is(.pill, .toast):is(.has-tone, .is-info, .is-success, .is-warning, .is-danger) {
   border-color: color-mix(in srgb, var(--tone) 40%, transparent);
   background-color: color-mix(in srgb, var(--tone) 16%, var(--surface-1));
 }
 
-:is(.pill, .banner, .toast):is(.has-tone, .is-info, .is-success, .is-warning, .is-danger) > svg {
+:is(.pill, .toast, .list-row):is(.has-tone, .is-info, .is-success, .is-warning, .is-danger) > svg {
   color: var(--tone);
 }
 
-/* One progress bar. <progress> says how far a thing is. Its variant .bar is a
- * share of a whole, and may carry the --tone of its part:
- * <span class="bar"><i style="width: 40%"></i></span> */
-progress,
-.bar {
+/* One progress bar: how far a thing is, or what part of a whole it is. The
+ * color of a group goes on a .dot beside its name. */
+progress {
   height: 4px;
   overflow: hidden;
   border: 0;
   border-radius: 2px;
   background: var(--border);
-}
-
-progress {
   width: 100%;
   appearance: none;
   color: var(--accent);
-}
-
-.bar {
-  display: block;
-}
-
-.bar > * {
-  display: block;
-  height: 100%;
-  background-color: var(--tone, var(--accent));
 }
 
 progress::-webkit-progress-bar {
@@ -362,7 +352,7 @@ progress.is-small {
 }
 
 /* An icon beside the words of a row has one size and never shrinks. */
-:is(.menu :is(button, a), .list-row, .banner, .toast) > svg {
+:is(.menu :is(button, a), .list-row, .toast) > svg {
   flex: none;
   width: 24px;
   height: 24px;

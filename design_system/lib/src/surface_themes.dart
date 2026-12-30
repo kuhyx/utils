@@ -119,12 +119,6 @@ ThemeData withSurfaceThemes(ThemeData base, {bool onCpu = false}) {
       dataTextStyle: text,
       dividerThickness: 1,
     ),
-    bannerTheme: MaterialBannerThemeData(
-      backgroundColor: scheme.surfaceContainerHighest,
-      contentTextStyle: text,
-      elevation: 0,
-      dividerColor: Colors.transparent,
-    ),
     snackBarTheme: SnackBarThemeData(
       behavior: SnackBarBehavior.floating,
       elevation: 0,
