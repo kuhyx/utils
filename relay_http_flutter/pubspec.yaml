@@ -4,7 +4,7 @@ description: >-
   through the sealed Firebase relay: an http.Client, and the sign-in in front
   of it. The PC half is rtdb_relay.http_bridge (Python).
 publish_to: 'none'
-version: 0.1.13
+version: 0.1.14
 
 environment:
   sdk: ^3.14.0
@@ -38,7 +38,7 @@ dependencies:
   rtdb_relay:
     git:
       url: https://github.com/kuhyx/utils
-      ref: rtdb-relay-v0.3.3
+      ref: rtdb-relay-v0.3.4
       path: rtdb_relay/dart
   shared_preferences: 2.5.6
 
