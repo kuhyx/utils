@@ -275,6 +275,32 @@ void main() {
     expect((held, early), (1, 2));
   });
 
+  testWidgets('a hold button is drawn like the button beside it', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      page(
+        Row(
+          children: [
+            FilledButton(onPressed: () {}, child: const Text('Delete it')),
+            AppButton.hold(label: 'Delete it', onHeld: () {}),
+          ],
+        ),
+      ),
+    );
+    final words = find.text('Delete it');
+    expect(tester.getSize(words.last), tester.getSize(words.first));
+    expect(tester.getTopLeft(words.last).dy, tester.getTopLeft(words.first).dy);
+    TextStyle style(Finder f) => tester
+        .widget<RichText>(
+          find.descendant(of: f, matching: find.byType(RichText)),
+        )
+        .text
+        .style!;
+    final (own, other) = (style(words.last), style(words.first));
+    expect(own.copyWith(color: other.color), other);
+  });
+
   testWidgets('a hold button without words still says its name', (
     tester,
   ) async {

@@ -145,6 +145,13 @@ class _HoldState extends State<_Hold> with SingleTickerProviderStateMixin {
     widget.button.onReleased?.call();
   }
 
+  /// The words of every other button.
+  TextStyle _words(BuildContext context) {
+    final theme = Theme.of(context);
+    return theme.filledButtonTheme.style?.textStyle?.resolve(const {}) ??
+        theme.textTheme.labelLarge!;
+  }
+
   @override
   void dispose() {
     _fill.dispose();
@@ -231,15 +238,12 @@ class _HoldState extends State<_Hold> with SingleTickerProviderStateMixin {
                         if (widget.button.showsLabel ||
                             widget.button.icon == null)
                           Flexible(
-                            child: Text(
-                              widget.button.label,
+                            // As in Material's buttons: the words take nothing
+                            // from the text around the button.
+                            child: DefaultTextStyle(
+                              style: _words(context).copyWith(color: ink),
                               textAlign: TextAlign.center,
-                              style: Theme.of(context).textTheme.labelLarge
-                                  ?.copyWith(
-                                    color: ink,
-                                    fontSize: AppTextSize.label,
-                                    fontWeight: FontWeight.w500,
-                                  ),
+                              child: Text(widget.button.label),
                             ),
                           ),
                       ],
