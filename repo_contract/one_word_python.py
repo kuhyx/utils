@@ -14,6 +14,8 @@ _TOOLKIT = re.compile(
 )
 # Python names for what goes to a log, an exception or an agent, though a widget may use the same word
 _ASIDE = {"msg", "detail", "details", "summary", "note", "description", "help", "doc", "error", "err"}
+# Patterns and date formats, never shown as they are
+_PATTERN = re.compile(r"^(?:re\.\w+|(?:.*\.)?str[fp]time)$")
 Page = Callable[[str], Iterator[Shown]]
 
 
@@ -92,6 +94,8 @@ class _Reader:
 
     def _call(self, node: ast.Call) -> None:
         name = _called(node)
+        if _PATTERN.match(name):
+            return
         silent = bool(SILENT.match(name) or SPOKEN.search(name))
         self.read(node.func, painted=False)
         for value in node.args:

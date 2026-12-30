@@ -84,6 +84,14 @@ subprocess.run(["notify-send", "-a", "a b", f"Lock {x} is on", "on"])
     assert _long("b.py", "def f(:") == []
 
 
+def test_python_patterns_and_date_formats_are_not_shown() -> None:
+    src = """import re, time, tkinter
+RULES = re.compile(r"</a> two words <b>")
+row(time.strftime("%m-%d %H:%M"))
+"""
+    assert _long("a.py", src) == []
+
+
 def test_games_scripts_and_word_lists() -> None:
     assert _long("a.gd", 'label.text = "Two words" # a b\nprint("a b")') == ["Two words"]
     assert _long("a.tscn", 'text = "Two words"\nname = "a b"') == ["Two words"]
