@@ -45,7 +45,7 @@ _NOT_APPS = {"archive", "become-a-car", "car-body", "cs2-guard", "mkidn-granty"}
 # (one_word_hook.py) reads new texts in these too.
 _WAITING = frozenset(
     """
-    claude-phone draft-studio kartka ksiegowosc personal-activity-tracker teatr-pw todoImplementer
+    draft-studio kartka ksiegowosc personal-activity-tracker teatr-pw todoImplementer
     """.split()
 )
 _SKIP = re.compile(
