@@ -34,13 +34,13 @@ _ASSIGNED = re.compile(r"([\w.\]\[]+)\s*(?::\s*\w*\s*)?=\s*$")  # also `HINT := 
 
 # Arguments a widget paints, in any call.
 PAINTED = re.compile(
-    r"(?!commit)(?:\w*(?:[tT]itle|[tT]ooltip|[hH]int|[lL]abel|[mM]essage|[cC]aption|[hH]eadline|[hH]eading|[pP]laceholder)"
+    r"(?!commit|debugLabel)(?:\w*(?:[tT]itle|[tT]ooltip|[hH]int|[lL]abel|[mM]essage|[cC]aption|[hH]eadline|[hH]eading|[pP]laceholder)"
     r"|text|word|helperText|errorText|prefixText|suffixText|counterText|body|detail|summary|note|tip)$"
 )
 SPOKEN = re.compile(r"^spoken$|^App(?:Tap|DayCell|Dot|Photo|Pill\.icon)\.label$|[sS]emantic|[aA]11y|[aA]ria|contentDescription|content_desc|accessib")
 UNSEEN = re.compile(  # arguments that name a thing for the code
     r"(?:\w*(?:[kK]ey|[iI]d|[pP]ath|[uU]rl|[uU]ri|[nN]ame|[fF]amily(?:Fallback)?|[aA]sset|[pP]attern|[fF]ormat|[sS]chema|[tT]ype"
-    r"|[pP]rompt|[sS]ql|[rR]eason|[sS]lug|[lL]ocale|[cC]lass|[sS]tyle)|debugLabel|restorationId|package|source|code"
+    r"|[pP]rompt|[sS]ql|[rR]eason|[sS]lug|[lL]ocale|[cC]lass|[sS]tyle)|debugLabel|restorationId|package|_?source|code|kind"
     r"|commit_?[mM]essage|query|where|orderBy|command|args|headers|env|fontFeatures|charset|encoding|mime|skip|show|d|viewBox|className|rel"
     r"|(?:\w+\.)+(?:why|reason))$"
 )
@@ -49,6 +49,7 @@ SILENT = re.compile(
     r"(?:.*(?:Exception|Error|Failure|Key|Regex|RegExp|Uri|Channel|Semantics|Logger|Request|Response|Process|File|Path"
     r"|Directory|Option|Query|(?:set|add|get|[qQ]uest|[hH]ttp)Header|Prompt|Schema|Pragma|Deprecated|Test|Group|Parser|DateFormat|JsonKey|ToolAnnotations|FastMCP))$"
     r"|(?:.*\.)?log\w*(?:Warning|Error|Event|Info)$|.*Log\.event$|(?:.*\.)?(?!show|open)[a-z]\w*Log$"
+    r"|(?:.*\.)?put_?[fF]ile\w*$|.*Error\.\w+$"  # the message of a commit, and `ArgumentError.value`
     r"|(?:.*\.)?(?:log|_log|print|debugPrint|_?warn_once|warn|warning|info|debug|error|exception|severe|fine|assert\w*|throwError"
     r"|require|check|run|exec|execute|executemany|prepare|rawQuery|rawInsert|query|select|add_argument|add_parser|parse"
     r"|contains|startsWith|endsWith|startswith|endswith|split|replaceAll|replace|indexOf|test|group|describe|it|expect"
@@ -125,15 +126,21 @@ def shown(src: str, *, ui: bool, hashes: bool = False, page: Callable[[str], Ite
     """Every painted literal. `hashes`: `#` opens a comment; `page` reads a literal that is a piece of HTML."""
     stack: list[list] = [["", 0, ""]]  # [call, where the current argument starts, the name a list stands under]
     at, wait, ended = 0, None, 0  # `wait`: a text whose other half may follow
+    unseen = -1  # where a text ended that is not painted; its other half is not either
     while token := _TOKEN.search(src, at):
         kind, start, at = token.lastgroup, token.start(), token.end()
         if (kind == "hash" and not hashes) or (kind == "slash" and hashes):
             at = start + 1
+        elif kind in ("block", "slash", "hash"):
+            if not src[stack[-1][1] : start].strip():  # a comment before an argument is no part of its name
+                stack[-1][1] = at
         elif kind == "open":
             callee = _CALLEE.search(src, max(0, start - 80), start) if token[0] == "(" else None
             outer = stack[-1]
             # a list, a pair or a switch hands its texts to the call around it; a block or a map starts afresh
             keeps = token[0] == "[" or (token[0] == "(" and not callee) or bool(_SWITCH.search(src[outer[1] : start]))
+            # so does a map given to a log
+            keeps = keeps or (token[0] == "{" and bool(SILENT.match(outer[0])) and not src[outer[1] : start].strip())
             head = _ARGUMENT.match(src[outer[1] : start]) if keeps else None
             name = head[1] if head else outer[2] if keeps else ""
             stack.append([outer[0] if keeps else callee[1] if callee else "", at, name])
@@ -163,9 +170,15 @@ def shown(src: str, *, ui: bool, hashes: bool = False, page: Callable[[str], Ite
             if wait:
                 yield wait
                 wait = None
+            if unseen >= 0 and re.fullmatch(r"\s*\+?\s*", src[unseen:start]):
+                unseen = at
+                continue
+            unseen = -1
             named = _ARGUMENT.match(before)
             if (not key or "?" in before) and not _SCRIPT.search(text):
                 if _paints(call, named[1] if named else under, before, ui):
                     wait, ended = Shown(line, text), at
+                else:
+                    unseen = at
     if wait:
         yield wait

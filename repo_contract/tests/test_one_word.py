@@ -44,6 +44,35 @@ def test_a_flutter_screen() -> None:
     )
 
 
+def test_dart_texts_that_only_the_code_reads() -> None:
+    src = FLUTTER + """
+      TextStyle(
+        // Else the arrows are emoji.
+        fontFamilyFallback: const ['DejaVu Sans', 'Noto Color Emoji']),
+      BuildOp(debugLabel: 'mail table'), _source = 'food bank',
+      client.putFileText(path, body, message: 'sync: a new batch'),
+      logs.warning('bad', {'detail': 'bad escape'}), throw ArgumentError.value(id, 'id', 'not a series id'),
+      MyRow({'detail': 'still shown here'}),
+      final agent = 'Mozilla/5.0 (X11; Linux) Gecko like', final cookie = '$c; Path=/; Max-Age=3; Secure and more',
+      String toString() => 'Health(rank: $rank, verdict: $verdict, and more)',
+    """
+    assert _long("lib/a.dart", src) == ["still shown here"]
+
+
+def test_both_halves_of_a_log_text_stay_unseen() -> None:
+    assert _long("lib/model.dart", "{ // why\n const message =\n 'the first half '\n 'and the second'; log(message); }") == []
+
+
+def test_names_beside_their_live_values() -> None:
+    row = "const a = <div><span>Shares</span><span>{qty(n)}</span>\n<span>Cash</span><span className={c(m)}>{px(m)}/q</span></div>;"
+    assert _long("a.tsx", row) == []
+    assert _long("a.tsx", "const a = <p><span>Read</span> <span>this</span></p>;") == ["Read this"]
+
+
+def test_a_regex_in_a_component_is_no_text() -> None:
+    assert _long("a.tsx", 'const a = b.map((l) => l.replace(/^>\\s?/, "")).join(" "); const c = <p>Two words</p>;') == ["Two words"]
+
+
 def test_dart_without_a_screen_counts_only_what_is_named_as_shown() -> None:
     src = "final a = 'some words here'; const b = Step(title: 'Do the thing', id: 'a b');"
     assert _long("lib/model.dart", src) == ["Do the thing"]

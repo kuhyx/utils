@@ -14,8 +14,8 @@ _DROP = re.compile(
 )
 _READER_ONLY = re.compile(r"""<(\w+)\b[^<>]*\bclass(?:Name)?=["'][^"'<>]*\b(?:sr-only|visually-hidden)\b[^<>]*>.*?</\1\s*>""", re.DOTALL)
 _INLINE = re.compile(r"</?(?:b|i|em|strong|span|a|small|mark|u|br|kbd|sup|sub|wbr)\b[^<>]*>", re.IGNORECASE)
-# Tabs and pills side by side are things of their own, not one sentence
-_APART = re.compile(r"</a\s*>(?=\s*<a\b)|</span\s*>(?=\s*<span\b[^<>]*\b(?:pill|chip|badge)\b)", re.IGNORECASE)
+# Tabs, pills, and a name beside its live value are things of their own, not one sentence
+_APART = re.compile(r"</a\s*>(?=\s*<a\b)|</span\s*>(?=\s*<span\b[^<>]*\b(?:pill|chip|badge)\b|\s*<span\b[^<>]*>\{[^{}]*\}[^<>\s]*</span)", re.IGNORECASE)
 _TEXT = re.compile(r">([^<>]+)(?=<)")
 _ATTRIBUTE = re.compile(r"""\s(?:title|placeholder|data-tip|data-tooltip|label)=(["'])(.*?)\1""", re.DOTALL)
 _ANDROID = re.compile(r'\bandroid:(?:text|hint|title|summary|description|label)\s*=\s*"(?!@)([^"]+)"')
@@ -25,7 +25,7 @@ _SCENE = re.compile(r'^(?:text|tooltip_text|placeholder_text|dialog_text|title)\
 _NOTIFY = re.compile(r"^[^#\n]*?\bnotify-send\b((?:[^\n\\]|\\.)*)", re.MULTILINE | re.DOTALL)
 _QUOTED = re.compile(r"""(?<![=\w])"((?:[^"\\]|\\.)*)"|(?<![=\w])'([^']*)'""")
 _SHELL_HOLES = re.compile(r"\$\([^()]*\)|\$\{[^{}]*\}|\$\w+|%\w")
-_CODE_LIKE = re.compile(r"=>|&&|\|\||[;=]\s|\breturn\b|\)\s*[:?]|^\s*\{[^{}]*\?\s*$")
+_CODE_LIKE = re.compile(r"=>|&&|\|\||[;=]\s|\breturn\b|\)\s*[:?]|\)\.\w+\(|^\s*\{[^{}]*\?\s*$")
 _SPOKEN_KEY = re.compile(r"(?:^|[._])(?:labels?|a11y|aria|semantics?|errors?_?log)(?:$|[._A-Z])|[sS]emantic|[aA]11y")
 
 
