@@ -184,7 +184,14 @@ This command lists each text that is too long:
 python3 ~/src/utils/repo_contract/one_word.py --repo <repo>
 ```
 
+A hook reads each file that Claude edits, in each repo.
+It names the long texts that the edit wrote, and Claude cuts them.
+The commit check stops a repo that has a long text.
+The file `one_word.py` has a list of old apps that still wait: `_WAITING`.
+You must not add a repo to this list.
+
 `one_word.py` holds the rule.
+`one_word_hook.py` holds the hook.
 `one_word_code.py`, `one_word_python.py` and `one_word_markup.py` read the files.
 
 ## Where apps put dates

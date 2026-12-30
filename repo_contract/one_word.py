@@ -32,6 +32,7 @@ if __package__ in (None, ""):  # pragma: no cover - plain-script import path
 
 from repo_contract.one_word_code import Shown, shown
 from repo_contract.one_word_count import too_long
+from repo_contract.one_word_hook import SUFFIXES
 from repo_contract.one_word_markup import android, markup, scene, shell, word_list
 from repo_contract.one_word_python import python
 from repo_contract.sources import read_text
@@ -40,6 +41,20 @@ SHOWN = 12
 RULE = "at most one word per thing (utils/repo_contract/README.md, \"Apps use one word\")"
 # Nobody opens these: put away, saved pages, or another program's own.
 _NOT_APPS = {"archive", "mkidn-granty", "omniroute-tetris-test"}
+# Apps whose old texts wait for their cut (card 77522466). A clean app leaves this list; no app joins it. The edit hook
+# (one_word_hook.py) reads new texts in these too.
+_WAITING = frozenset(
+    """
+    app-store artgate-gen awesome-mcp-explorer bolero-flavor-keeper book-guard cc-token-lens claude-config
+    claude-phone cs2-coach cs2-guard design-gallery diet-guard digital-wellbeing diskmap draft-studio dufs-cloud
+    epopeja_karta foss-audit foss-phone-suite google-calendar-client gpu-mvs herosi issue-dashboard kartka
+    ksiegowosc leetcode-guard live-subtitle-gen macro-cam mail-client margin-call mpv-watch-tracker octoforge
+    osm-transit-planner pacman-yay-gui parody-factory-builder pc-status personal-activity-tracker personal-finance
+    personal-website phd-roadmap-app phone-focus-mode pielgrzymka plainfix remont remont-guard screen-locker
+    signal-bot sufler system-maintenance teatr-pw testsAndMisc todo-app todoImplementer tunedeck tutor
+    unified-messenger universal-todo-lock wake-alarm wiki-kb wsg-grabber
+    """.split()
+)
 _SKIP = re.compile(
     r"(?:^|/)(?:\.[^/]*|node_modules|site-packages|vendor|third_party|venv|build|dist|release|releases|coverage|audit"
     r"|tests?|integration_test|test_driver|testing|e2e|fixtures|__tests__|__mocks__|addons|pdfjs|docs?|scripts|tool|tools"
@@ -55,8 +70,6 @@ _LOCALE = re.compile(r"(?:^|/)(?:i18n|locales?|l10n|lang|translations?|messages)
 _FRONT = re.compile(r"---\n.*?\n---", re.DOTALL)
 _SCRIPT = re.compile(r"<script\b(?![^>]*\b(?:ld\+json|src=))[^>]*>(.*?)</script>", re.DOTALL | re.IGNORECASE)
 _LABEL = re.compile(r'(?:<string name="app_name">|android:label="(?!@))([^<"]+)')
-_SUFFIXES = (".dart", ".kt", ".java", ".py", ".gd", ".lua", ".luau", ".ts", ".js", ".mjs", ".tsx", ".jsx", ".vue", ".svelte",
-             ".astro", ".html", ".xml", ".arb", ".json", ".tscn", ".sh")
 
 
 def _within(src: str, pattern: re.Pattern[str]) -> Iterator[Shown]:
@@ -125,7 +138,7 @@ def files(repo: Path) -> list[str]:
 
 def judged(name: str, table: dict) -> bool:
     """Does the rule read this file?"""
-    if not name.endswith(_SUFFIXES) or _SKIP.search(name):
+    if not name.endswith(SUFFIXES) or _SKIP.search(name):
         return False
     return not (table.get("reason") and any(fnmatch(name, glob) for glob in table.get("content", [])))
 
@@ -136,10 +149,15 @@ def judge(name: str, src: str, own: frozenset[str]) -> list[Shown]:
     return sorted(found)
 
 
+def _called(repo: Path) -> str:
+    """The name of the repo on GitHub; "" before it has one."""
+    done = subprocess.run(["git", "-C", str(repo), "remote", "get-url", "origin"], capture_output=True, text=True, check=False)
+    return done.stdout.strip().removesuffix(".git").rpartition("/")[2]
+
+
 def is_app(repo: Path) -> bool:
     """False for the few repos with nothing of kuhy's own to look at."""
-    done = subprocess.run(["git", "-C", str(repo), "remote", "get-url", "origin"], capture_output=True, text=True, check=False)
-    return done.stdout.strip().removesuffix(".git").rpartition("/")[2] not in _NOT_APPS
+    return _called(repo) not in _NOT_APPS
 
 
 def found_in(repo: Path, only: list[str] | None = None) -> list[tuple[str, Shown]]:
@@ -167,6 +185,8 @@ def problems(repo: Path) -> list[str]:
     table = settings(repo)
     if table.get("content") and not table.get("reason"):
         return ["repo-contract.toml [one_word]: `content` needs a `reason`"]
+    if _called(repo) in _WAITING:
+        return []
     found = found_in(repo)
     more = [f"one word: {len(found) - SHOWN} more"] if len(found) > SHOWN else []
     return [f"one word: {say(*hit)} ({RULE})" for hit in found[:SHOWN]] + more

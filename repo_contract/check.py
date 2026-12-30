@@ -15,7 +15,6 @@ if __package__ in (None, ""):  # pragma: no cover - plain-script import path
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from repo_contract.calendar_app import problems as calendar_problems
-from repo_contract.no_actions import problems as actions_problems
 from repo_contract.component_styles import problems as style_problems
 from repo_contract.contract import (
     KEYS,
@@ -28,6 +27,8 @@ from repo_contract.contract import (
     verbose_in_script,
 )
 from repo_contract.launcher import problems as launcher_problems
+from repo_contract.no_actions import problems as actions_problems
+from repo_contract.one_word import problems as one_word_problems
 from repo_contract.site_app import problems as site_app_problems
 from repo_contract.stacks import detect_stacks, has_tests
 from repo_contract.visibility import ci_says_public
@@ -112,12 +113,13 @@ def violations(repo: Path, *, public: bool = False) -> tuple[list[str], list[str
     the AgentReady gate (web.problems), Flutter apps the launcher rules
     (launcher.problems), repos on the shared components no look of their own
     (component_styles.problems), apps no calendar but kuhy's own
-    (calendar_app.problems), and `public` repos a browser version
+    (calendar_app.problems) and at most one word per thing on a screen
+    (one_word.problems), and `public` repos a browser version
     (site_app.problems), reported whatever state the Commands section is in.
     """
     found, stacks = _doc_violations(repo)
     found += actions_problems(repo) + web_problems(repo) + launcher_problems(repo)
-    found += style_problems(repo) + calendar_problems(repo)
+    found += style_problems(repo) + calendar_problems(repo) + one_word_problems(repo)
     return found + site_app_problems(repo, public=public), stacks
 
 
