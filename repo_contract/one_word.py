@@ -47,7 +47,7 @@ _WAITING = frozenset(
     """
     claude-phone cs2-coach draft-studio epopeja_karta
     foss-phone-suite google-calendar-client kartka ksiegowosc leetcode-guard
-    pacman-yay-gui personal-activity-tracker remont teatr-pw todo-app
+    personal-activity-tracker remont teatr-pw todo-app
     todoImplementer unified-messenger wsg-grabber
     """.split()
 )
