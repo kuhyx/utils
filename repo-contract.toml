@@ -12,5 +12,6 @@ content = [
     "gatelock/gatelock/_fitcheck.py",
     "ts_config/eslint/*.js",
     "phone_claude/lib/testing.dart",
+    "sync_settings_ui/lib/src/sync_settings_screen.dart",
 ]
-reason = "the spec pages are there to be read; the rest is on no screen: a log, a check's output, lint messages, a test's fake"
+reason = "the spec pages are there to be read; the rest is on no screen: a log, a check's output, lint messages, a test's fake, the spoken half of a sync glyph"

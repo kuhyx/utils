@@ -29,7 +29,7 @@ _TOKEN = re.compile(
 )
 _CALLEE = re.compile(r"([\w.]*\w)\s*(?:<[\w<>?, .]*>)?\s*$")
 _ARGUMENT = re.compile(r"""^\s*(?:const\s+)?["']?([\w-]+)["']?\s*(?::(?!:)|=(?!=|>))""")
-_ASSIGNED = re.compile(r"([\w.\]\[]+)\s*=\s*$")
+_ASSIGNED = re.compile(r"([\w.\]\[]+)\s*(?::\s*\w*\s*)?=\s*$")  # also `HINT := ` and `hint: string = `
 
 # Arguments a widget paints, in any call.
 PAINTED = re.compile(
@@ -45,7 +45,7 @@ UNSEEN = re.compile(  # arguments that name a thing for the code
 # Calls that paint nothing: what they say goes to a log, a caller, a server or a screen reader.
 SILENT = re.compile(
     r"(?:.*(?:Exception|Error|Failure|Key|Regex|RegExp|Uri|Channel|Semantics|Logger|Request|Response|Process|File|Path"
-    r"|Directory|Option|Query|Header|Prompt|Schema|Pragma|Deprecated|Test|Group|Parser|DateFormat|JsonKey|ToolAnnotations|FastMCP))$"
+    r"|Directory|Option|Query|(?:set|add|get|[qQ]uest|[hH]ttp)Header|Prompt|Schema|Pragma|Deprecated|Test|Group|Parser|DateFormat|JsonKey|ToolAnnotations|FastMCP))$"
     r"|(?:.*\.)?(?:log|_log|print|debugPrint|_?warn_once|warn|warning|info|debug|error|exception|severe|fine|assert|throwError"
     r"|require|check|run|exec|execute|executemany|prepare|rawQuery|rawInsert|query|select|add_argument|add_parser|parse"
     r"|contains|startsWith|endsWith|startswith|endswith|split|replaceAll|replace|indexOf|test|group|describe|it|expect"
@@ -61,7 +61,8 @@ BUILDERS = re.compile(  # calls that paint what they are given first, whatever i
 )
 FIELDS = re.compile(
     r"(?:.*\.)?(?:textContent|innerText|innerHTML|text|Text|title|hint|tooltip_text|hint_tooltip|placeholder_text"
-    r"|PlaceholderText|placeholder|dialog_text|ok_button_text)$"
+    r"|PlaceholderText|placeholder|dialog_text|ok_button_text"
+    r"|(?:[A-Z]+_)*(?:HINT|TITLE|LABEL|TOOLTIP|CAPTION|PLACEHOLDER|FOOTER)S?)$"
 )
 _STATEMENT = re.compile(r"^\s*(?:import|export|part|from|library|package|use|throw|raise|extends|case)\b")
 _PLAIN_HOLE = re.compile(r"""\{[^{}\n'"`]*\}""")

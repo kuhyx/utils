@@ -47,7 +47,7 @@ _SKIP = re.compile(
     r"|(?:^|/)(?:test_[^/]*|conftest|[^/]*[._](?:test|spec|config|d|min|g|freezed|mocks|gr))\.\w+$"
     r"|(?:^|/)(?:app_localizations\w*|firebase_options|generated_\w+)\.dart$|(?:^|/)(?:debug|profile)/"
 )
-_FLUTTER = re.compile(r"package:(?:flutter/(?:material|widgets|cupertino)|design_system/)|^part of ", re.MULTILINE)
+_FLUTTER = re.compile(r"package:(?:flutter/(?:material|widgets|cupertino)|(?:material|cupertino)_ui/|design_system/)|^part of ", re.MULTILINE)
 _COMPOSE = "androidx.compose"
 _LOCALE = re.compile(r"(?:^|/)(?:i18n|locales?|l10n|lang|translations?|messages)(?:/|\.)|\.arb$")
 _FRONT = re.compile(r"---\n.*?\n---", re.DOTALL)

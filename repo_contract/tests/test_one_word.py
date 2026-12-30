@@ -143,3 +143,14 @@ def test_cli(repo: Path, capsys: pytest.CaptureFixture[str]) -> None:
     assert capsys.readouterr().out == "lib/a.dart:2: Two words\n"
     assert one_word.main(["--repo", str(repo), "lib/none.dart"]) == 0
     assert one_word.main(["--repo", str(repo / "lib")]) == 2
+
+
+def test_material_ui_is_a_screen_too() -> None:
+    src = "import 'package:material_ui/material_ui.dart';\nfinal a = SectionHeader('Playing now');\n"
+    assert [hit.text for hit in one_word.judge("a.dart", src, frozenset())] == ["Playing now"]
+
+
+def test_a_typed_constant_named_hint_is_shown() -> None:
+    assert one_word.judge("a.gd", 'const HINT := "Spacja: szarp, szybko!"\n', frozenset())
+    assert one_word.judge("a.gd", 'const PANEL_FOOTER: String = "wybierz i zamknij"\n', frozenset())
+    assert not one_word.judge("a.gd", 'const LOG_LINE := "wrote the file"\n', frozenset())

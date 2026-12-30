@@ -41,7 +41,7 @@ def test_compare_prints_all_windows_and_article_figures(src: Path, tmp_path: Pat
     doc = tmp_path / "DOCS-comparison.md"
     rc, out, err = compare("--root", str(src), doc=doc)
     assert rc == 0
-    for needle in ("30 d", "90 d", "300 d ≈ lifetime (10 mo)", "12,000", "9,700", "4,500", "×0.67", "194",
+    for needle in ("30 d", "90 d", "300 d ≈ lifetime", "12,000", "9,700", "4,500", "×0.67", "194",
                    "160", "55", "+docs", "excluded", "tags/week", "repos with ≥1 tag", "÷ 194"):
         assert needle in out, needle
     assert "signal-bot" not in err  # no "behind its upstream" warning any more

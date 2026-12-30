@@ -13,7 +13,7 @@ from __future__ import annotations
 
 URL = "https://veszelovszki.com/a/tpe/"
 WINDOWS: tuple[int, ...] = (30, 90, 300)
-LABELS = {30: "30 d", 90: "90 d", 300: "300 d ≈ lifetime (10 mo)"}
+LABELS = {30: "30 d", 90: "90 d", 300: "300 d ≈ lifetime"}
 CMDR_LOC_PER_DAY = {30: 12_000, 90: 9_700, 300: 4_500}
 CMDR_COMMITS_PER_WORKDAY: dict[int, int | None] = {30: 160, 90: None, 300: 55}
 BASELINE_LOC_PER_WORKDAY = 194
