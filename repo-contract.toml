@@ -3,3 +3,14 @@
 # Browser version for kuhy.duckdns.org/apps (rules: ~/src/utils/site_app/CLAUDE.md).
 [site_app]
 skip = "shared libraries and gates for the other repos, nothing to open"
+
+[one_word]
+names = ["Sick days"]
+content = [
+    "unified-design-system/*.html",
+    "gatelock/gatelock/error_report.py",
+    "gatelock/gatelock/_fitcheck.py",
+    "ts_config/eslint/*.js",
+    "phone_claude/lib/testing.dart",
+]
+reason = "the spec pages are there to be read; the rest is on no screen: a log, a check's output, lint messages, a test's fake"

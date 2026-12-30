@@ -43,7 +43,7 @@ def test_report_ok_recovery_clears_down_since(
     state: dict[str, Any] = {"down_since": "t"}
     assert health._report(health_cfg, state, ok, NOW) == 0
     assert state == {}
-    assert world.notices == [("low", "recovered: free-best answers again")]
+    assert world.notices == [("low", "free-best ✓")]
 
 
 def test_report_degraded_notifies_once_per_day(
@@ -78,7 +78,7 @@ def test_report_down_notifies_once_per_outage(
     state: dict[str, Any] = {}
     assert health._report(health_cfg, state, verdict, NOW) == 1
     assert health._report(health_cfg, state, verdict, NOW + timedelta(hours=1)) == 1
-    assert world.notices == [("critical", "DOWN after auto-fix: boom")]
+    assert world.notices == [("critical", "DOWN: boom")]
     assert state["down_since"] == NOW.isoformat()
 
 

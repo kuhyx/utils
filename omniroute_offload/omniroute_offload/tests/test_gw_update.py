@@ -220,7 +220,7 @@ def test_failed_health_rolls_back_in_order_and_alerts(
     assert "combo" not in ops.names()
     urgency, text = ops.notices[0]
     assert urgency == "critical"
-    assert f"update to {NEW} failed (chat failed: 503); rolled back to {OLD}" == text
+    assert f"failed: {OLD} → {NEW} (chat failed: 503) ↩ {OLD}" == text
 
 
 def test_api_never_up_rolls_back(cfg: gwc.Config, ops: Ops) -> None:
@@ -247,4 +247,4 @@ def test_job_failure_notifies_and_exits_1(cfg: gwc.Config, ops: Ops, step: str) 
     ops.errors[step] = dock.DockerError("docker cp failed: boom")
     assert update.run(cfg) == 1
     assert "restore" not in ops.names()
-    assert ops.notices == [("critical", "update job failed: docker cp failed: boom")]
+    assert ops.notices == [("critical", "failed: docker cp failed: boom")]

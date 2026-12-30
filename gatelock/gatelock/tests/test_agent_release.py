@@ -226,8 +226,8 @@ def test_a_release_holds_until_the_test_exits(
     assert start["lock"] == "cs2_guard"
     assert end["seconds"] == 60
     assert [t for t, _ in run.notes] == [
-        "Lock released for a Claude test",
-        "cs2_guard lock is back",
+        "🔓 cs2_guard",
+        "🔒 cs2_guard",
     ]
     assert live_claims(run.env.claims_dir) == (run.lock.claim,)
 

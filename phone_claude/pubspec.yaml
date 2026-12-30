@@ -4,7 +4,7 @@ description: >-
   claude-phone app's bound service. The fallback for when the owner's PC is
   unreachable. Other platforms get PhoneClaudeException(not_installed).
 publish_to: 'none'
-version: 0.1.3
+version: 0.1.4
 
 environment:
   sdk: ^3.12.2

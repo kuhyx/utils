@@ -23,12 +23,12 @@ class AnsweredByLabel extends StatelessWidget {
         (languageCode ?? Localizations.maybeLocaleOf(context)?.languageCode) ==
         'pl';
     final small = by == AnsweredBy.phoneModel;
-    final text = switch ((small, polish)) {
-      (false, false) => 'Answered by Claude on the phone',
-      (false, true) => 'Odpowiedział Claude na telefonie',
-      (true, false) => 'Answered by the small model on the phone: check it',
-      (true, true) => 'Odpowiedział mały model na telefonie: sprawdź to',
-    };
+    // The small model can be wrong, so it asks for a look.
+    final text = !small
+        ? 'Claude'
+        : polish
+        ? 'Sprawdź'
+        : 'Check';
     final muted = Theme.of(context).colorScheme.onSurfaceVariant;
     return Row(
       mainAxisSize: MainAxisSize.min,

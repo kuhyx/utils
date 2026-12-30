@@ -53,7 +53,7 @@ void main() {
         serverClientId: 'id',
       ),
     );
-    expect(find.text('Sign in'), findsOneWidget);
+    expect(find.text('Login'), findsOneWidget);
     expect(find.text('the app'), findsNothing);
   });
 
@@ -67,7 +67,7 @@ void main() {
         serverClientId: '',
       ),
     );
-    expect(find.textContaining('no database settings'), findsOneWidget);
+    expect(find.text('Unconfigured'), findsOneWidget);
     expect(find.text('the app'), findsNothing);
   });
 }

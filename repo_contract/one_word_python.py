@@ -6,14 +6,27 @@ import ast
 import re
 from collections.abc import Callable, Iterator
 
-from repo_contract.one_word_code import BUILDERS, FIELDS, PAINTED, SILENT, SPOKEN, UNSEEN, Shown
+from repo_contract.one_word_code import (
+    BUILDERS,
+    FIELDS,
+    PAINTED,
+    SILENT,
+    SPOKEN,
+    UNSEEN,
+    Shown,
+)
 from repo_contract.one_word_count import HOLE
 
 _TOOLKIT = re.compile(
     r"^\s*(?:import|from)\s+(?:tkinter|customtkinter|PyQt\d|PySide\d|gi\b|textual|gatelock)", re.MULTILINE
 )
+# Drawing with it; a module that only takes a window's type reports to a log or a caller
+_DRAWS = re.compile(
+    r"\b(?:\w*(?:Label|Button|Toplevel|Entry|Text|Canvas|Menu|Window|Dialog|Widget|Tk|Static|LabelFrame)|create_text"
+    r"|messagebox\.\w+|configure|setText)\(|\btext\s*="
+)
 # Python names for what goes to a log, an exception or an agent, though a widget may use the same word
-_ASIDE = {"msg", "detail", "details", "summary", "note", "description", "help", "doc", "error", "err"}
+_ASIDE = {"msg", "detail", "details", "summary", "note", "description", "help", "doc", "error", "err", "commit_message"}
 # Patterns and date formats, never shown as they are
 _PATTERN = re.compile(r"^(?:re\.\w+|(?:.*\.)?str[fp]time)$")
 Page = Callable[[str], Iterator[Shown]]
@@ -43,8 +56,8 @@ def _called(node: ast.Call) -> str:
 class _Reader:
     """Walks a module and keeps what a screen shows."""
 
-    def __init__(self, ui: bool, page: Page) -> None:
-        self.ui, self.page, self.out = ui, page, []
+    def __init__(self, ui: bool, page: Page, raised: set[str]) -> None:
+        self.ui, self.page, self.raised, self.out = ui, page, raised, []
 
     def read(self, node: ast.AST, painted: bool) -> None:
         """Take the texts under `node`; `painted`: would a bare text here be on the screen?"""
@@ -61,8 +74,8 @@ class _Reader:
             goal = node.targets[0] if isinstance(node, ast.Assign) else node.target
             name = goal.attr if isinstance(goal, ast.Attribute) else goal.id if isinstance(goal, ast.Name) else ""
             if node.value:
-                hidden = name in _ASIDE or bool(UNSEEN.match(name.lower()))
-                self.read(node.value, bool(FIELDS.match(name)) or (self.ui and not hidden))
+                hidden = name in _ASIDE | self.raised or bool(UNSEEN.match(name.lower()))
+                self.read(node.value, name not in self.raised and (bool(FIELDS.match(name)) or (self.ui and not hidden)))
         elif isinstance(node, ast.Dict):
             for key, value in zip(node.keys, node.values, strict=True):
                 name = key.value if isinstance(key, ast.Constant) and isinstance(key.value, str) else ""
@@ -110,12 +123,18 @@ def _font(node: ast.Tuple) -> bool:
     return isinstance(node.elts[0], ast.Constant) and isinstance(second, ast.Constant) and isinstance(second.value, int)
 
 
+def _raised(tree: ast.AST) -> set[str]:
+    """Names of texts that go into an exception: `raise ValueError(message)`."""
+    calls = (node.exc for node in ast.walk(tree) if isinstance(node, ast.Raise))
+    return {arg.id for call in calls if isinstance(call, ast.Call) for arg in call.args if isinstance(arg, ast.Name)}
+
+
 def python(src: str, page: Page) -> Iterator[Shown]:
     """Every text a Python file paints; a file that does not parse has none."""
     try:
         tree = ast.parse(src)
     except (SyntaxError, ValueError):
         return
-    reader = _Reader(bool(_TOOLKIT.search(src)), page)
+    reader = _Reader(bool(_TOOLKIT.search(src) and _DRAWS.search(src)), page, _raised(tree))
     reader.read(tree, painted=False)
     yield from reader.out

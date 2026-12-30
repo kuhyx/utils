@@ -15,12 +15,12 @@ void main() {
     await show(AnsweredBy.desktop);
     expect(find.byType(Text), findsNothing);
     await show(AnsweredBy.phoneClaude);
-    expect(find.text('Answered by Claude on the phone'), findsOneWidget);
+    expect(find.text('Claude'), findsOneWidget);
     await show(AnsweredBy.phoneClaude, 'pl');
-    expect(find.text('Odpowiedział Claude na telefonie'), findsOneWidget);
+    expect(find.text('Claude'), findsOneWidget);
     await show(AnsweredBy.phoneModel);
-    expect(find.textContaining('small model'), findsOneWidget);
+    expect(find.text('Check'), findsOneWidget);
     await show(AnsweredBy.phoneModel, 'pl');
-    expect(find.textContaining('mały model'), findsOneWidget);
+    expect(find.text('Sprawdź'), findsOneWidget);
   });
 }

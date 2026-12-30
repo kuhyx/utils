@@ -13,6 +13,8 @@ _DROP = re.compile(
     r"<!--.*?-->|\{/\*.*?\*/\}|<(script|style|svg|pre|code|title|noscript)\b.*?</\1\s*>|\A---\n.*?\n---", re.DOTALL | re.IGNORECASE
 )
 _INLINE = re.compile(r"</?(?:b|i|em|strong|span|a|small|mark|u|br|kbd|sup|sub|wbr)\b[^<>]*>", re.IGNORECASE)
+# Tabs and pills side by side are things of their own, not one sentence
+_APART = re.compile(r"</a\s*>(?=\s*<a\b)|</span\s*>(?=\s*<span\b[^<>]*\b(?:pill|chip|badge)\b)", re.IGNORECASE)
 _TEXT = re.compile(r">([^<>]+)(?=<)")
 _ATTRIBUTE = re.compile(r"""\s(?:title|placeholder|data-tip|data-tooltip|label)=(["'])(.*?)\1""", re.DOTALL)
 _ANDROID = re.compile(r'\bandroid:(?:text|hint|title|summary|description|label)\s*=\s*"(?!@)([^"]+)"')
@@ -35,7 +37,7 @@ def markup(src: str) -> Iterator[Shown]:
     src = _DROP.sub(_blank, src)
     for hit in _ATTRIBUTE.finditer(src):
         yield Shown(src.count("\n", 0, hit.start(2)) + 1, _HOLES.sub(HOLE, hit[2]))
-    flat = _INLINE.sub(lambda m: " " * len(m[0]), src)
+    flat = _INLINE.sub(lambda m: " " * len(m[0]), _APART.sub("</p>", src))
     for hit in _TEXT.finditer(flat):
         text = _HOLES.sub(HOLE, hit[1])
         if text.strip() and not _CODE_LIKE.search(text):

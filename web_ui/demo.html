@@ -2,7 +2,7 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width">
-<title>Every shared control</title>
+<title>Controls</title>
 <link rel="stylesheet" href="dist/ui.css">
 <style>
   body { margin: 0; }
@@ -13,46 +13,46 @@
   .side-bar { width: 220px; }
   .bottom-bar, .list-row, .tabs, .banner, .drop-zone { flex: 1 1 340px; }
 </style>
-<header class="top-bar"><button class="icon-btn" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><h1>Every shared control</h1><button class="btn-quiet">Help</button></header>
+<header class="top-bar"><button class="icon-btn" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><h1>Controls</h1><button class="btn-quiet">Help</button></header>
 <main>
   <section><h2>Buttons</h2>
     <button class="btn-primary">Save</button><button>Export</button><button class="btn-quiet">Cancel</button><button class="btn-danger">Delete</button>
-    <button class="btn-primary" disabled>Save</button><button disabled>Export</button><a class="btn" href="#x">A link</a>
+    <button class="btn-primary" disabled>Save</button><button disabled>Export</button><a class="btn" href="#x">Link</a>
     <button class="icon-btn" aria-label="Add"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></button>
     <button class="icon-btn" aria-label="Pinned" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></button>
     <button class="fab" aria-label="New"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></button>
-    <button class="btn-primary">Stop the alarm</button></section>
+    <button class="btn-primary">Stop</button></section>
   <section><h2>Fields</h2>
-    <label class="field"><span>Name</span><input value="Anna"></label><label class="field"><span>Search</span><input type="search" placeholder="Type a word"></label>
-    <label class="field"><span>Country</span><select><option>Poland</option></select></label><textarea rows="2">Two lines
-of text</textarea><input type="file"><input type="color" value="#8a5f12" aria-label="Colour">
+    <label class="field"><span>Name</span><input value="Anna"></label><label class="field"><span>Search</span><input type="search" placeholder="Word"></label>
+    <label class="field"><span>Country</span><select><option>Poland</option></select></label><textarea rows="2">Text
+</textarea><input type="file"><input type="color" value="#8a5f12" aria-label="Colour">
     <div class="stepper"><button class="icon-btn" aria-label="Fewer">&minus;</button><output>3</output><button class="icon-btn" aria-label="More">+</button></div></section>
-  <section><h2>On and off</h2>
+  <section><h2>Switches</h2>
     <input type="checkbox" aria-label="a"><input type="checkbox" checked aria-label="b"><input type="checkbox" checked disabled aria-label="c">
     <input type="checkbox" role="switch" aria-label="f"><input type="checkbox" role="switch" checked aria-label="g">
     <input type="range" style="width:200px" aria-label="h"></section>
-  <section><h2>Chips, segments, tabs</h2>
-    <button class="chip">Off</button><button class="chip" aria-pressed="true">On</button><label class="chip"><input type="checkbox" checked>A box</label>
+  <section><h2>Chips</h2>
+    <button class="chip">Off</button><button class="chip" aria-pressed="true">On</button><label class="chip"><input type="checkbox" checked>Box</label>
     <div class="segmented"><button aria-pressed="true">Day</button><button>Week</button><button>Month</button></div>
     <nav class="tabs"><a href="#x" aria-current="page">Files</a><a href="#x">Shared</a><a href="#x">Bin</a></nav></section>
   <section><h2>Surfaces</h2>
-    <div class="card">A card holds things</div><button class="card" style="width:auto">A card to press</button><div class="card is-on">The picked card</div>
+    <div class="card">Card</div><button class="card" style="width:auto">Press</button><div class="card is-on">Picked</div>
     <div class="menu"><button>Rename</button><button>Move</button><button aria-checked="true">Picked</button></div>
-    <div class="dialog" style="width:320px"><h2>Delete 3 files?</h2>They cannot be brought back.<div class="actions"><button class="btn-quiet">Cancel</button><button class="btn-danger">Delete</button></div></div></section>
+    <div class="dialog" style="width:320px"><h2>Delete?</h2>3 files, 12 MB<div class="actions"><button class="btn-quiet">Cancel</button><button class="btn-danger">Delete</button></div></div></section>
   <section><h2>Rows</h2>
-    <a class="list-row" href="#x"><span>A row<br><small>with a second line</small></span></a><a class="list-row" href="#x" aria-current="true"><span>The picked row<br><small>with a second line</small></span></a></section>
-  <section><h2>Messages and marks</h2>
+    <a class="list-row" href="#x"><span>Row<br><small>12 MB</small></span></a><a class="list-row" href="#x" aria-current="true"><span>Picked<br><small>7 MB</small></span></a></section>
+  <section><h2>Messages</h2>
     <span class="pill">12 files</span><span class="pill is-success">Done</span><span class="pill is-warning">Due</span><span class="pill is-danger">Failed</span><span class="badge">3</span>
     <progress value="0.4"></progress><span class="bar" style="width:120px"><i style="width:40%"></i></span><span class="spinner"></span><div class="toast">Saved <button class="btn-quiet">Undo</button></div>
-    <div class="banner is-warning">The server does not answer <button class="btn-quiet">Try again</button></div></section>
-  <section><h2>Bars and a table</h2>
+    <div class="banner is-warning">Offline <button class="btn-quiet">Retry</button></div></section>
+  <section><h2>Bars</h2>
     <nav class="side-bar"><a href="#x" aria-current="page">Home</a><a href="#x">Settings</a></nav>
     <nav class="bottom-bar"><a href="#x" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12l8-8 8 8v8H4z"/></svg>Home</a><a href="#x"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/></svg>Stats</a></nav>
     <table class="sticky-head"><thead><tr><th aria-sort="ascending"><button>Name</button><th><button>Size</button></tr></thead><tr class="tap"><td>One<td>12</tr><tr class="tap" aria-selected="true"><td>Two<td>7</tr></table></section>
   <section><h2>Content</h2>
-    <button class="tap"><b>A tile to press</b><br>with no box of its own</button><div class="drop-zone">Drop a file here</div><div class="drop-zone is-on">Let go now</div>
-    <div class="card has-tone" style="--tone:var(--cat-2)">A card of one category</div><blockquote>Someone else's words</blockquote>
-    <details><summary>More</summary><p>What was folded</p></details><pre>select 1;</pre><span><kbd>Ctrl</kbd> <kbd>K</kbd> and <code>code</code></span>
-    <span><i class="dot is-success"></i> on <i class="dot is-hollow"></i> off <i class="dot has-tone" style="--tone:var(--cat-3)"></i> trams</span>
-    <span class="pill has-tone" style="--tone:var(--cat-3)">Tram 4</span><div class="tooltip">A tooltip</div><div class="empty">Nothing here yet</div></section>
+    <button class="tap"><b>Tile</b><br>12</button><div class="drop-zone">Drop</div><div class="drop-zone is-on">Release</div>
+    <div class="card has-tone" style="--tone:var(--cat-2)">Category</div><blockquote>Quote</blockquote>
+    <details><summary>More</summary><p>Folded</p></details><pre>select 1;</pre><span><kbd>Ctrl</kbd> <kbd>K</kbd></span> <code>code</code>
+    <div><i class="dot is-success"></i> On</div><div><i class="dot is-hollow"></i> Off</div><div><i class="dot has-tone" style="--tone:var(--cat-3)"></i> Trams</div>
+    <span class="pill has-tone" style="--tone:var(--cat-3)">Tram 4</span><div class="tooltip">Tooltip</div><div class="empty">Empty</div></section>
 </main>

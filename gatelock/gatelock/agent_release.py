@@ -171,8 +171,8 @@ def _end(env: Env, handle: IO[str], lock: Claim, since: float, why: str) -> None
         seconds=round(took),
     )
     env.notify(
-        f"{lock.app} lock is back",
-        f"Claude's test release ended after {took / 60:.1f} min ({why}).",
+        f"🔒 {lock.app}",
+        f"{took / 60:.1f} min",
     )
 
 
@@ -213,8 +213,8 @@ def run(
         cap_s=round(cap),
     )
     env.notify(
-        "Lock released for a Claude test",
-        f"{lock.app} steps back for: {reason}. Back within {cap / 60:.0f} min.",
+        f"🔓 {lock.app}",
+        f"Claude: {reason} (≤ {cap / 60:.0f} min)",
     )
     ended = "it was stopped"
     try:

@@ -70,7 +70,7 @@ def _upgrade(cfg: Config, current: str, archive: Path) -> int:
     _rollback(cfg, current, archive)
     note.notify(
         cfg,
-        f"update to {latest} failed ({verdict.detail}); rolled back to {current}",
+        f"failed: {current} → {latest} ({verdict.detail}) ↩ {current}",
         urgency="critical",
     )
     return 1
@@ -85,5 +85,5 @@ def run(cfg: Config) -> int:
             print(f"backup: {archive}", file=sys.stderr)
             return _upgrade(cfg, current, archive)
         except (dock.DockerError, api.ApiError, OSError) as err:
-            note.notify(cfg, f"update job failed: {err}", urgency="critical")
+            note.notify(cfg, f"failed: {err}", urgency="critical")
             return 1

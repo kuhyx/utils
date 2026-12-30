@@ -129,7 +129,7 @@ def heal(cfg: Config, state: dict[str, Any], now: datetime) -> Verdict:
 def _report(cfg: Config, state: dict[str, Any], verdict: Verdict, now: datetime) -> int:
     if verdict.state == "ok":
         if state.pop("down_since", None):
-            sent = note.notify(cfg, "recovered: free-best answers again", urgency="low")
+            sent = note.notify(cfg, "free-best ✓", urgency="low")
             return 0 if sent else 1
         return 0
     if verdict.state == "degraded":
@@ -141,7 +141,7 @@ def _report(cfg: Config, state: dict[str, Any], verdict: Verdict, now: datetime)
         return 0
     if not state.get("down_since"):
         state["down_since"] = now.isoformat()
-        note.notify(cfg, f"DOWN after auto-fix: {verdict.detail}", urgency="critical")
+        note.notify(cfg, f"DOWN: {verdict.detail}", urgency="critical")
     return 1
 
 

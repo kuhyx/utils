@@ -237,7 +237,7 @@ class ReviewEarner(Earner):
 # ``confirmed_on`` stays unset until kuhy has seen a real review credited.
 REVIEW: Final = ReviewEarner(
     name="review",
-    label="LeetCode review",
+    label="Review",
     gaming_minutes=0,
     shutdown_minutes=REVIEW_SHUTDOWN_MINUTES,
     ledger=REVIEW_LEDGER,

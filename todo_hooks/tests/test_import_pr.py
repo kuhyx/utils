@@ -30,7 +30,7 @@ def test_import_adds_tasks_with_pr_reference(
     assert adds[0] == {
         "repo": "kuhyx/demo",
         "title": "Add retry to sync",
-        "body": "Imported from PR #7 of kuhyx/demo.",
+        "body": "PR kuhyx/demo#7",
         "done_check": "pytest -q tests/test_retry.py",
         "priority": "medium",
     }

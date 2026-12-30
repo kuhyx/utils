@@ -46,17 +46,18 @@ UNSEEN = re.compile(  # arguments that name a thing for the code
 SILENT = re.compile(
     r"(?:.*(?:Exception|Error|Failure|Key|Regex|RegExp|Uri|Channel|Semantics|Logger|Request|Response|Process|File|Path"
     r"|Directory|Option|Query|Header|Prompt|Schema|Pragma|Deprecated|Test|Group|Parser|DateFormat|JsonKey|ToolAnnotations|FastMCP))$"
-    r"|(?:.*\.)?(?:log|_log|print|debugPrint|warn|warning|info|debug|error|exception|severe|fine|assert|throwError"
+    r"|(?:.*\.)?(?:log|_log|print|debugPrint|_?warn_once|warn|warning|info|debug|error|exception|severe|fine|assert|throwError"
     r"|require|check|run|exec|execute|executemany|prepare|rawQuery|rawInsert|query|select|add_argument|add_parser|parse"
     r"|contains|startsWith|endsWith|startswith|endswith|split|replaceAll|replace|indexOf|test|group|describe|it|expect"
     r"|fail|matches|match|invokeMethod|getenv|get|compile|sub|search|findall|echo|write|writeln|exit|matchMedia"
-    r"|querySelector|querySelectorAll|getElementById|addEventListener|setAttribute|setProperty|customStatement|reason|tool|resource)$"
+    r"|delete_file|querySelector|querySelectorAll|getElementById|addEventListener|setAttribute|setProperty|customStatement|reason|tool|resource)$"
 )
 BUILDERS = re.compile(  # calls that paint what they are given first, whatever its name
     r"(?:.*\.)?(?:setText|setTitle|setMessage|setHint|setContentTitle|setContentText|setSubText|setTicker|bigText"
     r"|setBigContentTitle|setSummaryText|addAction|makeText|showToast|showError|showInfo|toast|alert|confirm|showinfo"
     r"|showerror|showwarning|askyesno|askokcancel|wm_title|setWindowTitle|setToolTip|setPlaceholderText|set_text"
-    r"|set_label|set_title|set_tooltip_text|osd_message|notify-send|create_text|add_button|set_tooltip)$"
+    r"|set_label|set_title|set_tooltip_text|osd_message|_?notify|set_status|_?show_(?:error|message|status)"
+    r"|notify-send|create_text|add_button|set_tooltip)$"
 )
 FIELDS = re.compile(
     r"(?:.*\.)?(?:textContent|innerText|innerHTML|text|Text|title|hint|tooltip_text|hint_tooltip|placeholder_text"
@@ -108,7 +109,7 @@ def _paints(call: str, argument: str, before: str, ui: bool) -> bool:
     if SPOKEN.search(argument) or SPOKEN.search(call) or SILENT.match(call) or _STATEMENT.match(before):
         return False
     if field := _ASSIGNED.search(before):
-        return bool(FIELDS.match(field[1])) or (ui and not UNSEEN.match(field[1]))
+        return bool(FIELDS.match(field[1])) or (ui and not UNSEEN.match(field[1]) and not SPOKEN.search(field[1]))
     if argument:
         return bool(PAINTED.match(argument)) or (ui and not UNSEEN.match(argument))
     return ui or bool(BUILDERS.match(call))

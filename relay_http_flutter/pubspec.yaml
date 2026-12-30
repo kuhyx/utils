@@ -4,7 +4,7 @@ description: >-
   through the sealed Firebase relay: an http.Client, and the sign-in in front
   of it. The PC half is rtdb_relay.http_bridge (Python).
 publish_to: 'none'
-version: 0.1.11
+version: 0.1.12
 
 environment:
   sdk: ^3.14.0

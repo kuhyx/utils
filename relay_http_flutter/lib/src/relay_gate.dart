@@ -61,7 +61,7 @@ class _RelayGateState extends State<RelayGate> {
     });
     try {
       final outcome = await widget.door.auth.signInWithGoogle();
-      if (outcome == SignInOutcome.cancelled) _error = 'No account picked.';
+      if (outcome == SignInOutcome.cancelled) _error = 'Cancelled';
     } on Object catch (error) {
       // Any failure, also a wrong account, is shown and can be tried again.
       _error = '$error';
@@ -74,31 +74,30 @@ class _RelayGateState extends State<RelayGate> {
     _Step.open => widget.builder(context, widget.door.client),
     _Step.wait => const _Middle([CircularProgressIndicator()]),
     _Step.noConfig => const _Middle([
-      Text('This build has no database settings.'),
+      Icon(Icons.storage, size: _mark, color: AppPalette.danger),
+      Text('Unconfigured'),
     ]),
     _Step.offline => _Middle([
-      const Text('No connection.'),
-      FilledButton(onPressed: _check, child: const Text('Try again')),
+      const Icon(Icons.cloud_off, size: _mark),
+      const Text('Offline'),
+      FilledButton(onPressed: _check, child: const Text('Retry')),
     ]),
     _Step.signIn => _Middle([
-      const Text(
-        'Sign in with the account that your other apps use.',
-        textAlign: TextAlign.center,
-      ),
-      FilledButton(onPressed: _signIn, child: const Text('Sign in')),
+      const Icon(Icons.account_circle_outlined, size: _mark),
+      FilledButton(onPressed: _signIn, child: const Text('Login')),
       if (_error.isNotEmpty)
         Text(_error, style: const TextStyle(color: AppPalette.danger)),
     ]),
     _Step.locked => _Middle([
-      const Text(
-        'Tap the lock and type your sync passphrase.',
-        textAlign: TextAlign.center,
-      ),
+      const Text('Passphrase'),
       E2ePassphraseButton(locked: true, onSaved: _check),
-      TextButton(onPressed: _check, child: const Text('Try again')),
+      TextButton(onPressed: _check, child: const Text('Retry')),
     ]),
   };
 }
+
+/// The size of the picture of a step.
+const double _mark = 48;
 
 class _Middle extends StatelessWidget {
   const new(this.children);

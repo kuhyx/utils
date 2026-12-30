@@ -70,7 +70,7 @@ def _add(client: TaskClient, repo: str, number: int, item: TodoItem) -> bool:
     args = {
         "repo": repo,
         "title": item.title,
-        "body": f"Imported from PR #{number} of {repo}.",
+        "body": f"PR {repo}#{number}",
         "priority": "medium",
     }
     if item.done_check:

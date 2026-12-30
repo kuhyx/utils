@@ -36,6 +36,7 @@ def test_a_flutter_screen() -> None:
       Semantics(label: 'spoken by a reader'), throw StateError('not on screen'),
       Text('in two '
           'halves'), Text('${n} left'), Text('$n of $m'), Image.asset('assets/a b.png', semanticLabel: 'a b'),
+      const Logo({this.semanticLabel = 'a b'}),
       const {'a key': 'One'}, const ['Tab one', 'Two'], TextStyle(fontFamily: 'DejaVu Sans'),
     """
     assert _long("lib/a.dart", src) == sorted(
@@ -90,6 +91,28 @@ RULES = re.compile(r"</a> two words <b>")
 row(time.strftime("%m-%d %H:%M"))
 """
     assert _long("a.py", src) == []
+
+
+def test_python_that_draws_nothing_reports_to_a_log() -> None:
+    src = "import tkinter as tk\ndef why(root: tk.Misc):\n    return 'no live lock'\nenv.notify('Lock is back', 'It took long')\n"
+    assert _long("a.py", src) == ["It took long", "Lock is back"]
+
+
+def test_python_texts_for_an_exception_a_log_or_a_commit_are_not_shown() -> None:
+    src = """import tkinter as tk
+tk.Label(root, text="Go")
+message = f"refusing to build {what}"
+raise RuntimeError(message)
+self._warn_once("no server here")
+Codec(commit_message="app: update pool")
+"""
+    assert _long("a.py", src) == []
+
+
+def test_tabs_and_pills_side_by_side_are_not_one_sentence() -> None:
+    assert _long("a.html", '<nav><a href="#">Files</a> <a href="#">Shared</a></nav>') == []
+    assert _long("a.html", '<p><span class="pill">Done</span><span class="pill is-on">Due</span></p>') == []
+    assert _long("a.html", "<p>Read <a href='#'>this</a></p><p><span>Two</span> <span>words</span></p>") == ["Read this", "Two words"]
 
 
 def test_games_scripts_and_word_lists() -> None:
