@@ -37,6 +37,14 @@ test_package() {
     fi
     if [[ -f "$dir/pubspec.yaml" ]]; then
         (cd "$dir" && flutter pub get >/dev/null && flutter test --reporter=failures-only) || rc=1
+        # Tests of what only a browser has. The wrapper in /usr/local/bin hides
+        # the line that tells flutter that the browser is ready.
+        local web=()
+        mapfile -t web < <(cd "$dir" && grep -rlF "@TestOn('browser')" test 2>/dev/null)
+        if ((${#web[@]})); then
+            (cd "$dir" && CHROME_EXECUTABLE=/usr/bin/chromium \
+                flutter test --platform chrome --reporter=failures-only "${web[@]}") || rc=1
+        fi
     fi
     if [[ -f "$dir/package.json" ]]; then
         (cd "$dir" && pnpm install --frozen-lockfile --silent && pnpm test) || rc=1
