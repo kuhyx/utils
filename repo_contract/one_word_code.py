@@ -29,6 +29,7 @@ _TOKEN = re.compile(
 )
 _CALLEE = re.compile(r"([\w.]*\w)\s*(?:<[\w<>?, .]*>)?\s*$")
 _ARGUMENT = re.compile(r"""^\s*(?:const\s+)?["']?([\w-]+)["']?\s*(?::(?!:)|=(?!=|>))""")
+_SWITCH = re.compile(r"\b(?:switch|when)\s*\([^{}]*\)\s*$")  # its arms are texts of the argument it stands in
 _ASSIGNED = re.compile(r"([\w.\]\[]+)\s*(?::\s*\w*\s*)?=\s*$")  # also `HINT := ` and `hint: string = `
 
 # Arguments a widget paints, in any call.
@@ -38,7 +39,7 @@ PAINTED = re.compile(
 )
 SPOKEN = re.compile(r"^spoken$|^App(?:Tap|DayCell|Dot|Photo|Pill\.icon)\.label$|[sS]emantic|[aA]11y|[aA]ria|contentDescription|content_desc|accessib")
 UNSEEN = re.compile(  # arguments that name a thing for the code
-    r"(?:\w*(?:[kK]ey|[iI]d|[pP]ath|[uU]rl|[uU]ri|[nN]ame|[fF]amily|[aA]sset|[pP]attern|[fF]ormat|[sS]chema|[tT]ype"
+    r"(?:\w*(?:[kK]ey|[iI]d|[pP]ath|[uU]rl|[uU]ri|[nN]ame|[fF]amily(?:Fallback)?|[aA]sset|[pP]attern|[fF]ormat|[sS]chema|[tT]ype"
     r"|[pP]rompt|[sS]ql|[rR]eason|[sS]lug|[lL]ocale|[cC]lass|[sS]tyle)|debugLabel|restorationId|package|source|code"
     r"|query|where|orderBy|command|args|headers|env|fontFeatures|charset|encoding|mime|skip|show|d|viewBox|className|rel"
     r"|(?:\w+\.)+(?:why|reason))$"
@@ -50,7 +51,7 @@ SILENT = re.compile(
     r"|(?:.*\.)?(?:log|_log|print|debugPrint|_?warn_once|warn|warning|info|debug|error|exception|severe|fine|assert\w*|throwError"
     r"|require|check|run|exec|execute|executemany|prepare|rawQuery|rawInsert|query|select|add_argument|add_parser|parse"
     r"|contains|startsWith|endsWith|startswith|endswith|split|replaceAll|replace|indexOf|test|group|describe|it|expect"
-    r"|fail|matches|match|invokeMethod|getenv|get|compile|sub|search|findall|echo|write|writeln|exit|matchMedia"
+    r"|if|while|removesuffix|removeprefix|fail|matches|match|invokeMethod|getenv|get|compile|sub|search|findall|echo|write|writeln|exit|matchMedia"
     r"|delete_file|querySelector|querySelectorAll|getElementById|addEventListener|setAttribute|setProperty|customStatement|reason|tool|resource)$"
 )
 BUILDERS = re.compile(  # calls that paint what they are given first, whatever its name
@@ -66,6 +67,8 @@ FIELDS = re.compile(
     r"|(?:[A-Z]+_)*(?:HINT|TITLE|LABEL|TOOLTIP|CAPTION|PLACEHOLDER|FOOTER)S?)$"
 )
 _STATEMENT = re.compile(r"^\s*(?:import|export|part|from|library|package|use|throw|raise|extends|case)\b")
+_KEY = re.compile(r"\s*(?:\]?\s*[:=](?!=)|\)?\s*=>|->|\])")  # what follows a literal that picks, not one that is painted
+_SCRIPT = re.compile(r"=>\s*\{|\bdocument\.\w+\(")  # a piece of JavaScript in a string
 _PLAIN_HOLE = re.compile(r"""\{[^{}\n'"`]*\}""")
 _NAME_HOLE = re.compile(r"\$[A-Za-z_]\w*")
 
@@ -128,8 +131,8 @@ def shown(src: str, *, ui: bool, hashes: bool = False, page: Callable[[str], Ite
         elif kind == "open":
             callee = _CALLEE.search(src, max(0, start - 80), start) if token[0] == "(" else None
             outer = stack[-1]
-            # a list or a pair hands its texts to the call around it; a block or a map starts afresh
-            keeps = token[0] == "[" or (token[0] == "(" and not callee)
+            # a list, a pair or a switch hands its texts to the call around it; a block or a map starts afresh
+            keeps = token[0] == "[" or (token[0] == "(" and not callee) or bool(_SWITCH.search(src[outer[1] : start]))
             head = _ARGUMENT.match(src[outer[1] : start]) if keeps else None
             name = head[1] if head else outer[2] if keeps else ""
             stack.append([outer[0] if keeps else callee[1] if callee else "", at, name])
@@ -152,14 +155,15 @@ def shown(src: str, *, ui: bool, hashes: bool = False, page: Callable[[str], Ite
                     up = src.count("\n", 0, left)
                     yield from (Shown(up + n, t) for n, t in shown(src[left:right], ui=False, page=page))
                 continue
-            if wait and re.fullmatch(r"\s*\+?\s*", src[ended:start]):  # 'two ' 'halves' are one text
+            key = _KEY.match(src[at : at + 12])
+            if wait and re.fullmatch(r"\s*\+?\s*", src[ended:start]) and not (key and "->" in key[0]):  # 'two ' 'halves' are one text
                 wait, ended = Shown(wait.line, wait.text + text), at
                 continue
             if wait:
                 yield wait
                 wait = None
             named = _ARGUMENT.match(before)
-            if not re.match(r"\s*(?:\]?\s*[:=](?!=)|\)?\s*=>|\])", src[at : at + 12]) or "?" in before:  # else a key
+            if (not key or "?" in before) and not _SCRIPT.search(text):
                 if _paints(call, named[1] if named else under, before, ui):
                     wait, ended = Shown(line, text), at
     if wait:

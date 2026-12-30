@@ -12,6 +12,7 @@ from repo_contract.one_word_count import HOLE
 _DROP = re.compile(
     r"<!--.*?-->|\{/\*.*?\*/\}|<(script|style|svg|pre|code|title|noscript)\b.*?</\1\s*>|\A---\n.*?\n---", re.DOTALL | re.IGNORECASE
 )
+_READER_ONLY = re.compile(r"""<(\w+)\b[^<>]*\bclass(?:Name)?=["'][^"'<>]*\b(?:sr-only|visually-hidden)\b[^<>]*>.*?</\1\s*>""", re.DOTALL)
 _INLINE = re.compile(r"</?(?:b|i|em|strong|span|a|small|mark|u|br|kbd|sup|sub|wbr)\b[^<>]*>", re.IGNORECASE)
 # Tabs and pills side by side are things of their own, not one sentence
 _APART = re.compile(r"</a\s*>(?=\s*<a\b)|</span\s*>(?=\s*<span\b[^<>]*\b(?:pill|chip|badge)\b)", re.IGNORECASE)
@@ -24,7 +25,7 @@ _SCENE = re.compile(r'^(?:text|tooltip_text|placeholder_text|dialog_text|title)\
 _NOTIFY = re.compile(r"^[^#\n]*?\bnotify-send\b((?:[^\n\\]|\\.)*)", re.MULTILINE | re.DOTALL)
 _QUOTED = re.compile(r"""(?<![=\w])"((?:[^"\\]|\\.)*)"|(?<![=\w])'([^']*)'""")
 _SHELL_HOLES = re.compile(r"\$\([^()]*\)|\$\{[^{}]*\}|\$\w+|%\w")
-_CODE_LIKE = re.compile(r"=>|&&|\|\||[;=]\s|\breturn\b|\)\s*[:?]")
+_CODE_LIKE = re.compile(r"=>|&&|\|\||[;=]\s|\breturn\b|\)\s*[:?]|^\s*\{[^{}]*\?\s*$")
 _SPOKEN_KEY = re.compile(r"(?:^|[._])(?:labels?|a11y|aria|semantics?|errors?_?log)(?:$|[._A-Z])|[sS]emantic|[aA]11y")
 
 
@@ -34,7 +35,7 @@ def _blank(match: re.Match[str]) -> str:
 
 def markup(src: str) -> Iterator[Shown]:
     """Each run of text between block tags, and each painted attribute."""
-    src = _DROP.sub(_blank, src)
+    src = _READER_ONLY.sub(_blank, _DROP.sub(_blank, src))
     for hit in _ATTRIBUTE.finditer(src):
         yield Shown(src.count("\n", 0, hit.start(2)) + 1, _HOLES.sub(HOLE, hit[2]))
     flat = _INLINE.sub(lambda m: " " * len(m[0]), _APART.sub("</p>", src))

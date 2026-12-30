@@ -169,6 +169,34 @@ def test_a_label_only_a_screen_reader_says_is_not_shown() -> None:
     assert one_word.judge("a.dart", head + "final a = AppButton(label: 'Show the controls', onTap: go);\n", frozenset())
 
 
+def test_the_arms_of_a_switch_belong_to_the_argument_it_stands_in() -> None:
+    head = "import 'package:design_system/design_system.dart';\n"
+    arms = "switch (state.of(a, b)) { On() => 'The scan is on', Off(:final why) => 'No scan now' }"
+    assert not one_word.judge("a.dart", head + f"final a = GlyphChip(icon: x, spoken: {arms}, onTap: go);\n", frozenset())
+    assert len(one_word.judge("a.dart", head + f"final a = GlyphChip(icon: x, word: {arms}, onTap: go);\n", frozenset())) == 2
+    assert not one_word.judge("a.dart", head + f"void a() {{ log({arms}); }}\n", frozenset())
+    kotlin = 'import androidx.compose.ui.Modifier\nval a = Icon(contentDescription = when (on) { true -> "The scan is on" })\n'
+    assert not one_word.judge("a.kt", kotlin, frozenset())
+
+
+def test_keys_conditions_fonts_and_scripts_are_not_shown() -> None:
+    head = "import 'package:flutter/material.dart';\n"
+    assert not one_word.judge("a.dart", head + "void a() { if (pressed == (mac ? 'Mod Shift U' : 'Alt U')) { go(); } }\n", frozenset())
+    assert not one_word.judge("a.dart", head + "final a = TextStyle(fontFamilyFallback: ['Courier New', 'Courier']);\n", frozenset())
+    assert not one_word.judge("a.dart", head + "const shut = '(() => { const panel = 1; if (panel) panel.close(); })()';\n", frozenset())
+    assert one_word.judge("a.dart", head + "final a = Text(mac ? 'Press the key' : 'Key');\n", frozenset())
+    assert not one_word.judge("a.py", "import tkinter\ntime = time.removesuffix(' in all')\n", frozenset())
+    kotlin = 'import androidx.compose.ui.Modifier\nval a = Text(when (s) {\n "on hold" -> "Hold"\n "in a call" -> "Call"\n else -> "On the line" })\n'
+    assert [hit.text for hit in one_word.judge("a.kt", kotlin, frozenset())] == ["On the line"]
+
+
+def test_an_element_only_a_screen_reader_says_is_not_shown() -> None:
+    page = '<main><p class="note sr-only">\n The things I build </p><p><i class="x"></i><span class="sr-only">No posts yet.</span></p></main>'
+    assert not one_word.judge("a.html", page, frozenset())
+    assert one_word.judge("a.html", page.replace("sr-only", "small"), frozenset())
+    assert not one_word.judge("a.astro", '<div>{"href" in removal ? <p><a href={x}>{y}</a></p> : (<p>{z}</p>)}</div>\n', frozenset())
+
+
 def test_an_option_of_a_tk_table_and_a_guard_of_the_tests_are_not_shown() -> None:
     head = "import tkinter as tk\nfrom tkinter import ttk\nb = tk.Label(root)\n"
     assert not one_word.judge("a.py", head + 'a = ttk.Treeview(root, show="tree headings")\n', frozenset())
