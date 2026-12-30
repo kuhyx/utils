@@ -45,12 +45,11 @@ _NOT_APPS = {"archive", "become-a-car", "car-body", "cs2-guard", "mkidn-granty"}
 # (one_word_hook.py) reads new texts in these too.
 _WAITING = frozenset(
     """
-    app-store book-guard claude-phone cs2-coach diet-guard
-    digital-wellbeing draft-studio dufs-cloud epopeja_karta foss-phone-suite google-calendar-client gpu-mvs
-    herosi home-guard home_inventory kartka ksiegowosc leetcode-guard logo-review lyricanki mahjong-teacher mail-client
-    messenger-check oscar-runtimes pacman-yay-gui pc-status personal-activity-tracker personal-finance punchme remont
-    system-maintenance teatr-pw testsAndMisc todo-app todoImplementer tunedeck tutor umbrella unified-messenger
-    wsg-grabber
+    book-guard claude-phone cs2-coach diet-guard digital-wellbeing draft-studio dufs-cloud epopeja_karta
+    foss-phone-suite google-calendar-client gpu-mvs herosi home-guard home_inventory kartka ksiegowosc
+    leetcode-guard logo-review lyricanki mail-client pacman-yay-gui pc-status personal-activity-tracker
+    personal-finance punchme remont teatr-pw todo-app todoImplementer tunedeck tutor umbrella
+    unified-messenger wsg-grabber
     """.split()
 )
 _SKIP = re.compile(
