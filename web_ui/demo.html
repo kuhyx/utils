@@ -10,7 +10,7 @@
   section { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }
   h2 { flex-basis: 100%; margin: 0; font-size: 20px; }
   .fab, .toast { position: static; margin: 0; }
-  .bottom-bar, .list-row, .tabs, .banner, .drop-zone { flex: 1 1 340px; }
+  .bottom-bar, .list-row, .tabs, .banner { flex: 1 1 340px; }
 </style>
 <header class="top-bar"><button class="icon-btn" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><h1>Controls</h1><button class="btn-quiet">Help</button></header>
 <main>
@@ -24,7 +24,7 @@
   <section><h2>Fields</h2>
     <label class="field"><span>Name</span><input value="Anna"></label><label class="field"><span>Search</span><input type="search" placeholder="Word"></label>
     <label class="field"><span>Country</span><select><option>Poland</option></select></label><textarea rows="2">Text
-</textarea><input type="file"><input type="color" value="#8a5f12" aria-label="Colour"></section>
+</textarea><input type="file"></section>
   <section><h2>Switches</h2>
     <input type="checkbox" aria-label="a"><input type="checkbox" checked aria-label="b"><input type="checkbox" checked disabled aria-label="c">
     <input type="checkbox" role="switch" aria-label="f"><input type="checkbox" role="switch" checked aria-label="g">
@@ -47,7 +47,7 @@
     <nav class="bottom-bar"><a href="#x" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12l8-8 8 8v8H4z"/></svg>Home</a><a href="#x"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/></svg>Stats</a></nav>
     <table class="sticky-head"><thead><tr><th aria-sort="ascending"><button>Name</button><th><button>Size</button></tr></thead><tr class="tap"><td>One<td>12</tr><tr class="tap" aria-selected="true"><td>Two<td>7</tr></table></section>
   <section><h2>Content</h2>
-    <button class="tap"><b>Tile</b><br>12</button><div class="drop-zone">Drop</div><div class="drop-zone is-on">Release</div>
+    <button class="tap"><b>Tile</b><br>12</button>
     <div class="card has-tone" style="--tone:var(--cat-2)">Category</div><blockquote>Quote</blockquote>
     <details><summary>More</summary><p>Folded</p></details><pre>select 1;</pre><span><kbd>Ctrl</kbd> <kbd>K</kbd></span> <code>code</code>
     <div><i class="dot is-success"></i> On</div><div><i class="dot is-hollow"></i> Off</div><div><i class="dot has-tone" style="--tone:var(--cat-3)"></i> Trams</div>

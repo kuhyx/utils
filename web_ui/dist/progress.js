@@ -27,9 +27,8 @@ class AppProgress extends HTMLElement {
         const steps = (this.getAttribute("steps") ?? "").split(",").filter((name) => name !== "");
         const at = Number(this.getAttribute("at") ?? 0);
         const value = this.getAttribute("value") ?? (steps.length > 0 ? String(at / steps.length) : null);
-        if (value === null)
-            this.bar.removeAttribute("value");
-        else
+        this.bar.toggleAttribute("value", value !== null);
+        if (value !== null)
             this.bar.setAttribute("value", value);
         this.bar.setAttribute("aria-label", this.getAttribute("aria-label") ?? "Busy");
         const name = steps[at];

@@ -31,8 +31,8 @@ class AppProgress extends HTMLElement {
     const steps = (this.getAttribute("steps") ?? "").split(",").filter((name) => name !== "");
     const at = Number(this.getAttribute("at") ?? 0);
     const value = this.getAttribute("value") ?? (steps.length > 0 ? String(at / steps.length) : null);
-    if (value === null) this.bar.removeAttribute("value");
-    else this.bar.setAttribute("value", value);
+    this.bar.toggleAttribute("value", value !== null);
+    if (value !== null) this.bar.setAttribute("value", value);
     this.bar.setAttribute("aria-label", this.getAttribute("aria-label") ?? "Busy");
     const name = steps[at];
     this.step.textContent = name === undefined ? "" : `${String(at + 1)}/${String(steps.length)} ${name}`;
@@ -45,7 +45,7 @@ class AppProgress extends HTMLElement {
     this.clock.textContent = this.step.textContent === "" ? all : `${waitTime((now - this.stepSince) / 1000)} / ${all}`;
   }
 
-  attributeChangedCallback(name: string, old: string | null, value: string | null): void {
+  attributeChangedCallback(name: string, old: null | string, value: null | string): void {
     if (!this.isConnected) return;
     if (name === "at" && old !== value) this.stepSince = performance.now();
     this.draw();

@@ -43,7 +43,6 @@ We draw each part in one way. You write the name from this list. The part then h
 | Content that takes a tap (a tile, a line, a map key) | no box of its own, 8 px corner on the press | `AppTap(onTap:, label:)`; `onLongPress` alone leaves the tap to the page | `.tap`, also on a `<tr>` |
 | Photo, cover, thumbnail | 8 px corner; picked = gold line | `AppPhoto(onTap:, selected:)` | `.photo` |
 | Photo over the whole screen | dark in both themes | `showPhoto()` | `<dialog class="viewer">` |
-| Place to drop a file | dashed line, 12 px corner; gold while a file is over it | none | `.drop-zone` + `.is-on` |
 | Part that folds | 48 px head | `ExpansionTile` | `<details>` |
 | Strip from edge to edge | one fill step, no corner | `AppPanel` | `.top-bar` |
 | Code, a log, a result set | raised fill, 8 px corner, monospace | `AppWell`, `AppWell.code()` | `<pre>`, `.well`, `.mono` |
@@ -54,7 +53,6 @@ We draw each part in one way. You write the name from this list. The part then h
 | Day of a calendar, tile of a wall or a floor | colour of the day; picked = gold; a tile has a line | `AppDayCell` | none |
 | Key of a pad | digit, function or action | `AppKey(kind:)` | none |
 | Chat message | gold = mine, 16 px corner | `AppBubble(mine:)` | none |
-| Colour field | 56 x 48 px | none | `<input type="color">` |
 | Tooltip | raised fill with a line, 14 px text | `Tooltip` | `.tooltip` |
 | Nothing here yet | muted text in the middle | `EmptyState` | `.empty` |
 | Table that sorts, sticks, picks | arrow in the head; picked = gold row | `DataTable` | `aria-sort`, `.sticky-head`, `aria-selected` |

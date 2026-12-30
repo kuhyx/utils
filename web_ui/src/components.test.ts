@@ -12,7 +12,7 @@ describe("components.css", () => {
     "btn", "btn-primary", "btn-quiet", "btn-danger", "icon-btn", "fab", "chip",
     "segmented", "tabs", "card", "dialog", "sheet", "actions", "menu", "list-row", "pill",
     "badge", "banner", "toast", "progress", "field", "top-bar", "bottom-bar",
-    "tap", "photo", "viewer", "drop-zone", "well", "mono", "dot", "quote", "bar", "tooltip", "empty", "sticky-head",
+    "tap", "photo", "viewer", "well", "mono", "dot", "quote", "bar", "tooltip", "empty", "sticky-head",
   ])("styles .%s, which DOCS-components.md promises", (name) => {
     expect(css).toMatch(new RegExp(String.raw`\.${name}\b`));
   });
