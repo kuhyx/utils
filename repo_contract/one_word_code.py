@@ -48,6 +48,7 @@ UNSEEN = re.compile(  # arguments that name a thing for the code
 SILENT = re.compile(
     r"(?:.*(?:Exception|Error|Failure|Key|Regex|RegExp|Uri|Channel|Semantics|Logger|Request|Response|Process|File|Path"
     r"|Directory|Option|Query|(?:set|add|get|[qQ]uest|[hH]ttp)Header|Prompt|Schema|Pragma|Deprecated|Test|Group|Parser|DateFormat|JsonKey|ToolAnnotations|FastMCP))$"
+    r"|(?:.*\.)?log\w*(?:Warning|Error|Event|Info)$|.*Log\.event$"
     r"|(?:.*\.)?(?:log|_log|print|debugPrint|_?warn_once|warn|warning|info|debug|error|exception|severe|fine|assert\w*|throwError"
     r"|require|check|run|exec|execute|executemany|prepare|rawQuery|rawInsert|query|select|add_argument|add_parser|parse"
     r"|contains|startsWith|endsWith|startswith|endswith|split|replaceAll|replace|indexOf|test|group|describe|it|expect"

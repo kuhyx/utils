@@ -85,6 +85,15 @@ subprocess.run(["notify-send", "-a", "a b", f"Lock {x} is on", "on"])
     assert _long("b.py", "def f(:") == []
 
 
+def test_a_dart_log_line_is_not_shown() -> None:
+    src = """void f() {
+  SandboxLog.event('rest break end', {'sound': on});
+  logMapWarning('map tiles failed to load ($error)');
+  showToast('Two words');
+}"""
+    assert _long("a.dart", src) == ["Two words"]
+
+
 def test_python_patterns_and_date_formats_are_not_shown() -> None:
     src = """import re, time, tkinter
 RULES = re.compile(r"</a> two words <b>")
