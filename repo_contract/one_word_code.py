@@ -34,21 +34,21 @@ _ASSIGNED = re.compile(r"([\w.\]\[]+)\s*(?::\s*\w*\s*)?=\s*$")  # also `HINT := 
 
 # Arguments a widget paints, in any call.
 PAINTED = re.compile(
-    r"(?:\w*(?:[tT]itle|[tT]ooltip|[hH]int|[lL]abel|[mM]essage|[cC]aption|[hH]eadline|[hH]eading|[pP]laceholder)"
+    r"(?!commit)(?:\w*(?:[tT]itle|[tT]ooltip|[hH]int|[lL]abel|[mM]essage|[cC]aption|[hH]eadline|[hH]eading|[pP]laceholder)"
     r"|text|word|helperText|errorText|prefixText|suffixText|counterText|body|detail|summary|note|tip)$"
 )
 SPOKEN = re.compile(r"^spoken$|^App(?:Tap|DayCell|Dot|Photo|Pill\.icon)\.label$|[sS]emantic|[aA]11y|[aA]ria|contentDescription|content_desc|accessib")
 UNSEEN = re.compile(  # arguments that name a thing for the code
     r"(?:\w*(?:[kK]ey|[iI]d|[pP]ath|[uU]rl|[uU]ri|[nN]ame|[fF]amily(?:Fallback)?|[aA]sset|[pP]attern|[fF]ormat|[sS]chema|[tT]ype"
     r"|[pP]rompt|[sS]ql|[rR]eason|[sS]lug|[lL]ocale|[cC]lass|[sS]tyle)|debugLabel|restorationId|package|source|code"
-    r"|query|where|orderBy|command|args|headers|env|fontFeatures|charset|encoding|mime|skip|show|d|viewBox|className|rel"
+    r"|commit_?[mM]essage|query|where|orderBy|command|args|headers|env|fontFeatures|charset|encoding|mime|skip|show|d|viewBox|className|rel"
     r"|(?:\w+\.)+(?:why|reason))$"
 )
 # Calls that paint nothing: what they say goes to a log, a caller, a server or a screen reader.
 SILENT = re.compile(
     r"(?:.*(?:Exception|Error|Failure|Key|Regex|RegExp|Uri|Channel|Semantics|Logger|Request|Response|Process|File|Path"
     r"|Directory|Option|Query|(?:set|add|get|[qQ]uest|[hH]ttp)Header|Prompt|Schema|Pragma|Deprecated|Test|Group|Parser|DateFormat|JsonKey|ToolAnnotations|FastMCP))$"
-    r"|(?:.*\.)?log\w*(?:Warning|Error|Event|Info)$|.*Log\.event$"
+    r"|(?:.*\.)?log\w*(?:Warning|Error|Event|Info)$|.*Log\.event$|(?:.*\.)?(?!show|open)[a-z]\w*Log$"
     r"|(?:.*\.)?(?:log|_log|print|debugPrint|_?warn_once|warn|warning|info|debug|error|exception|severe|fine|assert\w*|throwError"
     r"|require|check|run|exec|execute|executemany|prepare|rawQuery|rawInsert|query|select|add_argument|add_parser|parse"
     r"|contains|startsWith|endsWith|startswith|endswith|split|replaceAll|replace|indexOf|test|group|describe|it|expect"

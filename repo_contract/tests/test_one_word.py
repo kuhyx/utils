@@ -89,6 +89,8 @@ def test_a_dart_log_line_is_not_shown() -> None:
     src = """void f() {
   SandboxLog.event('rest break end', {'sound': on});
   logMapWarning('map tiles failed to load ($error)');
+  sessionLog('already finished today');
+  sync(commitMessage: 'freedays: update pool');
   showToast('Two words');
 }"""
     assert _long("a.dart", src) == ["Two words"]

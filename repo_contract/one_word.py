@@ -50,7 +50,7 @@ _WAITING = frozenset(
     herosi kartka ksiegowosc leetcode-guard mail-client margin-call pacman-yay-gui
     pc-status personal-activity-tracker personal-finance phone-focus-mode plainfix remont
     signal-bot system-maintenance teatr-pw testsAndMisc todo-app todoImplementer tunedeck tutor unified-messenger
-    wake-alarm wsg-grabber
+    wsg-grabber
     """.split()
 )
 _SKIP = re.compile(
