@@ -46,7 +46,7 @@ _NOT_APPS = {"archive", "become-a-car", "car-body", "cs2-guard", "mkidn-granty"}
 _WAITING = frozenset(
     """
     book-guard claude-phone cs2-coach diet-guard digital-wellbeing draft-studio dufs-cloud epopeja_karta
-    foss-phone-suite google-calendar-client home-guard kartka ksiegowosc leetcode-guard mail-client
+    foss-phone-suite google-calendar-client home-guard kartka ksiegowosc leetcode-guard
     pacman-yay-gui pc-status personal-activity-tracker personal-finance punchme remont teatr-pw todo-app
     todoImplementer tunedeck tutor unified-messenger wsg-grabber
     """.split()
