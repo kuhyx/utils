@@ -124,6 +124,8 @@ def page_looks(text: str, beside: frozenset[str] = frozenset()) -> list[tuple[in
     markup = _blank(text, r"<(style|script)\b.*?</\1>|<!--.*?-->")
     found += [(markup.count("\n", 0, at) + 1, "a radio (<input type=\"checkbox\">, .chip, .segmented)") for at in _radios(markup)]
     for tag in _TAG.finditer(markup):
+        if any("banner" in _WORD.findall(value[1]) for value in _CLASS.finditer(tag[2])):
+            found.append((markup.count("\n", 0, tag.start()) + 1, f"a banner on <{tag[1]}> (.card with a .list-row, .toast)"))
         if _has_words(tag) and _ICON_ONLY.match(markup, tag.end() - 1):
             found.append((markup.count("\n", 0, tag.start()) + 1, f"<{tag[1]}> with only an icon (.icon-btn)"))
         for style in _INLINE.finditer(tag[2]):

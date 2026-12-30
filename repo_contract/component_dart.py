@@ -28,7 +28,6 @@ _GONE = {
     "Dialog": "AlertDialog, or a page",
     "SimpleDialog": "AlertDialog",
     "SnackBar": "showToast or showError",
-    "MaterialBanner": "AppBanner",
     "ExpansionPanelList": "ExpansionTile",
     "GridTile": "AppPhoto",
     "GridTileBar": "AppPhoto",
@@ -54,9 +53,13 @@ _GONE = {
     "RadioMenuButton": "CheckboxMenuButton",
     "CupertinoRadio": "Checkbox",
     # Parts that became a variant of another part in design_system 0.8.0.
-    "AppHoldButton": "AppButton.hold",
+    "AppHoldButton": "a button, then confirmDestructive(wait:)",
     "AppFab": "AppButton.floating",
-    "AppSliderMarks": "AppSlider(marks:)",
+    "AppSliderMarks": "Slider",
+    # kuhy, 2026-12-30: no banner, no held button, no marked slider: other parts do their work.
+    "AppBanner": "AppCard with a ListTile, or showToast for news that passes",
+    "MaterialBanner": "AppCard with a ListTile, or showToast for news that passes",
+    "AppSlider": "Slider",
 }
 _CALLS = re.compile(rf"{_START}({'|'.join(_GONE)})(?:\.\w+)?(?:<[^;(]*>)?\(")
 _THEMED = (
@@ -79,6 +82,7 @@ _LINES = (
     (re.compile(rf"{_START}ThemeData(?:\.\w+)?\("), "a theme of its own (buildLightTheme, withAppComponents)"),
     # Without a bracket too: `(on ? FilledButton.styleFrom : OutlinedButton.styleFrom)(...)`.
     (re.compile(r"\.styleFrom\b"), "a button style of its own (AppButton.filled(tone))"),
+    (re.compile(rf"{_START}AppButton\.hold\b"), "a held button (a button, then confirmDestructive(wait:))"),
     (re.compile(r"FilledButton\.tonal"), "a fourth kind of button (OutlinedButton)"),
     (re.compile(r"FloatingActionButton\.(?:small|large)\("), "a second size of the floating button"),
     (re.compile(r"InputDecoration\.collapsed\("), "a field without its look"),
@@ -102,7 +106,7 @@ _OWN = tuple(
         ),
         (r"(?:Sliver)?AppBar", "toolbarHeight|backgroundColor|elevation|shape"),
         (r"AppCard", "color|elevation|shape"),
-        (r"LinearProgressIndicator", "minHeight|backgroundColor|borderRadius"),
+        (r"LinearProgressIndicator", "color|valueColor|minHeight|backgroundColor|borderRadius"),
         (r"InputDecoration", "filled|fillColor|isDense|isCollapsed|border|enabledBorder|focusedBorder|constraints"),
         (r"FloatingActionButton(?:\.extended)?", "backgroundColor|foregroundColor|elevation|shape|mini"),
         (r"AlertDialog|showModalBottomSheet", "backgroundColor|elevation|shape"),

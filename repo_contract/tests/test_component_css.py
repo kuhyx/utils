@@ -141,3 +141,12 @@ def test_a_radio_on_show_is_found(page: str) -> None:
 )
 def test_a_radio_that_nobody_sees_passes(page: str) -> None:
     assert page_looks(page) == []
+
+
+@pytest.mark.parametrize("page", ['<div class="banner is-warning">Offline</div>', "<p id='a' className={'wide banner'}>Offline</p>"])
+def test_a_banner_is_found(page: str) -> None:
+    assert [kind for _, kind in page_looks(page)] == [f"a banner on <{page[1:].split()[0]}> (.card with a .list-row, .toast)"]
+
+
+def test_a_row_that_warns_passes() -> None:
+    assert page_looks('<div class="card"><div class="list-row is-warning" role="status">Offline</div></div>') == []
