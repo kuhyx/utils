@@ -90,4 +90,19 @@ void main() {
       expect(tester.getSize(find.byType(AppDemoView)).width, 144);
     }
   });
+
+  testWidgets('a drawing comes to rest where each frame is dear', (
+    tester,
+  ) async {
+    AppDemoView.rounds = 3;
+    addTearDown(() => AppDemoView.rounds = null);
+    await tester.pumpWidget(
+      _page(const AppDemoView(AppDemo.add), still: false),
+    );
+    await tester.pump(const Duration(seconds: 2));
+    expect(tester.hasRunningAnimations, isTrue);
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pump();
+    expect(tester.hasRunningAnimations, isFalse);
+  });
 }

@@ -36,6 +36,7 @@ export 'src/feedback.dart';
 export 'src/fit_grid.dart';
 export 'src/logo.dart';
 export 'src/section_header.dart';
+export 'src/smooth_web.dart' show drawSmoothly;
 export 'src/status_colors.dart';
 export 'src/theme.dart';
 export 'src/tokens.dart';

@@ -4,6 +4,7 @@ library;
 import 'dart:async';
 import 'dart:js_interop';
 import 'dart:js_interop_unsafe';
+import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:design_system/src/smooth_web_browser.dart';
@@ -108,5 +109,74 @@ void main() {
     );
     drawRealPixels();
     expect(await heard.future, before.dartify());
+  });
+
+  // LibreWolf answers each look into a canvas with noise, so CanvasKit has to
+  // decode there. Chromium's decoder needs createImageBitmap.
+  test('only Firefox decodes pictures without createImageBitmap', () async {
+    final kit = globalContext['flutterCanvasKit']! as JSObject;
+    final before = globalContext['createImageBitmap'];
+    addTearDown(() {
+      globalContext['createImageBitmap'] = before;
+      globalContext.delete('mozInnerScreenX'.toJS);
+    });
+    easePictures(kit);
+    final png = await _square(
+      const Color(0xff123456),
+      const Rect.fromLTWH(0, 0, 8, 8),
+    ).toImageSync(8, 8).toByteData(format: ui.ImageByteFormat.png);
+    final codec = await ui.instantiateImageCodec(png!.buffer.asUint8List());
+    final pixels = await (await codec.getNextFrame()).image.toByteData();
+    expect(pixels!.buffer.asUint8List().take(4), [0x12, 0x34, 0x56, 0xff]);
+
+    globalContext['mozInnerScreenX'] = 0.toJS;
+    easePictures(kit);
+    expect(globalContext.has('createImageBitmap'), isFalse);
+  });
+
+  test('CanvasKit hears which picture has no holes', () {
+    final kit = JSObject()
+      ..['AlphaType'] = {'Premul': 'premul', 'Opaque': 'opaque'}.jsify()
+      ..['ColorType'] = {'RGBA_8888': 'rgba', 'BGRA_8888': 'bgra'}.jsify()
+      ..['Canvas'] = (JSObject()..['prototype'] = JSObject());
+    final made = <Object?>[];
+    kit['MakeImage'] = ((JSObject info, JSAny? bytes, JSAny? row) {
+      made.add((info['alphaType'].dartify(), info['width'].dartify()));
+    }).toJS;
+    (kit['Canvas']! as JSObject).getProperty<JSObject>(
+      'prototype'.toJS,
+    )['drawImageRectOptions'] = (() {}).toJS;
+    easePictures(kit);
+    for (final (type, last) in [('rgba', 255), ('rgba', 254), ('f16', 255)]) {
+      kit.callMethod<JSAny?>(
+        'MakeImage'.toJS,
+        {'alphaType': 'premul', 'colorType': type, 'width': 2}.jsify(),
+        Uint8List.fromList([1, 2, 3, 255, 4, 5, 6, last]).toJS,
+        8.toJS,
+      );
+    }
+    expect(made, [('opaque', 2), ('premul', 2), ('premul', 2)]);
+  });
+
+  test('a picture shrinks in steps only where that shows', () {
+    final drawing = JSObject();
+    final kit = JSObject()
+      ..['MipmapMode'] = {'None': 'none', 'Linear': 'linear'}.jsify()
+      ..['MakeImage'] = (() {}).toJS
+      ..['Canvas'] = (JSObject()..['prototype'] = drawing);
+    final steps = <Object?>[];
+    drawing['drawImageRectOptions'] =
+        ((JSAny? image, JSAny? from, JSAny? to, JSAny? filter, JSAny? mips) {
+          steps.add(mips.dartify());
+        }).toJS;
+    easePictures(kit);
+    JSAny box(double width, double height) =>
+        Float32List.fromList([5, 5, 5 + width, 5 + height]).toJS;
+    for (final to in [box(256, 256), box(600, 600), box(256, 200)]) {
+      drawing.callMethodVarArgs<JSAny?>('drawImageRectOptions'.toJS, [
+        null, box(512, 512), to, 'linear'.toJS, 'linear'.toJS, null, //
+      ]);
+    }
+    expect(steps, ['none', 'none', 'linear']);
   });
 }

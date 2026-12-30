@@ -1,9 +1,11 @@
 /// Short looping drawings of what a click does, in place of words.
 library;
 
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:design_system/src/app_demo_table.dart';
+import 'package:design_system/src/smooth_web.dart';
 import 'package:design_system/src/status_colors.dart';
 import 'package:design_system/src/tokens.dart';
 import 'package:material_ui/material_ui.dart';
@@ -103,13 +105,18 @@ enum AppDemo {
 }
 
 /// Plays [demo] in a loop. With reduced motion its last moment stands still:
-/// that says enough.
+/// that says enough. So it does after a few [rounds].
 class AppDemoView extends StatefulWidget {
   /// Creates the drawing of [demo].
   const AppDemoView(this.demo, {super.key});
 
   /// What a click does.
   final AppDemo demo;
+
+  /// How often it plays; null is without end. Without WebGL each moment of it
+  /// draws the whole page again, so a page at rest never came to rest.
+  @visibleForTesting
+  static int? rounds = drawSmoothly() ? 3 : null;
 
   /// How wide a drawing is.
   static const double width = 144;
@@ -135,7 +142,11 @@ class _AppDemoViewState extends State<AppDemoView>
     if (MediaQuery.disableAnimationsOf(context)) {
       _loop.value = 1;
     } else {
-      _loop.repeat();
+      unawaited(
+        _loop
+            .repeat(count: AppDemoView.rounds)
+            .whenComplete(() => _loop.value = 1),
+      );
     }
   }
 

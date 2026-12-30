@@ -9,6 +9,9 @@
 ///    (`devicePixelRatio` 2), so the app draws four times too much.
 /// 2. Flutter gives each `Opacity` and `FadeTransition` a layer as big as the
 ///    whole page, however small the thing that fades.
+/// 3. A page full of pictures (the map of osm-transit-planner) took 2 to 4 s:
+///    each frame shrinks each picture anew and blends it like a see-through
+///    one. And the pictures were stripes: see [easePictures].
 library;
 
 import 'dart:js_interop';
@@ -24,12 +27,16 @@ bool? _onCpu;
 bool drawSmoothly() => _onCpu ??= _start();
 
 bool _start() {
-  if (globalContext.has('mozInnerScreenX')) drawRealPixels();
+  if (_inFirefox()) drawRealPixels();
   final kit = globalContext['flutterCanvasKit'] as JSObject?;
   if (kit == null || _hasWebGL()) return false;
   shrinkFades(kit);
+  easePictures(kit);
   return true;
 }
+
+/// LibreWolf is a Firefox.
+bool _inFirefox() => globalContext.has('mozInnerScreenX');
 
 bool _hasWebGL() => ['webgl2', 'webgl'].any((kind) {
   final context = _createElement('canvas').getContext(kind);
@@ -116,6 +123,73 @@ void shrinkFades(JSObject kit) {
     _setPrototypeOf(canvas, waiting);
     return fade.depth.toJS;
   });
+}
+
+/// Pictures without noise, and cheap to draw.
+///
+/// - Flutter reads a decoded picture back out of a canvas, and LibreWolf
+///   answers each such look with noise. Without `createImageBitmap` Flutter
+///   lets CanvasKit decode it, which needs no canvas. Not so in Chromium:
+///   Flutter has another decoder there, which cannot do without it.
+/// - A picture that says it has no holes is copied, not blended: 120 tiles of
+///   256 px in 17 ms and not in 350.
+/// - The smaller copies (mipmaps) of a picture cost five times as much as the
+///   picture, and show only where it shrinks by more than two.
+@visibleForTesting
+void easePictures(JSObject kit) {
+  if (_inFirefox()) globalContext.delete('createImageBitmap'.toJS);
+  kit['MakeImage'] = _wrap(kit['MakeImage']! as JSFunction, (real, on, args) {
+    final [info, bytes, ...rest] = args.toDart;
+    return _call(
+      real,
+      on,
+      [
+        if (_isWhole(kit, info! as JSObject, bytes))
+          _assign(
+            JSObject(),
+            info as JSObject,
+            JSObject()
+              ..['alphaType'] = (kit['AlphaType']! as JSObject)['Opaque'],
+          )
+        else
+          info,
+        bytes,
+        ...rest,
+      ].toJS,
+    );
+  });
+  final drawing = (kit['Canvas']! as JSObject)['prototype']! as JSObject;
+  const name = 'drawImageRectOptions';
+  drawing[name] = _wrap(drawing[name]! as JSFunction, (real, canvas, args) {
+    final all = args.toDart.toList();
+    final [_, from, to, _, _, ...] = all;
+    final (wide, high) = _size(from);
+    final (newWide, newHigh) = _size(to);
+    if (wide <= newWide * 2 && high <= newHigh * 2) {
+      all[4] = (kit['MipmapMode']! as JSObject)['None'];
+    }
+    return _call(real, canvas, all.toJS);
+  });
+}
+
+(double, double) _size(JSAny? box) {
+  final [left, top, right, bottom] = (box! as JSFloat32Array).toDart;
+  return (right - left, bottom - top);
+}
+
+/// Whether each pixel is opaque. The last byte of a pixel says so.
+bool _isWhole(JSObject kit, JSObject info, JSAny? bytes) {
+  final types = kit['ColorType']! as JSObject;
+  final known = [
+    'RGBA_8888',
+    'BGRA_8888',
+  ].any((type) => info['colorType'].strictEquals(types[type]).toDart);
+  if (!known || !bytes.isA<JSUint8Array>()) return false;
+  final all = (bytes! as JSUint8Array).toDart;
+  for (var i = 3; i < all.length; i += 4) {
+    if (all[i] != 255) return false;
+  }
+  return true;
 }
 
 typedef _Take =
@@ -274,6 +348,9 @@ external JSObject? get _visualViewport;
 
 @JS('Object.create')
 external JSObject _create(JSObject prototype);
+
+@JS('Object.assign')
+external JSObject _assign(JSObject to, JSObject from, JSObject more);
 
 @JS('Object.defineProperty')
 external void _defineProperty(JSObject on, String name, JSObject how);
