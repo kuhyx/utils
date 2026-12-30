@@ -48,6 +48,8 @@ _SKIP = re.compile(
     r"|(?:^|/)(?:app_localizations\w*|firebase_options|generated_\w+)\.dart$|(?:^|/)(?:debug|profile)/"
 )
 _FLUTTER = re.compile(r"package:(?:flutter/(?:material|widgets|cupertino)|(?:material|cupertino)_ui/|design_system/)|^part of ", re.MULTILINE)
+# `spoken` is the text of a screen reader and may be long; painted, it is a text like any other.
+_SPOKEN_SHOWN = re.compile(r"\b(?:(?:word|tooltip|message|title|text)\s*:|Text\()\s*(?:\w+\.)*spoken\b")
 _COMPOSE = "androidx.compose"
 _LOCALE = re.compile(r"(?:^|/)(?:i18n|locales?|l10n|lang|translations?|messages)(?:/|\.)|\.arb$")
 _FRONT = re.compile(r"---\n.*?\n---", re.DOTALL)
@@ -69,6 +71,8 @@ def texts(name: str, src: str) -> Iterator[Shown]:
     suffix = Path(name).suffix
     if suffix == ".dart":
         yield from shown(src, ui=bool(_FLUTTER.search(src)))
+        for hit in _SPOKEN_SHOWN.finditer(src):
+            yield Shown(src.count("\n", 0, hit.start()) + 1, f"`{hit[0]}` paints a text for a screen reader")
     elif suffix in (".kt", ".java"):
         yield from shown(src, ui=_COMPOSE in src)
     elif suffix == ".py":

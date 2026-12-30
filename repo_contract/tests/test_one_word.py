@@ -154,3 +154,30 @@ def test_a_typed_constant_named_hint_is_shown() -> None:
     assert one_word.judge("a.gd", 'const HINT := "Spacja: szarp, szybko!"\n', frozenset())
     assert one_word.judge("a.gd", 'const PANEL_FOOTER: String = "wybierz i zamknij"\n', frozenset())
     assert not one_word.judge("a.gd", 'const LOG_LINE := "wrote the file"\n', frozenset())
+
+
+def test_a_label_only_a_screen_reader_says_is_not_shown() -> None:
+    head = "import 'package:design_system/design_system.dart';\n"
+    assert not one_word.judge("a.dart", head + "final a = AppTap(label: 'Show the controls', onTap: go);\n", frozenset())
+    assert not one_word.judge("a.dart", head + "final a = Semantics(label: widget.spoken, child: b);\n", frozenset())
+    assert one_word.judge("a.dart", head + "final a = AppTip(word: spoken, child: b);\n", frozenset())
+    assert one_word.judge("a.dart", head + "final a = Text(widget.spoken);\n", frozenset())
+    row = "final a = AppDayCell('', label: ['Row $r, tile $t', if (far) 'out of reach'].join(', '));\n"
+    assert not one_word.judge("a.dart", head + row, frozenset())
+    assert one_word.judge("a.dart", head + "final a = AppPill(label: 'Out of reach');\n", frozenset())
+    assert not one_word.judge("a.dart", head + "final a = GlyphChip(spoken: 'Has an alternative');\n", frozenset())
+    assert one_word.judge("a.dart", head + "final a = AppButton(label: 'Show the controls', onTap: go);\n", frozenset())
+
+
+def test_an_option_of_a_tk_table_and_a_guard_of_the_tests_are_not_shown() -> None:
+    head = "import tkinter as tk\nfrom tkinter import ttk\nb = tk.Label(root)\n"
+    assert not one_word.judge("a.py", head + 'a = ttk.Treeview(root, show="tree headings")\n', frozenset())
+    assert not one_word.judge("a.py", head + 'assert_not_under_pytest("the guard lock")\n', frozenset())
+    assert not one_word.judge("a.py", head + 'state.watch.why = "a higher lock is up"\n', frozenset())
+    assert one_word.judge("a.py", head + 'state.banner = "a higher lock is up"\n', frozenset())
+
+
+def test_a_command_he_types_can_be_named_in_the_settings() -> None:
+    src = "import 'package:flutter/material.dart';\nconst reviewCommand = 'my-tool review';\nfinal a = Text('my-tool review');\n"
+    assert one_word.judge("a.dart", src, frozenset())
+    assert not one_word.judge("a.dart", src, frozenset({"my-tool review"}))

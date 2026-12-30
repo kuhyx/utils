@@ -163,13 +163,17 @@ You can put one word next to an image.
 You can also show what a click does: `AppTip` in `design_system`, `data-demo` in `web_ui`.
 
 The rule does not read the log or the tests.
+The phone can read a long text to him.
+The code gives this text the name `spoken`.
+The screen must not show it.
 
 A repo can hold text that kuhy wants to read.
-It names the files and says why:
+It names the files and says why.
+`names` holds the names of apps and the commands that he types:
 
 ```toml
 [one_word]
-names = ["Token Lens"]
+names = ["Token Lens", "mpv-watch-tracker setup"]
 content = ["src/lessons/**"]
 reason = "the lessons are what the app is for"
 ```

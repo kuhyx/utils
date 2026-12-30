@@ -36,17 +36,18 @@ PAINTED = re.compile(
     r"(?:\w*(?:[tT]itle|[tT]ooltip|[hH]int|[lL]abel|[mM]essage|[cC]aption|[hH]eadline|[hH]eading|[pP]laceholder)"
     r"|text|word|helperText|errorText|prefixText|suffixText|counterText|body|detail|summary|note|tip)$"
 )
-SPOKEN = re.compile(r"[sS]emantic|[aA]11y|[aA]ria|contentDescription|content_desc|accessib")
+SPOKEN = re.compile(r"^spoken$|^App(?:Tap|DayCell|Dot|Photo|Pill\.icon)\.label$|[sS]emantic|[aA]11y|[aA]ria|contentDescription|content_desc|accessib")
 UNSEEN = re.compile(  # arguments that name a thing for the code
     r"(?:\w*(?:[kK]ey|[iI]d|[pP]ath|[uU]rl|[uU]ri|[nN]ame|[fF]amily|[aA]sset|[pP]attern|[fF]ormat|[sS]chema|[tT]ype"
     r"|[pP]rompt|[sS]ql|[rR]eason|[sS]lug|[lL]ocale|[cC]lass|[sS]tyle)|debugLabel|restorationId|package|source|code"
-    r"|query|where|orderBy|command|args|headers|env|fontFeatures|charset|encoding|mime|skip|d|viewBox|className|rel)$"
+    r"|query|where|orderBy|command|args|headers|env|fontFeatures|charset|encoding|mime|skip|show|d|viewBox|className|rel"
+    r"|(?:\w+\.)+(?:why|reason))$"
 )
 # Calls that paint nothing: what they say goes to a log, a caller, a server or a screen reader.
 SILENT = re.compile(
     r"(?:.*(?:Exception|Error|Failure|Key|Regex|RegExp|Uri|Channel|Semantics|Logger|Request|Response|Process|File|Path"
     r"|Directory|Option|Query|(?:set|add|get|[qQ]uest|[hH]ttp)Header|Prompt|Schema|Pragma|Deprecated|Test|Group|Parser|DateFormat|JsonKey|ToolAnnotations|FastMCP))$"
-    r"|(?:.*\.)?(?:log|_log|print|debugPrint|_?warn_once|warn|warning|info|debug|error|exception|severe|fine|assert|throwError"
+    r"|(?:.*\.)?(?:log|_log|print|debugPrint|_?warn_once|warn|warning|info|debug|error|exception|severe|fine|assert\w*|throwError"
     r"|require|check|run|exec|execute|executemany|prepare|rawQuery|rawInsert|query|select|add_argument|add_parser|parse"
     r"|contains|startsWith|endsWith|startswith|endswith|split|replaceAll|replace|indexOf|test|group|describe|it|expect"
     r"|fail|matches|match|invokeMethod|getenv|get|compile|sub|search|findall|echo|write|writeln|exit|matchMedia"
@@ -107,7 +108,7 @@ def _literal(src: str, at: int, mark: str) -> _Literal:
 
 def _paints(call: str, argument: str, before: str, ui: bool) -> bool:
     """Does the place of a literal put it on the screen?"""
-    if SPOKEN.search(argument) or SPOKEN.search(call) or SILENT.match(call) or _STATEMENT.match(before):
+    if SPOKEN.search(argument) or SPOKEN.search(f"{call}.{argument}") or SILENT.match(call) or _STATEMENT.match(before):
         return False
     if field := _ASSIGNED.search(before):
         return bool(FIELDS.match(field[1])) or (ui and not UNSEEN.match(field[1]) and not SPOKEN.search(field[1]))
@@ -118,7 +119,7 @@ def _paints(call: str, argument: str, before: str, ui: bool) -> bool:
 
 def shown(src: str, *, ui: bool, hashes: bool = False, page: Callable[[str], Iterator[Shown]] | None = None) -> Iterator[Shown]:
     """Every painted literal. `hashes`: `#` opens a comment; `page` reads a literal that is a piece of HTML."""
-    stack: list[list] = [["", 0]]  # [call, where the current argument starts]
+    stack: list[list] = [["", 0, ""]]  # [call, where the current argument starts, the name a list stands under]
     at, wait, ended = 0, None, 0  # `wait`: a text whose other half may follow
     while token := _TOKEN.search(src, at):
         kind, start, at = token.lastgroup, token.start(), token.end()
@@ -129,7 +130,9 @@ def shown(src: str, *, ui: bool, hashes: bool = False, page: Callable[[str], Ite
             outer = stack[-1]
             # a list or a pair hands its texts to the call around it; a block or a map starts afresh
             keeps = token[0] == "[" or (token[0] == "(" and not callee)
-            stack.append([outer[0] if keeps else callee[1] if callee else "", at])
+            head = _ARGUMENT.match(src[outer[1] : start]) if keeps else None
+            name = head[1] if head else outer[2] if keeps else ""
+            stack.append([outer[0] if keeps else callee[1] if callee else "", at, name])
         elif kind == "shut":
             if len(stack) > 1:
                 stack.pop()
@@ -138,7 +141,7 @@ def shown(src: str, *, ui: bool, hashes: bool = False, page: Callable[[str], Ite
         elif kind in ("quote", "long"):
             line = src.count("\n", 0, start) + 1
             at, text, holes = _literal(src, at, token[0])
-            call, since = stack[-1]
+            call, since, under = stack[-1]
             before = src[since:start]
             if text == "notify-send":
                 stack[-1][0] = text
@@ -157,7 +160,7 @@ def shown(src: str, *, ui: bool, hashes: bool = False, page: Callable[[str], Ite
                 wait = None
             named = _ARGUMENT.match(before)
             if not re.match(r"\s*(?:\]?\s*[:=](?!=)|\)?\s*=>|\])", src[at : at + 12]) or "?" in before:  # else a key
-                if _paints(call, named[1] if named else "", before, ui):
+                if _paints(call, named[1] if named else under, before, ui):
                     wait, ended = Shown(line, text), at
     if wait:
         yield wait

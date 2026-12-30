@@ -74,7 +74,7 @@ class _Reader:
             goal = node.targets[0] if isinstance(node, ast.Assign) else node.target
             name = goal.attr if isinstance(goal, ast.Attribute) else goal.id if isinstance(goal, ast.Name) else ""
             if node.value:
-                hidden = name in _ASIDE | self.raised or bool(UNSEEN.match(name.lower()))
+                hidden = name in _ASIDE | self.raised or bool(UNSEEN.match(name.lower()) or UNSEEN.match(ast.unparse(goal)))
                 self.read(node.value, name not in self.raised and (bool(FIELDS.match(name)) or (self.ui and not hidden)))
         elif isinstance(node, ast.Dict):
             for key, value in zip(node.keys, node.values, strict=True):
