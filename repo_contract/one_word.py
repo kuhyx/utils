@@ -45,9 +45,9 @@ _NOT_APPS = {"archive", "cs2-guard", "mkidn-granty", "omniroute-tetris-test"}
 # (one_word_hook.py) reads new texts in these too.
 _WAITING = frozenset(
     """
-    app-store book-guard claude-phone cs2-coach design-gallery diet-guard
+    app-store book-guard claude-phone cs2-coach diet-guard
     digital-wellbeing diskmap draft-studio dufs-cloud epopeja_karta foss-phone-suite google-calendar-client gpu-mvs
-    herosi kartka ksiegowosc leetcode-guard macro-cam mail-client margin-call osm-transit-planner pacman-yay-gui
+    herosi kartka ksiegowosc leetcode-guard macro-cam mail-client margin-call pacman-yay-gui
     pc-status personal-activity-tracker personal-finance phone-focus-mode plainfix remont screen-locker
     signal-bot system-maintenance teatr-pw testsAndMisc todo-app todoImplementer tunedeck tutor unified-messenger
     universal-todo-lock wake-alarm wsg-grabber
