@@ -77,4 +77,37 @@ void main() {
     );
     expect(find.byType(Text), findsNothing);
   });
+
+  // A button takes over the role of what is in it: with the role of a progress
+  // bar it is no button any more, and on the web it loses its id.
+  for (final value in [null, 0.5]) {
+    testWidgets('a button that shows a wait of $value stays a button', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      await _pump(
+        tester,
+        FilledButton(onPressed: () {}, child: const Text('Save')),
+      );
+      // The node itself changes with the button: its data is what was.
+      final idle = tester.getSemantics(find.byType(FilledButton));
+      final (id, role) = (idle.id, idle.getSemanticsData().role);
+      await _pump(
+        tester,
+        FilledButton(
+          onPressed: () {},
+          child: AppProgress.small(value: value),
+        ),
+      );
+      final busy = tester.getSemantics(find.byType(FilledButton));
+      expect(busy.id, id);
+      expect(busy.getSemanticsData().role, role);
+      expect(
+        busy,
+        isSemantics(isButton: true, hasTapAction: true, label: 'Busy'),
+      );
+      expect(busy.value, value == null ? '' : '50%');
+      semantics.dispose();
+    });
+  }
 }

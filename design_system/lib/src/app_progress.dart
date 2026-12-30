@@ -100,9 +100,17 @@ class _AppProgressState extends State<AppProgress> {
         heightFactor: 1,
         child: SizedBox(
           width: AppProgress.smallWidth,
-          child: LinearProgressIndicator(
-            value: value,
-            semanticsLabel: semanticsLabel,
+          // Its words without its role: a button around it would take over the
+          // role, and then be no button for a screen reader any more. On the
+          // web it would also be a new element, without its id.
+          child: Semantics(
+            label: semanticsLabel,
+            value: value == null
+                ? null
+                : '${(value.clamp(0, 1) * 100).round()}%',
+            child: ExcludeSemantics(
+              child: LinearProgressIndicator(value: value),
+            ),
           ),
         ),
       );
