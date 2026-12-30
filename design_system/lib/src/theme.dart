@@ -6,7 +6,6 @@
 library;
 
 import 'package:design_system/src/components.dart';
-import 'package:design_system/src/smooth_web.dart';
 import 'package:design_system/src/status_colors.dart';
 import 'package:design_system/src/tokens.dart';
 import 'package:material_ui/material_ui.dart';
@@ -73,7 +72,6 @@ ThemeData buildDarkTheme() {
 }
 
 ThemeData _buildTheme(ColorScheme colorScheme) {
-  drawSmoothly();
   final base = ThemeData(
     useMaterial3: true,
     colorScheme: colorScheme,

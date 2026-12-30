@@ -17,7 +17,7 @@ class FitGrid extends StatefulWidget {
   const FitGrid({
     required this.itemCount,
     required this.itemBuilder,
-    this.columns = 3,
+    this.columns,
     this.labelHeight = 0,
     this.minSquare = 1,
     this.spacing = AppSpacing.sm,
@@ -31,8 +31,14 @@ class FitGrid extends StatefulWidget {
   /// Builds item `index`, counted over all pages.
   final IndexedWidgetBuilder itemBuilder;
 
-  /// Cells per row.
-  final int columns;
+  /// Cells per row. Null: 3, and more in a wide box, so that no cell is wider
+  /// than [maxCell].
+  final int? columns;
+
+  /// Widest cell when [columns] is null. Three cells across a 4K window are
+  /// 1260 px wide each, and a browser without WebGL (LibreWolf) takes up to a
+  /// second to draw one again under the mouse.
+  static const maxCell = 280.0;
 
   /// Height reserved under each square, for a caption.
   final double labelHeight;
@@ -82,15 +88,21 @@ class _FitGridState extends State<FitGrid> {
     builder: (context, box) {
       final w = widget;
       final inner = box.maxWidth - w.padding.horizontal;
-      final cellW = (inner - w.spacing * (w.columns - 1)) / w.columns;
+      final columns =
+          w.columns ??
+          math.max(
+            3,
+            ((inner + w.spacing) / (FitGrid.maxCell + w.spacing)).ceil(),
+          );
+      final cellW = (inner - w.spacing * (columns - 1)) / columns;
       final height = box.maxHeight - w.padding.vertical;
       final minCellH = cellW * w.minSquare + w.labelHeight;
       var rows = _rowsFor(height, minCellH);
-      final pages = _pagesFor(rows * w.columns);
+      final pages = _pagesFor(rows * columns);
       if (pages > 1) {
         rows = _rowsFor(height - _dotsHeight, minCellH);
       }
-      final perPage = rows * w.columns;
+      final perPage = rows * columns;
       final count = _pagesFor(perPage);
       final pageHeight = height - (count > 1 ? _dotsHeight : 0);
       final cellH = math.max(
@@ -111,9 +123,10 @@ class _FitGridState extends State<FitGrid> {
                   alignment: Alignment.topCenter,
                   child: _pageOf(
                     context,
-                    p * perPage,
-                    rows,
-                    Size(cellW, cellH),
+                    first: p * perPage,
+                    rows: rows,
+                    columns: columns,
+                    cell: Size(cellW, cellH),
                   ),
                 ),
               ),
@@ -126,7 +139,13 @@ class _FitGridState extends State<FitGrid> {
     },
   );
 
-  Widget _pageOf(BuildContext context, int first, int rows, Size cell) {
+  Widget _pageOf(
+    BuildContext context, {
+    required int first,
+    required int rows,
+    required int columns,
+    required Size cell,
+  }) {
     final w = widget;
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -135,12 +154,12 @@ class _FitGridState extends State<FitGrid> {
           if (r > 0) SizedBox(height: w.spacing),
           Row(
             children: [
-              for (var c = 0; c < w.columns; c++) ...[
+              for (var c = 0; c < columns; c++) ...[
                 if (c > 0) SizedBox(width: w.spacing),
                 SizedBox.fromSize(
                   size: cell,
-                  child: first + r * w.columns + c < w.itemCount
-                      ? w.itemBuilder(context, first + r * w.columns + c)
+                  child: first + r * columns + c < w.itemCount
+                      ? w.itemBuilder(context, first + r * columns + c)
                       : null,
                 ),
               ],

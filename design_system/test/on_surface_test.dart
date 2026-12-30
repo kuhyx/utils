@@ -45,6 +45,19 @@ void main() {
       expect(scheme.surface, isNot(scheme.surfaceContainer));
     });
 
+    testWidgets('$name: a hovered card is opaque and looks as before', (
+      tester,
+    ) async {
+      await pump(tester, AppCard(onTap: () {}, child: const Text('page')));
+      final hover = tester.widget<InkWell>(find.byType(InkWell)).hoverColor!;
+      expect(hover.a, 1);
+      expect(
+        hover,
+        Color.alphaBlend(theme.hoverColor, scheme.surfaceContainer),
+      );
+      expect(hover, isNot(scheme.surfaceContainer));
+    });
+
     for (final tone in AppPillTone.values) {
       testWidgets('$name: a ${tone.name} banner looks like a pill, 56 high', (
         tester,

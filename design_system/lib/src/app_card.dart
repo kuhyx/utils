@@ -49,12 +49,16 @@ class _AppCardState extends State<AppCard> {
   Widget build(BuildContext context) {
     final content = Padding(padding: widget.padding, child: widget.child);
     final tappable = widget.onTap != null || widget.onLongPress != null;
-    final scheme = Theme.of(context).colorScheme;
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     // On a sheet, a dialog or another card the usual fill would not show.
     final onSameFill =
         Material.maybeOf(context)?.color == scheme.surfaceContainer;
+    final fill = onSameFill
+        ? scheme.surface
+        : theme.cardTheme.color ?? scheme.surfaceContainer;
     final card = Card(
-      color: onSameFill ? scheme.surface : null,
+      color: fill,
       margin: EdgeInsets.zero,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppRadius.md),
@@ -70,6 +74,9 @@ class _AppCardState extends State<AppCard> {
                 onTap: widget.onTap,
                 onLongPress: widget.onLongPress,
                 onFocusChange: (focused) => setState(() => _focused = focused),
+                // The same look as the see-through colour, without its price:
+                // a browser that draws on the CPU needs 13 ms for one card.
+                hoverColor: Color.alphaBlend(theme.hoverColor, fill),
                 child: content,
               ),
             )

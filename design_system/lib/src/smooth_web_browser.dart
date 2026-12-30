@@ -1,7 +1,9 @@
 /// LibreWolf blocks WebGL on each site until kuhy allows it, and shows only a
 /// small icon in the address bar. Flutter then draws on the CPU, and a frame
 /// of the todoImplementer board took 2 s on his 4K screen (2026-12-30), for
-/// two reasons this file takes away:
+/// two reasons this file takes away. The theme takes away a third: the CPU
+/// needs 0.5 s for the see-through dark layer that a dialog puts over the
+/// whole page.
 ///
 /// 1. Its fingerprint protection says that each pixel is four
 ///    (`devicePixelRatio` 2), so the app draws four times too much.
@@ -15,15 +17,18 @@ import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 
-bool _done = false;
+bool? _onCpu;
 
 /// The theme builders call this, so each app has it before its first frame.
-void drawSmoothly() {
-  if (_done) return;
-  _done = true;
-  _drawRealPixels();
+/// Says whether Flutter draws on the CPU here.
+bool drawSmoothly() => _onCpu ??= _start();
+
+bool _start() {
+  if (globalContext.has('mozInnerScreenX')) drawRealPixels();
   final kit = globalContext['flutterCanvasKit'] as JSObject?;
-  if (kit != null && !_hasWebGL()) shrinkFades(kit);
+  if (kit == null || _hasWebGL()) return false;
+  shrinkFades(kit);
+  return true;
 }
 
 bool _hasWebGL() => ['webgl2', 'webgl'].any((kind) {
@@ -37,8 +42,8 @@ bool _hasWebGL() => ['webgl2', 'webgl'].any((kind) {
 /// The size of a box in real pixels tells the true ratio. Only a Firefox that
 /// hides the ratio says another one, so elsewhere nothing changes. (Chromium
 /// says another one when a test or its DevTools sets the ratio.)
-void _drawRealPixels() {
-  if (!globalContext.has('mozInnerScreenX')) return;
+@visibleForTesting
+void drawRealPixels() {
   const side = 300; // whole pixels at each usual zoom
   final box = _createElement('div')
     ..setAttribute(
@@ -62,13 +67,19 @@ void _drawRealPixels() {
       );
     }
     real = ratio;
-    _dispatchEvent(_Event('resize')); // Flutter reads the ratio again
+    // Flutter reads the ratio again. It listens here, not on the window: told
+    // there, it kept its old size and drew the page twice too big.
+    (_visualViewport ?? globalContext).callMethod<JSAny?>(
+      'dispatchEvent'.toJS,
+      _Event('resize'),
+    );
   }
 
   _append(box);
   try {
-    _ResizeObserver(look.toJS)
-        .observe(box, JSObject()..['box'] = 'device-pixel-content-box'.toJS);
+    _ResizeObserver(
+      look.toJS,
+    ).observe(box, JSObject()..['box'] = 'device-pixel-content-box'.toJS);
   } on Object {
     box.remove(); // Safari does not know this box
   }
@@ -107,11 +118,8 @@ void shrinkFades(JSObject kit) {
   });
 }
 
-typedef _Take = JSAny? Function(
-  JSFunction real,
-  JSObject canvas,
-  JSArray<JSAny?> args,
-);
+typedef _Take =
+    JSAny? Function(JSFunction real, JSObject canvas, JSArray<JSAny?> args);
 
 JSObject _wrap(JSFunction real, _Take take) =>
     _Proxy(real, JSObject()..['apply'] = take.toJS);
@@ -261,8 +269,8 @@ external void _append(JSObject child);
 @JS('devicePixelRatio')
 external double get _devicePixelRatio;
 
-@JS('dispatchEvent')
-external void _dispatchEvent(JSObject event);
+@JS('visualViewport')
+external JSObject? get _visualViewport;
 
 @JS('Object.create')
 external JSObject _create(JSObject prototype);

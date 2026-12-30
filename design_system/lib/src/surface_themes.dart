@@ -12,9 +12,15 @@ RoundedRectangleBorder _corners(double radius) =>
     RoundedRectangleBorder(borderRadius: BorderRadius.circular(radius));
 
 /// Adds the card, dialog, sheet, menu, list row and message specs to [base].
-ThemeData withSurfaceThemes(ThemeData base) {
+///
+/// With [onCpu] (a browser without WebGL) an outline sets a dialog or a sheet
+/// apart, not a dark layer over the page: on a 4K screen the CPU needs 0.5 s
+/// for that layer, at each key typed in the dialog.
+ThemeData withSurfaceThemes(ThemeData base, {bool onCpu = false}) {
   final scheme = base.colorScheme;
   final font = themeFont(base);
+  final barrier = onCpu ? Colors.transparent : null;
+  final edge = onCpu ? BorderSide(color: scheme.outline) : BorderSide.none;
   final menuStyle = MenuStyle(
     backgroundColor: WidgetStatePropertyAll(scheme.surfaceContainerHighest),
     elevation: const WidgetStatePropertyAll(0),
@@ -34,8 +40,9 @@ ThemeData withSurfaceThemes(ThemeData base) {
     ),
     dialogTheme: DialogThemeData(
       backgroundColor: scheme.surfaceContainer,
+      barrierColor: barrier,
       elevation: 0,
-      shape: _corners(AppRadius.lg),
+      shape: _corners(AppRadius.lg).copyWith(side: edge),
       titleTextStyle: text.copyWith(
         fontSize: AppTextSize.subtitle,
         fontWeight: FontWeight.w600,
@@ -45,20 +52,25 @@ ThemeData withSurfaceThemes(ThemeData base) {
     bottomSheetTheme: BottomSheetThemeData(
       backgroundColor: scheme.surfaceContainer,
       modalBackgroundColor: scheme.surfaceContainer,
+      modalBarrierColor: barrier,
       elevation: 0,
       modalElevation: 0,
       showDragHandle: true,
       dragHandleColor: scheme.onSurfaceVariant,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.lg)),
+      shape: RoundedRectangleBorder(
+        borderRadius: const BorderRadius.vertical(
+          top: Radius.circular(AppRadius.lg),
+        ),
+        side: edge,
       ),
       clipBehavior: Clip.antiAlias,
     ),
     popupMenuTheme: PopupMenuThemeData(
       color: scheme.surfaceContainerHighest,
       elevation: 0,
-      shape: _corners(AppRadius.sm)
-          .copyWith(side: BorderSide(color: scheme.outline)),
+      shape: _corners(
+        AppRadius.sm,
+      ).copyWith(side: BorderSide(color: scheme.outline)),
       textStyle: text,
     ),
     menuTheme: MenuThemeData(style: menuStyle),

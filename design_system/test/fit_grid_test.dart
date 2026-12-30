@@ -13,7 +13,7 @@ Future<void> _pump(
   WidgetTester tester, {
   required int count,
   Size size = const Size(300, 400),
-  int columns = 3,
+  int? columns = 3,
   double labelHeight = 20,
   double minSquare = 1,
 }) {
@@ -43,6 +43,20 @@ int _onScreen(WidgetTester tester) => find
     .length;
 
 void main() {
+  testWidgets('a 4K window gets more cells, not wider ones', (tester) async {
+    const wide = Size(3840, 2000);
+    await tester.binding.setSurfaceSize(wide);
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    double cell() => tester.getSize(find.byKey(const ValueKey('cell-0'))).width;
+
+    await _pump(tester, count: 60, size: wide, columns: null);
+    expect(cell(), inInclusiveRange(200, FitGrid.maxCell));
+    await _pump(tester, count: 60, size: wide, columns: 2);
+    expect(cell(), greaterThan(1800));
+    await _pump(tester, count: 60, columns: null);
+    expect(cell(), inInclusiveRange(80, 100));
+  });
+
   testWidgets('few items: one page, no dots, nothing overflows', (
     tester,
   ) async {

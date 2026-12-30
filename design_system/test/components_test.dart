@@ -1,8 +1,49 @@
 import 'package:design_system/design_system.dart';
+import 'package:design_system/src/surface_themes.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
+  testWidgets('without WebGL no dark layer lies over the page', (tester) async {
+    Future<Iterable<Color?>> layers({required bool onCpu}) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          key: UniqueKey(),
+          theme: withSurfaceThemes(buildLightTheme(), onCpu: onCpu),
+          home: const Scaffold(),
+        ),
+      );
+      final context = tester.element(find.byType(Scaffold));
+      showDialog<void>(
+        context: context,
+        builder: (_) => const AlertDialog(),
+      ).ignore();
+      await tester.pumpAndSettle();
+      showModalBottomSheet<void>(
+        context: context,
+        builder: (_) => const Text('sheet'),
+      ).ignore();
+      await tester.pumpAndSettle();
+      return tester
+          .widgetList<ModalBarrier>(find.byType(ModalBarrier))
+          .map((barrier) => barrier.color)
+          .where((color) => color != null);
+    }
+
+    expect(await layers(onCpu: false), hasLength(2));
+    expect(await layers(onCpu: true), isEmpty);
+    final dialog = Theme.of(tester.element(find.byType(AlertDialog)));
+    for (final shape in [
+      dialog.dialogTheme.shape,
+      dialog.bottomSheetTheme.shape,
+    ]) {
+      expect(
+        (shape! as RoundedRectangleBorder).side.color,
+        dialog.colorScheme.outline,
+      );
+    }
+  });
+
   const on = {WidgetState.selected};
   const off = <WidgetState>{};
   const onButDisabled = {WidgetState.selected, WidgetState.disabled};

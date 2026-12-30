@@ -1,6 +1,7 @@
 @TestOn('browser')
 library;
 
+import 'dart:async';
 import 'dart:js_interop';
 import 'dart:js_interop_unsafe';
 import 'dart:ui' as ui;
@@ -77,5 +78,35 @@ void main() {
       expect(sizes.where((size) => size < 200), hasLength(1));
       expect(before.toSet().length, greaterThan(4));
     });
+  });
+
+  // LibreWolf says 2 where the screen has 1.
+  test('Flutter hears of the true ratio', () async {
+    final window = globalContext;
+    final object = window['Object']! as JSObject;
+    final before = window['devicePixelRatio'];
+    // Not a plain assignment: drawRealPixels leaves a getter there.
+    void say(JSAny? ratio) => object.callMethod<JSAny?>(
+      'defineProperty'.toJS,
+      window,
+      'devicePixelRatio'.toJS,
+      JSObject()
+        ..['configurable'] = true.toJS
+        ..['value'] = ratio,
+    );
+    say(2.toJS);
+    addTearDown(() => say(before));
+    final heard = Completer<double>();
+    // Flutter listens on the visual viewport, and not on the window.
+    (window['visualViewport']! as JSObject).callMethod<JSAny?>(
+      'addEventListener'.toJS,
+      'resize'.toJS,
+      (JSObject _) {
+        final ratio = window['devicePixelRatio']! as JSNumber;
+        if (!heard.isCompleted) heard.complete(ratio.toDartDouble);
+      }.toJS,
+    );
+    drawRealPixels();
+    expect(await heard.future, before.dartify());
   });
 }
