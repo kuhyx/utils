@@ -212,15 +212,32 @@ dialog::backdrop,
   color: var(--tone);
 }
 
-progress {
-  width: 100%;
+/* One progress bar. <progress> says how far a thing is. Its variant .bar is a
+ * share of a whole, and may carry the --tone of its part:
+ * <span class="bar"><i style="width: 40%"></i></span> */
+progress,
+.bar {
   height: 4px;
   overflow: hidden;
-  appearance: none;
   border: 0;
   border-radius: 2px;
   background: var(--border);
+}
+
+progress {
+  width: 100%;
+  appearance: none;
   color: var(--accent);
+}
+
+.bar {
+  display: block;
+}
+
+.bar > * {
+  display: block;
+  height: 100%;
+  background-color: var(--tone, var(--accent));
 }
 
 progress::-webkit-progress-bar {

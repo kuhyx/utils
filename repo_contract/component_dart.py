@@ -47,6 +47,16 @@ _GONE = {
     "OutlineInputBorder": "the theme draws the field",
     "UnderlineInputBorder": "the theme draws the field",
     "ButtonStyle": "the theme draws it, or AppButton.filled(tone)",
+    # kuhy, 2026-12-30: "Remove completely and replace with checkboxes".
+    "Radio": "Checkbox",
+    "RadioGroup": "Checkbox or CheckboxListTile, one of them ticked",
+    "RadioListTile": "CheckboxListTile",
+    "RadioMenuButton": "CheckboxMenuButton",
+    "CupertinoRadio": "Checkbox",
+    # Parts that became a variant of another part in design_system 0.8.0.
+    "AppHoldButton": "AppButton.hold",
+    "AppFab": "AppButton.floating",
+    "AppSliderMarks": "AppSlider(marks:)",
 }
 _CALLS = re.compile(rf"{_START}({'|'.join(_GONE)})(?:\.\w+)?(?:<[^;(]*>)?\(")
 _THEMED = (
@@ -73,6 +83,7 @@ _LINES = (
     (re.compile(r"FloatingActionButton\.(?:small|large)\("), "a second size of the floating button"),
     (re.compile(r"InputDecoration\.collapsed\("), "a field without its look"),
     (re.compile(r"MaterialTapTargetSize\.shrinkWrap"), "a shrunk control"),
+    (re.compile(rf"{_START}Icons\.radio_button_(?:checked|on)(?:_\w+)?\b"), "a homemade radio (Checkbox, CheckboxListTile)"),
     (re.compile(rf"{_START}BorderRadius(?:Directional)?\.\w+\(|{_START}(?:Rounded|Beveled|Continuous)\w+Border\("), _CORNER),
     (re.compile(r"""import\s+['"]package:(?:flutter/|cupertino_ui/)cupertino"""), "the look of another system"),
 )
@@ -96,9 +107,11 @@ _OWN = tuple(
         (r"FloatingActionButton(?:\.extended)?", "backgroundColor|foregroundColor|elevation|shape|mini"),
         (r"AlertDialog|showModalBottomSheet", "backgroundColor|elevation|shape"),
         (r"GestureDetector", "onTap|onLongPress|onSecondaryTap"),
+        # A face of its own on a menu: AppMenuField shows the pick, a MenuAnchor opens from any shared button.
+        (r"PopupMenuButton", "child"),
     )
 )
-_CALL = re.compile(r"([\w.]+)(?:<[^()]*>)?\s*$")
+_CALL = re.compile(r"([\w.]+)(?:<(?:[^()]|\(\))*>)?\s*$")
 _RADIUS = re.compile(rf"{_START}Radius\.\w+\(")
 _DRAWN = re.compile(r"(?:\w+\.)?RRect\.\w+|.*\.arcToPoint")  # only a canvas takes these: a chart, a sign
 _DRAWS = re.compile(r"\.arcToPoint\(|(?<!Clip)RRect\.\w+\(")

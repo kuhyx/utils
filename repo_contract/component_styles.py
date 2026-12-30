@@ -2,7 +2,8 @@
 
 "ALL EXISTING AND NEW apps use ONLY components that we just defined." The parts
 are in unified-design-system/DOCS-components.md. No comment turns this off: a
-part that is missing goes into design_system or web_ui first. Each app pins
+part that is missing goes into design_system or web_ui first. "Fix it and make
+all previous and future apps use ONLY them" (kuhy, 2026-12-30). Each app pins
 0.7.0 or newer, the first release with every part, so a new app starts with it.
 """
 
@@ -39,6 +40,8 @@ _NOT_APPS = {"archive", "mkidn-granty", "omniroute-tetris-test"}
 _SKIP = re.compile(
     r"\.|dist(?:[-.]|$)|(?:node_modules|site-packages|vendor|venv|build|coverage|audit|tests?|e2e|fixtures|pdfjs|addons)$"
 )
+# The picture of a form that a bank made: kuhy finds the ring of the real page by it.
+_COPIED_FORM = "mbank_form_mock.dart"
 _SHEETS = (".css", ".scss")
 _PAGES = (".astro", ".svelte", ".vue", ".html", ".tsx", ".jsx")
 _FRAMEWORK = re.compile(r'"(?:astro|svelte|react|preact|vue|solid-js|@angular/core)"\s*:')
@@ -89,7 +92,12 @@ def _web(files: list[Path], home: Path) -> set[tuple[Path, int, str]]:
 
 
 def _code(files: list[Path], app: Path) -> set[tuple[Path, int, str]]:
-    return {(path, *look) for path in _within(files, app / "lib", ".dart") for look in dart_looks(read_text(path))}
+    return {
+        (path, line, kind)
+        for path in _within(files, app / "lib", ".dart")
+        for line, kind in dart_looks(read_text(path))
+        if not (path.name == _COPIED_FORM and "radio" in kind)
+    }
 
 
 def _is_release(copy: Path) -> bool:

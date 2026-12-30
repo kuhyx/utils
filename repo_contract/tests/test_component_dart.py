@@ -53,6 +53,15 @@ from repo_contract.component_dart import dart_looks
         "theme: ThemeData.dark(),",
         "CardTheme(data: d, child: x)",
         "import 'package:flutter/cupertino.dart';",
+        "Radio<int>(value: 1)",
+        "RadioListTile<Map<int, String>>(value: v, title: t)",
+        "RadioGroup<int>(groupValue: g, child: x)",
+        "leading: Icon(on ? Icons.radio_button_checked : Icons.radio_button_off),",
+        "PopupMenuButton<String>(itemBuilder: b, child: Text(map))",
+        "PopupMenuButton<Future<String> Function()>(itemBuilder: (_) => [f(a)], child: x)",
+        "AppHoldButton(label: a, onHeld: f)",
+        "AppFab(icon: i, label: a, onPressed: f)",
+        "AppSliderMarks(marks: m, child: s)",
     ],
 )
 def test_a_local_look_in_dart_is_found(line: str) -> None:
@@ -90,6 +99,11 @@ def test_a_local_look_in_dart_is_found(line: str) -> None:
         "Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [FilledButton(onPressed: f)])",
         "Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [Row(children: [FilledButton(onPressed: f)])])",
         "final theme = Theme.of(context);",
+        "leading: const Icon(Icons.radio_button_unchecked),",
+        "PopupMenuButton<String>(icon: i, itemBuilder: (_) => [PopupMenuItem(value: 'a', child: Text(a))])",
+        "MenuAnchor(menuChildren: m, builder: (_, menu, _) => ActionChip(label: a, onPressed: menu.open))",
+        "AppButton.hold(label: a, onHeld: f)\nAppButton.floating(icon: i, label: a, onPressed: f)",
+        "AppSlider(value: v, onChanged: f, marks: m)",
     ],
 )
 def test_a_shared_part_in_dart_passes(code: str) -> None:

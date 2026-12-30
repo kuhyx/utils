@@ -114,3 +114,30 @@ def test_a_button_with_only_an_icon_is_the_icon_button(page: str) -> None:
 )
 def test_other_icons_pass(page: str) -> None:
     assert page_looks(page) == []
+
+
+@pytest.mark.parametrize(
+    "page",
+    [
+        '<label><input type="radio" name="a" /> One</label>',
+        "<label class='chip'>One</label><Row><br><input name={a} type='radio' checked={a > 1}></Row>",
+        '<div class="segmented"><b>a</b></div><input type={"radio"}>',
+    ],
+)
+def test_a_radio_on_show_is_found(page: str) -> None:
+    assert page_looks(f"\n{page}") == [
+        (2, 'a radio (<input type="checkbox">, .chip, .segmented)')
+    ]
+
+
+@pytest.mark.parametrize(
+    "page",
+    [
+        '<label class="chip"><input type="radio" name="a"> One</label>',
+        '<div class="segmented wide"><label><input type="radio" name="a"> One</label></div>',
+        '<label><input type="checkbox" name="radio"> One</label>',
+        '<!-- <input type="radio"> --></p>',
+    ],
+)
+def test_a_radio_that_nobody_sees_passes(page: str) -> None:
+    assert page_looks(page) == []

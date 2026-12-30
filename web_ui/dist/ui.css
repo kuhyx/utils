@@ -417,6 +417,9 @@ input::file-selector-button {
 }
 
 /* On and off ------------------------------------------------------------- */
+/* There is no radio (kuhy, 2026-12-30): one of a few is a box with a tick too.
+ * A real radio may do the work inside a .chip or a .segmented, where it is not
+ * seen; anywhere else it looks like the box it should be. */
 
 input:where([type="checkbox"], [type="radio"]) {
   box-sizing: border-box;
@@ -442,10 +445,6 @@ input:where([type="checkbox"], [type="radio"])::after {
   inset: -16px;
 }
 
-input:where([type="radio"]) {
-  border-radius: 50%;
-}
-
 input:where([type="checkbox"], [type="radio"]):checked,
 input:where([type="checkbox"]):indeterminate {
   border-color: var(--accent);
@@ -463,13 +462,6 @@ input:where([type="checkbox"]):indeterminate::before {
 
 input:where([type="checkbox"]):indeterminate::before {
   clip-path: inset(42% 5%);
-}
-
-input:where([type="radio"]):checked::before {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  clip-path: none;
 }
 
 /* A switch is a checkbox that acts at once: <input type="checkbox" role="switch">. */
@@ -798,22 +790,6 @@ blockquote,
   border-inline-start: 3px solid var(--tone);
 }
 
-/* A share of a whole beside other shares; what still runs is a <progress>.
- * <span class="bar"><i style="width: 40%"></i></span> */
-.bar {
-  display: block;
-  height: 4px;
-  overflow: hidden;
-  border-radius: 2px;
-  background-color: var(--border);
-}
-
-.bar > * {
-  display: block;
-  height: 100%;
-  background-color: var(--tone, var(--accent));
-}
-
 /* The page places it. */
 .tooltip {
   box-sizing: border-box;
@@ -1135,15 +1111,32 @@ dialog::backdrop,
   color: var(--tone);
 }
 
-progress {
-  width: 100%;
+/* One progress bar. <progress> says how far a thing is. Its variant .bar is a
+ * share of a whole, and may carry the --tone of its part:
+ * <span class="bar"><i style="width: 40%"></i></span> */
+progress,
+.bar {
   height: 4px;
   overflow: hidden;
-  appearance: none;
   border: 0;
   border-radius: 2px;
   background: var(--border);
+}
+
+progress {
+  width: 100%;
+  appearance: none;
   color: var(--accent);
+}
+
+.bar {
+  display: block;
+}
+
+.bar > * {
+  display: block;
+  height: 100%;
+  background-color: var(--tone, var(--accent));
 }
 
 progress::-webkit-progress-bar {

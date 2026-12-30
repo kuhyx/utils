@@ -4,15 +4,16 @@ We draw each part in one way. You write the name from this list. The part then h
 
 | Control | Look | Flutter | Web |
 | --- | --- | --- | --- |
-| Main action | gold fill, ink label, 32 px high, 14 px label, 8 px corner | `FilledButton` | `.btn-primary` |
-| Other action | surface fill with a line | `OutlinedButton` | `<button>`; a link: `.btn` |
-| Quiet action (Cancel, Undo) | gold label, no fill | `TextButton` | `.btn-quiet` |
-| Dangerous action | danger fill, ink label | `FilledButton(style: AppButton.filled(AppButtonTone.danger))` | `.btn-danger` |
-| Icon alone | 48 px square, muted icon | `IconButton` with a tooltip | `.icon-btn` with `aria-label` |
-| Icon that is on | gold fill, ink icon | `IconButton.filled` | `.icon-btn` + `aria-pressed="true"` |
-| Main or dangerous action, icon alone | the same square, in the fill of that button | `IconButton.filled(style: AppButton.filled(tone))` | `.icon-btn.btn-primary`, `.icon-btn.btn-danger` |
-| Icon on a photo | dark scrim, light icon | `AppButton.filled(AppButtonTone.onImage)` | add `.on-image` |
-| Floating button | 56 px, gold, 16 px corner; one per screen at most | `FloatingActionButton` | `.fab` |
+| Button: main action | gold fill, ink label, 32 px high, 14 px label, 8 px corner | `FilledButton` | `.btn-primary` |
+| Button (other action) | surface fill with a line | `OutlinedButton` | `<button>`; a link: `.btn` |
+| Button (quiet action: Cancel, Undo) | gold label, no fill | `TextButton` | `.btn-quiet` |
+| Button (dangerous action) | danger fill, ink label | `FilledButton(style: AppButton.filled(AppButtonTone.danger))` | `.btn-danger` |
+| Button (icon alone) | 48 px square, muted icon | `IconButton` with a tooltip | `.icon-btn` with `aria-label` |
+| Button (icon that is on) | gold fill, ink icon | `IconButton.filled` | `.icon-btn` + `aria-pressed="true"` |
+| Button (icon alone, main or dangerous action) | the same square, in the fill of that button | `IconButton.filled(style: AppButton.filled(tone))` | `.icon-btn.btn-primary`, `.icon-btn.btn-danger` |
+| Button (icon on a photo) | dark scrim, light icon | `AppButton.filled(AppButtonTone.onImage)` | add `.on-image` |
+| Button (floating) | 56 px, gold or a tone, 16 px corner; one per screen | `FloatingActionButton`, `AppButton.floating(tone:)` | `.fab` |
+| Button (hold) | fills while you hold it | `AppButton.hold(label:, onHeld:)` | none |
 | Card | one fill step, 12 px corner, no line, no shadow | `AppCard(onTap:, selected:)` | `.card` |
 | Row in a list | 56 px, 16 px sides; picked = gold fill | `ListTile` | `.list-row` |
 | Chip (filter, choice) | 32 px, 8 px corner; on = gold fill | `FilterChip`, `ChoiceChip`, `ActionChip` | `.chip` + `aria-pressed` |
@@ -20,14 +21,15 @@ We draw each part in one way. You write the name from this list. The part then h
 | Unread count on an icon | danger dot with ink digits | `Badge` | `.badge` |
 | One of 2 to 4 | segments, on = gold fill | `SegmentedButton` | `.segmented` |
 | One of many | field with a menu | `AppMenuField` | `<select>` |
+| One of many, in the space of a button | the button for other actions, with an arrow | `AppMenuField.small` | none |
 | Text field | 48 px, 8 px corner, raised fill with a line | `TextField` | `<input>`, `.field` around it |
 | On or off at once | switch, on = gold | `Switch`, `SwitchListTile` | `<input type="checkbox" role="switch">` |
-| Tick in a list or a form | 20 px box, on = gold with an ink tick | `Checkbox`, `CheckboxListTile` | `<input type="checkbox">` |
-| One of a few, in a form | 20 px ring, gold dot | `RadioListTile`, `Radio` | `<input type="radio">` |
+| Tick in a list or a form; one of a few too | 20 px box, on = gold with an ink tick | `Checkbox`, `CheckboxListTile` | `<input type="checkbox">` |
 | Face or first letter of a person | circle | `CircleAvatar` | none |
-| Number on a line | 4 px track, 20 px gold thumb | `Slider` | `<input type="range">` |
-| Slider with marks | same look; spans of color in the track | `AppSliderMarks(marks:, child: Slider)` | none |
+| Slider: number on a line | 4 px track, 20 px gold thumb | `Slider`, `AppSlider` | `<input type="range">` |
+| Slider (with marks) | same look; spans of color in the track | `AppSlider(marks:)` | none |
 | Progress | 4 px bar, or a ring when the end is unknown | `LinearProgressIndicator`, `CircularProgressIndicator` | `<progress>`, `.spinner` |
+| Progress (share of a whole) | the same 4 px bar, in the colour of its part | `LinearProgressIndicator(value:, color:)` | `.bar` |
 | Table | muted 14 px heads, one line under each row | `DataTable` | `<table>` |
 | Dialog | 16 px corner, no shadow; quiet way out first, action last | `AlertDialog`, `confirmDestructive()` | `<dialog>` + `.actions` |
 | Sheet | 16 px top corners, drag handle | `showModalBottomSheet` | `<dialog class="sheet">` |
@@ -53,13 +55,25 @@ We draw each part in one way. You write the name from this list. The part then h
 | Day of a calendar, tile of a wall or a floor | colour of the day; picked = gold; a tile has a line | `AppDayCell` | none |
 | Key of a pad | digit, function or action | `AppKey(kind:)` | none |
 | Chat message | gold = mine, 16 px corner | `AppBubble(mine:)` | none |
-| Action that you hold | fills while you hold it | `AppHoldButton` | none |
 | Number with less and more | two icon buttons, the number between them | `AppStepper` | `.stepper` |
 | Colour field | 56 x 48 px | none | `<input type="color">` |
-| Share of a whole | 4 px bar | `LinearProgressIndicator` | `.bar` |
 | Tooltip | raised fill with a line, 14 px text | `Tooltip` | `.tooltip` |
 | Nothing here yet | muted text in the middle | `EmptyState` | `.empty` |
 | Table that sorts, sticks, picks | arrow in the head; picked = gold row | `DataTable` | `aria-sort`, `.sticky-head`, `aria-selected` |
+
+## You can not use a `Radio`
+
+You use a `Checkbox` for one of a few.
+One box has the tick.
+You tap a new box, and the tick moves.
+You can also use a `SegmentedButton`, a `ChoiceChip` or an `AppMenuField`.
+The check finds a `Radio` and stops you.
+It also finds a ring that looks like one.
+
+## You draw no `child:` for a `PopupMenuButton`
+
+You use `AppMenuField.small` when the button shows the choice.
+You use `icon:` when the button shows no text.
 
 ## Keys show a gold ring
 
@@ -69,7 +83,7 @@ Each `Button` draws it, and so does each `Chip`.
 A `Checkbox` and `AppCard(onTap:)` draw it too.
 Touch does not show it.
 You can drop a ring of your own.
-These draw no ring: `ListTile`, `Switch`, `Radio`, `Slider` and `TabBar`.
+These draw no ring: `ListTile`, `Switch`, `Slider` and `TabBar`.
 `SegmentedButton`, `PopupMenuButton` and `NavigationBar` draw no ring too.
 `NavigationRail` and `NavigationDrawer` show only a soft wash.
 

@@ -83,6 +83,17 @@ def test_a_repo_without_an_app_is_left_alone(tmp_path: Path) -> None:
     assert problems(home) == []
 
 
+def test_only_the_copy_of_a_bank_form_may_draw_a_ring(repo: Path) -> None:
+    ring = "Icon(on ? Icons.radio_button_checked : Icons.radio_button_off)"
+    _flutter(repo, "0.7.6", "")
+    _put(repo, "app/lib/ui/mbank_form_mock.dart", ring)
+    assert problems(repo) == []
+    _put(repo, "app/lib/ui/mbank_form_mock.dart", "InkWell(")
+    assert "mbank_form_mock.dart:1: InkWell" in problems(repo)[0]
+    _flutter(repo, "0.7.6", ring)
+    assert "app/lib/main.dart:1: a homemade radio" in problems(repo)[0]
+
+
 def test_every_app_pins_the_shared_parts(repo: Path) -> None:
     _flutter(repo, "0.6.8", "void main() => runApp(const App());")
     assert problems(repo) == [

@@ -32,6 +32,10 @@ _WORD = re.compile(r"(?<![\w-])[a-zA-Z][\w-]*")
 _IS_PART = re.compile(rf"(?:{_PARTS})$")
 _IS_TAG = re.compile(rf"(?:{_TAGS})$")
 _ICON_ONLY = re.compile(r">\s*(?:<svg\b[^>]*>(?:(?!</?svg\b).)*</svg>|<\w*Icon\b[^<>]*/>)\s*</(?:a|button)>", re.S)
+# Any tag, open or closed, also a component's; the tags that hold nothing.
+_ANY_TAG = re.compile(r"<(/?)([a-zA-Z][\w.-]*)((?:[^<>\"'{]|\"[^\"]*\"|'[^']*'|\{[^{}]*\})*)>")
+_VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"}
+_RADIO = re.compile(r"(?<![\w-])type\s*=\s*(?:\{\s*)?[\"']radio[\"']")
 # The names that the shared CSS itself reads beside a part.
 _STATE = re.compile(r"(?:is-(?:on|info|success|warning|danger|hollow)|has-tone|on-image|sticky-head|mono|actions|bare)$")
 
@@ -79,6 +83,23 @@ def _has_words(tag: re.Match[str]) -> bool:
     return "icon-btn" not in parts and (any(re.match(r"btn(?:-|$)", name) for name in parts) or (tag[1] == "button" and not parts))
 
 
+def _radios(markup: str) -> list[int]:
+    """Where a radio is on show. In a chip or a segment it does the work and is not seen; elsewhere it is a checkbox."""
+    found: list[int] = []
+    around: list[tuple[str, set[str]]] = []
+    for tag in _ANY_TAG.finditer(markup):
+        closes, name, rest = tag.groups()
+        if closes:
+            last = next((at for at in reversed(range(len(around))) if around[at][0] == name), len(around))
+            del around[last:]
+        elif name == "input" and _RADIO.search(rest):
+            if not {"chip", "segmented"} & {word for _, words in around for word in words}:
+                found.append(tag.start())
+        elif name not in _VOID and not rest.endswith("/"):
+            around.append((name, {word for value in _CLASS.finditer(rest) for word in _WORD.findall(value[1])}))
+    return found
+
+
 def css_looks(text: str, beside: frozenset[str] = frozenset()) -> list[tuple[int, str]]:
     """Line and selector of each rule that draws; `beside`: classes on shared parts."""
     bare = _blank(text, r"/\*.*?\*/")
@@ -101,6 +122,7 @@ def page_looks(text: str, beside: frozenset[str] = frozenset()) -> list[tuple[in
         for line, look in css_looks(block[2], beside)
     ]
     markup = _blank(text, r"<(style|script)\b.*?</\1>|<!--.*?-->")
+    found += [(markup.count("\n", 0, at) + 1, "a radio (<input type=\"checkbox\">, .chip, .segmented)") for at in _radios(markup)]
     for tag in _TAG.finditer(markup):
         if _has_words(tag) and _ICON_ONLY.match(markup, tag.end() - 1):
             found.append((markup.count("\n", 0, tag.start()) + 1, f"<{tag[1]}> with only an icon (.icon-btn)"))

@@ -111,4 +111,74 @@ void main() {
     expect(size.height, 48);
     expect(size.width, inInclusiveRange(120, 320));
   });
+
+  testWidgets('a small field is a button that shows the pick and changes it', (
+    tester,
+  ) async {
+    final picked = <int?>[];
+    await _pump(
+      tester,
+      buildDarkTheme(),
+      AppMenuField.small(
+        initialValue: 1,
+        items: _items,
+        tooltip: 'Number',
+        icon: const Icon(Icons.flag),
+        onChanged: picked.add,
+      ),
+    );
+    final face = find.byType(OutlinedButton);
+    expect(tester.getSize(face).height, 48);
+    expect(find.byTooltip('Number'), findsOneWidget);
+    expect(find.byIcon(Icons.flag), findsOneWidget);
+    await tester.tap(face);
+    await tester.pumpAndSettle();
+    expect(find.byIcon(Icons.check), findsOneWidget);
+    await tester.tap(find.text('Two, the longest'));
+    await tester.pumpAndSettle();
+    expect(find.byType(MenuItemButton), findsNothing);
+    // The same pick again is told too: it may open something ("Custom").
+    await tester.tap(face);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('One').last);
+    await tester.pumpAndSettle();
+    expect(picked, [2, 1]);
+  });
+
+  testWidgets('a small field cuts a long choice, and is gold when on', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      buildDarkTheme(),
+      SizedBox(
+        width: 120,
+        child: AppMenuField.small(
+          initialValue: 2,
+          items: _items,
+          tooltip: 'Number',
+          on: true,
+          onChanged: (_) {},
+        ),
+      ),
+    );
+    expect(tester.takeException(), isNull);
+    expect(find.byType(FilledButton), findsOneWidget);
+  });
+
+  testWidgets('a small field without onChanged is off', (tester) async {
+    await _pump(
+      tester,
+      buildDarkTheme(),
+      const AppMenuField<int>.small(
+        initialValue: 1,
+        items: _items,
+        tooltip: '',
+        onChanged: null,
+      ),
+    );
+    await tester.tap(find.byType(OutlinedButton));
+    await tester.pumpAndSettle();
+    expect(find.byType(MenuItemButton), findsNothing);
+  });
 }

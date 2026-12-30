@@ -149,22 +149,6 @@ blockquote,
   border-inline-start: 3px solid var(--tone);
 }
 
-/* A share of a whole beside other shares; what still runs is a <progress>.
- * <span class="bar"><i style="width: 40%"></i></span> */
-.bar {
-  display: block;
-  height: 4px;
-  overflow: hidden;
-  border-radius: 2px;
-  background-color: var(--border);
-}
-
-.bar > * {
-  display: block;
-  height: 100%;
-  background-color: var(--tone, var(--accent));
-}
-
 /* The page places it. */
 .tooltip {
   box-sizing: border-box;
