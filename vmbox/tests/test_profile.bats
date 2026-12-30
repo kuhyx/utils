@@ -67,6 +67,15 @@ _load_profile() {
     [ -z "$(profile_drive_opts tiny)" ]
 }
 
+@test "vm_drive_arg lets the guest give blocks back, with and without a profile" {
+    _load_profile
+    source "$REPO_ROOT/lib/launch.sh"
+    _fake_vm box; meta_set box profile lap
+    _fake_vm plain
+    [[ "$(vm_drive_arg plain)" == *"/plain/"*",discard=unmap,detect-zeroes=unmap" ]]
+    [[ "$(vm_drive_arg box)" == *",detect-zeroes=unmap,throttling.bps-total=1000,throttling.iops-total=50" ]]
+}
+
 @test "profile_cpu_wrap builds a user scope with the quota and the period" {
     _load_profile
     _fake_vm box; meta_set box profile lap

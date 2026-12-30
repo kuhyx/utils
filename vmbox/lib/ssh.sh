@@ -67,6 +67,14 @@ vm_scp_to() {
         -o LogLevel=ERROR -P "$port" -r "$src" "${VMBOX_GUEST_USER}@127.0.0.1:$dest"
 }
 
+# Give the blocks the guest freed since its last boot back to the host (2.1 GB
+# written and deleted: 961 MB stays without this, 57 MB with it). It runs in
+# the guest's background: nothing waits for it, and a failure costs only space.
+vm_trim_guest() {
+    vm_ssh_exec "$1" 'sudo systemd-run --quiet --collect fstrim /' >/dev/null 2>&1 ||
+        warn "could not trim the disk of '$1' -- its overlay keeps deleted blocks"
+}
+
 # Poll until the guest answers. ssh is its own port prober, so this needs no
 # nc/socat (neither is installed on this host).
 vm_wait_ssh() {

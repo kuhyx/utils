@@ -48,6 +48,15 @@ _peer_netdev() {
         "$mine" "$theirs"
 }
 
+# The overlay as qemu's -drive value. Without discard=unmap qemu ignores the
+# guest's TRIM, so every block ever written stays in the overlay: a few disk
+# benchmarks grew yoga11e's to 115 GB (2026-12-30). The guest's btrfs gives
+# only part of it back by itself, so vm_trim_guest does the rest on each boot.
+vm_drive_arg() {
+    printf 'file=%s,if=virtio,format=qcow2,discard=unmap,detect-zeroes=unmap%s' \
+        "$(vm_overlay "$1")" "$(profile_drive_opts "$1")"
+}
+
 launch_vm() {
     local name="$1"
     require_vm "$name"
@@ -91,7 +100,7 @@ launch_vm() {
         -name "vmbox-$name"
         -machine q35,accel=kvm -cpu "$cpu"
         -smp "$smp" -m "$mem"
-        -drive "file=$overlay,if=virtio,format=qcow2$(profile_drive_opts "$name")"
+        -drive "$(vm_drive_arg "$name")"
         -netdev "user,id=net0,hostfwd=tcp:127.0.0.1:${port}-:22"
         -device virtio-net-pci,netdev=net0
         # Shared segment so sandboxes can reach each other. No root, no bridge.

@@ -56,6 +56,7 @@ run_in_vm() {
     else
         serial_n="$(launch_vm "$name")"
         vm_wait_ssh "$name" 150 || die "sandbox '$name' did not become reachable"
+        vm_trim_guest "$name"
         # This run booted the guest, so it is the ONLY one that can race the
         # tty1 autologin that starts Xorg -- sshd answers first. Give the X
         # session a default window to appear here rather than requiring the

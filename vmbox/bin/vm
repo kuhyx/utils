@@ -95,6 +95,7 @@ cmd_start() {
     launch_vm "$name" >/dev/null
     vm_wait_ssh "$name" "${VMBOX_START_TIMEOUT:-150}" ||
         die "sandbox '$name' did not become reachable"
+    vm_trim_guest "$name"
     ok "sandbox '$name' is up"
 }
 
