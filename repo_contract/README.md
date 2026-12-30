@@ -153,6 +153,36 @@ It does not read the tests.
 `component_dart.py` reads the Flutter code.
 `component_css.py` reads the web code.
 
+## Apps use one word
+
+kuhy made this rule on 2026-12-30.
+Each part of a screen must use one word or no word.
+The rule reads each name, button, hint and message.
+It does not count the name of the app.
+You can put one word next to an image.
+You can also show what a click does.
+
+The rule does not read the log or the tests.
+
+A repo can hold text that kuhy wants to read.
+It names the files and says why:
+
+```toml
+[one_word]
+names = ["Token Lens"]
+content = ["src/lessons/**"]
+reason = "the lessons are what the app is for"
+```
+
+This command lists each text that is too long:
+
+```bash
+python3 ~/src/utils/repo_contract/one_word.py --repo <repo>
+```
+
+`one_word.py` holds the rule.
+`one_word_code.py`, `one_word_python.py` and `one_word_markup.py` read the files.
+
 ## Where apps put dates
 
 An app gives its dates to `google-calendar-client`.

@@ -1,0 +1,114 @@
+"""one_word: which texts of a repo say more than one word."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+import pytest
+
+from repo_contract import one_word
+from repo_contract.one_word_count import too_long, words
+from repo_contract.tests.conftest import write
+
+FLUTTER = "import 'package:flutter/material.dart';\n"
+
+
+def _long(name: str, src: str, own: frozenset[str] = frozenset()) -> list[str]:
+    return sorted(" ".join(hit.text.split()) for hit in one_word.judge(name, src, own))
+
+
+@pytest.mark.parametrize("text", ["Save", "12 kcal", "3 / 10 min", "Save…", "⏎ Enter", "\x00 left", "lib/a.dart Open", "5 GB free"])
+def test_one_word_with_numbers_units_and_live_data_is_fine(text: str) -> None:
+    assert not too_long(text)
+
+
+def test_two_words_are_too_many_but_the_apps_name_is_none() -> None:
+    assert words("Save the file") == ["Save", "the", "file"]
+    assert too_long("Sign in")
+    assert not too_long("Open Token Lens", frozenset({"Token Lens"}))
+
+
+def test_a_flutter_screen() -> None:
+    src = FLUTTER + """
+      // a comment with words
+      Text('Two words'), Text('One'), Text(a ? 'Yes it is' : 'No'), MyRow('Own helper', x),
+      IconButton(tooltip: 'Delete it all', onPressed: () => log('not on screen')),
+      Semantics(label: 'spoken by a reader'), throw StateError('not on screen'),
+      Text('in two '
+          'halves'), Text('${n} left'), Text('$n of $m'), Image.asset('assets/a b.png', semanticLabel: 'a b'),
+      const {'a key': 'One'}, const ['Tab one', 'Two'], TextStyle(fontFamily: 'DejaVu Sans'),
+    """
+    assert _long("lib/a.dart", src) == sorted(
+        ["Two words", "Yes it is", "Own helper", "Delete it all", "in two halves", "Tab one"]
+    )
+
+
+def test_dart_without_a_screen_counts_only_what_is_named_as_shown() -> None:
+    src = "final a = 'some words here'; const b = Step(title: 'Do the thing', id: 'a b');"
+    assert _long("lib/model.dart", src) == ["Do the thing"]
+
+
+def test_android() -> None:
+    kotlin = '.setContentTitle("Lock is on").setContentText("on")\nLog.d("a tag", "a line")'
+    assert _long("app/src/main/java/A.kt", kotlin) == ["Lock is on"]
+    xml = '<string name="app_name">My App</string><string name="go">Go to\n work</string><string name="a11y_go">Go to work</string>'
+    assert _long("app/src/main/res/values/strings.xml", xml) == ["Go to work", "My App"]
+    assert _long("app/src/main/res/layout/a.xml", '<TextView android:text="Two words" android:hint="@string/x"/>') == ["Two words"]
+
+
+def test_pages() -> None:
+    html = """<title>Long page name</title><button title="Close the box" aria-label="Close the box">Close</button>
+    <p>Read <b>this</b></p><p>One</p><script>el.textContent = 'All is done'; f('not shown')</script><!-- <p>a b</p> -->"""
+    assert _long("index.html", html) == ["All is done", "Close the box", "Read this"]
+    jsx = "const a = <p>{n} left over</p>; const b = <Row label='Two words' id='a b' />;"
+    assert _long("a.tsx", jsx) == ["\x00 left over", "Two words"]
+    script = "box.innerHTML = `<b>${x ? `<i>so it is</i>` : ''}</b><p>two words</p>`; throw new Error('not shown');"
+    assert _long("a.js", script) == ["so it is", "two words"]
+    astro = "---\nconst a = { title: 'Two words' };\n---\n<p>{a}</p>"
+    assert _long("a.astro", astro) == ["Two words"]
+
+
+def test_python_windows() -> None:
+    src = '''"""A module doc."""
+import tkinter as tk
+def f():
+    """A function doc."""
+    tk.Label(root, text="Two words", font=("DejaVu Sans", 9)).pack()
+    tk.Button(root, text="Go" if a else "Stop it now")
+    log.info("not on screen")
+    raise ValueError("not on screen")
+subprocess.run(["notify-send", "-a", "a b", f"Lock {x} is on", "on"])
+'''
+    assert _long("a.py", src) == ["Lock \x00 is on", "Stop it now", "Two words"]
+    assert _long("b.py", "def f():\n    '''A doc here.'''\n    print('a b')") == []
+    assert _long("b.py", "def f(:") == []
+
+
+def test_games_scripts_and_word_lists() -> None:
+    assert _long("a.gd", 'label.text = "Two words" # a b\nprint("a b")') == ["Two words"]
+    assert _long("a.tscn", 'text = "Two words"\nname = "a b"') == ["Two words"]
+    assert _long("a.luau", 'gui.Text = "Two words"') == ["Two words"]
+    assert _long("a.sh", "notify-send -a 'x' \"Two words\" \"$x on\"\necho 'a b'") == ["Two words"]
+    assert _long("lib/l10n/app_en.arb", '{"@@locale":"en","a":"Two words","@a":{"description":"a b"},"n":"{x} left"}') == ["Two words"]
+    assert _long("src/data.json", '{"a":"Two words"}') == []
+
+
+def test_a_repo_reads_shown_files_and_leaves_named_content(repo: Path) -> None:
+    write(repo, "lib/a.dart", FLUTTER + "Text('Two words');")
+    write(repo, "test/a.dart", FLUTTER + "Text('Two words');")
+    write(repo, "lib/lessons/b.dart", FLUTTER + "Text('Two words');")
+    assert len(one_word.problems(repo)) == 2
+    write(repo, "repo-contract.toml", '[one_word]\ncontent = ["lib/lessons/*"]\n')
+    assert "needs a `reason`" in one_word.problems(repo)[0]
+    write(repo, "repo-contract.toml", '[one_word]\ncontent = ["lib/lessons/*"]\nreason = "the lessons"\n')
+    assert one_word.problems(repo) == [f"one word: lib/a.dart:2: Two words ({one_word.RULE})"]
+    write(repo, "repo-contract.toml", '[one_word]\ncontent = ["lib/lessons/*"]\nreason = "x"\nnames = ["Two words"]\n')
+    assert one_word.problems(repo) == []
+
+
+def test_cli(repo: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    write(repo, "lib/a.dart", FLUTTER + "Text('Two words');")
+    assert one_word.main(["--repo", str(repo)]) == 1
+    assert capsys.readouterr().out == "lib/a.dart:2: Two words\n"
+    assert one_word.main(["--repo", str(repo), "lib/none.dart"]) == 0
+    assert one_word.main(["--repo", str(repo / "lib")]) == 2
