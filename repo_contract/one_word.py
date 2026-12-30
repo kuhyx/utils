@@ -40,15 +40,15 @@ from repo_contract.sources import read_text
 SHOWN = 12
 RULE = "at most one word per thing (utils/repo_contract/README.md, \"Apps use one word\")"
 # Nobody opens these: put away, saved pages, or another program's own.
-_NOT_APPS = {"archive", "mkidn-granty", "omniroute-tetris-test"}
+_NOT_APPS = {"archive", "cs2-guard", "mkidn-granty", "omniroute-tetris-test"}
 # Apps whose old texts wait for their cut (card 77522466). A clean app leaves this list; no app joins it. The edit hook
 # (one_word_hook.py) reads new texts in these too.
 _WAITING = frozenset(
     """
-    app-store bolero-flavor-keeper book-guard claude-phone cs2-coach cs2-guard design-gallery diet-guard
+    app-store book-guard claude-phone cs2-coach design-gallery diet-guard
     digital-wellbeing diskmap draft-studio dufs-cloud epopeja_karta foss-phone-suite google-calendar-client gpu-mvs
     herosi kartka ksiegowosc leetcode-guard macro-cam mail-client margin-call osm-transit-planner pacman-yay-gui
-    pc-status personal-activity-tracker personal-finance phone-focus-mode pielgrzymka plainfix remont screen-locker
+    pc-status personal-activity-tracker personal-finance phone-focus-mode plainfix remont screen-locker
     signal-bot system-maintenance teatr-pw testsAndMisc todo-app todoImplementer tunedeck tutor unified-messenger
     universal-todo-lock wake-alarm wsg-grabber
     """.split()
