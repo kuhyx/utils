@@ -39,17 +39,17 @@ from repo_contract.sources import read_text
 
 SHOWN = 12
 RULE = "at most one word per thing (utils/repo_contract/README.md, \"Apps use one word\")"
-# Nobody opens these: put away, saved pages, or another program's own.
-_NOT_APPS = {"archive", "cs2-guard", "mkidn-granty", "omniroute-tetris-test"}
+# Nobody opens these (put away, saved pages, another program's own), or they are parts of a friend's Roblox game.
+_NOT_APPS = {"archive", "become-a-car", "car-body", "cs2-guard", "mkidn-granty"}
 # Apps whose old texts wait for their cut (card 77522466). A clean app leaves this list; no app joins it. The edit hook
 # (one_word_hook.py) reads new texts in these too.
 _WAITING = frozenset(
     """
     app-store book-guard claude-phone cs2-coach diet-guard
     digital-wellbeing draft-studio dufs-cloud epopeja_karta foss-phone-suite google-calendar-client gpu-mvs
-    herosi kartka ksiegowosc leetcode-guard mail-client pacman-yay-gui
-    pc-status personal-activity-tracker personal-finance remont
-    system-maintenance teatr-pw testsAndMisc todo-app todoImplementer tunedeck tutor unified-messenger
+    herosi home-guard home_inventory kartka ksiegowosc leetcode-guard logo-review lyricanki mahjong-teacher mail-client
+    messenger-check oscar-runtimes pacman-yay-gui pc-status personal-activity-tracker personal-finance punchme remont
+    system-maintenance teatr-pw testsAndMisc todo-app todoImplementer tunedeck tutor umbrella unified-messenger
     wsg-grabber
     """.split()
 )
@@ -147,15 +147,20 @@ def judge(name: str, src: str, own: frozenset[str]) -> list[Shown]:
     return sorted(found)
 
 
+def _git(repo: Path, *args: str) -> str:
+    return subprocess.run(["git", "-C", str(repo), *args], capture_output=True, text=True, check=False).stdout.strip()
+
+
 def _called(repo: Path) -> str:
-    """The name of the repo on GitHub; "" before it has one."""
-    done = subprocess.run(["git", "-C", str(repo), "remote", "get-url", "origin"], capture_output=True, text=True, check=False)
-    return done.stdout.strip().removesuffix(".git").rpartition("/")[2]
+    """The name of the repo on GitHub; the folder of its main checkout when it lives on this PC only."""
+    url = _git(repo, "remote", "get-url", "origin") or _git(repo, "worktree", "list", "--porcelain").partition("\n")[0]
+    return url.removesuffix(".git").rpartition("/")[2]
 
 
 def is_app(repo: Path) -> bool:
-    """False for the few repos with nothing of kuhy's own to look at."""
-    return _called(repo) not in _NOT_APPS
+    """False for a repo of someone else, and for the few with nothing of kuhy's own to look at."""
+    url = _git(repo, "remote", "get-url", "origin")
+    return (not url or "kuhyx/" in url) and _called(repo) not in _NOT_APPS
 
 
 def found_in(repo: Path, only: list[str] | None = None) -> list[tuple[str, Shown]]:

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -249,3 +250,18 @@ def test_a_command_he_types_can_be_named_in_the_settings() -> None:
     src = "import 'package:flutter/material.dart';\nconst reviewCommand = 'my-tool review';\nfinal a = Text('my-tool review');\n"
     assert one_word.judge("a.dart", src, frozenset())
     assert not one_word.judge("a.dart", src, frozenset({"my-tool review"}))
+
+
+def test_a_message_between_the_parts_of_a_program_is_not_shown() -> None:
+    assert _long("web/w.js", 'postMessage(JSON.stringify({ op: "error", message: "worker not booted" }));\n') == []
+
+
+def test_a_repo_without_github_is_called_by_its_folder_and_a_strangers_repo_is_not_judged(repo: Path) -> None:
+    write(repo, "app/lib/main.dart", FLUTTER + "Text('Two words');\n")
+    subprocess.run(["git", "-C", str(repo), "add", "-A"], check=True)
+    assert one_word._called(repo) == repo.name
+    assert one_word.problems(repo)
+    subprocess.run(["git", "-C", str(repo), "remote", "add", "origin", "https://github.com/someone/else.git"], check=True)
+    assert one_word.problems(repo) == []
+    subprocess.run(["git", "-C", str(repo), "remote", "set-url", "origin", "https://github.com/kuhyx/mine.git"], check=True)
+    assert one_word.problems(repo)

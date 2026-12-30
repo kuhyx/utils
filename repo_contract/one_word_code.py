@@ -54,7 +54,7 @@ SILENT = re.compile(
     r"|require|check|run|exec|execute|executemany|prepare|rawQuery|rawInsert|query|select|add_argument|add_parser|parse"
     r"|contains|startsWith|endsWith|startswith|endswith|split|replaceAll|replace|indexOf|test|group|describe|it|expect"
     r"|if|while|removesuffix|removeprefix|fail|matches|match|invokeMethod|getenv|get|compile|sub|search|findall|echo|write|writeln|exit|matchMedia"
-    r"|delete_file|querySelector|querySelectorAll|getElementById|addEventListener|setAttribute|setProperty|customStatement|reason|tool|resource)$"
+    r"|delete_file|postMessage|stringify|querySelector|querySelectorAll|getElementById|addEventListener|setAttribute|setProperty|customStatement|reason|tool|resource)$"
 )
 BUILDERS = re.compile(  # calls that paint what they are given first, whatever its name
     r"(?:.*\.)?(?:setText|setTitle|setMessage|setHint|setContentTitle|setContentText|setSubText|setTicker|bigText"
