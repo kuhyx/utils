@@ -6,6 +6,7 @@ import gzip
 import os
 from collections.abc import Iterator
 from contextlib import contextmanager
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -112,10 +113,49 @@ def test_only_flutter_and_godot_builds_queue(
         yield
 
     monkeypatch.setattr(publish, "build_slot", slot)
+    monkeypatch.setattr(publish, "board_queues", lambda: False)
     monkeypatch.setattr(publish.reuse, "key", lambda *_: "k")
     monkeypatch.setattr(publish.reuse, "record", lambda *_: None)
     publish.build(repo, app(), fresh=True)
     assert bool(took) is queued
+
+
+def test_a_build_that_waits_in_the_boards_queue_takes_no_place_of_ours(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    shims, sdk, repo = tmp_path / "shims", tmp_path / "sdk", tmp_path / "repo"
+    for folder in (shims, sdk):
+        folder.mkdir()
+        (folder / "flutter").write_text("#!/bin/sh\n")
+        (folder / "flutter").chmod(0o755)
+    repo.mkdir()
+    (repo / "pubspec.yaml").touch()
+    monkeypatch.setattr(publish, "BOARD_SHIMS", shims)
+    monkeypatch.setattr(publish.reuse, "key", lambda *_: "k")
+    monkeypatch.setattr(publish.reuse, "record", lambda *_: None)
+    monkeypatch.delenv("TODOIMPL_BUILD_PLACE", raising=False)
+    took: list[bool] = []
+
+    @contextmanager
+    def slot() -> Iterator[None]:
+        took.append(True)
+        yield
+
+    monkeypatch.setattr(publish, "build_slot", slot)
+    places = tmp_path / "places"
+    twice = replace(app(), build=f'echo "$TODOIMPL_BUILD_PLACE" >>{places}')
+
+    monkeypatch.setenv("PATH", f"{shims}:{sdk}:/usr/bin:/bin")
+    publish.build(repo, twice, fresh=True)
+    publish.build(repo, twice, fresh=True)
+    assert not took
+    first, second = places.read_text().splitlines()
+    assert first == second != ""  # one place in line for all builds of a run
+
+    monkeypatch.setenv("PATH", f"{sdk}:{shims}:/usr/bin:/bin")
+    publish.build(repo, twice, fresh=True)
+    assert took == [True]
+    assert places.read_text().splitlines()[-1] == ""
 
 
 def test_the_smoke_test_of_an_app_asks_for_the_same_address_each_time(tmp_path: Path) -> None:

@@ -16,6 +16,7 @@ never goes on the site. Exit 0 published or passed, 1 refused.
 from __future__ import annotations
 
 import argparse
+import atexit
 import fcntl
 import gzip
 import json
@@ -32,6 +33,7 @@ from collections.abc import Iterator
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager, nullcontext
 from datetime import UTC, datetime
+from functools import cache
 from http.server import ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
@@ -56,6 +58,7 @@ SQUEEZE = {".js", ".mjs", ".wasm", ".json", ".css", ".html", ".svg", ".pck", ".d
 SQUEEZE_MIN = 1024
 SMALL = 1 << 20
 BUILDS_AT_ONCE = 3
+BOARD_SHIMS = Path.home() / ".cache/todoImplementer/shims"
 HEAVY = ("pubspec.yaml", "project.godot")
 PORTS = range(20000, 30000)  # below the ports the kernel hands out by itself
 CHECKERS = ("publish.py", "one_response.py", "smoke.py", "sandbox.js", "serve.py", "headers.py", "fonts.py")
@@ -90,6 +93,23 @@ def build_slot(poll: float = 0.3) -> Iterator[None]:
         time.sleep(poll)
 
 
+def board_queues() -> bool:
+    """`flutter` is the board's shim: each build then waits in the board's queue, which looks after the memory itself.
+
+    A place of ours on top would be held by builds that only wait there, and all others could not even line up.
+    """
+    return Path(shutil.which("flutter") or "/").parent == BOARD_SHIMS
+
+
+@cache
+def queue_place() -> str:
+    """The file in which the board's queue keeps this run's place, so a repo of several builds waits there once."""
+    handle, name = tempfile.mkstemp(prefix="site-app-place-")
+    os.close(handle)
+    atexit.register(Path(name).unlink, missing_ok=True)
+    return name
+
+
 def heavy(repo: Path) -> bool:
     """A Flutter or Godot project at the root or one folder down. Any other build takes seconds and need not queue."""
     return any(any(repo.glob(pattern)) for name in HEAVY for pattern in (name, f"*/{name}"))
@@ -107,7 +127,9 @@ def build(repo: Path, app: SiteApp, *, fresh: bool = False) -> Path:
         "SITE_NAME": app.name,
         "SITE_BASE": f"/apps/{app.name}/",
     }
-    with build_slot() if heavy(repo) else nullcontext():
+    if queued := board_queues():
+        env.setdefault("TODOIMPL_BUILD_PLACE", queue_place())
+    with build_slot() if heavy(repo) and not queued else nullcontext():
         done = subprocess.run(["bash", "-c", app.build], cwd=repo, env=env, check=False)
     if done.returncode:
         raise Refused(f"build failed with exit {done.returncode}: {app.build}")

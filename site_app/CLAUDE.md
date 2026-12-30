@@ -16,7 +16,8 @@ a client's site. "It needs a server today" is not a reason: port the logic.
     python3 ~/src/utils/site_app/publish.py --repo .           # the same, then live
 
 Screenshots land in `~/.cache/site-apps/shots/<name>-{desktop,phone}.png`. Look at both.
-Three Flutter or Godot builds run at once across all sessions; other builds never queue. An unchanged tree is not
+Three Flutter or Godot builds run at once across all sessions; other builds never queue. With the board's shims first
+on PATH its build queue decides alone, and all builds of one run keep one place there. An unchanged tree is not
 built again, a commit of the same content included: `--check`, commit, publish is one build. Only what git ignores
 can fool it: then add `--fresh`. In a Flutter repo, tests, other platforms' folders, a package's top-level `.md` files
 and the `version:` line do not count as a change. A browser check that passed is not repeated for the same build.
