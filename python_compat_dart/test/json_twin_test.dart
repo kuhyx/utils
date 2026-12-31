@@ -7,7 +7,7 @@ import 'dart:io';
 import 'dart:math';
 import 'dart:typed_data';
 
-import 'package:python_json/python_json.dart';
+import 'package:python_compat/python_compat.dart';
 import 'package:test/test.dart';
 
 const String driver = r'''

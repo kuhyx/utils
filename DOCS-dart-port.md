@@ -129,4 +129,4 @@ Already Dart, nothing to do: `calendar_handoff`, `crdt_sync_dart`, `crdt_sync_fl
 |---|---|
 | 0. This list | done 2026-12-31 |
 | 1. `holds` | ported 2026-12-31 as `holds_dart` 0.1.0; no app uses it yet |
-| 2a. `python_json_dart` 0.1.0, new | done 2026-12-31: Python's JSON text and the row signature, shared by every port that signs |
+| 2a. `python_compat_dart` 0.1.0, new | done 2026-12-31: Python's JSON text, the row signature, days, floats and ISO times, shared by the ports |

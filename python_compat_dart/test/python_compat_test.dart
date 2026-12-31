@@ -1,4 +1,4 @@
-import 'package:python_json/python_json.dart';
+import 'package:python_compat/python_compat.dart';
 import 'package:test/test.dart';
 
 void main() {

@@ -1,0 +1,127 @@
+import 'package:python_compat/src/day.dart';
+import 'package:python_compat/src/write.dart';
+
+// What Python's str.strip() removes; trim() differs on U+001C to U+001F and
+// on the byte order mark.
+const String _space =
+    r'[\t-\r\x1c-\x20\x85\xa0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000]';
+final RegExp _edges = RegExp('^$_space+|$_space+\$');
+
+/// Python's `text.strip()`.
+String pythonStrip(String text) => text.replaceAll(_edges, '');
+
+/// Python's `str(value)` of a value that came from JSON.
+///
+/// A list or an object gives its JSON text instead: no reader accepts either.
+String pythonStrOf(Object? value) => switch (value) {
+  null => 'None',
+  true => 'True',
+  false => 'False',
+  double.infinity => 'inf',
+  double.negativeInfinity => '-inf',
+  final double number => number.isNaN ? 'nan' : pythonFloat(number),
+  final String text => text,
+  final int number => '$number',
+  final BigInt number => '$number',
+  _ => pythonJsonEncode(value),
+};
+
+const String _digits = '[0-9]+(?:_[0-9]+)*';
+final RegExp _float = RegExp(
+  '^[-+]?(?:$_digits(?:\\.(?:$_digits)?)?|\\.$_digits)(?:[eE][-+]?$_digits)?\$',
+);
+final RegExp _odd = RegExp(
+  r'^([-+]?)(?:(inf(?:inity)?)|nan)$',
+  caseSensitive: false,
+);
+
+/// Python's `float(str(value))` of a value that came from JSON.
+///
+/// Null where Python raises a `ValueError`. Digits of other scripts, which
+/// Python reads too, are null: no gate writes them.
+double? pythonFloatOf(Object? value) {
+  if (value is double) return value;
+  final text = pythonStrip(pythonStrOf(value));
+  if (_float.hasMatch(text)) return double.parse(text.replaceAll('_', ''));
+  final odd = _odd.firstMatch(text);
+  if (odd == null) return null;
+  if (odd[2] == null) return double.nan;
+  return odd[1] == '-' ? double.negativeInfinity : double.infinity;
+}
+
+/// `datetime.fromisoformat(str(value))`; null where Python raises.
+///
+/// A time without an offset is local time. In years before 1900 Python uses the
+/// sun time of the city, Dart the zone of today: no ledger is that old.
+DateTime? pythonInstantOf(Object? value) {
+  final text = pythonStrOf(value);
+  final cut = _dateLength(text);
+  if (cut == null || text.length < cut) return null;
+  final day = Day.tryParse(text.substring(0, cut));
+  if (day == null) return null;
+  if (text.length == cut) return day.start;
+  // Any one character may stand between the date and the time.
+  final wide = (text.codeUnitAt(cut) & 0xfc00) == 0xd800;
+  final after = cut + (wide ? 2 : 1);
+  return _at(day, text.substring(after));
+}
+
+final RegExp _digit = RegExp('[0-9]');
+bool _isDigit(String text, int at) => _digit.matchAsPrefix(text, at) != null;
+
+/// How long the date at the start of [text] is, by CPython's own rules.
+int? _dateLength(String text) {
+  if (text.length < 7) return null;
+  if (text.length == 7) return 7;
+  if (text[4] == '-') {
+    if (text[5] != 'W') return 10;
+    if (text.length == 8 || text[8] != '-') return 8;
+    if (text.length == 9) return null;
+    return text.length > 10 && _isDigit(text, 10) ? 8 : 10;
+  }
+  if (text[4] != 'W') return 8;
+  var end = 7;
+  while (end < text.length && _isDigit(text, end)) {
+    end++;
+  }
+  if (end < 9) return end;
+  return end.isEven ? 7 : 8;
+}
+
+const String _clock =
+    '([0-9]{2})(?:(:?)([0-9]{2})(?:%([0-9]{2})(?:[.,]([0-9]+))?)?)?';
+final RegExp _time = RegExp(
+  '^${_clock.replaceFirst('%', r'\2')}'
+  // CPython lets a lone colon stand before the zone: 12:Z, 12:30:Z.
+  '(?:(?<![.,][0-9]*):(?=[-+Z]))?'
+  '(?:(Z)|([-+])${_clock.replaceFirst('%', r'\9')})?\$',
+);
+
+DateTime? _at(Day day, String text) {
+  final match = _time.firstMatch(text);
+  if (match == null) return null;
+  int part(int group) => int.parse(match[group] ?? '0');
+  int micros(int group) =>
+      int.parse((match[group] ?? '').padRight(6, '0').substring(0, 6));
+  final (hour, minute, second) = (part(1), part(3), part(4));
+  final late = hour == 24 && minute == 0 && second == 0 && micros(5) == 0;
+  if ((hour > 23 && !late) || minute > 59 || second > 59) return null;
+  // 24:00 is midnight of the next day.
+  if (late && day == Day.max) return null;
+  final date = late ? day + 1 : day;
+  final (y, m, d, h) = (date.year, date.month, date.day, late ? 0 : hour);
+  if (match[6] == null && match[7] == null) {
+    return DateTime(y, m, d, h, minute, second, 0, micros(5));
+  }
+  final utc = DateTime.utc(y, m, d, h, minute, second, 0, micros(5));
+  if (match[7] == null) return utc;
+  if (part(10) > 59 || part(11) > 59) return null;
+  final offset = Duration(
+    hours: part(8),
+    minutes: part(10),
+    seconds: part(11),
+    microseconds: micros(12),
+  );
+  if (offset >= const Duration(days: 1)) return null;
+  return match[7] == '-' ? utc.add(offset) : utc.subtract(offset);
+}

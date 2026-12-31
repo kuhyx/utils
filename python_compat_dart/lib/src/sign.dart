@@ -1,7 +1,7 @@
 import 'dart:convert';
 
 import 'package:crypto/crypto.dart';
-import 'package:python_json/src/write.dart';
+import 'package:python_compat/src/write.dart';
 
 /// The hex HMAC-SHA256 that signs a ledger [row]; its `hmac` field is left out.
 String rowSignature(Map<String, Object?> row, List<int> key) {

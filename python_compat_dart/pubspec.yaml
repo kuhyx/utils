@@ -1,0 +1,17 @@
+name: python_compat
+description: >-
+  The parts of Python that a port must match: JSON text, the HMAC that signs a
+  ledger row over it, days, floats and ISO times. Pure Dart, no Flutter
+  dependency.
+publish_to: 'none'
+version: 0.1.0
+
+environment:
+  sdk: ^3.12.2
+
+dependencies:
+  crypto: 3.0.8
+
+dev_dependencies:
+  test: 1.34.0
+  very_good_analysis: ^11.1.0
