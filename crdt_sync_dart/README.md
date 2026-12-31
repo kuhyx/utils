@@ -34,7 +34,7 @@ dependencies:
   crdt_sync:
     git:
       url: https://github.com/kuhyx/utils
-      ref: crdt_sync_dart-v0.11.0
+      ref: crdt_sync_dart-v0.15.0
       path: crdt_sync_dart
 ```
 
@@ -182,6 +182,29 @@ lost write. After every tick, `replaceAll` the merged result so pulled peer
 data is cached locally and stays readable offline. Load the store before
 `openSync` (crdt_sync_flutter): it may return null or hit the network, and
 never gates local data. `test/offline_first_test.dart` checks this contract.
+
+## It keeps your files
+
+`crdt_sync_io.dart` keeps the files of a program on this PC. The Python
+`crdt-sync` reads the same files.
+
+```dart
+final client = await firebaseClientForApp('my_app');
+final device = await loadDeviceIdentity(File('$state/device_id'));
+final log = await readLog(File('$state/log.json'));
+await writeLog(File('$state/log.json'), log);
+```
+
+| Function | File or job |
+|---|---|
+| `loadFirebaseConfig` | `~/.config/crdt-sync/firebase.json` |
+| `readSyncPassword` | `~/.config/crdt-sync/password` |
+| `credentialStoreFor` | `~/.config/<app>/firebase_auth.json` |
+| `mirrorStoreForApp` | Firebase, with GitHub as mirror |
+| `syncHttpClient` | It sends a failed GET again. It sends a write once. |
+| `fileE2eKeyCache`, `fileE2eCopyMemo` | the key files of `openEncryptedStore` |
+
+`clearPlaintextPrefix` clears the old text files. It reads each new copy first.
 
 ## Development
 
