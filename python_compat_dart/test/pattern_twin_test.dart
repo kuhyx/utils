@@ -26,16 +26,30 @@ const List<String> _patterns = [
   r'(a)|(\n)', r'\Aa|a\Z', r'[^\s\d]+', r'\<\-\"\!', r'.$', '^', r'$',
   r'[[(]\w', 'x{1}y?', r'\W+', r'\S+\s', r'(\w)\1', r'[a\-\]é]+', r'\D\d',
 ];
-const _letters = 'aabcé٣²1 \n\r\t\u2028\x0b.-{}()[]"\'<!_xy\u0130k\x85';
+const _letters = 'aabcé٣²1 \n\r\t\u2028\x0b.-{}()[]"\'<!_xy\u0130k\x85🗃𝐀';
+
+/// Where [at] is when each character counts as one; null inside a pair.
+int? _place(String text, int at) {
+  final trail = at < text.length && text.codeUnitAt(at) & 0xfc00 == 0xdc00;
+  return trail ? null : text.substring(0, at).runes.length;
+}
 
 void main() {
+  test('the middle of an emoji is no start and no end', () {
+    expect(pythonRegExp(r'\s*\+?', full: true).hasMatch('a🗃b'), isFalse);
+    expect(pythonRegExp(r'^\s*$', multiLine: true).hasMatch('a🗃b'), isFalse);
+    expect(pythonRegExp(r'\A\s*').allMatches('a🗃b'), hasLength(1));
+    expect(pythonRegExp(r'\s*\Z').allMatches('a🗃b'), hasLength(1));
+  });
+
   test('patterns match as in Python', () async {
+    final letters = _letters.runes.map(String.fromCharCode).toList();
     final random = Random(int.parse(Platform.environment['SEED'] ?? '3'));
     final texts = [
       for (var i = 0; i < 1500; i++)
         [
           for (var n = random.nextInt(12); n > 0; n--)
-            _letters[random.nextInt(_letters.length)],
+            letters[random.nextInt(letters.length)],
         ].join(),
     ];
     final patterns = [
@@ -61,7 +75,10 @@ void main() {
       for (final (j, text) in texts.indexed) {
         final mine = [
           for (final match in part.allMatches(text))
-            [match.start, for (var g = 1; g <= match.groupCount; g++) match[g]],
+            // An empty match may also stand inside a pair, where Python has no
+            // place.
+            if (_place(text, match.start) case final start?)
+              [start, for (var g = 1; g <= match.groupCount; g++) match[g]],
           whole.hasMatch(text),
           part.matchAsPrefix(text) != null,
         ];

@@ -46,6 +46,8 @@ T pick<T>(Random random, List<T> items) => items[random.nextInt(items.length)];
 
 final RegExp _token = RegExp(r'\w+|\s+|[^\w\s]', unicode: true);
 
+final Expando<List<String>> _pools = Expando();
+
 /// One of [texts], with up to [most] of its words dropped, doubled, swapped
 /// for a word of any of them, or for one of [extra].
 String mutated(
@@ -58,10 +60,11 @@ String mutated(
       .allMatches(pick(random, texts))
       .map((match) => match[0]!)
       .toList();
-  final pool = [
+  final pool = _pools[texts] ??= [
     for (final text in texts) ..._token.allMatches(text).map((m) => m[0]!),
-    for (var i = 0; i < 40; i++) ...extra,
   ];
+  final often = 40 * extra.length / (40 * extra.length + pool.length);
+  String other() => pick(random, random.nextDouble() < often ? extra : pool);
   for (var n = random.nextInt(most + 1); n > 0 && words.isNotEmpty; n--) {
     final at = random.nextInt(words.length);
     switch (random.nextInt(4)) {
@@ -70,9 +73,9 @@ String mutated(
       case 1:
         words.insert(at, words[at]);
       case 2:
-        words[at] = pick(random, pool);
+        words[at] = other();
       default:
-        words.insert(at, pick(random, pool));
+        words.insert(at, other());
     }
   }
   return words.join();

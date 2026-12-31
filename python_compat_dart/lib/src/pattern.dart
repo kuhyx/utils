@@ -14,8 +14,8 @@ const Map<String, String> _outside = {
   'D': r'\P{Nd}',
   'b': '(?:(?<=$_w)(?!$_w)|(?<!$_w)(?=$_w))',
   'B': '(?:(?<=$_w)(?=$_w)|(?<!$_w)(?!$_w))',
-  'A': '(?<![^])',
-  'Z': '(?![^])',
+  'A': '^',
+  'Z': r'$',
   'a': r'\x07',
 };
 const Map<String, String> _inside = {
@@ -42,7 +42,7 @@ RegExp pythonRegExp(
   bool dotAll = false,
   bool ignoreCase = false,
 }) {
-  final out = StringBuffer(full ? '(?<![^])(?:' : '');
+  final out = StringBuffer(full ? '^(?:' : '');
   var inClass = false;
   for (var at = 0; at < pattern.length; at++) {
     final char = pattern[at];
@@ -78,9 +78,9 @@ RegExp pythonRegExp(
       case '.':
         out.write(dotAll ? '[^]' : r'[^\n]');
       case '^':
-        out.write(multiLine ? r'(?<![^\n])' : '(?<![^])');
+        out.write(multiLine ? r'(?:^|(?<=\n))' : '^');
       case r'$':
-        out.write(multiLine ? r'(?![^\n])' : r'(?=\n?(?![^]))');
+        out.write(multiLine ? r'(?=\n|$)' : r'(?=\n?$)');
       case '{':
         final count = _count.matchAsPrefix(pattern, at);
         out.write(count?[0]!.replaceFirst('{,', '{0,') ?? r'\{');
@@ -103,6 +103,8 @@ RegExp pythonRegExp(
         out.write(char);
     }
   }
-  if (full) out.write(')(?![^])');
+  // Inside a surrogate pair `[^]` matches nothing, so `(?<![^])` would take
+  // that place for the start; `^` and `$` without `multiLine` do not.
+  if (full) out.write(r')$');
   return RegExp('$out', unicode: true, caseSensitive: !ignoreCase);
 }

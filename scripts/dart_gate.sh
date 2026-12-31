@@ -67,7 +67,9 @@ compile() {
         cd "$build/$package"
         dart pub get && dart compile exe "bin/$program.dart" -o "$build/exe"
     ) >"$log" 2>&1; then
-        mv "$build/exe" "$exe"
+        # Hooks run side by side, and a running program reads its own file: one
+        # that another run has put here already must not be replaced.
+        ln "$build/exe" "$exe" 2>/dev/null || [[ -x "$exe" ]] || mv "$build/exe" "$exe"
         rm -rf "$build"
         find "$CACHE" -maxdepth 1 -type f -atime "+$OLD_DAYS" -delete
         return 0

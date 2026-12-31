@@ -6,19 +6,25 @@ import 'package:python_compat/python_compat.dart';
 /// `path.resolve()`: links followed, also when the end does not exist.
 String resolved(String path) {
   final full = PythonPath(path.startsWith('/') ? path : _here(path));
-  final parts = full.parts;
-  for (var known = parts.length; known > 0; known--) {
-    final head = PythonPath(
-      parts.take(known).join('/').replaceFirst('//', '/'),
-    );
-    try {
-      final real = Directory(head.text).resolveSymbolicLinksSync();
-      return PythonPath([real, ...parts.skip(known)].join('/')).text;
-    } on FileSystemException {
-      // Not there: try the folder that it would be in.
+  var at = '/';
+  for (final part in full.parts.skip(1)) {
+    if (part == '..') {
+      at = PythonPath(at).parent.text;
+      continue;
+    }
+    at = (PythonPath(at) / part).text;
+    if (FileSystemEntity.isLinkSync(at)) {
+      try {
+        at = Directory(at).resolveSymbolicLinksSync();
+      } on FileSystemException {
+        // It leads nowhere: go to where it points.
+        final goal = Link(at).targetSync();
+        final up = PythonPath(at).parent;
+        if ((up / goal).text != at) at = resolved((up / goal).text);
+      }
     }
   }
-  return full.text;
+  return at;
 }
 
 String _here(String path) => '${Directory.current.path}/$path';

@@ -45,6 +45,9 @@ void main() {
           most: 3,
         ),
     ];
+    // Python writes a name as `{space}name`, and a brace in the space confuses
+    // it.
+    texts.removeWhere((text) => RegExp('xmlns[^=]*="[^"]*}').hasMatch(text));
     final theirs = await python(_driver, texts);
     final wrong = <String>[];
     for (final (i, text) in texts.indexed) {
