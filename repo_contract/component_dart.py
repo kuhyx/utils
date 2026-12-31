@@ -60,6 +60,10 @@ _GONE = {
     "AppBanner": "AppCard with a ListTile, or showToast for news that passes",
     "MaterialBanner": "AppCard with a ListTile, or showToast for news that passes",
     "AppSlider": "Slider",
+    # kuhy, 2026-12-31: "get rid of it everywhere, it just wastes precious vertical space".
+    "AppBar": "AppPage(name:, actions:, tabs:)",
+    "SliverAppBar": "AppPage(name:, actions:, tabs:)",
+    "PreferredSize": "AppPage(tabs:)",
 }
 _CALLS = re.compile(rf"{_START}({'|'.join(_GONE)})(?:\.\w+)?(?:<[^;(]*>)?\(")
 _THEMED = (
@@ -83,6 +87,7 @@ _LINES = (
     # Without a bracket too: `(on ? FilledButton.styleFrom : OutlinedButton.styleFrom)(...)`.
     (re.compile(r"\.styleFrom\b"), "a button style of its own (AppButton.filled(tone))"),
     (re.compile(rf"{_START}AppButton\.hold\b"), "a held button (a button, then confirmDestructive(wait:))"),
+    (re.compile(r"(?<![\w.])appBar\s*:(?!\s*null\b)"), "a top bar (AppPage)"),
     (re.compile(r"FilledButton\.tonal"), "a fourth kind of button (OutlinedButton)"),
     (re.compile(r"FloatingActionButton\.(?:small|large)\("), "a second size of the floating button"),
     (re.compile(r"InputDecoration\.collapsed\("), "a field without its look"),
@@ -104,7 +109,6 @@ _OWN = tuple(
             r"(?:Action|Choice|Filter|Input)Chip",
             "labelStyle|visualDensity|backgroundColor|selectedColor|color|side|shape|padding|labelPadding",
         ),
-        (r"(?:Sliver)?AppBar", "toolbarHeight|backgroundColor|elevation|shape"),
         (r"AppCard", "color|elevation|shape"),
         (r"LinearProgressIndicator", "color|valueColor|minHeight|backgroundColor|borderRadius"),
         (r"InputDecoration", "filled|fillColor|isDense|isCollapsed|border|enabledBorder|focusedBorder|constraints"),

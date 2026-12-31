@@ -9,7 +9,7 @@ from __future__ import annotations
 import re
 
 _PARTS = (
-    r"btn(?:-\w+)?|icon-btn|fab|chip|card|banner|badge|pill|toast|top-bar|bottom-bar|side-bar|list-row"
+    r"btn(?:-\w+)?|icon-btn|fab|chip|card|banner|badge|pill|toast|bottom-bar|side-bar|list-row"
     r"|segmented|tabs|menu|sheet|dialog|field|spinner|tap|photo|viewer|drop-zone|well|dot|quote|bar|tooltip|stepper|empty"
 )
 _TAGS = r"button|input|select|textarea|dialog|progress|table|summary|pre|kbd|blockquote"
@@ -36,6 +36,8 @@ _ICON_ONLY = re.compile(r">\s*(?:<svg\b[^>]*>(?:(?!</?svg\b).)*</svg>|<\w*Icon\b
 _ANY_TAG = re.compile(r"<(/?)([a-zA-Z][\w.-]*)((?:[^<>\"'{]|\"[^\"]*\"|'[^']*'|\{[^{}]*\})*)>")
 _VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"}
 _RADIO = re.compile(r"(?<![\w-])type\s*=\s*(?:\{\s*)?[\"']radio[\"']")
+# Parts that kuhy took out: no banner (2026-12-30), no top bar on any page (2026-12-31).
+_GONE = {"banner": ".card with a .list-row, .toast", "top-bar": ".page-actions, .tabs"}
 # The names that the shared CSS itself reads beside a part.
 _STATE = re.compile(r"(?:is-(?:on|info|success|warning|danger|hollow)|has-tone|on-image|sticky-head|mono|actions|bare)$")
 
@@ -124,8 +126,9 @@ def page_looks(text: str, beside: frozenset[str] = frozenset()) -> list[tuple[in
     markup = _blank(text, r"<(style|script)\b.*?</\1>|<!--.*?-->")
     found += [(markup.count("\n", 0, at) + 1, "a radio (<input type=\"checkbox\">, .chip, .segmented)") for at in _radios(markup)]
     for tag in _TAG.finditer(markup):
-        if any("banner" in _WORD.findall(value[1]) for value in _CLASS.finditer(tag[2])):
-            found.append((markup.count("\n", 0, tag.start()) + 1, f"a banner on <{tag[1]}> (.card with a .list-row, .toast)"))
+        for gone, instead in _GONE.items():
+            if any(gone in _WORD.findall(value[1]) for value in _CLASS.finditer(tag[2])):
+                found.append((markup.count("\n", 0, tag.start()) + 1, f"a {gone} on <{tag[1]}> ({instead})"))
         if _has_words(tag) and _ICON_ONLY.match(markup, tag.end() - 1):
             found.append((markup.count("\n", 0, tag.start()) + 1, f"<{tag[1]}> with only an icon (.icon-btn)"))
         for style in _INLINE.finditer(tag[2]):

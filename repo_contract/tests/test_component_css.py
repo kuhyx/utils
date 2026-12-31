@@ -148,5 +148,11 @@ def test_a_banner_is_found(page: str) -> None:
     assert [kind for _, kind in page_looks(page)] == [f"a banner on <{page[1:].split()[0]}> (.card with a .list-row, .toast)"]
 
 
+def test_a_top_bar_is_found() -> None:
+    page = '<header class="top-bar"><h1>Books</h1></header>'
+    assert [kind for _, kind in page_looks(page)] == ["a top-bar on <header> (.page-actions, .tabs)"]
+    assert page_looks('<div class="page-actions"><button class="icon-btn" aria-label="Add">+</button></div>') == []
+
+
 def test_a_row_that_warns_passes() -> None:
     assert page_looks('<div class="card"><div class="list-row is-warning" role="status">Offline</div></div>') == []
