@@ -128,3 +128,4 @@ Already Dart, nothing to do: `calendar_handoff`, `crdt_sync_dart`, `crdt_sync_fl
 | Step | State |
 |---|---|
 | 0. This list | done 2026-12-31 |
+| 1. `holds` | ported 2026-12-31 as `holds_dart` 0.1.0; no app uses it yet |

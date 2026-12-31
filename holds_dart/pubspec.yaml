@@ -1,0 +1,14 @@
+name: holds
+description: >-
+  Declared time-boxed holds: while one is active every gate stands down.
+  Pure Dart, no Flutter dependency. The Python twin is in ../holds and shares
+  the same file on disk.
+publish_to: 'none'
+version: 0.1.0
+
+environment:
+  sdk: ^3.12.2
+
+dev_dependencies:
+  test: 1.34.0
+  very_good_analysis: ^11.1.0
