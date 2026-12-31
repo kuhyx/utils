@@ -37,7 +37,7 @@ class Version implements Comparable<Version> {
         [BigInt.from(stage), number(4)]
       else
         [BigInt.from(hasDev && !hasPost ? -1 : _stages.length)],
-      [if (hasPost) match[5] == null ? number(7) : number(5)],
+      [if (hasPost) number(match[5] == null ? 7 : 5)],
       if (hasDev) [BigInt.zero, number(9)] else [BigInt.one],
       // Text comes before a number, and no local part before both.
       [
@@ -48,6 +48,15 @@ class Version implements Comparable<Version> {
   }
 
   final List<List<Object>> _key;
+
+  /// The first number of the release.
+  BigInt get major => _release(0);
+
+  /// The second number of the release.
+  BigInt get minor => _release(1);
+
+  BigInt _release(int at) =>
+      _key[1].length > at ? _key[1][at] as BigInt : BigInt.zero;
 
   /// Whether this is an alpha, beta, candidate or dev release.
   final bool isPrerelease;

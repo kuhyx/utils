@@ -6,17 +6,22 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 
+import 'package:dep_freshness/src/constraints.dart';
 import 'package:dep_freshness/src/versions.dart';
 import 'package:test/test.dart';
 
 const String _driver = '''
 import json, sys
-from dep_freshness import versions as v
+from dep_freshness import constraints as r, versions as v
+OPS = json.loads(sys.argv[1])
 json.dump([[v.behind(a, b), v.behind(b, a), v.is_prerelease(a), v.exact_pin(a),
   v.newest_stable([a, b, c]), v.reference([a, b, c]),
-  v.newest_per_generation([a, b, c])] for a, b, c in json.load(sys.stdin)],
+  v.newest_per_generation([a, b, c]), r.lower_bound(a), r.satisfies(a, c),
+  [r.satisfies(o + a + ' ' + p + b, c) for o in OPS for p in OPS]] for a, b, c in json.load(sys.stdin)],
   sys.stdout)
 ''';
+
+const List<String> _operators = ['^', '~', '~>', '>=', '<', '!=', ''];
 
 const List<String> _parts = [
   '1', '2', '0', '10', '.', '.0', '.1', '-', '+', 'v', 'a1', 'b2', 'rc1', //
@@ -48,16 +53,23 @@ void main() {
     final process = await Process.start('python3', [
       '-c',
       _driver,
+      jsonEncode(_operators),
     ], workingDirectory: '..');
     final out = process.stdout.transform(utf8.decoder).join();
     process.stdin.write(jsonEncode(cases));
     await process.stdin.close();
     final theirs = jsonDecode(await out) as List;
     for (final (i, abc) in cases.indexed) {
-      final [a, b, _] = abc;
+      final [a, b, c] = abc;
       final mine = [
         behind(a, b), behind(b, a), isPrerelease(a), exactPin(a), //
         newestStable(abc), reference(abc), newestPerGeneration(abc),
+        lowerBound(a),
+        satisfies(a, c),
+        [
+          for (final o in _operators)
+            for (final p in _operators) satisfies('$o$a $p$b', c),
+        ],
       ];
       expect(mine, theirs[i], reason: '$abc');
     }
