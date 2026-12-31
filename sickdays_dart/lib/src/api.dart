@@ -56,12 +56,16 @@ class SickDays {
          clock: clock,
          log: log,
        ),
-       _isFreeDay = isFreeDay ?? _freeDayReader(clock, log);
+       isFreeDay = isFreeDay ?? _freeDayReader(clock, log);
 
   /// The files and the sync of the pool.
   final DayPool pool;
 
-  final Future<bool> Function(Day day) _isFreeDay;
+  /// Whether a day is in the pool of free days, so that it cannot be sick.
+  ///
+  /// It throws, by default a [ConflictCheckUnavailableException], when it
+  /// cannot tell: that must not pass as "not free".
+  final Future<bool> Function(Day day) isFreeDay;
 
   /// Whether [day], today by default, is a sick day.
   Future<bool> isSickDay([Day? day]) async => await _sickRecord(day) != null;
@@ -111,7 +115,7 @@ class SickDays {
     if (existing != null && hasState(existing, stateSick)) {
       throw AlreadySickException('$day is already a sick day');
     }
-    if (await _isFreeDay(day)) {
+    if (await isFreeDay(day)) {
       throw FreeDayConflictException(
         "$day is a free day -- release it with 'freedays release' "
         'before marking it sick',

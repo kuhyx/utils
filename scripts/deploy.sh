@@ -145,6 +145,7 @@ verify() {
     check_tag kuhy_credit_dart kuhy_credit_dart
     check_tag freedays_dart freedays_dart
     check_tag sickdays_dart sickdays_dart
+    check_tag sickdays_picker sickdays_picker
     check_sickdays
     check_app_errors
     if [[ "$FAILED" -ne 0 ]]; then
