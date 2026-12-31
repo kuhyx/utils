@@ -53,7 +53,6 @@ void main() {
     group(scheme.brightness.name, () {
       test('everything that is on is an accent fill with ink on it', () {
         final fills = [
-          theme.switchTheme.trackColor,
           theme.checkboxTheme.fillColor,
           theme.chipTheme.color,
           theme.segmentedButtonTheme.style!.backgroundColor,
@@ -67,7 +66,6 @@ void main() {
           );
         }
         final marks = [
-          theme.switchTheme.thumbColor!.resolve(on),
           theme.checkboxTheme.checkColor!.resolve(on),
           theme.segmentedButtonTheme.style!.foregroundColor!.resolve(on),
           theme.navigationBarTheme.iconTheme!.resolve(on)!.color,

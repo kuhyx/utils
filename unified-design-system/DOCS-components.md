@@ -21,8 +21,7 @@ We draw each part in one way. You write the name from this list. The part then h
 | One of 2 to 4 | segments, on = gold fill | `SegmentedButton` | `.segmented` |
 | One of many | a plain button with an arrow; a form puts its name above it | `AppMenuField(tooltip:, showsLabel:)` | `<select>` |
 | Text field | 48 px, 8 px corner, raised fill with a line | `TextField` | `<input>`, `.field` around it |
-| On or off at once | switch, on = gold | `Switch`, `SwitchListTile` | `<input type="checkbox" role="switch">` |
-| Tick in a list or a form; one of a few too | 20 px box, on = gold with an ink tick | `Checkbox`, `CheckboxListTile` | `<input type="checkbox">` |
+| On or off; a tick in a list; one of a few | 20 px box, on = gold with an ink tick | `Checkbox`, `CheckboxListTile` | `<input type="checkbox">` |
 | Face or first letter of a person | circle | `CircleAvatar` | none |
 | Slider: number on a line | 4 px track, 20 px gold thumb | `Slider` | `<input type="range">` |
 | Progress | 4 px bar; beneath it the step, how many there are, and the times | `AppProgress(steps:, at:)` | `<app-progress steps="" at="">` |
@@ -48,7 +47,7 @@ We draw each part in one way. You write the name from this list. The part then h
 | Dots of a few pages or steps | gold = on | `AppPageDots(upTo:)` | none |
 | Pin on a map | 2 px line, digits or an icon | `AppPin(color:)` | none |
 | Day of a calendar, tile of a wall or a floor | colour of the day; picked = gold; a tile has a line | `AppDayCell` | none |
-| Key of a pad | digit, function or action | `AppKey(kind:)` | none |
+| Key of a pad | floating button that fills its cell; the last key is gold | `AppButton.floating(sign:, quiet:)` | none |
 | Chat message | gold = mine, 16 px corner | `AppBubble(mine:)` | none |
 | Tooltip | raised fill with a line, 14 px text | `Tooltip` | `.tooltip` |
 | Nothing here yet | muted text in the middle | `EmptyState` | `.empty` |
@@ -62,6 +61,11 @@ You tap a new box, and the tick moves.
 You can also use a `SegmentedButton`, a `ChoiceChip` or an `AppMenuField`.
 The check finds a `Radio` and stops you.
 It also finds a ring that looks like one.
+
+## You can not use a `Switch`
+
+You use a `Checkbox` or a `CheckboxListTile`.
+The check finds a `Switch` and stops you.
 
 ## You can not draw a ring
 
@@ -117,7 +121,7 @@ Each `Button` draws it, and so does each `Chip`.
 A `Checkbox` and `AppCard(onTap:)` draw it too.
 Touch does not show it.
 You can drop a ring of your own.
-These draw no ring: `ListTile`, `Switch`, `Slider` and `TabBar`.
+These draw no ring: `ListTile`, `Slider` and `TabBar`.
 `SegmentedButton`, `PopupMenuButton` and `NavigationBar` draw no ring too.
 
 ## You can use this

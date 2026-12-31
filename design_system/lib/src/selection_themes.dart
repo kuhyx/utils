@@ -9,7 +9,7 @@ import 'package:design_system/src/theme_font.dart';
 import 'package:design_system/src/tokens.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Adds the switch, checkbox, slider, chip and segment specs to [base].
+/// Adds the checkbox, slider, chip and segment specs to [base].
 ThemeData withSelectionThemes(ThemeData base) {
   final scheme = base.colorScheme;
   final font = themeFont(base);
@@ -17,11 +17,6 @@ ThemeData withSelectionThemes(ThemeData base) {
     borderRadius: BorderRadius.circular(AppRadius.sm),
   );
   return base.copyWith(
-    switchTheme: SwitchThemeData(
-      trackColor: _onOff(scheme.primary, scheme.surfaceContainerHighest),
-      thumbColor: _onOff(scheme.onPrimary, scheme.onSurfaceVariant),
-      trackOutlineColor: _onOff(scheme.primary, scheme.outline),
-    ),
     checkboxTheme: CheckboxThemeData(
       fillColor: _onOff(scheme.primary, Colors.transparent),
       checkColor: WidgetStatePropertyAll(scheme.onPrimary),

@@ -189,30 +189,46 @@ void main() {
     expect(tester.getSize(find.byType(AppDayCell)).height, greaterThan(47));
   });
 
-  testWidgets('a key fills its cell and types', (tester) async {
-    final typed = <AppKeyKind>[];
-    for (final kind in AppKeyKind.values) {
+  testWidgets('a key of a pad is a floating button that fills its cell', (
+    tester,
+  ) async {
+    final typed = <String>[];
+    for (final quiet in [true, false]) {
       await tester.pumpWidget(
         page(
           SizedBox(
             width: 90,
             height: 70,
-            child: AppKey(
-              kind: kind,
-              onPressed: () => typed.add(kind),
-              child: const Text('5'),
+            child: AppButton.floating(
+              label: 'Five',
+              quiet: quiet,
+              onPressed: () => typed.add('5'),
+              onLongPress: () => typed.add('+'),
+              sign: const Text('5'),
             ),
           ),
         ),
       );
       await tester.tap(find.text('5'));
-      expect(tester.getSize(find.bySubtype<ButtonStyleButton>()).height, 66);
+      await tester.longPress(find.text('5'));
+      final button = find.byType(FloatingActionButton);
+      expect(tester.getSize(button), const Size(86, 66));
+      expect(find.byType(Tooltip), findsNothing);
+      expect(find.byType(Hero), findsNothing);
+      expect(
+        tester.getSemantics(find.text('5')),
+        isSemantics(label: 'Five', isButton: true, hasLongPressAction: true),
+      );
+      final scheme = Theme.of(tester.element(button)).colorScheme;
+      expect(
+        tester.widget<FloatingActionButton>(button).backgroundColor,
+        quiet ? scheme.surfaceContainerHighest : scheme.primary,
+      );
       final digit = tester.widget<RichText>(find.byType(RichText)).text.style;
-      final theme = Theme.of(tester.element(find.byType(AppKey))).textTheme;
+      expect(digit?.fontSize, AppTextSize.title);
       expect(digit?.fontFamily, isNotNull);
-      expect(digit?.fontFamily, theme.titleLarge?.fontFamily);
     }
-    expect(typed, AppKeyKind.values);
+    expect(typed, ['5', '+', '5', '+']);
   });
 
   testWidgets('the fill of a bubble says who wrote it', (tester) async {

@@ -1,21 +1,14 @@
 # unified-design-system
 
-The concrete, frozen design tokens (colors, spacing, type, radius, shadow
-policy) that implement `safe-design-rules`' 28 abstract rules identically
-across every one of kuhy's repos — Flutter, web/React, and Python/Tkinter.
-One palette everywhere (including Flutter launcher-icon glyphs), not just
-shared rules. Use whenever building or fixing UI in any of kuhy's repos —
-this is what a design audit's violations should be fixed *against*, and what
-new UI should be built from instead of inventing new values. Full frozen
-value table in [`DOCS-tokens.md`](DOCS-tokens.md); annotated component references in
-[`components.html`](components.html) (9 components: Button/Card/Input/Chip/
-Dialog/Switch/Divider/Checkbox/SnackBar) and [`button.html`](button.html)
-(the earlier single-component exemplar that set the doc format).
+All apps share one look.
+Each app takes its `colors` from here.
+You use these values when you build or fix a page.
+You do not make a new value.
 
-You can find each part in [`DOCS-components.md`](DOCS-components.md).
-
-Read `DOCS-tokens.md` for the full frozen value table before touching any
-theme/CSS/style file.
+You find each value in [`DOCS-tokens.md`](DOCS-tokens.md).
+You read it before you change a `.css` file.
+You find each part in [`DOCS-components.md`](DOCS-components.md).
+You see the parts in [`components.html`](components.html) and [`button.html`](button.html).
 
 ## Why one palette, not per-app branding
 

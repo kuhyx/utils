@@ -243,41 +243,6 @@ input:where([type="checkbox"]):indeterminate::before {
   clip-path: inset(42% 5%);
 }
 
-/* A switch is a checkbox that acts at once: <input type="checkbox" role="switch">. */
-input[type="checkbox"][role="switch"] {
-  place-content: center start;
-  width: 52px;
-  height: 32px;
-  border: 2px solid var(--border);
-  border-radius: 16px;
-  background-color: var(--surface-2);
-}
-
-input[type="checkbox"][role="switch"]::after {
-  inset: -10px -2px;
-}
-
-input[type="checkbox"][role="switch"]::before {
-  content: "";
-  width: 16px;
-  height: 16px;
-  margin-left: 6px;
-  border-radius: 50%;
-  background: var(--text-muted);
-  clip-path: none;
-  transition: transform var(--duration-fast) var(--ease-standard);
-}
-
-input[type="checkbox"][role="switch"]:checked {
-  border-color: var(--accent);
-  background-color: var(--accent);
-}
-
-input[type="checkbox"][role="switch"]:checked::before {
-  background: var(--on-fill);
-  transform: translateX(20px) scale(1.5);
-}
-
 input:where([type="range"]) {
   width: 100%;
   height: 48px;

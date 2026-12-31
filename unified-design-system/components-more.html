@@ -20,7 +20,7 @@
 
   <nav class="toc card" aria-label="Components">
     <a href="components.html#button" class="btn">button</a><a href="components.html#card" class="btn">card</a><a href="components.html#input" class="btn">input</a>
-    <a href="components.html#chip" class="btn">chip</a><a href="#dialog" class="btn">dialog</a><a href="#switch" class="btn">switch</a>
+    <a href="components.html#chip" class="btn">chip</a><a href="#dialog" class="btn">dialog</a>
     <a href="#divider" class="btn">divider</a><a href="#checkbox" class="btn">checkbox</a><a href="#snackbar" class="btn">snackbar</a>
   </nav>
 
@@ -60,33 +60,9 @@
     </section>
   </article>
 
-  <!-- ============ SWITCH ============ -->
-  <article class="component" id="switch">
-    <h2>Switch <span class="n">06</span> <span class="pill is-success">live</span></h2>
-    <p class="from">web_ui: input[type=checkbox][role=switch] · design_system: Switch</p>
-
-    <section class="body">
-      <div class="diagram-wrap">
-        <div class="diagram" style="height:180px">
-          <svg viewBox="0 0 560 180" preserveAspectRatio="none">
-            <path d="M 110,30 C 170,55 200,70 226,84" />
-            <path d="M 450,30 C 390,55 360,70 334,84" />
-          </svg>
-          <div class="stage" style="display:flex;align-items:center;gap:12px;">
-            <input type="checkbox" role="switch" checked aria-label="Sync, on">
-            <input type="checkbox" role="switch" aria-label="Sync, off">
-          </div>
-          <p class="callout c-tl"><b>Track = accent, thumb = on-fill.</b> Same fill/on-fill pairing as a button — a switch is a tiny filled control, not a new color relationship to invent.</p>
-          <p class="callout c-tr"><b>Fully rounded track.</b> The one place in this system a pill shape is correct: an on/off track has no other elements to stay visually consistent with, unlike a button.</p>
-        </div>
-      </div>
-      <p class="note">Off state: track becomes <code>surface-2</code>, thumb becomes <code>muted</code> and smaller — a fill-step change, matching how every other "inactive" state in this system works (never a separate grey palette).</p>
-    </section>
-  </article>
-
   <!-- ============ DIVIDER ============ -->
   <article class="component" id="divider">
-    <h2>Divider <span class="n">07</span> <span class="pill is-success">live</span></h2>
+    <h2>Divider <span class="n">06</span> <span class="pill is-success">live</span></h2>
     <p class="from">diet-guard/app/lib/screens/settings_screen.dart · dufs-cloud/web/src/index.css</p>
 
     <section class="body">
@@ -112,7 +88,7 @@
 
   <!-- ============ CHECKBOX ============ -->
   <article class="component" id="checkbox">
-    <h2>Checkbox <span class="n">08</span> <span class="pill is-success">live</span></h2>
+    <h2>Checkbox <span class="n">07</span> <span class="pill is-success">live</span></h2>
     <p class="from">dufs-cloud/web/src/index.css — <code>.tile-select</code></p>
 
     <section class="body">
@@ -133,7 +109,7 @@
 
   <!-- ============ SNACKBAR ============ -->
   <article class="component" id="snackbar">
-    <h2>Snack bar / toast <span class="n">09</span> <span class="pill is-success">live</span></h2>
+    <h2>Snack bar / toast <span class="n">08</span> <span class="pill is-success">live</span></h2>
     <p class="from">web_ui: .toast · design_system: showToast(), showError()</p>
 
     <section class="body">

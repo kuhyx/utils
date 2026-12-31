@@ -13,7 +13,6 @@ void main() {
     'InputChip': () => InputChip(label: const Text('A'), onDeleted: () {}),
     'Chip': () => const Chip(label: Text('A')),
     'Checkbox': () => Checkbox(value: true, onChanged: (_) {}),
-    'Switch': () => Switch(value: true, onChanged: (_) {}),
     'FilledButton': () =>
         FilledButton(onPressed: () {}, child: const Text('A')),
     'IconButton': () =>

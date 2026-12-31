@@ -2,6 +2,7 @@
 library;
 
 import 'package:design_system/src/buttons.dart';
+import 'package:design_system/src/tokens.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// There is one button, and everything a finger presses is a variant of it
@@ -16,20 +17,38 @@ class AppButton extends StatelessWidget {
   /// Floats over a page and may carry a [tone]: record, answer a call, end a
   /// call. Without a tone it is the main action of the page, and a plain
   /// `FloatingActionButton` is the same thing.
+  ///
+  /// The keys of a pad (a calculator, a dial pad, a timer) are floating buttons
+  /// too (kuhy, 2026-12-31): one with a [sign] fills its cell of the grid, so a
+  /// pad is as big as the screen allows.
   const AppButton.floating({
-    required IconData this.icon,
     required this.label,
     required this.onPressed,
+    this.icon,
+    this.sign,
+    this.quiet = false,
+    this.onLongPress,
     this.tone,
     this.heroTag,
     super.key,
-  });
+  }) : assert((icon == null) != (sign == null), 'an icon or a sign');
 
-  /// What it does. A floating button says it in its tooltip.
+  /// What it does. A floating button says it in its tooltip, a key of a pad
+  /// only to a screen reader.
   final String label;
 
-  /// Icon before [label], or alone.
+  /// Its icon.
   final IconData? icon;
+
+  /// What stands on a key of a pad, in place of [icon]: a digit, an icon.
+  final Widget? sign;
+
+  /// Without the gold: most keys of a pad. The one that ends the typing
+  /// (equals, start) is not quiet.
+  final bool quiet;
+
+  /// The second sign of a key, like the plus on a dial pad's zero.
+  final VoidCallback? onLongPress;
 
   /// Its meaning; null: the main action of the page.
   final AppButtonTone? tone;
@@ -57,17 +76,45 @@ class AppButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final strength = onPressed == null ? 0.5 : 1.0;
-    return FloatingActionButton(
-      heroTag: heroTag ?? label,
-      tooltip: label,
-      backgroundColor: (tone?.fill ?? scheme.primary).withValues(
-        alpha: strength,
-      ),
-      foregroundColor: (tone?.onFill ?? scheme.onPrimary).withValues(
-        alpha: strength,
-      ),
+    final sign = this.sign;
+    final fill = quiet ? scheme.surfaceContainerHighest : scheme.primary;
+    final ink = quiet ? scheme.onSurface : scheme.onPrimary;
+    final button = FloatingActionButton(
+      heroTag: sign == null ? heroTag ?? label : null,
+      tooltip: sign == null ? label : null,
+      backgroundColor: (tone?.fill ?? fill).withValues(alpha: strength),
+      foregroundColor: (tone?.onFill ?? ink).withValues(alpha: strength),
       onPressed: onPressed,
-      child: Icon(icon),
+      child: sign == null ? Icon(icon) : _Sign(label: label, child: sign),
     );
+    return sign == null ? button : _cell(context, button);
   }
+
+  Widget _cell(BuildContext context, Widget button) => Padding(
+    padding: const EdgeInsets.all(AppSpacing.xs / 2),
+    child: MergeSemantics(
+      child: GestureDetector(
+        onLongPress: Feedback.wrapForLongPress(onLongPress, context),
+        child: SizedBox.expand(child: button),
+      ),
+    ),
+  );
+}
+
+/// The digit or the icon of a key, never wider than the key.
+class _Sign extends StatelessWidget {
+  const _Sign({required this.label, required this.child});
+
+  final String label;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    label: label,
+    excludeSemantics: true,
+    child: DefaultTextStyle.merge(
+      style: const TextStyle(fontSize: AppTextSize.title),
+      child: FittedBox(fit: BoxFit.scaleDown, child: child),
+    ),
+  );
 }
