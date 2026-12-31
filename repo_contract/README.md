@@ -39,11 +39,23 @@ Rules (all machine-checked):
 ## Use
 
 ```bash
-python3 ~/src/utils/repo_contract/check.py --repo <path>      # 0 pass / 1 violations / 2 unreadable
-python3 ~/src/utils/repo_contract/bootstrap.py --repo <path>  # print proposal
-python3 ~/src/utils/repo_contract/bootstrap.py --repo <path> --write
-python3 ~/src/utils/repo_contract/sweep.py                    # ~/data/claude-scratch/repo-contract/SWEEP.md; --dry-run prints it instead, --out PATH writes elsewhere
+~/src/utils/scripts/check_repo_contract.sh --repo <path>
+cd ~/src/utils
+scripts/dart_gate.sh repo_contract_dart bootstrap --repo <path>
+scripts/dart_gate.sh repo_contract_dart bootstrap --repo <path> --write
+scripts/dart_gate.sh repo_contract_dart sweep
 ```
+
+The check gives 0 for a pass and 1 for a break.
+It gives 2 when it cannot read the repo.
+The `bootstrap` command shows the lines that the repo lacks.
+With `--write` it adds them.
+The `sweep` command writes `~/data/claude-scratch/repo-contract/SWEEP.md`.
+With `--dry-run` it only shows the text.
+With `--out PATH` it writes the text to that path.
+
+The folder `repo_contract_dart` has the Dart code of this gate.
+With `UTILS_GATE=python` the scripts run the old Python code here.
 
 Bootstrap never overwrites: it appends the section (or inserts missing lines at
 the end of an existing `## Commands`), creates `CLAUDE.md -> AGENTS.md` when
@@ -181,7 +193,7 @@ reason = "the lessons are what the app is for"
 This command lists each text that is too long:
 
 ```bash
-python3 ~/src/utils/repo_contract/one_word.py --repo <repo>
+~/src/utils/scripts/dart_gate.sh repo_contract_dart one_word --repo <repo>
 ```
 
 A hook reads each file that Claude edits, in each repo.
@@ -247,10 +259,16 @@ A repo whose apps nobody works on any more (the archive) opts out of all four
 rules with `[launcher] skip = "<reason>"` in the `repo-contract.toml` at its
 root. The table does nothing in a subfolder, and the reason is required.
 
-The repo-contract hook's `files:` (template `pre-commit-snippet.yaml`) also
-matches every file these rules read. `install.py` never rewrites an existing
-hook, so roll a widened regex out with
-`python3 -m repo_contract.hook_sync [--apply] [REPO ...]` (dry run by default).
+The hook's `files:` line also names the files that these rules read.
+You find that line in `pre-commit-snippet.yaml`.
+A new run of the script does not change an old hook.
+This command brings the line up to date in the repos:
+
+```bash
+scripts/dart_gate.sh repo_contract_dart hook_sync [--apply] [REPO ...]
+```
+
+Without `--apply` it only shows what it would change.
 
 ## Tests
 

@@ -196,6 +196,8 @@ def test_a_slow_build_in_a_hook_is_left_to_the_nightly_run(tmp_path: Path) -> No
     copies.mkdir()
     script = Path(gate.__file__).resolve().parents[1] / "scripts/check_agent_ready.sh"
     env = {k: v for k, v in os.environ.items() if k != "GITHUB_ACTIONS"}
+    # The first run after a change compiles the gate, and that takes the time.
+    subprocess.run([str(script), "--help"], env=env, capture_output=True, check=True)
     env |= {"GATE_CAP_END": str(int(time.time()) + 4), "TMPDIR": str(copies)}
     done = subprocess.run(
         [str(script), "--repo", str(root)],

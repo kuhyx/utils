@@ -10,6 +10,10 @@
 # This is the REAL gate. Per-repo scripts/check_agent_ready.sh files are thin
 # shims that exec this one -- do not overwrite this file with a shim.
 #
+# The gate is the Dart program repo_contract_dart. The Python one
+# (repo_contract/agent_ready_gate.py) runs where dart_gate.sh finds no compiled
+# gate, or with UTILS_GATE=python.
+#
 # Usage: scripts/check_agent_ready.sh [--repo PATH] [--strict] [--install]
 # In a commit or push (gate_cap.sh sets GATE_CAP_END) it gets the few seconds
 # of gate_cap/fit.sh: a slow laptop leaves the rest to the PC's night run.
@@ -24,6 +28,13 @@ readonly UTILS_ROOT
 main() {
     local box=()
     [[ -z "${GATE_CAP_END:-}" ]] || box=("$UTILS_ROOT/gate_cap/fit.sh" --)
+    # The compiled program lives in ~/.cache, so it is told where utils is.
+    export REPO_CONTRACT_UTILS="$UTILS_ROOT"
+    local gate=("$UTILS_ROOT/scripts/dart_gate.sh" repo_contract_dart check_agent_ready)
+    # Compiled before the box: a stopped compile would start anew every time.
+    if "${gate[@]}" --help >/dev/null; then
+        exec "${box[@]}" "${gate[@]}" "$@"
+    fi
     PYTHONPATH="$UTILS_ROOT${PYTHONPATH:+:$PYTHONPATH}" \
         "${box[@]}" python3 "$UTILS_ROOT/repo_contract/agent_ready_gate.py" "$@"
 }

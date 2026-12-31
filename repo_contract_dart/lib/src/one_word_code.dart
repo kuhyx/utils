@@ -22,6 +22,8 @@ final RegExp _switch = pythonRegExp(r'\b(?:switch|when)\s*\([^{}]*\)\s*$');
 
 /// Also `HINT := ` and `hint: string = `.
 final RegExp _assigned = pythonRegExp(r'([\w.\]\[]+)\s*(?::\s*\w*\s*)?=\s*$');
+final RegExp _inCallee = pythonRegExp(r'[\w.]');
+final RegExp _inAssigned = pythonRegExp(r'[\w.\]\[\s:]');
 
 /// Arguments a widget paints, in any call.
 final RegExp painted = pythonRegExp(
@@ -146,6 +148,53 @@ bool starts(RegExp pattern, String text) => pattern.matchAsPrefix(text) != null;
   return (at < src.length ? at : src.length, '$out', holes);
 }
 
+/// Where [text] ends without the spaces after it.
+int _end(String text) {
+  var end = text.length;
+  while (end > 0 && pythonStrip(text[end - 1]).isEmpty) {
+    end--;
+  }
+  return end;
+}
+
+/// Where the letters before [end] start that are all in [letters].
+int _tail(String text, int end, RegExp letters) {
+  var from = end;
+  while (from > 0 &&
+      (text.codeUnitAt(from - 1) & 0xF800 == 0xD800 ||
+          letters.hasMatch(text[from - 1]))) {
+    from--;
+  }
+  return from;
+}
+
+/// The name that [text] gives a value to at its end.
+///
+/// [text] can be a whole file, and a search tries every place of it. So it
+/// gets only the letters before the `=` that can be in a match.
+String? _assignedTo(String text) {
+  final sign = _end(text) - 1;
+  if (sign < 0 || text[sign] != '=') return null;
+  final from = _tail(text, sign, _inAssigned);
+  return _assigned.firstMatch(text.substring(from))?[1];
+}
+
+/// The name of the call whose bracket opens after [text].
+String? _calleeOf(String text) {
+  final end = _end(text);
+  // After `>` the name stands before the types.
+  final from = end > 0 && text[end - 1] == '>'
+      ? 0
+      : _tail(text, end, _inCallee);
+  return _callee.firstMatch(text.substring(from))?[1];
+}
+
+/// Whether [text] ends in the head of a switch.
+bool _opensSwitch(String text) {
+  final end = _end(text);
+  return end > 0 && text[end - 1] == ')' && _switch.hasMatch(text);
+}
+
 /// Whether the place of a literal puts it on the screen.
 bool _paints(String call, String argument, String before, {required bool ui}) {
   if (spoken.hasMatch(argument) ||
@@ -154,7 +203,7 @@ bool _paints(String call, String argument, String before, {required bool ui}) {
       starts(_statement, before)) {
     return false;
   }
-  if (_assigned.firstMatch(before)?[1] case final field?) {
+  if (_assignedTo(before) case final field?) {
     return starts(fields, field) ||
         (ui && !starts(unseen, field) && !spoken.hasMatch(field));
   }
@@ -214,9 +263,7 @@ List<Shown> shownIn(
       }
     } else if ('([{'.contains(sign)) {
       final callee = sign == '('
-          ? _callee
-                .firstMatch(src.substring(start < 80 ? 0 : start - 80, start))
-                ?.group(1)
+          ? _calleeOf(src.substring(start < 80 ? 0 : start - 80, start))
           : null;
       final outer = stack.last;
       final before = src.substring(outer.since, start);
@@ -225,7 +272,7 @@ List<Shown> shownIn(
       final keeps =
           sign == '[' ||
           (sign == '(' && callee == null) ||
-          _switch.hasMatch(before) ||
+          _opensSwitch(before) ||
           (sign == '{' &&
               starts(silent, outer.call) &&
               pythonStrip(before).isEmpty);
