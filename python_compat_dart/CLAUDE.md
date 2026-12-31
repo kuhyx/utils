@@ -12,6 +12,7 @@ const Day(2026, 10, 12) + 1;                  // date; Day.parse is date.fromiso
 dayOfSeconds(stamp);                          // the local day of a unix time
 pythonFloatOf(raw);                           // float(str(raw)), null for a ValueError
 pythonInstantOf(raw);                         // datetime.fromisoformat(str(raw)), the same
+pythonReprOf(text);                           // repr(text), for the messages
 ```
 
 ## Commands

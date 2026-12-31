@@ -1,0 +1,37 @@
+name: freedays
+description: >-
+  One shared pool of days on which every gate app stands down, and the files,
+  the audit trail and the sync that it shares with the pool of sick days. Pure
+  Dart, no Flutter dependency. The Python twin is in ../freedays and reads the
+  same files.
+publish_to: 'none'
+version: 0.1.0
+
+environment:
+  sdk: ^3.12.2
+
+executables:
+  freedays:
+
+dependencies:
+  args: 2.7.0
+  crdt_sync:
+    git:
+      url: https://github.com/kuhyx/utils.git
+      path: crdt_sync_dart
+      ref: crdt_sync_dart-v0.15.0
+  kuhy_credit_dart:
+    git:
+      url: https://github.com/kuhyx/utils.git
+      path: kuhy_credit_dart
+      ref: kuhy_credit_dart-v0.1.0
+  python_compat:
+    git:
+      url: https://github.com/kuhyx/utils.git
+      path: python_compat_dart
+      ref: python_compat_dart-v0.1.0
+
+dev_dependencies:
+  http: 1.7.0
+  test: 1.34.0
+  very_good_analysis: ^11.1.0

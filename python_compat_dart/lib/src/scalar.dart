@@ -10,6 +10,33 @@ final RegExp _edges = RegExp('^$_space+|$_space+\$');
 /// Python's `text.strip()`.
 String pythonStrip(String text) => text.replaceAll(_edges, '');
 
+// All that `str.isprintable` refuses; the plain space is the exception.
+final RegExp _unprintable = RegExp(r'[\p{C}\p{Zl}\p{Zp}\p{Zs}]', unicode: true);
+
+/// Python's `repr(text)`, as its error messages quote what a person typed.
+String pythonReprOf(String text) {
+  final quote = text.contains("'") && !text.contains('"') ? '"' : "'";
+  final out = StringBuffer(quote);
+  for (final rune in text.runes) {
+    final char = String.fromCharCode(rune);
+    out.write(switch (char) {
+      r'\' => r'\\',
+      '\n' => r'\n',
+      '\r' => r'\r',
+      '\t' => r'\t',
+      ' ' => ' ',
+      _ when char == quote => '\\$quote',
+      _ when !_unprintable.hasMatch(char) => char,
+      _ when rune < 0x100 => '\\x${_hex(rune, 2)}',
+      _ when rune < 0x10000 => '\\u${_hex(rune, 4)}',
+      _ => '\\U${_hex(rune, 8)}',
+    });
+  }
+  return '$out$quote';
+}
+
+String _hex(int rune, int width) => rune.toRadixString(16).padLeft(width, '0');
+
 /// Python's `str(value)` of a value that came from JSON.
 ///
 /// A list or an object gives its JSON text instead: no reader accepts either.

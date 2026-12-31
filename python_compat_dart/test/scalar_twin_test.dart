@@ -27,6 +27,8 @@ for line in sys.stdin:
     elif kind == "instant":
         v = attempt(lambda: datetime.fromisoformat(str(raw)).timestamp())
         print(json.dumps(None if v is None else repr(v)))
+    elif kind == "repr":
+        print(json.dumps(repr(raw)))
     else:
         print(json.dumps(attempt(lambda: datetime.fromtimestamp(raw, tz=UTC)
             .astimezone().date().isoformat())))
@@ -42,6 +44,7 @@ Object? runDart(String kind, Object? raw) => switch (kind) {
     null => null,
     final value => pythonFloat(secondsOf(value)),
   },
+  'repr' => pythonReprOf(raw! as String),
   _ => dayOfSeconds(raw! as double)?.toString(),
 };
 
@@ -85,6 +88,21 @@ void main() {
     final cases = <(String, Object?)>[
       for (final raw in floats) ('float', raw),
       for (final raw in dates) ('date', raw),
+      // Every character up to Cyrillic, then one of each odd kind.
+      for (var code = 0; code < 0x378; code++)
+        ('repr', 'a${String.fromCharCode(code)}'),
+      for (final raw in [
+        '',
+        "it's",
+        'a "b"',
+        '''it's "b"''',
+        r'\n',
+        '\u2028',
+        '\u3000',
+        '\u200b',
+        '🙂', '\ufeff', '\ue000', '\u{e0001}', 'zażółć', //
+      ])
+        ('repr', raw),
       for (final day in ['2026-10-20', '20261020', '2026-W43-2', '2026W432'])
         for (final mark in ['T', ' ', '-', '🙂', 'ż'])
           for (final time in times)
