@@ -140,6 +140,12 @@ def test_problems_flag_unconfigured_web_repo(tmp_path: Path) -> None:
     assert any("web build detected" in p for p in web.problems(tmp_path))
 
 
+def test_problems_say_when_the_build_leaves_the_repo(tmp_path: Path) -> None:
+    vite_repo(tmp_path)
+    write(tmp_path, "vite.config.ts", "export default { build: { outDir: '/srv' } }")
+    assert "relative path inside the repo: '/srv'" in web.problems(tmp_path)[0]
+
+
 def test_problems_skip_and_non_web_pass(tmp_path: Path) -> None:
     assert web.problems(tmp_path) == []
     vite_repo(tmp_path)

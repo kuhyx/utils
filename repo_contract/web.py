@@ -183,11 +183,12 @@ def problems(repo: Path) -> list[str]:
     """Repo-contract violations about the AgentReady gate."""
     try:
         cfg = load(repo)
+        undeclared = cfg is None and detect(repo) is not None
     except ConfigError as exc:
         return [f"{CONFIG}: {exc}"]
     fix = "run ~/src/utils/scripts/install_repo_contract_gate.sh"
     if cfg is None:
-        if detect(repo) is None:
+        if not undeclared:
             return []
         return [
             (

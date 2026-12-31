@@ -7,6 +7,7 @@ library;
 
 export 'src/day.dart' show Day, dayOfSeconds, secondsOf;
 export 'src/path.dart' show PythonPath;
+export 'src/pattern.dart' show pythonRegExp;
 export 'src/read.dart' show pythonJsonDecode, pythonJsonDecodeBytes;
 export 'src/scalar.dart'
     show pythonFloatOf, pythonInstantOf, pythonReprOf, pythonStrOf, pythonStrip;
