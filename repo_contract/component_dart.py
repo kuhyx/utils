@@ -64,6 +64,11 @@ _GONE = {
     "AppBar": "AppPage(name:, actions:, tabs:)",
     "SliverAppBar": "AppPage(name:, actions:, tabs:)",
     "PreferredSize": "AppPage(tabs:)",
+    # kuhy, 2026-12-31: "Replace switchss with check boxes"; a key: "why not just use a button? Like a floating one".
+    "Switch": "Checkbox",
+    "SwitchListTile": "CheckboxListTile",
+    "CupertinoSwitch": "Checkbox",
+    "AppKey": "AppButton.floating",
 }
 _CALLS = re.compile(rf"{_START}({'|'.join(_GONE)})(?:\.\w+)?(?:<[^;(]*>)?\(")
 _THEMED = (

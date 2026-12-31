@@ -154,5 +154,11 @@ def test_a_top_bar_is_found() -> None:
     assert page_looks('<div class="page-actions"><button class="icon-btn" aria-label="Add">+</button></div>') == []
 
 
+@pytest.mark.parametrize("role", ['role="switch"', "role={'switch'}"])
+def test_a_switch_is_found(role: str) -> None:
+    page = f'<label><input type="checkbox" {role}> On</label>'
+    assert [kind for _, kind in page_looks(page)] == ["a switch on <input> (a checkbox without role)"]
+
+
 def test_a_row_that_warns_passes() -> None:
     assert page_looks('<div class="card"><div class="list-row is-warning" role="status">Offline</div></div>') == []

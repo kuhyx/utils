@@ -36,6 +36,8 @@ _ICON_ONLY = re.compile(r">\s*(?:<svg\b[^>]*>(?:(?!</?svg\b).)*</svg>|<\w*Icon\b
 _ANY_TAG = re.compile(r"<(/?)([a-zA-Z][\w.-]*)((?:[^<>\"'{]|\"[^\"]*\"|'[^']*'|\{[^{}]*\})*)>")
 _VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"}
 _RADIO = re.compile(r"(?<![\w-])type\s*=\s*(?:\{\s*)?[\"']radio[\"']")
+# kuhy, 2026-12-31: "Replace switchss with check boxes".
+_SWITCH = re.compile(r"(?<![\w-])role\s*=\s*(?:\{\s*)?[\"']switch[\"']")
 # Parts that kuhy took out: no banner (2026-12-30), no top bar on any page (2026-12-31).
 _GONE = {"banner": ".card with a .list-row, .toast", "top-bar": ".page-actions, .tabs"}
 # The names that the shared CSS itself reads beside a part.
@@ -126,6 +128,8 @@ def page_looks(text: str, beside: frozenset[str] = frozenset()) -> list[tuple[in
     markup = _blank(text, r"<(style|script)\b.*?</\1>|<!--.*?-->")
     found += [(markup.count("\n", 0, at) + 1, "a radio (<input type=\"checkbox\">, .chip, .segmented)") for at in _radios(markup)]
     for tag in _TAG.finditer(markup):
+        if _SWITCH.search(tag[2]):
+            found.append((markup.count("\n", 0, tag.start()) + 1, f"a switch on <{tag[1]}> (a checkbox without role)"))
         for gone, instead in _GONE.items():
             if any(gone in _WORD.findall(value[1]) for value in _CLASS.finditer(tag[2])):
                 found.append((markup.count("\n", 0, tag.start()) + 1, f"a {gone} on <{tag[1]}> ({instead})"))
