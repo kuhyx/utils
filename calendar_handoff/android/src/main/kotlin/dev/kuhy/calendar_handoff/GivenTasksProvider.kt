@@ -7,6 +7,8 @@ import android.net.Uri
 import android.os.Binder
 import android.os.Bundle
 import android.os.Process
+import java.io.ByteArrayOutputStream
+import java.util.zip.GZIPOutputStream
 import org.json.JSONObject
 
 /**
@@ -16,6 +18,8 @@ import org.json.JSONObject
  * `call("tasks")`: `events` = what the app keeps in the calendar, `others` and `othersAt` = what something else puts
  * there, `tasks` = what is not in the calendar; each only if the app ever gave it. `chosen` = the days he chose for
  * those `tasks`, `{id: {"starts": "2027-01-11", "deadline": null}}`, null for the day of the app again.
+ * With `{"zip": true}` each comes as gzip bytes, not as text: Android lets an answer have 1 MB, and the plan of years
+ * has more (kuhy's PhD: 3.3 MB as text, 70 kB as bytes).
  * `call("choose", id, {"days": ...})` adds to those. Only apps signed with the same key get in.
  */
 class GivenTasksProvider : ContentProvider() {
@@ -28,7 +32,10 @@ class GivenTasksProvider : ContentProvider() {
         val days = extras?.getString("days")
         return when {
             method == "tasks" -> Bundle().apply {
-                given(here).all.forEach { (what, text) -> putString(what, text as String) }
+                val zip = extras?.getBoolean("zip") == true
+                given(here).all.forEach { (what, text) ->
+                    if (zip) putByteArray(what, zipped(text as String)) else putString(what, text as String)
+                }
             }
             method == "choose" && arg != null && days != null -> {
                 choose(here, arg, JSONObject(days))
@@ -71,6 +78,10 @@ class GivenTasksProvider : ContentProvider() {
 
         private fun given(context: Context) =
             context.getSharedPreferences("calendar_handoff.tasks", Context.MODE_PRIVATE)
+
+        private fun zipped(text: String) = ByteArrayOutputStream()
+            .also { bytes -> GZIPOutputStream(bytes).use { it.write(text.toByteArray()) } }
+            .toByteArray()
 
         /** Keeps [texts], each by its name, until they are given anew. */
         internal fun give(context: Context, texts: Map<String, String>) =
