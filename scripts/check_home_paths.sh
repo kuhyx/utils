@@ -11,9 +11,9 @@
 # stale. This gate matches the shape, not a list of old names, so it stays
 # correct as repos come and go.
 #
-# The real check lives in Python (home_paths/check.py) so the gate and any
-# survey share one rule set -- see rules/shell.instructions.md on never
-# embedding another language's logic inline.
+# The check is the Dart program home_paths_dart. The Python one
+# (home_paths/check.py) runs where dart_gate.sh finds no compiled gate, or with
+# UTILS_GATE=python.
 #
 # Usage:
 #   scripts/check_home_paths.sh <file> [<file> ...]   # pre-commit passes these
@@ -30,6 +30,9 @@ main() {
         echo "Usage: $(basename "$0") <file>... | --all [<root>]" >&2
         exit 1
     fi
+    local rc=0
+    "$UTILS_ROOT/scripts/dart_gate.sh" home_paths_dart check_home_paths "$@" || rc=$?
+    [[ $rc -eq 125 ]] || exit "$rc"
     if [[ ! -f "$CHECKER" ]]; then
         echo "Error: checker not found at $CHECKER" >&2
         exit 1
