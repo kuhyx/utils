@@ -17,6 +17,9 @@
 # Fails closed: no resolvable base, or a cwd that is not the repo root (so
 # paths cannot be compared), forwards every file unfiltered.
 #
+# The Dart gate does all this itself, with --changed. The code below serves the
+# Python one: no compiled gate, UTILS_GATE=python, or a DEP_FRESHNESS_GATE.
+#
 # Usage: scripts/dep_freshness_changed.sh <file>...
 # Env:   DEP_FRESHNESS_GATE  gate to call (default: check_dependency_freshness.sh
 #                            next to this script); DEP_FRESHNESS_BASE (main)
@@ -26,6 +29,8 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 readonly SCRIPT_DIR
+UTILS_ROOT="$(dirname "$SCRIPT_DIR")"
+readonly UTILS_ROOT
 readonly GATE="${DEP_FRESHNESS_GATE:-$SCRIPT_DIR/check_dependency_freshness.sh}"
 readonly BASE="${DEP_FRESHNESS_BASE:-main}"
 
@@ -45,7 +50,20 @@ changed_since() {
     git ls-files --others --exclude-standard --full-name
 }
 
+# The Dart gate, filtering by itself; 125 when it cannot run.
+dart_gate() {
+    DEP_FRESHNESS_SHARED_ALLOWLIST="${DEP_FRESHNESS_SHARED_ALLOWLIST:-$UTILS_ROOT/dependency-freshness.allowlist.yaml}" \
+        "$SCRIPT_DIR/dart_gate.sh" \
+        dep_freshness_dart check_dependency_freshness --changed "$@"
+}
+
 main() {
+    if [[ -z "${DEP_FRESHNESS_GATE:-}" && $# -gt 0 ]]; then
+        local rc=0
+        dart_gate "$@" || rc=$?
+        [[ $rc -eq 125 ]] || exit "$rc"
+    fi
+
     local base
     base="$(merge_base || true)"
     if [[ -z "$base" || -n "$(git rev-parse --show-prefix)" ]]; then

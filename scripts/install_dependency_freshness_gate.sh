@@ -54,6 +54,11 @@ validate_requirements() {
 
 main() {
     validate_requirements
+    local rc=0
+    DEP_FRESHNESS_TEMPLATES="$UTILS_ROOT/dep_freshness/templates" \
+        "$UTILS_ROOT/scripts/dart_gate.sh" \
+        dep_freshness_dart install_dependency_freshness "$REPO" $CHECK $FVM || rc=$?
+    [[ $rc -eq 125 ]] || exit "$rc"
     PYTHONPATH="$UTILS_ROOT${PYTHONPATH:+:$PYTHONPATH}" \
         python3 -m dep_freshness.install_main "$REPO" $CHECK $FVM
 }

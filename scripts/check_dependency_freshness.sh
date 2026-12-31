@@ -7,10 +7,10 @@
 # manifest states an exact version, so this gate checks two things at once:
 # that every dependency is exact-pinned, and that the pin equals latest stable.
 #
-# The real check lives in Python (dep_freshness/check.py) so the pre-commit
-# hook and the SessionStart hook read one implementation --
-# see rules/shell.instructions.md on never embedding another language's logic
-# inline, and the four-way fork of the 250-line cap on why delegation matters.
+# The check is the Dart program dep_freshness_dart, so the pre-commit hook and
+# the SessionStart hook read one implementation. The Python one
+# (dep_freshness/check.py) runs where dart_gate.sh finds no compiled gate, or
+# with UTILS_GATE=python.
 #
 # Usage:
 #   scripts/check_dependency_freshness.sh <file> [<file> ...]   # pre-commit
@@ -23,12 +23,19 @@ set -euo pipefail
 
 readonly UTILS_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 readonly CHECKER="$UTILS_ROOT/dep_freshness/check.py"
+# The compiled program lives in ~/.cache, so it is told where the list is.
+readonly SHARED_ALLOWLIST="${DEP_FRESHNESS_SHARED_ALLOWLIST:-$UTILS_ROOT/dependency-freshness.allowlist.yaml}"
 
 main() {
     if [[ $# -eq 0 ]]; then
         echo "Usage: $(basename "$0") <file>... | --all [--strict]" >&2
         exit 1
     fi
+    local rc=0
+    DEP_FRESHNESS_SHARED_ALLOWLIST="$SHARED_ALLOWLIST" \
+        "$UTILS_ROOT/scripts/dart_gate.sh" \
+        dep_freshness_dart check_dependency_freshness "$@" || rc=$?
+    [[ $rc -eq 125 ]] || exit "$rc"
     if [[ ! -f "$CHECKER" ]]; then
         echo "Error: checker not found at $CHECKER" >&2
         echo "Clone kuhyx/utils next to this repo, or set UTILS_ROOT." >&2
@@ -41,9 +48,7 @@ main() {
         python3 -m dep_freshness "$@"
 }
 
-# The gate deliberately runs under the REPO's interpreter, because the Python
-# toolchain check compares that interpreter against latest stable. So a repo
-# with its own `.python-version` hands us a pyenv build that has never seen
+# The Python check runs under the REPO's interpreter. So a repo with its own `.python-version` hands us a pyenv build that has never seen
 # pyyaml, and the gate died on an import traceback with no hint of the cause
 # (aseprite-mcp, pyenv 3.13.1). CI already installs these explicitly; do the
 # same locally rather than telling a human to.
