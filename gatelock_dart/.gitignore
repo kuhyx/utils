@@ -1,0 +1,7 @@
+.dart_tool/
+.packages
+build/
+coverage/
+*.iml
+pubspec.lock
+pubspec_overrides.yaml
