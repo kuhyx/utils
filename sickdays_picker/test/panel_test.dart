@@ -23,8 +23,9 @@ void main() {
     await tester.settle();
   }
 
-  bool isOn(WidgetTester tester, Locker locker) =>
-      tester.widget<Switch>(find.byKey(ValueKey('keep-${locker.name}'))).value;
+  bool isOn(WidgetTester tester, Locker locker) => tester
+      .widget<Checkbox>(find.byKey(ValueKey('keep-${locker.name}')))
+      .value!;
 
   testWidgets('marks a normal day with the lockers that stay', (tester) async {
     await open(tester);
@@ -71,7 +72,7 @@ void main() {
       expect(find.byIcon(block.icon), findsOneWidget, reason: block.name);
       expect(find.byKey(const ValueKey('mark')), findsNothing);
       expect(
-        tester.widget<Switch>(find.byType(Switch).first).onChanged,
+        tester.widget<Checkbox>(find.byType(Checkbox).first).onChanged,
         isNull,
         reason: block.name,
       );
@@ -103,7 +104,7 @@ void main() {
     home.network.complete();
   });
 
-  testWidgets('another day shows its own switches', (tester) async {
+  testWidgets('another day shows its own boxes', (tester) async {
     await tester.runAsync(() => home.days.add(day, keep: {Locker.diet}));
     await open(tester);
     await open(tester, const Day(2026, 10, 23));

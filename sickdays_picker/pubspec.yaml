@@ -1,6 +1,6 @@
 name: sickdays_picker
 description: >-
-  The window of the sick-day pool: a month to pick a day from, and a switch per
+  The window of the sick-day pool: a month to pick a day from, and a check box per
   locker. The panel is a widget that a lock app can embed.
 publish_to: 'none'
 version: 0.1.0

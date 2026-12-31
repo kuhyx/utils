@@ -8,7 +8,7 @@ import 'package:sickdays_picker/src/day_block.dart';
 import 'package:sickdays_picker/src/locker_icons.dart';
 import 'package:sickdays_picker/src/sick_day_writer.dart';
 
-/// A switch per locker for one day, and the buttons that write them.
+/// A check box per locker for one day, and the buttons that write them.
 ///
 /// On is "this locker still applies" and off is "it stands down"; a normal day
 /// starts with all off. The panel opens no window, route or dialog, so a lock
@@ -31,7 +31,7 @@ class KeepPanel extends StatefulWidget {
 
   /// Called after each write that went through, with the day as it is now.
   ///
-  /// It gets null when the switches were saved unchanged: nothing was written.
+  /// It gets null when the boxes were saved unchanged: nothing was written.
   /// A refused write is an icon in the panel, and this is not called.
   final ValueChanged<SickDay?> onSaved;
 
@@ -140,7 +140,7 @@ class _KeepPanelState extends State<KeepPanel> {
               ),
             ],
           ),
-          for (final locker in Locker.values) _switch(locker),
+          for (final locker in Locker.values) _box(locker),
           if (block != null)
             Icon(block.icon, color: block.color, semanticLabel: block.name),
           if (_closed == null || widget.onCancel != null) _buttons(),
@@ -149,19 +149,19 @@ class _KeepPanelState extends State<KeepPanel> {
     );
   }
 
-  Widget _switch(Locker locker) => MergeSemantics(
+  Widget _box(Locker locker) => MergeSemantics(
     child: Row(
       mainAxisSize: MainAxisSize.min,
       spacing: AppSpacing.lg,
       children: [
         Icon(locker.icon, semanticLabel: locker.name),
-        Switch(
+        Checkbox(
           key: ValueKey('keep-${locker.name}'),
           value: _keep.contains(locker),
           onChanged: _closed != null || _writing
               ? null
               : (on) => setState(
-                  () => on ? _keep.add(locker) : _keep.remove(locker),
+                  () => on! ? _keep.add(locker) : _keep.remove(locker),
                 ),
         ),
       ],
