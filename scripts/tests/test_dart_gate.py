@@ -73,7 +73,12 @@ def test_it_compiles_once_and_passes_arguments_and_exit_code(tmp_path: Path) -> 
 def test_the_real_gate(tmp_path: Path) -> None:
     bad = tmp_path / "bad.py"
     bad.write_text(BAD)
-    done = _run([CHECK, bad], tmp_path / "cache")
+    try:
+        done = _run([CHECK, bad], tmp_path / "cache")
+    finally:  # the flutter package mounts its SDK in that cache; a left mount stays until the next boot
+        sdk = tmp_path / "cache/flutter_sdk"
+        while sdk.is_mount():
+            subprocess.run(["fusermount", "-u", sdk], check=True)
     assert done.returncode == 1, done.stderr
     assert "builds ~/todo" in done.stdout
     assert [p.name[:17] for p in (tmp_path / "cache/kuhy-utils/gates").iterdir()] == [
