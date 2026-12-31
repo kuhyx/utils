@@ -5,7 +5,8 @@ import 'package:repo_contract/src/launcher.dart';
 import 'package:repo_contract/src/sources.dart';
 import 'package:repo_contract/src/stacks.dart';
 
-const String _flutterTest = 'flutter test --reporter=compact';
+/// How the tests of a Flutter app run.
+const String flutterTest = 'flutter test --reporter=compact';
 
 /// The script that runs only the tests of what changed.
 const String testChanged = 'scripts/test_changed.sh';
@@ -90,7 +91,7 @@ String? _stackDefault(PythonPath repo, String stack, String key) =>
     switch ((stack, key)) {
       ('python', 'test') => '${_pythonPrefix(repo)} pytest -q',
       ('flutter', 'run') => 'flutter run',
-      ('flutter', 'test') => _flutterTest,
+      ('flutter', 'test') => flutterTest,
       ('node', 'test') => '${packageManager(repo)} test --silent',
       ('go', 'test') => 'go test ./...',
       ('rust', 'test') => 'cargo test --quiet',
@@ -196,7 +197,7 @@ Proposal propose(PythonPath repo, List<String> stacks) {
   var (test, source) = _pick(repo, 'test', stack, doc, ci);
   if (test == null) {
     if (nestedFlutterApps(repo).firstOrNull case final app?) {
-      (test, source) = ('cd $app && $_flutterTest', 'Flutter app in $app/');
+      (test, source) = ('cd $app && $flutterTest', 'Flutter app in $app/');
     }
   }
   values['test'] = proposal._format(test, 'test', source);

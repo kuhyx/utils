@@ -15,6 +15,30 @@ bool pathExists(PythonPath path) =>
 /// The text of a file; empty when it is absent or not UTF-8.
 String readText(PythonPath path) => pythonReadText(path.text) ?? '';
 
+/// A file that the contract needs is there but cannot be read.
+class Unreadable implements Exception {
+  /// Says which one.
+  const Unreadable(this.path);
+
+  /// The file.
+  final PythonPath path;
+
+  @override
+  String toString() => '$path: not a readable UTF-8 file';
+}
+
+/// The text of a file that must be there. Throws [Unreadable].
+String needText(PythonPath path) =>
+    pythonReadText(path.text) ?? (throw Unreadable(path));
+
+/// Writes [text] to [path], with its folders; [runs] makes it a program.
+void writeText(PythonPath path, String text, {bool runs = false}) {
+  File(path.text)
+    ..parent.createSync(recursive: true)
+    ..writeAsStringSync(text);
+  if (runs) Process.runSync('chmod', ['755', path.text]);
+}
+
 /// One folder of [osWalk]. Names taken out of [dirs] are not entered.
 class WalkStep {
   /// A folder with the names in it.

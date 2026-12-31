@@ -15,23 +15,11 @@ import 'package:repo_contract/src/text_split.dart';
 import 'package:repo_contract/src/visibility.dart';
 import 'package:repo_contract/src/web.dart';
 
-/// A file that the contract needs is there but cannot be read.
-class Unreadable implements Exception {
-  /// Says which one.
-  const Unreadable(this.path);
-
-  /// The file.
-  final PythonPath path;
-
-  @override
-  String toString() => '$path: not a readable UTF-8 file';
-}
-
 /// The text of CLAUDE.md, links followed; null when it is absent.
 String? readDoc(PythonPath repo) {
   final doc = repo / 'CLAUDE.md';
   if (!pathExists(doc)) return null;
-  return pythonReadText(doc.text) ?? (throw Unreadable(doc));
+  return needText(doc);
 }
 
 String _missingDoc(PythonPath repo) {
@@ -52,7 +40,7 @@ List<String> _changedProblems(PythonPath repo, String command) {
         'script (e.g. scripts/test_changed.sh)';
     return [wrong];
   }
-  final text = pythonReadText(script.text) ?? (throw Unreadable(script));
+  final text = needText(script);
   final name = script.relativeTo(repo);
   return [
     if (File(script.text).statSync().mode & 0x49 == 0)

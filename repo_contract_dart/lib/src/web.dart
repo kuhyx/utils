@@ -4,9 +4,14 @@ import 'package:repo_contract/src/infer.dart';
 import 'package:repo_contract/src/repo_config.dart';
 import 'package:repo_contract/src/sources.dart';
 
-const String _table = 'agent_ready';
-const String _shim = 'scripts/check_agent_ready.sh';
-const String _hookId = 'agent-ready';
+/// The table in repo-contract.toml.
+const String agentReadyTable = 'agent_ready';
+
+/// The script that starts the gate.
+const String agentReadyShim = 'scripts/check_agent_ready.sh';
+
+/// The id of the hook.
+const String agentReadyHook = 'agent-ready';
 const List<String> _modes = ['dist', 'url', 'skip'];
 const List<String> _optional = ['build', 'install', 'act', 'files'];
 const String _defaultFiles =
@@ -66,7 +71,7 @@ class AgentReady {
 
   /// The table as TOML (a JSON string is a TOML string).
   String render() => [
-    '[$_table]',
+    '[$agentReadyTable]',
     '$mode = ${pythonJsonEncode(target)}',
     for (final (key, value) in [('build', build), ('install', install)])
       if (value != null && value.isNotEmpty)
@@ -101,11 +106,15 @@ AgentReady _parse(Map<String, Object?> table) {
           .toList()
         ..sort(compareByCodePoint);
   if (unknown.isNotEmpty) {
-    throw ConfigError('unknown key(s) in [$_table]: ${unknown.join(', ')}');
+    throw ConfigError(
+      'unknown key(s) in [$agentReadyTable]: ${unknown.join(', ')}',
+    );
   }
   final modes = _modes.where(table.containsKey).toList();
   if (modes.length != 1) {
-    throw ConfigError('[$_table] needs exactly one of: ${_modes.join(', ')}');
+    throw ConfigError(
+      '[$agentReadyTable] needs exactly one of: ${_modes.join(', ')}',
+    );
   }
   final [mode] = modes;
   final target = table[mode];
@@ -143,10 +152,12 @@ AgentReady _parse(Map<String, Object?> table) {
 /// The settings of [repo]; null when it has none.
 AgentReady? loadAgentReady(PythonPath repo) {
   final data = readConfig(repo);
-  if (data == null || !data.containsKey(_table)) return null;
-  final table = data[_table];
+  if (data == null || !data.containsKey(agentReadyTable)) return null;
+  final table = data[agentReadyTable];
   if (table is Map<String, Object?>) return _parse(table);
-  throw const ConfigError("'$_table' must be a table: [$_table]");
+  throw const ConfigError(
+    "'$agentReadyTable' must be a table: [$agentReadyTable]",
+  );
 }
 
 String _installCommand(PythonPath repo) => switch (packageManager(repo)) {
@@ -174,7 +185,7 @@ AgentReady? detectAgentReady(PythonPath repo) {
 
 /// Whether the pre-commit config of [repo] has the hook.
 bool hasAgentReadyHook(PythonPath repo) =>
-    readText(repo / '.pre-commit-config.yaml').contains('id: $_hookId');
+    readText(repo / '.pre-commit-config.yaml').contains('id: $agentReadyHook');
 
 /// What is wrong with the AgentReady gate of [repo].
 List<String> agentReadyProblems(PythonPath repo) {
@@ -189,15 +200,17 @@ List<String> agentReadyProblems(PythonPath repo) {
   }
   if (settings == null) {
     const missing =
-        'web build detected but $configName has no [$_table] table: $fix, '
-        'or declare skip = "<why this is not a website>"';
+        'web build detected but $configName has no [$agentReadyTable] table: '
+        '$fix, or declare skip = "<why this is not a website>"';
     return [if (undeclared) missing];
   }
+  const isSet = '[$agentReadyTable] is set but';
   return [
     if (settings.mode != 'skip') ...[
       if (!hasAgentReadyHook(repo))
-        '[$_table] is set but no $_hookId hook in pre-commit: $fix',
-      if (!isFile(repo / _shim)) '[$_table] is set but $_shim is missing: $fix',
+        '$isSet no $agentReadyHook hook in pre-commit: $fix',
+      if (!isFile(repo / agentReadyShim))
+        '$isSet $agentReadyShim is missing: $fix',
     ],
   ];
 }
