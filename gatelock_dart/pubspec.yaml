@@ -9,6 +9,9 @@ version: 0.1.0
 environment:
   sdk: ^3.13.5
 
+executables:
+  gatelock-agent-release: agent_release
+
 dependencies:
   python_compat:
     git:

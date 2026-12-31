@@ -9,22 +9,102 @@ import logging
 from pathlib import Path
 import sys
 
+from gatelock import log_integrity
+from gatelock._agent_proof import ProcTable, honoured
+from gatelock._arbiter import Arbiter
+from gatelock._claimfile import held_grabs
+from gatelock._claims import Claim
+from gatelock._queue import stronger_claims
 from gatelock.log_integrity import compute_entry_hmac, verify_entry_hmac
+from gatelock.morning_session import morning_skip
 from gatelock.night_lockdown import evening_lockdown_today
 
 logging.disable(logging.CRITICAL)
 
+arbiters: dict[str, Arbiter] = {}
 
-def answer(ask: dict) -> object:
-    """The result of one call."""
-    path = Path(ask["path"])
-    if ask["call"] == "sign":
-        return compute_entry_hmac(ask["entry"], key_file=path)
-    if ask["call"] == "verify":
-        return verify_entry_hmac(ask["entry"], key_file=path)
-    locked = evening_lockdown_today(path, datetime.fromtimestamp(ask["now"], tz=UTC))
+
+def when(ask: dict) -> datetime:
+    """The time of a call."""
+    return datetime.fromtimestamp(ask["now"], tz=UTC)
+
+
+def night(ask: dict) -> object:
+    """The evening lockdown of today."""
+    locked = evening_lockdown_today(Path(ask["path"]), when(ask))
     return None if locked is None else int(locked.timestamp())
 
 
+def morning(ask: dict) -> object:
+    """The skip of today."""
+    log_integrity.DEFAULT_HMAC_KEY_FILE = Path(ask["key"])
+    skip = morning_skip(Path(ask["path"]), when(ask), wait=False)
+    return skip and [skip.outcome, skip.exempt_until.timestamp()]
+
+
+def parse(ask: dict) -> object:
+    """The claim in a text, written again."""
+    claim = Claim.from_json(ask["text"])
+    return claim and claim.to_json()
+
+
+def proof(ask: dict) -> object:
+    """The claims that count, by a made-up process table."""
+    claims = [Claim.from_json(text) for text in ask["claims"]]
+    procs = ProcTable(root=Path(ask["root"]), claude_dir=Path(ask["claude"]), ticks=100)
+    return [c.instance_id for c in honoured(claims, procs=procs, now=ask["now"])]
+
+
+def make(ask: dict) -> object:
+    """A new arbiter that publishes."""
+    arbiter = Arbiter(
+        ask["app"],
+        ask["rank"],
+        grab=ask["grab"],
+        disable_vt=ask["vt"],
+        runtime_dir=Path(ask["path"]),
+    )
+    arbiter.publish()
+    arbiters[arbiter.claim.instance_id] = arbiter
+    return arbiter.claim.instance_id
+
+
+def verdict(ask: dict) -> object:
+    """What one arbiter may do."""
+    found = arbiters[ask["id"]].evaluate()
+    return [found.reason, found.blocked_by and found.blocked_by.instance_id]
+
+
+def holder(ask: dict) -> object:
+    """Who has the screen."""
+    found = arbiters[ask["id"]].describe_holder()
+    return found and found.to_json()
+
+
+def held(ask: dict) -> object:
+    """Every claim with a held grab."""
+    return [c.instance_id for c in held_grabs(Path(ask["path"]) / "claims")]
+
+
+CALLS = {
+    "sign": lambda a: compute_entry_hmac(a["entry"], key_file=Path(a["path"])),
+    "verify": lambda a: verify_entry_hmac(a["entry"], key_file=Path(a["path"])),
+    "night": night,
+    "morning": morning,
+    "parse": parse,
+    "proof": proof,
+    "make": make,
+    "verdict": verdict,
+    "holder": holder,
+    "held": held,
+    "live": lambda a: [c.to_json() for c in arbiters[a["id"]].live_claims()],
+    "stronger": lambda a: [c.instance_id for c in stronger_claims(arbiters[a["id"]])],
+    "acquire": lambda a: arbiters[a["id"]].acquire_holder(),
+    "drop": lambda a: arbiters[a["id"]].drop_holder(),
+    "grab": lambda a: arbiters[a["id"]].set_grab_held(held=a["held"]),
+    "release": lambda a: arbiters.pop(a["id"]).release(),
+}
+
 for request in sys.stdin:
-    print(json.dumps(answer(json.loads(request))), flush=True)
+    question = json.loads(request)
+    print(json.dumps(CALLS[question["call"]](question)), flush=True)
