@@ -32,14 +32,29 @@ class E2eKeyCache {
   final Future<void> Function(List<int> bytes) write;
 }
 
+/// Where a short-lived process remembers which state of the old prefix it has
+/// copied, so that it does not scan the old prefix on every run.
+class E2eCopyMemo {
+  /// Creates a memo from [read] and [write] closures.
+  const E2eCopyMemo({required this.read, required this.write});
+
+  /// Returns the fingerprint last copied, or null.
+  final Future<String?> Function() read;
+
+  /// Stores the fingerprint just copied.
+  final Future<void> Function(String fingerprint) write;
+}
+
 /// Old-prefix revision fingerprints already copied, per old prefix.
 final Map<String, String> _copied = {};
 
 /// Forgets which old prefixes were copied; for tests.
 void resetE2eCopyMemo() => _copied.clear();
 
-Future<String> _oldFingerprint(RemoteStore store, String oldPrefix) async {
-  if (store is! BulkMapReader) return '';
+/// The old prefix's published revisions as one text; null when the backend
+/// cannot tell.
+Future<String?> _oldFingerprint(RemoteStore store, String oldPrefix) async {
+  if (store is! BulkMapReader) return null;
   try {
     final revs = await (store as BulkMapReader).getStringMap(
       defaultRevsPath(oldPrefix),
@@ -47,8 +62,31 @@ Future<String> _oldFingerprint(RemoteStore store, String oldPrefix) async {
     final keys = revs.keys.toList()..sort();
     return [for (final k in keys) '$k=${revs[k]}'].join(';');
   } on Object {
-    return '';
+    return null;
   }
+}
+
+/// Copies the old prefix over unless that state of it was copied before.
+/// An unknown fingerprint is never kept in [memo]: it would match for ever.
+Future<void> _copyOnce(
+  RemoteStore store,
+  E2eReady ready,
+  String oldPrefix,
+  E2eLayout layout,
+  E2eCopyMemo? memo,
+) async {
+  final print = await _oldFingerprint(store, oldPrefix);
+  final onDisk = print == null ? null : memo;
+  final last = onDisk == null ? _copied[oldPrefix] : await onDisk.read();
+  if (last == (print ?? '')) return;
+  await copyToEncrypted(
+    store: store,
+    key: ready.store.key,
+    fromPrefix: oldPrefix,
+    layout: layout,
+  );
+  _copied[oldPrefix] = print ?? '';
+  if (print != null) await memo?.write(print);
 }
 
 Future<E2eReady?> _tryCached(
@@ -73,6 +111,7 @@ Future<E2eReady?> _tryCached(
 /// [keyCache] skips Argon2id when it holds the key for the current header.
 /// The one-time copy reruns only when the old prefix's published revisions
 /// change (or once per process where the backend cannot bulk-read them).
+/// [copyMemo] remembers them for the next process.
 /// [onDerive] is called each time Argon2id actually runs; for tests.
 Future<E2eState> openEncryptedStore({
   required RemoteStore store,
@@ -80,6 +119,7 @@ Future<E2eState> openEncryptedStore({
   required Future<String?> Function() readPassphrase,
   Argon2Params params = Argon2Params.recommended,
   E2eKeyCache? keyCache,
+  E2eCopyMemo? copyMemo,
   void Function()? onDerive,
 }) async {
   final layout = E2eLayout.of(oldPrefix);
@@ -124,16 +164,7 @@ Future<E2eState> openEncryptedStore({
     ready = state;
   }
   try {
-    final print = await _oldFingerprint(store, oldPrefix);
-    if (_copied[oldPrefix] != print) {
-      await copyToEncrypted(
-        store: store,
-        key: ready.store.key,
-        fromPrefix: oldPrefix,
-        layout: layout,
-      );
-      _copied[oldPrefix] = print;
-    }
+    await _copyOnce(store, ready, oldPrefix, layout, copyMemo);
   } on Object catch (error, stackTrace) {
     // The copy is retried next open; sync itself must not stop for it.
     log('e2e copy failed', level: 900, error: error, stackTrace: stackTrace);

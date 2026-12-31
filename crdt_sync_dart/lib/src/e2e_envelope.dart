@@ -103,7 +103,11 @@ Future<String> openLogText(
   for (final entry in records.entries) {
     final id = entry.key as String;
     final rec = entry.value;
-    if (rec is! Map || rec['p'] is! String || rec['d'] is! bool) {
+    if (rec is! Map ||
+        rec['p'] is! String ||
+        rec['d'] is! bool ||
+        rec['dh'] is! String? ||
+        rec['h'] is! String?) {
       throw E2eDecryptError('record $id at $path is mis-shaped');
     }
     final deletedHlc = rec['dh'] as String?;

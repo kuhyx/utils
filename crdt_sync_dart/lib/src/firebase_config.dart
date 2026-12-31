@@ -51,44 +51,49 @@ class FirebaseConfig {
   /// alternative is an authentication failure much later with no clue which
   /// value was wrong. Keys prefixed `_comment` are the scaffold's inline
   /// documentation, not configuration, and are ignored.
-  factory FirebaseConfig.fromJson(Map<String, dynamic> json) {
-    String require(String key) {
-      final value = json[key];
-      if (value == null || (value is String && value.trim().isEmpty)) {
-        throw ConfigException('firebase.json is missing or has empty: $key');
-      }
-      final text = value.toString();
-      if (text.contains('PASTE_')) {
-        throw ConfigException(
-          'firebase.json still holds the placeholder for: $key',
-        );
-      }
-      return text;
-    }
+  factory FirebaseConfig.fromJson(
+    Map<String, dynamic> json, {
+    String source = 'firebase.json',
+  }) {
+    const keys = ['apiKey', 'databaseUrl', 'projectId', 'uid', 'email'];
+    final values = {for (final key in keys) key: '${json[key] ?? ''}'};
+    String where(bool Function(String value) test) => [
+      for (final key in keys)
+        if (test(values[key]!)) key,
+    ].join(', ');
 
+    final missing = where((value) => value.trim().isEmpty);
+    if (missing.isNotEmpty) {
+      throw ConfigException('$source is missing or has empty: $missing');
+    }
+    final unfilled = where((value) => value.contains('PASTE_'));
+    if (unfilled.isNotEmpty) {
+      throw ConfigException(
+        '$source still holds the placeholder for: $unfilled',
+      );
+    }
     return FirebaseConfig(
-      apiKey: require('apiKey'),
-      databaseUrl: require('databaseUrl'),
-      projectId: require('projectId'),
-      uid: require('uid'),
-      email: require('email'),
+      apiKey: values['apiKey']!,
+      databaseUrl: values['databaseUrl']!,
+      projectId: values['projectId']!,
+      uid: values['uid']!,
+      email: values['email']!,
     );
   }
 
-  /// Parses [text] as the shared config file's contents.
-  factory FirebaseConfig.parse(String text) {
+  /// Parses [text] as the shared config file's contents; [source] names the
+  /// file in the errors.
+  factory FirebaseConfig.parse(String text, {String source = 'firebase.json'}) {
     final Object? decoded;
     try {
       decoded = jsonDecode(text);
     } on FormatException catch (error) {
-      throw ConfigException(
-        'firebase.json is not valid JSON: ${error.message}',
-      );
+      throw ConfigException('$source is not valid JSON: ${error.message}');
     }
     if (decoded is! Map<String, dynamic>) {
-      throw ConfigException('firebase.json must contain a JSON object');
+      throw ConfigException('$source must contain a JSON object');
     }
-    return FirebaseConfig.fromJson(decoded);
+    return FirebaseConfig.fromJson(decoded, source: source);
   }
 
   final String apiKey;

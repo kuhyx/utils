@@ -18,14 +18,22 @@ import 'store.dart';
 class SyncState {
   const SyncState({this.pushedRev, this.peerRevs = const {}});
 
-  factory SyncState.fromJson(Map<String, dynamic> json) => SyncState(
-    pushedRev: json['pushed_rev'] as String?,
-    peerRevs: {
-      for (final entry
-          in (json['peer_revs'] as Map<String, dynamic>? ?? {}).entries)
-        if (entry.value is String) entry.key: entry.value as String,
-    },
-  );
+  /// Rebuilds state from [toJson] output, ignoring junk.
+  ///
+  /// A malformed cache means "fetch everything", never an error: it only
+  /// saves traffic.
+  factory SyncState.fromJson(Map<String, dynamic> json) {
+    final pushed = json['pushed_rev'];
+    final peers = json['peer_revs'];
+    return SyncState(
+      pushedRev: pushed is String ? pushed : null,
+      peerRevs: {
+        if (peers is Map<String, dynamic>)
+          for (final MapEntry(:key, :value) in peers.entries)
+            if (value is String) key: value,
+      },
+    );
+  }
 
   final String? pushedRev;
   final Map<String, String> peerRevs;

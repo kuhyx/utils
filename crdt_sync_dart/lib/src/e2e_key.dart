@@ -172,6 +172,23 @@ Future<E2eKey> unlockE2e({
   return key;
 }
 
+/// Derives the key for the header already at [e2ePath], or returns null when
+/// there is none. Never writes one: a mistyped [passphrase] on a new header
+/// would lock the app for good.
+Future<E2eKey?> unlockExistingE2e({
+  required RemoteStore store,
+  required String passphrase,
+  required String e2ePath,
+}) async {
+  final header = await _readHeader(store, e2ePath);
+  if (header == null) return null;
+  final key = await _derive(passphrase, header.salt, header.params);
+  if (await key._checkFor(header.salt) != header.check) {
+    throw E2eWrongPassphraseError();
+  }
+  return key;
+}
+
 sealed class E2eState {}
 
 /// No header and no key: this app has never been encrypted.

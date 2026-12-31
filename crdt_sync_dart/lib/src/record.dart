@@ -47,6 +47,9 @@ class Record {
     final rawFields = json['fields'] as Map<String, dynamic>;
     final fields = rawFields.map((name, value) {
       final pair = value as List<dynamic>;
+      if (pair.length != 2) {
+        throw FormatException('field $name is not a [value, clock] pair');
+      }
       return MapEntry(name, (pair[0], Hlc.fromStr(pair[1] as String)));
     });
     final deletedHlcStr = json['deleted_hlc'] as String?;

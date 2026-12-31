@@ -7,13 +7,13 @@ library;
 
 import 'dart:convert';
 
+import 'e2e_blobs.dart';
 import 'e2e_key.dart';
 import 'encrypting_store.dart';
 import 'log.dart';
 import 'record.dart';
 import 'remote_store.dart';
 import 'store.dart';
-import 'sync.dart';
 
 /// Where an app's encrypted data lives, derived from its old plaintext prefix.
 class E2eLayout {
@@ -47,53 +47,6 @@ class MigrationReport {
 
   /// Source blobs unreadable as a log, relative path.
   final List<String> skipped;
-}
-
-/// Every text blob under [root], keyed by path relative to it: flat
-/// `<node>.json` leaves and nested `<device>/<file>` blobs. Real RTDB bulk
-/// reads return direct string children only, so dirs are walked.
-Future<Map<String, String>> _listBlobs(RemoteStore store, String root) async {
-  final out = <String, String>{};
-  if (store is BulkMapReader) {
-    out.addAll(await (store as BulkMapReader).getStringMap(root));
-  }
-  final revs = defaultRevsPath(root);
-  final header = defaultE2ePath(root);
-  for (final name in await store.listDirectory(root)) {
-    if (out.containsKey(name)) continue;
-    final full = '$root/$name';
-    if (full == header || full == revs) continue;
-    final children = await _safeList(store, full);
-    if (children.isEmpty) {
-      final text = await _safeRead(store, full);
-      if (text != null) out[name] = text;
-      continue;
-    }
-    for (final child in children) {
-      final text = await _safeRead(store, '$full/$child');
-      if (text != null) out['$name/$child'] = text;
-    }
-  }
-  out.removeWhere(
-    (rel, _) => '$root/$rel' == header || '$root/$rel'.startsWith('$revs/'),
-  );
-  return out;
-}
-
-Future<List<String>> _safeList(RemoteStore store, String path) async {
-  try {
-    return await store.listDirectory(path);
-  } on Object {
-    return const [];
-  }
-}
-
-Future<String?> _safeRead(RemoteStore store, String path) async {
-  try {
-    return await store.getFileText(path);
-  } on Object {
-    return null;
-  }
 }
 
 EncryptingStore _dest(RemoteStore store, E2eKey key, E2eLayout layout) =>
@@ -148,7 +101,7 @@ Future<MigrationReport> copyToEncrypted({
   final dest = _dest(store, key, layout);
   var copied = 0;
   final skipped = <String>[];
-  final blobs = await _listBlobs(store, fromPrefix);
+  final blobs = await listBlobs(store, fromPrefix);
   for (final MapEntry(key: rel, value: text) in blobs.entries) {
     final source = _parse(text);
     if (source == null) {
@@ -169,48 +122,79 @@ Future<MigrationReport> copyToEncrypted({
   return MigrationReport(copied, skipped);
 }
 
-/// True when every readable plaintext blob is contained in the encrypted copy
-/// and none is unreadable.
+/// The blobs of [source] (path relative to the old prefix -> text) that the
+/// encrypted copy does not fully hold, or that are no log. An empty log has
+/// nothing to lose, so it never counts.
+Future<List<String>> _missing(
+  Map<String, String> source,
+  EncryptingStore dest,
+  E2eLayout layout,
+) async {
+  final missing = <String>[];
+  for (final rel in source.keys.toList()..sort()) {
+    final old = _parse(source[rel]!);
+    if (old != null && old.isEmpty) continue;
+    if (old == null || !await _holds(dest, '${layout.prefix}/$rel', old)) {
+      missing.add(rel);
+    }
+  }
+  return missing;
+}
+
+Future<bool> _holds(EncryptingStore dest, String path, Log old) async {
+  final String? text;
+  try {
+    text = await dest.getFileText(path);
+  } on FormatException {
+    return false;
+  }
+  final current = text == null ? null : _parse(text);
+  return current != null &&
+      _signature(mergeLogs(current, old)) == _signature(current);
+}
+
+/// The old blobs, by path relative to [fromPrefix], that the encrypted copy
+/// does not fully hold. Throws when the old prefix cannot be read in full.
+Future<List<String>> unverifiedBlobs({
+  required RemoteStore store,
+  required E2eKey key,
+  required String fromPrefix,
+  required E2eLayout layout,
+}) async => _missing(
+  await listBlobs(store, fromPrefix, strict: true),
+  _dest(store, key, layout),
+  layout,
+);
+
+/// True when every plaintext blob is contained in the encrypted copy and none
+/// is unreadable.
 Future<bool> verifyCopy({
   required RemoteStore store,
   required E2eKey key,
   required String fromPrefix,
   required E2eLayout layout,
-}) async {
-  final dest = _dest(store, key, layout);
-  for (final MapEntry(key: rel, value: text) in (await _listBlobs(
-    store,
-    fromPrefix,
-  )).entries) {
-    final source = _parse(text);
-    if (source == null) return false;
-    final existing = await dest.getFileText('${layout.prefix}/$rel');
-    final current = existing == null ? null : _parse(existing);
-    if (current == null) return false;
-    if (_signature(mergeLogs(current, source)) != _signature(current)) {
-      return false;
-    }
-  }
-  return true;
-}
+}) async => (await unverifiedBlobs(
+  store: store,
+  key: key,
+  fromPrefix: fromPrefix,
+  layout: layout,
+)).isEmpty;
 
-/// Deletes the plaintext prefix, only after [verifyCopy] passes. Returns
+/// Deletes the plaintext prefix, only when the copy holds all of it. Returns
 /// whether it deleted.
+///
+/// Deletes exactly the blobs it verified: one that an old build adds in the
+/// meantime stays.
 Future<bool> deletePlaintextPrefix({
   required RemoteStore store,
   required E2eKey key,
   required String fromPrefix,
   required E2eLayout layout,
 }) async {
-  if (!await verifyCopy(
-    store: store,
-    key: key,
-    fromPrefix: fromPrefix,
-    layout: layout,
-  )) {
-    return false;
-  }
-  for (final rel in (await _listBlobs(store, fromPrefix)).keys) {
+  final blobs = await listBlobs(store, fromPrefix, strict: true);
+  final missing = await _missing(blobs, _dest(store, key, layout), layout);
+  if (missing.isNotEmpty) return false;
+  for (final rel in blobs.keys) {
     await store.deleteFile('$fromPrefix/$rel', message: 'e2e cleanup');
   }
   return true;

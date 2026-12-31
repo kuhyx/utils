@@ -4,6 +4,7 @@ library;
 export 'src/device.dart';
 export 'src/e2e_audit.dart';
 export 'src/e2e_cipher.dart';
+export 'src/e2e_cleanup.dart';
 export 'src/e2e_envelope.dart';
 export 'src/e2e_key.dart';
 export 'src/e2e_migration.dart';
