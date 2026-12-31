@@ -139,6 +139,9 @@ verify() {
     check_tag fuzzy_search fuzzy_search
     check_tag ts_core ts_core
     check_tag phone_claude phone_claude
+    check_tag holds_dart holds_dart
+    check_tag python_compat_dart python_compat_dart
+    check_tag earned_time_dart earned_time_dart
     check_sickdays
     check_app_errors
     if [[ "$FAILED" -ne 0 ]]; then
