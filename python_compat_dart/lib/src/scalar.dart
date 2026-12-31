@@ -1,11 +1,8 @@
 import 'package:python_compat/src/day.dart';
+import 'package:python_compat/src/text.dart';
 import 'package:python_compat/src/write.dart';
 
-// What Python's str.strip() removes; trim() differs on U+001C to U+001F and
-// on the byte order mark.
-const String _space =
-    r'[\t-\r\x1c-\x20\x85\xa0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000]';
-final RegExp _edges = RegExp('^$_space+|$_space+\$');
+final RegExp _edges = RegExp('^[$pythonSpaceClass]+|[$pythonSpaceClass]+\$');
 
 /// Python's `text.strip()`.
 String pythonStrip(String text) => text.replaceAll(_edges, '');

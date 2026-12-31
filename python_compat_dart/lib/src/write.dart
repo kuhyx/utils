@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'package:python_compat/src/text.dart';
+
 /// Writes [value] as `json.dumps(value, ...)` does, pure ASCII.
 ///
 /// [compact] is `separators=(",", ":")`; [indent] is Python's `indent`.
@@ -48,7 +50,7 @@ String pythonJsonEncode(
         ]);
       case Map<String, Object?>():
         final keys = node.keys.toList();
-        if (sortKeys) keys.sort(_byCodePoint);
+        if (sortKeys) keys.sort(compareByCodePoint);
         items('{', '}', depth, [
           for (final key in keys)
             () {
@@ -83,16 +85,6 @@ String pythonFloat(double value) {
   final padded = digits.padRight(exponent + 2, '0');
   return '$sign${padded.substring(0, exponent + 1)}'
       '.${padded.substring(exponent + 1)}';
-}
-
-/// Python sorts by code point; Dart's `compareTo` goes by UTF-16 unit.
-int _byCodePoint(String a, String b) {
-  final (left, right) = (a.runes.iterator, b.runes.iterator);
-  while (true) {
-    final (more, other) = (left.moveNext(), right.moveNext());
-    if (!more || !other) return more ? 1 : (other ? -1 : 0);
-    if (left.current != right.current) return left.current - right.current;
-  }
 }
 
 String _quote(String text) => jsonEncode(text).replaceAllMapped(
