@@ -14,6 +14,7 @@ from gatelock._agent_proof import ProcTable, honoured
 from gatelock._arbiter import Arbiter
 from gatelock._claimfile import held_grabs
 from gatelock._claims import Claim
+from gatelock._evening_state import Sources, cutoff_for, evaluate
 from gatelock._queue import stronger_claims
 from gatelock.log_integrity import compute_entry_hmac, verify_entry_hmac
 from gatelock.morning_session import morning_skip
@@ -55,6 +56,25 @@ def proof(ask: dict) -> object:
     return [c.instance_id for c in honoured(claims, procs=procs, now=ask["now"])]
 
 
+def evening(ask: dict) -> object:
+    """What an evening still asks for, and its cutoff in minutes."""
+    home = Path(ask["path"])
+    sources = Sources(
+        home,
+        home / "key",
+        home / "free/free_days.json",
+        home / "sick/sick_days.json",
+    )
+    found = evaluate(when(ask), sources)
+    cutoff = cutoff_for(when(ask).astimezone().date())
+    return [
+        found.stood_down,
+        list(found.todo),
+        list(found.unchecked),
+        cutoff.hour * 60 + cutoff.minute,
+    ]
+
+
 def make(ask: dict) -> object:
     """A new arbiter that publishes."""
     arbiter = Arbiter(
@@ -91,6 +111,7 @@ CALLS = {
     "verify": lambda a: verify_entry_hmac(a["entry"], key_file=Path(a["path"])),
     "night": night,
     "morning": morning,
+    "evening": evening,
     "parse": parse,
     "proof": proof,
     "make": make,

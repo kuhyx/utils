@@ -15,6 +15,13 @@ Dart twin of the Python package `../gatelock`: the logic that needs no screen. T
 - To try the release, start a fake lock in a temporary `GATELOCK_RUNTIME_DIR` first. A shell older than the lock is refused.
 - A claim or morning file that is not UTF-8 is ignored. Python stops with an error there.
 
+## The evening chain
+
+- `EveningChain` tells which of book, tutor and LeetCode are unpaid tonight. `bin/evening_chain.dart` has `pending` and `run`, with the exit codes of Python.
+- `pending` fails closed: what it cannot check is exit 2, and root then locks down.
+- The live `evening-gates` service and the root check still call the Python one.
+- `pending` only reads, so it is safe to run. `run` shows real gates: never run it to try it.
+
 A new rule goes into both twins in one commit; `test/twin_test.dart` fails if they differ.
 
 ## Commands
