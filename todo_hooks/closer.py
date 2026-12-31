@@ -35,7 +35,7 @@ def _refusal(ctx: Context, root: Path, task: Task) -> str | None:
     if not task.done_check:
         return f"{id8} has no done_check; close by hand"
     if not is_trusted(ctx.paths.trust_file, task.done_check):
-        return f"{id8} untrusted done_check; run: python3 -m todo_hooks trust {id8}"
+        return f"{id8} untrusted done_check; run: ~/src/utils/scripts/todo_hooks.sh trust {id8}"
     return None
 
 

@@ -13,7 +13,7 @@ if TYPE_CHECKING:
     from todo_hooks.client import TaskClient
     from todo_hooks.context import Context
 
-USAGE = "usage: python3 -m todo_hooks trust <id8> | --seed-open"
+USAGE = "usage: scripts/todo_hooks.sh trust <id8> | --seed-open"
 
 
 def _trust_one(ctx: Context, client: TaskClient, task_id: str) -> int:

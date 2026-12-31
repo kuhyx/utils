@@ -24,7 +24,7 @@ if TYPE_CHECKING:
 
 
 USAGE = (
-    "usage: python3 -m todo_hooks sweep [--dry-run] [--report PATH] [--trust-file PATH]"
+    "usage: scripts/todo_hooks.sh sweep [--dry-run] [--report PATH] [--trust-file PATH]"
 )
 
 

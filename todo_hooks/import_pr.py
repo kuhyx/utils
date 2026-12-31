@@ -23,7 +23,7 @@ if TYPE_CHECKING:
 MAX_COMMITS = 30
 _PAIR_FIELDS = 2
 USAGE = (
-    "usage: python3 -m todo_hooks import-pr "
+    "usage: scripts/todo_hooks.sh import-pr "
     "post-merge | post-rewrite [rebase] | --range A..B"
 )
 

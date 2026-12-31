@@ -93,7 +93,7 @@ def test_seed_open_tool_error(
 def test_main_usage_and_unknown(capsys: pytest.CaptureFixture[str]) -> None:
     assert cli.main([]) == 2
     assert cli.main(["wat"]) == 2
-    assert "usage: python3 -m todo_hooks" in capsys.readouterr().out
+    assert "usage: scripts/todo_hooks.sh" in capsys.readouterr().out
 
 
 def test_main_closer_end_to_end_against_fake_server(

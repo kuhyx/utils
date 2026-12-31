@@ -1,4 +1,4 @@
-"""``python3 -m todo_hooks {closer|sweep|trust|import-pr}``."""
+"""``scripts/todo_hooks.sh {closer|sweep|trust|import-pr}``."""
 
 from __future__ import annotations
 
@@ -15,7 +15,7 @@ if TYPE_CHECKING:
     from todo_hooks.client import TaskClient
 
 USAGE = (
-    "usage: python3 -m todo_hooks {closer|sweep|trust|import-pr|session-start} [args]"
+    "usage: scripts/todo_hooks.sh {closer|sweep|trust|import-pr|session-start} [args]"
 )
 
 

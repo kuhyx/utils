@@ -1,0 +1,19 @@
+name: todo_hooks
+description: >-
+  Wires git to the todo app: closes notes, imports them from pull requests.
+  Pure Dart, no Flutter dependency. The Python twin is in ../todo_hooks.
+publish_to: 'none'
+version: 0.1.0
+
+environment:
+  sdk: ^3.12.2
+
+# It runs from the checkout and no app pins it, so a path is enough.
+dependencies:
+  crypto: 3.0.8
+  python_compat:
+    path: ../python_compat_dart
+
+dev_dependencies:
+  test: 1.34.0
+  very_good_analysis: ^11.1.0

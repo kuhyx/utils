@@ -1,6 +1,6 @@
 # todo_hooks
 
-Wires git to the todo app's MCP server (stdlib only, Python 3.14).
+These hooks link git to the notes app. A Dart program in `../todo_hooks_dart` does the work.
 
 | Command | What it does |
 |---|---|
@@ -9,7 +9,7 @@ Wires git to the todo app's MCP server (stdlib only, Python 3.14).
 | `trust <id8>` / `trust --seed-open` | approve a note's `done_check` (or all currently open ones) |
 | `import-pr post-merge \| post-rewrite [rebase] \| --range A..B` | add a task per `- title \| done_check: cmd` item under a merged PR's `## Todo:` heading |
 
-Run as `scripts/todo_hooks.sh <command>` or `PYTHONPATH=<utils> python3 -m todo_hooks <command>`.
+You run each one with `scripts/todo_hooks.sh <command>`. You get the old Python code with `UTILS_GATE=python`.
 
 ## Safety
 

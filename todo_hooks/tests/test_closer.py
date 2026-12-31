@@ -111,7 +111,7 @@ def test_untrusted_check_is_not_executed(
     assert not marker.exists()
     assert "close_task" not in client.tools()
     assert lines == [
-        "todo-hooks: 0123abcd untrusted done_check; run: python3 -m todo_hooks trust 0123abcd"
+        "todo-hooks: 0123abcd untrusted done_check; run: ~/src/utils/scripts/todo_hooks.sh trust 0123abcd"
     ]
 
 
