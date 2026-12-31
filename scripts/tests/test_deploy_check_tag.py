@@ -8,6 +8,7 @@ the tags, and runs the real deploy.sh --verify-only.
 from __future__ import annotations
 
 import os
+import re
 import shutil
 import subprocess
 from pathlib import Path
@@ -17,22 +18,10 @@ import pytest
 from gate_stamp_repo import git
 
 SCRIPT = Path(__file__).resolve().parent.parent / "deploy.sh"
-PINS = {
-    "sickdays": "sickdays",
-    "sync_settings_ui": "sync_settings_ui",
-    "game-recording": "game_recording",
-    "godot-dev-tools": "godot_dev_tools",
-    "app-errors": "app_errors",
-    "kuhy-credit": "kuhy_credit",
-    "platform_location": "platform_location",
-    "calendar_handoff": "calendar_handoff",
-    "trip_map": "trip_map",
-    "rtdb-relay": "rtdb_relay",
-    "relay_http_flutter": "relay_http_flutter",
-    "fuzzy_search": "fuzzy_search",
-    "ts_core": "ts_core",
-    "phone_claude": "phone_claude",
-}
+# Read from the script, so that a new package cannot be missing here.
+PINS = dict(
+    re.findall(r"^    check_tag (\S+) (\S+)$", SCRIPT.read_text("utf-8"), re.M)
+)
 
 
 def _write(path: Path, text: str, *, run: bool = False) -> None:
