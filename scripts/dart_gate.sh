@@ -22,28 +22,48 @@ readonly CACHE="${XDG_CACHE_HOME:-$HOME/.cache}/kuhy-utils/gates"
 readonly NO_GATE=125
 readonly OLD_DAYS=30
 
-# One hash over the source of the package and of what the gates share.
+# The package and, one per line, every package it reaches by `path: ../x`.
+with_shared() {
+    local -a queue=("$1")
+    local seen=" $1 " package shared
+    while ((${#queue[@]})); do
+        package="${queue[0]}"
+        queue=("${queue[@]:1}")
+        echo "$package"
+        while read -r shared; do
+            [[ "$seen" != *" $shared "* ]] || continue
+            seen+="$shared "
+            queue+=("$shared")
+        done < <(sed -n 's|^ *path: \.\./\([^/ ]*\) *$|\1|p' \
+            "$UTILS_ROOT/$package/pubspec.yaml")
+    done
+}
+
+# One hash over the source of the packages.
 source_hash() {
-    local package="$1"
+    local -a packages
+    mapfile -t packages < <(with_shared "$1")
     (
         cd "$UTILS_ROOT"
-        find "$package/bin" "$package/lib" python_compat_dart/lib \
-            "$package/pubspec.yaml" python_compat_dart/pubspec.yaml \
+        # `bin` holds the program; a shared package has none.
+        find "$1/bin" "${packages[@]/%//lib}" "${packages[@]/%//pubspec.yaml}" \
             -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum
     ) | sha256sum | cut -c1-16
 }
 
 compile() {
-    local package="$1" program="$2" exe="$3" build log
+    local package="$1" program="$2" exe="$3" build log shared
     mkdir -p "$CACHE"
     build="$(mktemp -d "$CACHE/.build.XXXXXX")"
     log="$build/log"
     # The source is copied: a hook must leave nothing behind in the checkout.
     if (
         cd "$UTILS_ROOT"
-        mkdir -p "$build/python_compat_dart" "$build/$package"
-        cp -R python_compat_dart/{lib,pubspec.yaml} "$build/python_compat_dart/"
-        cp -R "$package"/{bin,lib,pubspec.yaml} "$build/$package/"
+        while read -r shared; do
+            mkdir "$build/$shared"
+            cp -R "$shared"/{lib,pubspec.yaml} "$build/$shared/"
+        done < <(with_shared "$package")
+        cp -R "$package/bin" "$build/$package/"
         cd "$build/$package"
         dart pub get && dart compile exe "bin/$program.dart" -o "$build/exe"
     ) >"$log" 2>&1; then

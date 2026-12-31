@@ -1,0 +1,19 @@
+name: python_config
+description: >-
+  Reads TOML and YAML files as Python's tomllib and PyYAML do.
+  Pure Dart, no Flutter dependency.
+publish_to: 'none'
+version: 0.1.0
+
+environment:
+  sdk: ^3.12.2
+
+# Only the gates use it, and they run from the checkout: a path is enough.
+dependencies:
+  python_compat:
+    path: ../python_compat_dart
+  yaml: 3.1.4
+
+dev_dependencies:
+  test: 1.34.0
+  very_good_analysis: ^11.1.0
