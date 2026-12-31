@@ -148,9 +148,8 @@ def check_catalog(ctx: Ctx) -> None:
         try:
             doc = json.loads(resp.body)
         except ValueError:
-            doc = None
             problems.append(f"{CATALOG} is not JSON")
-        if doc is not None:
+        else:
             problems += formats.catalog_problems(doc)
             listed = {ctx.site.to_path(u) for u in formats.catalog_urls(doc)}
             if ctx.exists(LLMS) and LLMS not in listed:
