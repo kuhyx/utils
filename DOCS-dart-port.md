@@ -131,4 +131,4 @@ Already Dart, nothing to do: `calendar_handoff`, `crdt_sync_dart`, `crdt_sync_fl
 | 1. `holds` | ported 2026-12-31 as `holds_dart` 0.1.0; no app uses it yet |
 | 2a. `python_compat_dart` 0.1.0, new | done 2026-12-31: Python's JSON text, the row signature, days, floats and ISO times, shared by the ports |
 | 2. `earned_time` | ported 2026-12-31 as `earned_time_dart` 0.1.0, every day and 4400 random homes equal to Python; no app uses it yet |
-| 3. `crdt-sync` | library done 2026-12-31 as `crdt_sync_dart` 0.15.0: headless files, key cache, checked cleanup; each side reads the files of the other. The tools are next |
+| 3. `crdt-sync` | library done 2026-12-31 as `crdt_sync_dart` 0.15.0: headless files, key cache, checked cleanup; each side reads the files of the other. The setup tools too, in `crdt_sync_dart/tool`. Not ported: `migrate_github_to_firebase.py`, a one-time move that is done; a new run would write old data over new. The Python tools stay: about 35 files in `~/src` call them by path |

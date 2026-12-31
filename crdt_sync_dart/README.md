@@ -206,6 +206,25 @@ await writeLog(File('$state/log.json'), log);
 
 `clearPlaintextPrefix` clears the old text files. It reads each new copy first.
 
+## You run the tools
+
+You run a tool with this command. The flags match the Python tool.
+
+```bash
+dart run tool/seed_session.dart --help
+```
+
+| Tool | Job |
+|---|---|
+| `preflight_firebase` | It checks the config, the rules and the key. |
+| `seed_session` | It lets your apps sign in. |
+| `google_id_token` | It writes a Google key to a file. |
+| `link_google` | It adds Google to an old key. |
+| `register_desktop_client` | It saves and tests your desktop key. |
+| `verify_desktop_client` | It tests your desktop key. |
+| `refresh_oauth_secret` | It saves your new web key. |
+| `e2e_cleanup` | It lists the old text files. It clears them with `--apply`. |
+
 ## Development
 
 ```bash
