@@ -32,3 +32,16 @@ void main() => runLock(errors, (run) async {
 
 - test: `flutter test`
 - build the demo: `flutter build linux --release`
+- test both versions on hidden X servers (some minutes): `scripts/verify_nested.sh [WORD of a case]`
+
+## What the nested tests cover
+
+Each case runs for the Python lock and for this one, and for each mix where two locks meet: a typed word, a click, SIGTERM, `kill -9`, an input that another program has, monitors that go and come, a stronger lock that comes late, a new keymap, a dead sync, an X server that dies or is not there.
+
+Three differences, on purpose:
+
+- When the monitor with the focus goes, this lock moves the keys to the next one. In Python the user has to click on a field first.
+- A sync that never answers stops the Python window. Here the buttons still work.
+- A teardown that never ends keeps the Python lock on the screen. Here it has 10 s.
+
+A real switch to a text console cannot be tested there. The tests check the keymap option that forbids it.
