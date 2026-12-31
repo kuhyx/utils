@@ -11,3 +11,5 @@ terms:
 exclude:
   # A work plan for Claude; its first section is kuhy's own text, kept word for word.
   - DOCS-dart-port.md
+  # The second half of the same plan: one row per step that is done.
+  - DOCS-dart-port-progress.md

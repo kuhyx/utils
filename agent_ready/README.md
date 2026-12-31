@@ -2,8 +2,11 @@
 
 This tool checks kuhy's websites against [AgentReady](https://agentready.org)
 v2.0. It runs every find and read item, and the act items when you pass `--act`.
-It is Python 3 standard library only, with no dependencies.
 `DOCS-spec-notes.md` maps each `AR-*` ID to the check that tests it.
+
+`check.sh` runs the Dart code in `../agent_ready_dart`.
+You set `UTILS_GATE=python` to run the old Python code.
+A PC with no Dart runs the Python code too.
 
 ## Usage
 
