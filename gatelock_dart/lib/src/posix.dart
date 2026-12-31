@@ -6,6 +6,7 @@ library;
 
 import 'dart:convert';
 import 'dart:ffi';
+import 'dart:io';
 import 'dart:typed_data';
 
 const _writeOnly = 0x1;
@@ -17,6 +18,7 @@ const int _exclusiveNoWait = 0x2 | 0x4;
 const _atWorkingDir = -100;
 const _emptyPath = 0x1000;
 const _wantInode = 0x100;
+const int _wantStamp = _wantInode | 0x40 | 0x200;
 const _pollIn = 1;
 const int _writeAndEnter = 0x2 | 0x1;
 const _clockTicks = 2;
@@ -110,6 +112,37 @@ bool appendTo(String path, String text) {
   final written = _write(fd, bytes.address, bytes.length);
   _close(fd);
   return written == bytes.length;
+}
+
+/// Names the state of the file [path]: another text once it was written, grew
+/// or was replaced. Empty when there is none, null when the kernel refused.
+String? fileStamp(String path) {
+  final all = Uint8List(256);
+  final done = _statx(
+    _atWorkingDir,
+    _text(path).address,
+    0,
+    _wantStamp,
+    all.address,
+  );
+  if (done != 0) return _isMissing(path) ? '' : null;
+  final data = ByteData.sublistView(all);
+  int whole(int at) => data.getUint64(at, Endian.host);
+  // The change time in seconds and nanoseconds, the size, the inode.
+  final part = data.getUint32(120, Endian.host);
+  return '${whole(112)}.$part ${whole(40)} ${whole(32)}';
+}
+
+/// `errno` cannot be read, but `dart:io` tells a missing file from the rest.
+bool _isMissing(String path) {
+  try {
+    File(path).lastModifiedSync();
+  } on PathNotFoundException {
+    return true;
+  } on FileSystemException {
+    return false;
+  }
+  return false;
 }
 
 /// One open file that this process may lock.

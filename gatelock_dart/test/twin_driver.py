@@ -8,6 +8,7 @@ import json
 import logging
 from pathlib import Path
 import sys
+from unittest.mock import MagicMock
 
 from gatelock import log_integrity
 from gatelock._agent_proof import ProcTable, honoured
@@ -15,8 +16,10 @@ from gatelock._arbiter import Arbiter
 from gatelock._claimfile import held_grabs
 from gatelock._claims import Claim
 from gatelock._error_spool import Reporter
+from gatelock._escape import EscapeDraft, EscapePolicy, EscapeTracker
 from gatelock._evening_state import Sources, cutoff_for, evaluate
 from gatelock._queue import stronger_claims
+from gatelock._stepback import StepBack
 from gatelock.log_integrity import compute_entry_hmac, verify_entry_hmac
 from gatelock.morning_session import morning_skip
 from gatelock.night_lockdown import evening_lockdown_today
@@ -24,6 +27,7 @@ from gatelock.night_lockdown import evening_lockdown_today
 logging.disable(logging.CRITICAL)
 
 arbiters: dict[str, Arbiter] = {}
+steppers: dict[str, StepBack] = {}
 
 
 def when(ask: dict) -> datetime:
@@ -107,6 +111,41 @@ def held(ask: dict) -> object:
     return [c.instance_id for c in held_grabs(Path(ask["path"]) / "claims")]
 
 
+def step_back(ask: dict) -> object:
+    """Whether a lock with no real window is hidden after one more look."""
+    if ask["id"] not in steppers:
+        steppers[ask["id"]] = StepBack(
+            MagicMock(), MagicMock(), arbiters[ask["id"]], lambda: None
+        )
+    steppers[ask["id"]]._tick()  # noqa: SLF001
+    return steppers[ask["id"]].suspended
+
+
+def escape(ask: dict) -> object:
+    """All that a history says, before and after one more use."""
+    path = Path(ask["path"])
+    tracker = EscapeTracker(
+        EscapePolicy(**ask["policy"]), path, key_file=Path(ask["key"])
+    )
+    tracker.load()
+
+    def budget() -> list:
+        return [
+            tracker.is_budget_exhausted(today=ask["today"]),
+            tracker.compute_lockout_seconds(today=ask["today"]),
+            tracker.budget_summary(today=ask["today"]),
+            tracker.format_recent(),
+        ]
+
+    before = budget()
+    draft = EscapeDraft(**ask["draft"])
+    wrong = tracker.validate(draft)
+    if wrong is None:
+        tracker.record(draft, today=ask["today"])
+    text = path.read_text(encoding="utf-8") if path.exists() else None
+    return [tracker.tampered, before, wrong, budget(), text]
+
+
 def spool(ask: dict) -> object:
     """The reports that the Dart test writes too."""
     reporter = Reporter(
@@ -147,6 +186,8 @@ CALLS = {
     "verdict": verdict,
     "holder": holder,
     "held": held,
+    "step_back": step_back,
+    "escape": escape,
     "live": lambda a: [c.to_json() for c in arbiters[a["id"]].live_claims()],
     "stronger": lambda a: [c.instance_id for c in stronger_claims(arbiters[a["id"]])],
     "acquire": lambda a: arbiters[a["id"]].acquire_holder(),

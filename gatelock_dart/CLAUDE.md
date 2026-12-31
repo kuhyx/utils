@@ -1,6 +1,6 @@
 # gatelock (Dart)
 
-Dart twin of the Python package `../gatelock`: the logic that needs no screen. The rules and their reasons stay in `../gatelock/README.md`. No lock app uses this package yet, and a lock app switches only in its own note.
+Dart twin of the Python package `../gatelock`: the logic, and the hold on the X screen. The window itself needs Flutter and is not here. The rules and their reasons stay in `../gatelock/README.md`. No lock app uses this package yet, and a lock app switches only in its own note.
 
 - `LogIntegrity` signs and checks state files with the shared key. Without a key nothing is genuine, so a gate stays locked.
 - `eveningLockdownToday` reads the stamp of night-lockdown. An unusable stamp means no lockdown.
@@ -29,6 +29,23 @@ Dart twin of the Python package `../gatelock`: the logic that needs no screen. T
 - A wait that is not ended keeps the program open for up to 5 s.
 
 `GrabPolicy` holds the presets of a soft and a hard lock.
+
+## The screen
+
+- `LockGuard` covers every monitor and holds the input. A `GrabPolicy` says what it takes.
+- A retry of zero asks once, then goes on without the grab.
+- `GtkXScreen` talks to X through GTK. It has no unit test, as it needs a real window.
+- GTK needs X before Dart starts, so the starter calls `waitForXServer`.
+- `StepBack` hides the lock for a stronger one. A failed return is tried again; Python tries once.
+- `GrabBlocked` names who has the input. It ends a weaker lock only if the policy says so.
+- `watchCredit` lifts the lock on a clear yes only. Every error keeps the lock.
+- `EscapeTracker` counts the rationed uses. An entry with a bad signature still counts.
+
+## Stalls
+
+- `StallWatch` reports a window that stood still. It leaves out what the PC or X did.
+- `ServerWatcher` looks at X from its own isolate, since the window's thread is the stuck one.
+- A report has no stack: Dart cannot read the stack of another isolate.
 
 A new rule goes into both twins in one commit; `test/twin_test.dart` fails if they differ.
 
