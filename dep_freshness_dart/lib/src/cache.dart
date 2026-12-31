@@ -12,6 +12,7 @@ PythonPath expandHome(String path) {
 
 /// One remembered answer.
 class Entry {
+  /// Creates an entry.
   const Entry(this.version, this._fetchedAt);
 
   /// Null when the registry had no stable release.
@@ -45,9 +46,9 @@ class Cache {
     _dirty = empty;
     if (text == null) return;
     try {
-      if (pythonJsonDecode(text) case final Map<Object?, Object?> all) {
+      if (pythonJsonDecode(text) case final Map<String, Object?> all) {
         for (final MapEntry(:key, :value) in all.entries) {
-          if (value is Map<Object?, Object?>) _data['$key'] = value;
+          if (value is Map<String, Object?>) _data[key] = value;
         }
       }
     } on FormatException {
@@ -56,7 +57,7 @@ class Cache {
   }
 
   final PythonPath _path;
-  final Map<String, Map<Object?, Object?>> _data = {};
+  final Map<String, Map<String, Object?>> _data = {};
   late bool _dirty;
 
   static PythonPath _place() {

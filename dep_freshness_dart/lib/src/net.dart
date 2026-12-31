@@ -7,8 +7,10 @@ import 'package:python_compat/python_compat.dart';
 
 /// The host cannot be asked: the caller falls back to the cache.
 class Offline implements Exception {
+  /// Creates the error.
   const Offline(this.message);
 
+  /// What could not be reached, and why.
   final String message;
 
   @override
@@ -29,9 +31,12 @@ const String _agent =
 /// made the router drop DNS queries of the whole LAN. With a budget, all
 /// network time of the run ends there, and a later lookup is [Offline].
 class Net {
+  /// Creates the access; without a budget it may take as long as it needs.
   Net({this.offline = false, this._budget}) : _clock = Stopwatch()..start();
 
+  /// Whether every lookup fails at once.
   final bool offline;
+
   final Duration? _budget;
   final Stopwatch _clock;
   final Map<String, Future<bool>> _reachable = {};

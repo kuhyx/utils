@@ -68,12 +68,13 @@ def parse_manifest(path: Path) -> list[Dep]:
 
 
 def _git_ignored(paths: list[Path], root: Path) -> set[Path]:
+    """The ones git ignores. `-z`: without it git quotes a name like `ż`."""
     if not paths:
         return set()
     try:
         result = subprocess.run(
-            ["git", "-C", str(root), "check-ignore", "--stdin"],
-            input="\n".join(str(p) for p in paths),
+            ["git", "-C", str(root), "check-ignore", "-z", "--stdin"],
+            input="\0".join(str(p) for p in paths),
             capture_output=True,
             text=True,
             check=False,
@@ -82,7 +83,7 @@ def _git_ignored(paths: list[Path], root: Path) -> set[Path]:
         return set()
     if result.returncode not in (0, 1):  # 128 = not a repo
         return set()
-    return {Path(line) for line in result.stdout.splitlines() if line}
+    return {Path(name) for name in result.stdout.split("\0") if name}
 
 
 def find_manifests(root: Path) -> list[Path]:

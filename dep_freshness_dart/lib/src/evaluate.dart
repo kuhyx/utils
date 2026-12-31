@@ -6,11 +6,16 @@ import 'package:dep_freshness/src/versions.dart';
 
 /// The newest version of a package, or that nobody could be asked.
 class Answer {
+  /// The registry answered.
   const Answer(this.version) : unavailable = false;
+
+  /// Neither the registry nor the cache knows.
   const Answer.unavailable() : version = null, unavailable = true;
 
   /// Null when there is no stable release.
   final String? version;
+
+  /// Whether nobody could be asked.
   final bool unavailable;
 }
 

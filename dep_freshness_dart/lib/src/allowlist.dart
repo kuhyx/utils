@@ -10,8 +10,10 @@ const int _mostDays = 90;
 
 /// The allowlist itself is wrong; the gate does not run against it.
 class AllowlistError implements Exception {
+  /// Creates the error.
   const AllowlistError(this.message);
 
+  /// What is wrong, and in which entry.
   final String message;
 
   @override

@@ -7,18 +7,22 @@ const String jitpackPrefix = 'com.github.';
 const String _utils = 'github.com/kuhyx/utils';
 final RegExp _tag = RegExp(r'refs/tags/([A-Za-z0-9_.-]+)-v([0-9]\S*)$');
 final RegExp _slashes = RegExp(r'^/+|/+$');
+// The host and the path, as written: `Uri` would escape letters of the path.
+final RegExp _address = RegExp(
+  r'^[A-Za-z][A-Za-z0-9+.-]*://(?:[^/?#]*@)?([^/:?#]+)(?::\d*)?([^?#]*)',
+);
 
 /// The dep name of [package], taken from the git repo at [url].
 ///
 /// From `kuhyx/utils` it is the bare name. From another repo it is
 /// `<host>/<owner>/<repo>:<package>`, as the resolver sees only the name.
 String tagName(String url, String package) {
-  final parts = Uri.tryParse(pythonStrip(url));
-  if (parts == null || parts.host.isEmpty) return package;
-  var path = parts.path.replaceAll(_slashes, '');
+  final parts = _address.firstMatch(pythonStrip(url));
+  if (parts == null) return package;
+  var path = parts[2]!.replaceAll(_slashes, '');
   if (path.endsWith('.git')) path = path.substring(0, path.length - 4);
   if (!path.contains('/')) return package;
-  final source = '${parts.host}/$path';
+  final source = '${parts[1]!.toLowerCase()}/$path';
   return source.toLowerCase() == _utils ? package : '$source:$package';
 }
 

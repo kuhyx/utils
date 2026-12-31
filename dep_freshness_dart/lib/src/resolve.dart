@@ -10,9 +10,13 @@ import 'package:python_compat/python_compat.dart';
 /// Finds the newest version: a fresh entry of the cache, then the registry,
 /// then an old entry.
 class Resolver {
+  /// Creates a resolver.
   Resolver(this.net, this.cache);
 
+  /// Where new answers come from.
   final Net net;
+
+  /// Where the answers are kept.
   final Cache cache;
 
   /// Why answers are missing or old, one line per lookup.

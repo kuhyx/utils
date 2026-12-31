@@ -28,6 +28,7 @@ enum Severity {
 
 /// One dependency as a manifest declares it.
 class Dep {
+  /// Creates a dependency.
   const Dep({
     required this.ecosystem,
     required this.name,
@@ -41,9 +42,16 @@ class Dep {
     this.peer = false,
   });
 
+  /// The registry it comes from, as `pub`, `npm` or `toolchain`.
   final String ecosystem;
+
+  /// Its name in that registry.
   final String name;
+
+  /// The version or range, as written.
   final String constraint;
+
+  /// The manifest.
   final PythonPath path;
 
   /// The line that declares it; 0 when it was not found.
@@ -57,6 +65,8 @@ class Dep {
 
   /// Whether a range is allowed here.
   final bool caretOk;
+
+  /// Whether the manifest forces this version on every package.
   final bool override;
 
   /// A range for the consumer, not a pin of the build.
@@ -82,16 +92,25 @@ class Dep {
 
 /// A dependency that fails the gate.
 class Finding {
+  /// Creates a finding.
   const Finding(this.dep, this.severity, this.latest, [this.detail = '']);
 
+  /// What fails.
   final Dep dep;
+
+  /// Why it fails.
   final Severity severity;
+
+  /// The newest stable version; null when it is not known.
   final String? latest;
+
+  /// More about the reason; may be empty.
   final String detail;
 }
 
 /// One entry of the allowlist.
 class Hold {
+  /// Creates an entry.
   const Hold({
     required this.ecosystem,
     required this.package,
@@ -106,15 +125,31 @@ class Hold {
   static const String _transitive = 'transitive:';
   static const String _upstream = 'upstream:';
 
+  /// The registry of [package].
   final String ecosystem;
+
+  /// The dependency that may be old.
   final String package;
+
+  /// The version it may stay on.
   final String pinned;
+
+  /// Why, for people.
   final String reason;
+
+  /// What must change first.
   final String blockedBy;
+
+  /// The allowlist it is in.
   final PythonPath source;
+
+  /// The newest version when the entry was written.
   final String? latestKnown;
+
+  /// The last day it holds.
   final String? expires;
 
+  /// The key: the same as the label of its dependency.
   String get label => '$ecosystem:$package';
 
   /// A named dependency holds the pin.
