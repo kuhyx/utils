@@ -8,3 +8,6 @@ terms:
     means: A sync sends the new data from one copy to the next.
   tamper:
     means: To tamper, a user tries to change a file to get past a lock.
+exclude:
+  # A work plan for Claude; its first section is kuhy's own text, kept word for word.
+  - DOCS-dart-port.md
