@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:crdt_sync/crdt_sync.dart';
+import 'package:design_system/design_system.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sync_settings_ui/src/backup_slot.dart';
 import 'package:sync_settings_ui/src/firebase_connect_result.dart';
@@ -179,21 +180,18 @@ class _SyncSettingsScreenState extends State<SyncSettingsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    // Glyphs in place of the title and section headings (kuhy's textgate
-    // rule: nothing he sees carries app-written words); the old words are
-    // the spoken labels.
-    const title = Icon(Icons.sync, semanticLabel: 'Sync settings');
+    const name = 'Sync settings';
     if (_loading) {
-      return Scaffold(
-        appBar: AppBar(title: title),
-        body: const Center(
+      return const AppPage(
+        name: name,
+        body: Center(
           child: SizedBox(width: 360, child: LinearProgressIndicator()),
         ),
       );
     }
     final backup = widget.backup;
-    return Scaffold(
-      appBar: AppBar(title: title),
+    return AppPage(
+      name: name,
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [

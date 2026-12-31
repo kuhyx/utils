@@ -23,7 +23,7 @@ dependencies:
   design_system:
     git:
       url: https://github.com/kuhyx/utils
-      ref: design_system-v0.11.0
+      ref: design_system-v0.12.0
       path: design_system
 ```
 
@@ -53,7 +53,8 @@ MaterialApp(
 | `confirmDestructive()` | ~35 inlined `AlertDialog`s |
 | `showToast()` / `showError()` / `showMark()` (an icon instead of words) | ~38 raw `SnackBar` sites and zero helpers |
 | `AppProgress` | every `CircularProgressIndicator`; it shows the step and the time |
-| `AppPlaces` | every `NavigationRail` and `Drawer`; the places are in the top bar |
+| `AppPage` | every `AppBar`; its buttons lie in the bottom corner, its name is only spoken |
+| `AppPlaces` | every `NavigationRail` and `Drawer`; the places are over the page |
 | `AppTip`, `AppDemo` | long hints; it shows one word and what a click does |
 | `EmptyState` | 4 variants, only one of them reusable |
 | `SectionHeader` | 3 near-identical private widgets |

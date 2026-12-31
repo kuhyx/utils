@@ -33,15 +33,15 @@ We draw each part in one way. You write the name from this list. The part then h
 | Sheet | 16 px top corners, drag handle | `showModalBottomSheet` | `<dialog class="sheet">` |
 | Menu | raised fill with a line, 48 px items | `PopupMenuButton`, `MenuAnchor` | `.menu` |
 | Message that leaves | floating | `showToast()`, `showError()`, `showMark()` for an icon | `.toast` |
-| Top bar | 56 px, the page's own fill, title at the start | `AppBar` | `.top-bar` |
+| Page | no top bar; its icon buttons lie in the bottom corner | `AppPage(name:, actions:)` | `.page-actions` |
 | Bottom bar | 80 px, gold behind the current icon | `NavigationBar` | `.bottom-bar` + `aria-current` |
-| Places on a wide window | tabs with icons in the top bar | `AppPlaces` | `.tabs` in `.top-bar` |
+| Places on a wide window | tabs with icons over the page | `AppPage(tabs: AppPlaces())` | `.tabs` |
 | Tabs | 48 px, gold line under the current one | `TabBar` | `.tabs` + `aria-selected` |
 | Content that takes a tap (a tile, a line, a map key) | no box of its own, 8 px corner on the press | `AppTap(onTap:, label:)`; `onLongPress` alone leaves the tap to the page | `.tap`, also on a `<tr>` |
 | Photo, cover, thumbnail | 8 px corner; picked = gold line | `AppPhoto(onTap:, selected:)` | `.photo` |
 | Photo over the whole screen | dark in both themes | `showPhoto()` | `<dialog class="viewer">` |
 | Part that folds | 48 px head | `ExpansionTile` | `<details>` |
-| Strip from edge to edge | one fill step, no corner | `AppPanel` | `.top-bar` |
+| Strip from edge to edge | one fill step, no corner | `AppPanel` | `.panel` |
 | Code, a log, a result set | raised fill, 8 px corner, monospace | `AppWell`, `AppWell.code()` | `<pre>`, `.well`, `.mono` |
 | Quote | 3 px line at the start, gold or the colour of the category | `AppQuote(tone:, color:)` | `<blockquote>`, `.quote`, `.card.has-tone` |
 | Dot | 8 px | `AppDot(tone:, color:, hollow:)` | `.dot` + `.is-hollow` |
@@ -89,10 +89,20 @@ You use `confirmDestructive(wait:)` when a wrong tap can do harm.
 It shows a bar.
 You can tap the button when the bar is full.
 
+## You draw no top bar
+
+You use `AppPage`.
+A bar takes `56 px` from each page.
+No one sees the `name:`.
+You put a score or a count in the `body:`.
+You put a button next to its part.
+You use `actions:` for a button of the whole page.
+You add `AppPage.room` to the `padding:` of a list below them.
+
 ## You draw no side bar
 
 You use a `NavigationBar` on a phone.
-You use `AppPlaces` in a wide window, at the top.
+You use `AppPlaces` in a wide window, as the `tabs:` of an `AppPage`.
 
 ## You draw no `child:` for a `PopupMenuButton`
 

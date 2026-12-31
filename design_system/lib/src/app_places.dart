@@ -1,4 +1,4 @@
-/// The places of an app in its top bar, on a wide window.
+/// The places of an app over the page, on a wide window.
 library;
 
 import 'package:design_system/src/buttons.dart';
@@ -11,7 +11,7 @@ import 'package:material_ui/material_ui.dart';
 /// `NavigationBar`. Use it instead of `NavigationRail` and `Drawer`: no app has
 /// a side bar (kuhy, 2026-12-30: "always use top bars everywhere").
 ///
-/// Put it in the `title` or the `bottom` of an `AppBar`, or above the page.
+/// Give it to an `AppPage` as its `tabs`, or put it above the page.
 /// Where the row is too wide it scrolls.
 class AppPlaces extends StatefulWidget implements PreferredSizeWidget {
   /// Creates the row, with the one at [selectedIndex] marked.

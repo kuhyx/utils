@@ -19,6 +19,7 @@ export 'src/app_demo.dart' hide AppDemoPainter;
 export 'src/app_key.dart';
 export 'src/app_marks.dart';
 export 'src/app_menu_field.dart';
+export 'src/app_page.dart';
 export 'src/app_photo.dart';
 export 'src/app_pill.dart';
 export 'src/app_places.dart';

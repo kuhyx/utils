@@ -10,7 +10,7 @@ dependencies:
   design_system:
     git:
       url: https://github.com/kuhyx/utils
-      ref: design_system-v0.11.0
+      ref: design_system-v0.12.0
       path: design_system
   flutter:
     sdk: flutter

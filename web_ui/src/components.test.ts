@@ -11,7 +11,7 @@ describe("components.css", () => {
   it.each([
     "btn", "btn-primary", "btn-quiet", "btn-danger", "icon-btn", "fab", "chip",
     "segmented", "tabs", "card", "dialog", "sheet", "actions", "menu", "list-row", "pill",
-    "badge", "toast", "progress", "field", "top-bar", "bottom-bar",
+    "badge", "toast", "progress", "field", "page-actions", "panel", "bottom-bar",
     "tap", "photo", "viewer", "well", "mono", "dot", "quote", "tooltip", "empty", "sticky-head",
   ])("styles .%s, which DOCS-components.md promises", (name) => {
     expect(css).toMatch(new RegExp(String.raw`\.${name}\b`));

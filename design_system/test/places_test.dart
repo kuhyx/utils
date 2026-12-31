@@ -30,15 +30,13 @@ class _AppState extends State<_App> {
   @override
   Widget build(BuildContext context) => MaterialApp(
     theme: buildDarkTheme(),
-    home: Scaffold(
-      appBar: AppBar(
-        title: const Text('App'),
-        bottom: AppPlaces(
-          destinations: widget.places,
-          selectedIndex: at,
-          onDestinationSelected: widget.isFixed ? (_) {} : go,
-        ),
+    home: AppPage(
+      tabs: AppPlaces(
+        destinations: widget.places,
+        selectedIndex: at,
+        onDestinationSelected: widget.isFixed ? (_) {} : go,
       ),
+      body: const SizedBox.expand(),
     ),
   );
 }

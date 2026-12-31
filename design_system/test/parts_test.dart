@@ -113,7 +113,7 @@ void main() {
     );
     await tester.tap(find.byType(AppPhoto));
     await tester.pumpAndSettle();
-    expect(find.text('Receipt'), findsOneWidget);
+    expect(find.bySemanticsLabel('Receipt'), findsOneWidget);
     final zoom = tester
         .widget<InteractiveViewer>(find.byType(InteractiveViewer))
         .transformationController!;
@@ -124,9 +124,9 @@ void main() {
       await tester.pumpAndSettle();
       expect(zoom.value.getMaxScaleOnAxis(), scale);
     }
-    await tester.tap(find.byIcon(Icons.close));
+    await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
-    expect(find.text('Receipt'), findsNothing);
+    expect(find.byType(AppPhotoViewer), findsNothing);
   });
 
   testWidgets('a floating button takes a tone and fades when off', (

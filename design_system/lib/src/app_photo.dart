@@ -1,6 +1,7 @@
 /// A picture in a page, and the same picture over the whole screen.
 library;
 
+import 'package:design_system/src/app_page.dart';
 import 'package:design_system/src/app_tap.dart';
 import 'package:design_system/src/theme.dart';
 import 'package:design_system/src/tokens.dart';
@@ -122,16 +123,9 @@ class _AppPhotoViewerState extends State<AppPhotoViewer> {
   @override
   Widget build(BuildContext context) => Theme(
     data: buildDarkTheme(),
-    child: Scaffold(
-      appBar: AppBar(
-        leading: IconButton(
-          tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
-          onPressed: () => Navigator.of(context).maybePop(),
-          icon: const Icon(Icons.close),
-        ),
-        title: widget.title == null ? null : Text(widget.title!),
-        actions: widget.actions,
-      ),
+    child: AppPage(
+      name: widget.title,
+      actions: widget.actions,
       body: SafeArea(
         child: GestureDetector(
           onDoubleTapDown: (tap) => _tapped = tap.localPosition,

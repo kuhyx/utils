@@ -1144,24 +1144,40 @@ progress.is-small {
 
 /* Bars -------------------------------------------------------------------- */
 
-.top-bar {
+.page-actions {
+  position: fixed;
+  z-index: 2;
+  right: max(var(--space-3), env(safe-area-inset-right));
+  bottom: max(var(--space-3), env(safe-area-inset-bottom));
   box-sizing: border-box;
   display: flex;
-  gap: var(--space-2);
+  flex-wrap: wrap;
   align-items: center;
-  min-height: 56px;
-  padding: 4px var(--space-3);
-  border: 0;
-  background-color: var(--bg);
+  justify-content: flex-end;
+  max-width: calc(100vw - 2 * var(--space-3));
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background-color: var(--surface-2);
   box-shadow: none;
   color: var(--text);
 }
 
-.top-bar :where(h1, .title) {
-  margin: 0;
-  margin-inline-end: auto;
-  font-size: var(--text-title);
-  font-weight: 600;
+/* The end of the page comes free of the actions that lie over it. */
+body:has(.page-actions) {
+  padding-bottom: calc(48px + 2 * var(--space-3) + env(safe-area-inset-bottom));
+}
+
+.panel {
+  box-sizing: border-box;
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  padding: 4px var(--space-3);
+  border: 0;
+  border-radius: 0;
+  background-color: var(--surface-1);
+  box-shadow: none;
+  color: var(--text);
 }
 
 .bottom-bar {
