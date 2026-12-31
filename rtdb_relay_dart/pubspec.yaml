@@ -1,0 +1,27 @@
+name: rtdb_relay_dart
+description: >-
+  The PC side of the sealed Firebase relay: requests, leases, unlock, sign-in
+  and the HTTP bridge, with the REST and stream client under them. Pure Dart,
+  no Flutter dependency. The Python twin is in ../rtdb_relay/rtdb_relay, the
+  phone side in ../rtdb_relay/dart.
+publish_to: 'none'
+version: 0.1.0
+
+environment:
+  sdk: ^3.13.5
+
+executables:
+  rtdb-http-bridge: http_bridge
+
+dependencies:
+  args: 2.7.0
+  crdt_sync:
+    git:
+      url: https://github.com/kuhyx/utils.git
+      path: crdt_sync_dart
+      ref: crdt_sync_dart-v0.15.0
+  http: 1.7.0
+
+dev_dependencies:
+  test: 1.34.0
+  very_good_analysis: ^11.1.0

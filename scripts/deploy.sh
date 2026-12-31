@@ -146,6 +146,7 @@ verify() {
     check_tag freedays_dart freedays_dart
     check_tag sickdays_dart sickdays_dart
     check_tag sickdays_picker sickdays_picker
+    check_tag rtdb_relay_dart rtdb_relay_dart
     check_sickdays
     check_app_errors
     if [[ "$FAILED" -ne 0 ]]; then

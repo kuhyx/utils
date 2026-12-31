@@ -45,7 +45,7 @@ In this order: each one needs only those above it.
 | 4 | `kuhy_credit` (Python part) | 1200 | - | 17 repos | ports: the terminal line and the generator. The Tk part retires for the Flutter part. The web, Godot, LaTeX and shell parts stay: each lives in its host |
 | 5 | `freedays` | 1398 | `crdt-sync`, `kuhy_credit` | 9 repos, 5 of them lock apps; `freedays-sync` timer | ports: signed state shared by the locks |
 | 6 | `sickdays` | 2825 | `crdt-sync`, `freedays`, `kuhy_credit` | 7 repos; `sickdays-sync` timer, desktop entry | ports: signed state shared by the locks |
-| 7 | `rtdb_relay` (Python part) | 1364 | `crdt-sync` | 8 repos | ports: the PC side (server, lease, unlock, HTTP bridge). `rtdb_relay/dart` has the phone side: extend that package |
+| 7 | `rtdb_relay` (Python part) | 1364 | `crdt-sync` | 8 repos | ports: the PC side (server, lease, unlock, HTTP bridge). `rtdb_relay/dart` has the phone side, but it needs Flutter, and a worker must compile without it: so a new package, `rtdb_relay_dart` |
 | 8 | `gatelock` | 9763 | `earned_time`, `freedays`, `sickdays`, X11 | 12 repos, every lock app; `evening-gates` service | ports last: the lock itself. Split below |
 
 `gatelock` in steps, each with its own tests:
@@ -135,3 +135,4 @@ Already Dart, nothing to do: `calendar_handoff`, `crdt_sync_dart`, `crdt_sync_fl
 | 4. `kuhy_credit` | ported 2026-12-31 as `kuhy_credit_dart` 0.1.0: the terminal line and the generator; 600 random sources give the same files. It has its own pub name, as the Flutter part has `kuhy_credit`. `test_all.sh` still runs the Python check |
 | 5. `freedays` | ported 2026-12-31 as `freedays_dart` 0.1.0: 1500 random commands give the same output, pool and trail. Four differences, on purpose, are in its `CLAUDE.md`. `day_pool.dart` in it is the shared part for `sickdays`; no app uses it yet |
 | 6. `sickdays` | library and command ported 2026-12-31 as `sickdays_dart` 0.1.0: 1500 random commands give the same output, pool and trail. The window is `sickdays_picker` 0.1.0, a Flutter Linux program with the panel as a widget for screen-locker. The live `sickdays` command is still the Python one |
+| 7. `rtdb_relay` | ported 2026-12-31 as `rtdb_relay_dart` 0.1.0: requests, claims, unlock, sign-in and the HTTP bridge. 1500 random requests give the same answer as the Python bridge. The phone package is untouched: a change there needs a new `crdt_sync` pin in every app. The live bridges still run Python |
