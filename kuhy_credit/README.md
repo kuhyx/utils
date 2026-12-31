@@ -22,6 +22,7 @@ Nothing loads over the network and nothing opens without a click.
   | godot    | `godot/addons/kuhy_credit/credit_data.gd` |
   | terminal | `terminal/kuhy-credit.sh`                 |
   | latex    | `latex/kuhy-credit.sty`                   |
+  | dart     | `../kuhy_credit_dart/lib/src/credit_data.g.dart` |
 
 - `python -m generator.generate --check` (from `kuhy_credit/`) fails and names
   every stack whose file differs from the sources. CI runs it on every push.

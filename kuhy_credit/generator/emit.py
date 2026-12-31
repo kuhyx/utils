@@ -134,6 +134,22 @@ def flutter(c: Credit) -> str:
     )
 
 
+def dart(c: Credit) -> str:
+    """kuhy_credit_dart/lib/src/credit_data.g.dart."""
+
+    def quoted(value: str) -> str:
+        return json.dumps(value).replace("$", "\\$")
+
+    return (
+        f"// GENERATED CODE - DO NOT MODIFY BY HAND ({MARK}).\n"
+        "// ignore_for_file: type=lint\n\n"
+        "/// The words of the credit.\n"
+        f"const String creditText = {quoted(c.text)};\n\n"
+        "/// The site that the credit names.\n"
+        f"const String creditUrl = {quoted(c.url)};\n"
+    )
+
+
 def godot(c: Credit) -> str:
     """godot/addons/kuhy_credit/credit_data.gd."""
     svg = "\n\t+ ".join(_gd_str(c.svg[i : i + 60]) for i in range(0, len(c.svg), 60))

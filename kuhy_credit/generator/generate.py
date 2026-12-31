@@ -28,6 +28,7 @@ STACKS = {
     "godot": "godot/addons/kuhy_credit/credit_data.gd",
     "terminal": "terminal/kuhy-credit.sh",
     "latex": "latex/kuhy-credit.sty",
+    "dart": "../kuhy_credit_dart/lib/src/credit_data.g.dart",
 }
 _EMITTERS = {
     "python": emit.python,
@@ -36,6 +37,7 @@ _EMITTERS = {
     "godot": emit.godot,
     "terminal": emit.terminal,
     "latex": emit.latex,
+    "dart": emit.dart,
 }
 
 

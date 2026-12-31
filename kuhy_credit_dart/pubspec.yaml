@@ -1,0 +1,21 @@
+name: kuhy_credit_dart
+description: >-
+  The "Created by kuhy" line for terminal programs, and the generator of the
+  credit data of every stack. Pure Dart. The logo widget is the Flutter package
+  kuhy_credit, so an app can use both.
+publish_to: 'none'
+version: 0.1.0
+
+environment:
+  sdk: ^3.12.2
+
+executables:
+  kuhy-credit: kuhy_credit
+
+dev_dependencies:
+  args: 2.7.0
+  python_compat:
+    path: ../python_compat_dart
+  test: 1.34.0
+  very_good_analysis: ^11.1.0
+  xml: 7.4.0
