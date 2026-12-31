@@ -148,6 +148,7 @@ verify() {
     check_tag sickdays_picker sickdays_picker
     check_tag rtdb_relay_dart rtdb_relay_dart
     check_tag gatelock_dart gatelock_dart
+    check_tag gatelock_window gatelock_window
     check_sickdays
     check_app_errors
     if [[ "$FAILED" -ne 0 ]]; then

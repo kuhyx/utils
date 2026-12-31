@@ -1,6 +1,6 @@
 # gatelock (Dart)
 
-Dart twin of the Python package `../gatelock`: the logic, and the hold on the X screen. The window itself needs Flutter and is not here. The rules and their reasons stay in `../gatelock/README.md`. No lock app uses this package yet, and a lock app switches only in its own note.
+Dart twin of the Python package `../gatelock`: the logic, and the hold on the X screen. The window itself needs Flutter and is in `../gatelock_window`. The rules and their reasons stay in `../gatelock/README.md`. No lock app uses this package yet, and a lock app switches only in its own note.
 
 - `LogIntegrity` signs and checks state files with the shared key. Without a key nothing is genuine, so a gate stays locked.
 - `eveningLockdownToday` reads the stamp of night-lockdown. An unusable stamp means no lockdown.

@@ -1,0 +1,2 @@
+[launcher_icon]
+skip = "no launcher: the demo only runs in scripts/verify_nested.sh, on a hidden screen"
