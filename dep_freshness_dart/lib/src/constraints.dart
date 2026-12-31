@@ -45,7 +45,7 @@ bool satisfies(String constraint, String candidate) {
   final text = pythonStrip(
     constraint,
   ).replaceAll(_quotes, '').replaceAll(_ticks, '');
-  if (const {'', 'any', '*', 'latest'}.contains(text.toLowerCase()))) {
+  if (const {'', 'any', '*', 'latest'}.contains(text.toLowerCase())) {
     return true;
   }
   final version = parseVersion(candidate);

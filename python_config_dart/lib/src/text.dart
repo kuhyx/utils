@@ -16,3 +16,11 @@ String _repr(Object? value) => switch (value) {
   // Python prints the call that makes it; no reader needs that text.
   _ => pythonTextOf(value),
 };
+
+/// Python's `bool(value)`: whether `value or other` keeps the value.
+bool pythonTruthOf(Object? value) => switch (value) {
+  null || false || 0 || 0.0 || '' => false,
+  final List<Object?> list => list.isNotEmpty,
+  final Map<Object?, Object?> map => map.isNotEmpty,
+  _ => true,
+};
