@@ -10,9 +10,9 @@
 # shims that exec this one -- do not overwrite this file with a shim, or every
 # shim execs itself forever.
 #
-# The real check lives in Python (md_naming/check.py) so that the gate and any
-# survey share one exemption list -- see rules/shell.instructions.md on never
-# embedding another language's logic inline.
+# The check is the Dart program md_naming_dart. The Python one
+# (md_naming/check.py) runs where dart_gate.sh finds no compiled gate, or with
+# UTILS_GATE=python.
 #
 # Usage:
 #   scripts/check_md_naming.sh <file> [<file> ...]   # pre-commit passes these
@@ -30,6 +30,9 @@ main() {
         echo "Usage: $(basename "$0") <file>... | --all" >&2
         exit 1
     fi
+    local rc=0
+    "$UTILS_ROOT/scripts/dart_gate.sh" md_naming_dart check_md_naming "$@" || rc=$?
+    [[ $rc -eq 125 ]] || exit "$rc"
     if [[ ! -f "$CHECKER" ]]; then
         echo "Error: checker not found at $CHECKER" >&2
         exit 1
