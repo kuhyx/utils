@@ -14,6 +14,7 @@ from gatelock._agent_proof import ProcTable, honoured
 from gatelock._arbiter import Arbiter
 from gatelock._claimfile import held_grabs
 from gatelock._claims import Claim
+from gatelock._error_spool import Reporter
 from gatelock._evening_state import Sources, cutoff_for, evaluate
 from gatelock._queue import stronger_claims
 from gatelock.log_integrity import compute_entry_hmac, verify_entry_hmac
@@ -106,7 +107,35 @@ def held(ask: dict) -> object:
     return [c.instance_id for c in held_grabs(Path(ask["path"]) / "claims")]
 
 
+def spool(ask: dict) -> object:
+    """The reports that the Dart test writes too."""
+    reporter = Reporter(
+        app="leetcode-guard",
+        repo="kuhyx/leetcode-guard",
+        spool=Path(ask["path"]),
+        build=5,
+        version=ask["version"],
+        clock=lambda: ask["now"],
+    )
+    reporter.report("uncaught", 'źle "12"\n\U0001f600')
+    reporter.slow("coach.load", 2000, wait_id="a-1", route="coach")
+    reporter.slow("x", 1500, wait_id="a-2", route="", still=True)
+    reporter.slow("y", 9, wait_id="b", cause={"pcStalledMs": 7, "route": "z"})
+    return None
+
+
+def spam(ask: dict) -> object:
+    """Many reports, while Dart writes to the same file."""
+    for i in range(ask["count"]):
+        Reporter(app="leetcode-guard", repo="r", spool=Path(ask["path"])).report(
+            "python", f"e{i}"
+        )
+    return None
+
+
 CALLS = {
+    "spool": spool,
+    "spam": spam,
     "sign": lambda a: compute_entry_hmac(a["entry"], key_file=Path(a["path"])),
     "verify": lambda a: verify_entry_hmac(a["entry"], key_file=Path(a["path"])),
     "night": night,

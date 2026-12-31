@@ -8,8 +8,10 @@ import 'dart:convert';
 import 'dart:ffi';
 import 'dart:typed_data';
 
+const _writeOnly = 0x1;
 const _readWrite = 0x2;
 const _create = 0x40;
+const _append = 0x400;
 const _closeOnExec = 0x80000;
 const int _exclusiveNoWait = 0x2 | 0x4;
 const _atWorkingDir = -100;
@@ -24,6 +26,9 @@ const _clockTicks = 2;
   isLeaf: true,
 )
 external int _open(Pointer<Uint8> path, int flags, int mode);
+
+@Native<Long Function(Int, Pointer<Uint8>, Size)>(symbol: 'write', isLeaf: true)
+external int _write(int fd, Pointer<Uint8> from, int size);
 
 @Native<Int Function(Int)>(symbol: 'close', isLeaf: true)
 external int _close(int fd);
@@ -92,6 +97,20 @@ Uint8List _text(String text) => Uint8List.fromList([...utf8.encode(text), 0]);
 /// Whether files can be made in [directory].
 bool canWriteIn(String directory) =>
     _access(_text(directory).address, _writeAndEnter) == 0;
+
+/// Adds [text] at the end of [path], whoever else is adding to it.
+///
+/// `dart:io` seeks to the end and then writes, which can put one writer's line
+/// over another's. This is `O_APPEND`, as Python's mode "a".
+bool appendTo(String path, String text) {
+  const flags = _writeOnly | _create | _append | _closeOnExec;
+  final fd = _open(_text(path).address, flags, 0x1b6);
+  if (fd < 0) return false;
+  final bytes = utf8.encode(text);
+  final written = _write(fd, bytes.address, bytes.length);
+  _close(fd);
+  return written == bytes.length;
+}
 
 /// One open file that this process may lock.
 ///

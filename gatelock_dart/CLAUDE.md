@@ -22,6 +22,14 @@ Dart twin of the Python package `../gatelock`: the logic that needs no screen. T
 - The live `evening-gates` service and the root check still call the Python one.
 - `pending` only reads, so it is safe to run. `run` shows real gates: never run it to try it.
 
+## Error reports
+
+- `ErrorReporter` appends one JSON line per error or slow wait to the app-errors spool. It writes the same bytes as Python.
+- It never throws: a report that fails is only logged.
+- A wait that is not ended keeps the program open for up to 5 s.
+
+`GrabPolicy` holds the presets of a soft and a hard lock.
+
 A new rule goes into both twins in one commit; `test/twin_test.dart` fails if they differ.
 
 ## Commands
