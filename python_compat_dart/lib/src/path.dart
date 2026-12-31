@@ -47,6 +47,15 @@ extension type const PythonPath._(String text) {
   /// `path.stem`.
   String get stem => _dot < 0 ? name : name.substring(0, _dot);
 
+  /// The folder it is in; the root and `.` are their own.
+  PythonPath get parent {
+    final own = name;
+    if (own.isEmpty) return this;
+    final cut = text.length - own.length;
+    if (cut == 0) return PythonPath('.');
+    return PythonPath(text.substring(0, cut == _root.length ? cut : cut - 1));
+  }
+
   /// `path / other`.
   PythonPath operator /(String other) {
     if (other.startsWith('/')) return PythonPath(other);

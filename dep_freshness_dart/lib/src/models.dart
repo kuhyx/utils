@@ -62,6 +62,17 @@ class Dep {
   /// A range for the consumer, not a pin of the build.
   final bool peer;
 
+  /// The same pin, declared as an override.
+  Dep asOverride() => Dep(
+    ecosystem: ecosystem,
+    name: name,
+    constraint: constraint,
+    path: path,
+    line: line,
+    pinned: pinned,
+    override: true,
+  );
+
   /// The key of the allowlist.
   String get label => '$ecosystem:$name';
 
