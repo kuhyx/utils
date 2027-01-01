@@ -1,13 +1,14 @@
 # Copyright (c) 2026 Krzysztof Rudnicki
-"""The sick-day shutdown (0.13.0): 20:00 plus gaming pay, gaming untouched."""
+"""The sick-day shutdown: a normal day's (0.29.0), 20:00 plus pay before it."""
 
 from __future__ import annotations
 
-from datetime import date
+from datetime import date, timedelta
 
 import pytest
 
 from earned_time import (
+    SICK_NORMAL_FROM,
     SICK_SHUTDOWN_FLOOR_MINUTES,
     resolve,
     shutdown_ceiling_for,
@@ -102,3 +103,28 @@ def test_the_helper_is_capped_at_the_ceiling(monkeypatch: pytest.MonkeyPatch) ->
         "earned_time._sick.shutdown_ceiling_for", lambda _day: 19 * 60 + 30
     )
     assert sick_shutdown_from(0, LADDER_DAY) == 19 * 60 + 30
+
+
+@pytest.mark.parametrize("day", [SICK_NORMAL_FROM, date(2027, 6, 15)])
+@pytest.mark.parametrize("answers", [NOTHING, SOME, EVERYTHING])
+def test_a_sick_mark_moves_nothing_from_the_switch(
+    answers: dict[str, int | bool | None], day: date
+) -> None:
+    normal = resolve(answers, day)
+    sick = resolve(answers, day, sick=True)
+    assert sick.sick
+    assert sick.sick_lift_minutes == 0
+    assert sick.shutdown_minutes == normal.shutdown_minutes
+    assert sick.gaming_minutes == normal.gaming_minutes
+
+
+def test_his_first_sick_day_under_the_rule_is_19_31_not_22_30() -> None:
+    """2027-01-01: a run, CS2 and one tutor minute; the sick mark gave 22:30."""
+    done = {**NOTHING, "workout": 1, "cs2": 45, "tutor": 1, "review": 0}
+    day = resolve(done, date(2027, 1, 1), sick=True)
+    assert day.shutdown_minutes == 19 * 60 + 31
+
+
+def test_the_day_before_the_switch_keeps_its_twenty_hundred() -> None:
+    eve = SICK_NORMAL_FROM - timedelta(days=1)
+    assert resolve(NOTHING, eve, sick=True).shutdown_minutes == 20 * 60

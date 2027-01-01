@@ -144,7 +144,8 @@ def resolve(
         first_credits: Per earner name, its first real credit day (``None``
             for never, or could not check), e.g. ``Maturity.first_credit``.
             Only ever delays a penalty; omitted, 0.5.0's ``penalty_from``.
-        sick: The day is a sick day (the consumer asks ``sickdays``): shutdown
+        sick: The day is a sick day (the consumer asks ``sickdays``). From
+            ``SICK_NORMAL_FROM`` (0.29.0) no number moves; before it shutdown
             is 20:00 plus the terms' gaming pay
             (:func:`~earned_time._sick.sick_shutdown_from`, 0.13.0), from
             ``GAMING_UNLIMITED_FROM`` their shutdown pay (0.22.0).

@@ -11,8 +11,12 @@ import 'package:earned_time/src/registry.dart';
 import 'package:earned_time/src/review.dart';
 import 'package:python_compat/python_compat.dart';
 
-/// 20:00: the shutdown of a sick day before what it earned.
+/// 20:00: the shutdown of a sick day before what it earned, until
+/// [sickNormalFrom].
 const int sickShutdownFloorMinutes = 20 * 60;
+
+/// The first day a sick mark leaves the shutdown alone.
+const Day sickNormalFrom = Day(2027, 1, 1);
 
 /// What a day gets that earned nothing, after every cut in force.
 typedef Base = ({int gamingMinutes, int shutdownMinutes});
@@ -212,6 +216,7 @@ extension Resolver on EarnedTime {
       min(shutdownCeilingFor(day), sickShutdownFloorMinutes + paidMinutes);
 
   int _sickOr(int earned, List<Term> terms, Day day) {
+    if (day >= sickNormalFrom) return earned;
     final gaming = gamingEnforced(day);
     var paid = 0;
     var topup = 0;
@@ -231,8 +236,8 @@ extension Resolver on EarnedTime {
   /// [answers] gives the units by earner name, null for "could not check". An
   /// earner without an answer earns nothing, and that is logged; a name that
   /// no registry has throws an [ArgumentError]. [sick] raises the shutdown to
-  /// 20:00 plus what the day earned. [firstCredits] and [leisure] are as in
-  /// [baseFor], [progress] as in [termFor].
+  /// 20:00 plus what the day earned, until [sickNormalFrom]. [firstCredits]
+  /// and [leisure] are as in [baseFor], [progress] as in [termFor].
   Resolution resolve(
     Map<String, int?> answers, {
     Day? day,

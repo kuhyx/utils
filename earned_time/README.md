@@ -59,13 +59,13 @@ its earner pays in gaming (workout 120, LeetCode 60, reading 60, tutor 1/unit
 to 60), so the floor drops 18:50 -> 18:00 under the same 23:00 ceiling:
 nothing 3 h / 18:00, workout 5 h / 20:00, +LeetCode 21:00, +reading 22:00.
 
-**Sick days (0.13.0, `_sick.py`).** `resolve(..., sick=True)` shuts down at
-20:00 (`SICK_SHUTDOWN_FLOOR_MINUTES`) plus every term's *gaming* pay, capped
-at the ceiling: LeetCode + reading is 22:00 (0.11.0's non-stacking max gave
-20:10). Never below 0.11.0's `max(20:00, earned)`, so it landed same-day.
-Base, terms, gaming, waivers and penalties are unchanged; earners still earn.
-`sick` is the consumer's answer (`sickdays.is_sick_day`, never imported here).
-A live consumer raises the config to the sick resolution after each credit.
+The `_sick.py` file holds the rule for a sick day.
+A sick day takes the same shut-down time as a plain day.
+The `SICK_NORMAL_FROM` date (2027-01-01, 0.29.0) starts this rule.
+The `sick=True` flag then adds `0` to `sick_lift_minutes`.
+A sick day before that date keeps its old rule.
+The old rule takes 20:00 and adds the game pay of each gate.
+The app that calls `resolve` reads the sick day from `sickdays`.
 
 **The tutor cutover (`TUTOR_FROM`, one constant in `_ladder.py`).** The
 registry is per day: `earners_for(day)` is `EARNERS` before it and

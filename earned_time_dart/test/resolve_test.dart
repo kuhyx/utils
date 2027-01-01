@@ -80,6 +80,18 @@ void main() {
       expect(sick.shutdownMinutes, sickShutdownFloorMinutes);
       expect(sick.sickLiftMinutes, sick.shutdownMinutes - well.shutdownMinutes);
     });
+
+    test('is a normal day from the switch, sick or not', () {
+      final library = home.library();
+      final low = {
+        for (final e in library.earnersFor(sickNormalFrom)) e.name: 0,
+      };
+      final well = library.resolve(low, day: sickNormalFrom);
+      final sick = library.resolve(low, day: sickNormalFrom, sick: true);
+      expect(sick.sick, isTrue);
+      expect(sick.sickLiftMinutes, 0);
+      expect(sick.shutdownMinutes, well.shutdownMinutes);
+    });
   });
 
   group('a cut', () {

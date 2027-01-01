@@ -30,7 +30,7 @@ carries it; a consumer that applies a budget lifts the limit on ``False``.
 key_file)`` reads it, ``resolve(..., progress=...)`` pays a no that share of a
 yes (``DOCS-progress.md``). No row anywhere resolves exactly as 0.23.0.
 
-``sick`` (0.11.0) only raises shutdown to at least 20:00; gaming is unchanged.
+``sick`` (0.11.0) changes nothing from 2027-01-01 (0.29.0); before, a later shutdown.
 ``leisure`` (0.16.0): ``None`` follows the switch file on ``day``, ``True``
 prices gaming with the leisure base and cap (the shadow budget), ``False``
 with the old ones. The first real leisure day is :func:`leisure_from`
@@ -145,7 +145,11 @@ from earned_time._review import (
 )
 from earned_time._seven import SEVEN_FROM, SEVEN_FROM_PATH, seven_from
 from earned_time._share import term_for
-from earned_time._sick import SICK_SHUTDOWN_FLOOR_MINUTES, sick_shutdown_from
+from earned_time._sick import (
+    SICK_NORMAL_FROM,
+    SICK_SHUTDOWN_FLOOR_MINUTES,
+    sick_shutdown_from,
+)
 
 __all__ = [
     "ACCEPTED_LOOKBACK_DAYS",
@@ -186,6 +190,7 @@ __all__ = [
     "SEVEN_MINUTES",
     "SHUTDOWN_BASE_MINUTES",
     "SHUTDOWN_CEILING_MINUTES",
+    "SICK_NORMAL_FROM",
     "SICK_SHUTDOWN_FLOOR_MINUTES",
     "TUTOR",
     "TUTOR_EARNERS",
