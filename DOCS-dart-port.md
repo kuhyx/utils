@@ -128,3 +128,5 @@ Already Dart, nothing to do: `calendar_handoff`, `crdt_sync_dart`, `crdt_sync_fl
 ## Progress
 
 What is done, step by step: `DOCS-dart-port-progress.md`.
+
+You find the cost in `DOCS-dart-port-cost.md`.
