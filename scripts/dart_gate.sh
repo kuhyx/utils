@@ -18,7 +18,8 @@ set -euo pipefail
 
 UTILS_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 readonly UTILS_ROOT
-readonly CACHE="${XDG_CACHE_HOME:-$HOME/.cache}/kuhy-utils/gates"
+# A launcher that is called with another HOME sets UTILS_GATE_CACHE.
+readonly CACHE="${UTILS_GATE_CACHE:-${XDG_CACHE_HOME:-$HOME/.cache}/kuhy-utils/gates}"
 readonly NO_GATE=125
 readonly OLD_DAYS=30
 
