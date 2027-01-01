@@ -61,6 +61,7 @@ class Option {
     this.values = 1,
     this.required = false,
     this.again = false,
+    this.alone,
   });
 
   /// A switch.
@@ -77,6 +78,9 @@ class Option {
 
   /// Whether each use adds to a list; without it the last one counts.
   final bool again;
+
+  /// Its value when none comes after it; null if one must.
+  final Object? alone;
 }
 
 /// An argument with a place in place of a name.
@@ -155,6 +159,10 @@ class Arguments {
           i < arguments.length &&
           !_looksLikeOption(arguments[i])) {
         given.add(arguments[i++]);
+      }
+      if (option.alone case final alone? when given.isEmpty) {
+        values[name] = alone;
+        continue;
       }
       if (given.length < option.values) {
         throw UsageError(

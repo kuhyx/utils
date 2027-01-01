@@ -1,0 +1,18 @@
+name: devstats
+description: >-
+  kuhy's git output for each day beside the figures of an article, as tables
+  and as a web page. Pure Dart, no Flutter dependency. The Python twin is in
+  ../devstats.
+publish_to: 'none'
+version: 0.1.0
+
+environment:
+  sdk: ^3.12.2
+
+dependencies:
+  python_compat:
+    path: ../python_compat_dart
+
+dev_dependencies:
+  test: 1.34.0
+  very_good_analysis: ^11.1.0

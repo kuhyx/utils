@@ -13,5 +13,6 @@ content = [
     "ts_config/eslint/*.js",
     "phone_claude/lib/testing.dart",
     "sync_settings_ui/lib/src/sync_settings_screen.dart",
+    "devstats_dart/lib/src/render.dart",
 ]
-reason = "the spec pages are there to be read; the rest is on no screen: a log, a check's output, lint messages, a test's fake, the spoken half of a sync glyph"
+reason = "the spec pages and the tables of devstats are there to be read; the rest is on no screen: a log, a check's output, lint messages, a test's fake, the spoken half of a sync glyph"

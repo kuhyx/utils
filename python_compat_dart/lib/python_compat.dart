@@ -6,7 +6,7 @@
 library;
 
 export 'src/day.dart' show Day, dayOfSeconds, secondsOf;
-export 'src/fnmatch.dart' show fnmatch;
+export 'src/fnmatch.dart' show fnmatch, globPattern;
 export 'src/number.dart' show pythonFixed, pythonGeneral;
 export 'src/path.dart' show PythonPath;
 export 'src/pattern.dart' show pythonRegExp;

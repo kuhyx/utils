@@ -1,5 +1,8 @@
 /// Python's `fnmatch(name, glob)` on Linux: `*` also takes slashes.
-bool fnmatch(String name, String glob) {
+bool fnmatch(String name, String glob) => globPattern(glob).hasMatch(name);
+
+/// The pattern of `fnmatch`, for a glob that meets many names.
+RegExp globPattern(String glob) {
   final signs = glob.runes.map(String.fromCharCode).toList();
   final out = StringBuffer();
   var at = 0;
@@ -26,7 +29,7 @@ bool fnmatch(String name, String glob) {
       out.write(RegExp.escape(sign));
     }
   }
-  return RegExp('^(?:$out)\$', dotAll: true, unicode: true).hasMatch(name);
+  return RegExp('^(?:$out)\$', dotAll: true, unicode: true);
 }
 
 /// The signs of `[a-c]` or `[!x]` as a pattern; a range that runs backwards
