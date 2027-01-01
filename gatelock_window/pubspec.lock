@@ -58,11 +58,13 @@ packages:
     source: hosted
     version: "1.19.1"
   crdt_sync:
-    dependency: "direct overridden"
+    dependency: transitive
     description:
-      path: "../crdt_sync_dart"
-      relative: true
-    source: path
+      path: crdt_sync_dart
+      ref: "crdt_sync_dart-v0.15.0"
+      resolved-ref: a5d82629924fc26ccec100c69e1c7148678bd417
+      url: "https://github.com/kuhyx/utils.git"
+    source: git
     version: "0.15.0"
   crypto:
     dependency: transitive
@@ -91,17 +93,21 @@ packages:
   design_system:
     dependency: "direct main"
     description:
-      path: "../design_system"
-      relative: true
-    source: path
+      path: design_system
+      ref: "design_system-v0.13.0"
+      resolved-ref: "913319a9b10f1abae989eb554199ecca70178e89"
+      url: "https://github.com/kuhyx/utils"
+    source: git
     version: "0.13.0"
   earned_time:
-    dependency: "direct overridden"
+    dependency: transitive
     description:
-      path: "../earned_time_dart"
-      relative: true
-    source: path
-    version: "0.1.0"
+      path: earned_time_dart
+      ref: "earned_time_dart-v0.1.1"
+      resolved-ref: ab66df1c86f67600184fbe5f419181c4ace90892
+      url: "https://github.com/kuhyx/utils.git"
+    source: git
+    version: "0.1.1"
   fake_async:
     dependency: transitive
     description:
@@ -142,19 +148,23 @@ packages:
     source: sdk
     version: "0.0.0"
   freedays:
-    dependency: "direct overridden"
+    dependency: transitive
     description:
-      path: "../freedays_dart"
-      relative: true
-    source: path
+      path: freedays_dart
+      ref: "freedays_dart-v0.1.0"
+      resolved-ref: a5d82629924fc26ccec100c69e1c7148678bd417
+      url: "https://github.com/kuhyx/utils.git"
+    source: git
     version: "0.1.0"
   gatelock:
     dependency: "direct main"
     description:
-      path: "../gatelock_dart"
-      relative: true
-    source: path
-    version: "0.1.0"
+      path: gatelock_dart
+      ref: "gatelock_dart-v0.1.1"
+      resolved-ref: adfc38dfa44eafa2c7f23fe9a9a021e5d6d128b8
+      url: "https://github.com/kuhyx/utils.git"
+    source: git
+    version: "0.1.1"
   http:
     dependency: transitive
     description:
@@ -180,11 +190,13 @@ packages:
     source: hosted
     version: "0.20.3"
   kuhy_credit_dart:
-    dependency: "direct overridden"
+    dependency: transitive
     description:
-      path: "../kuhy_credit_dart"
-      relative: true
-    source: path
+      path: kuhy_credit_dart
+      ref: "kuhy_credit_dart-v0.1.0"
+      resolved-ref: a5d82629924fc26ccec100c69e1c7148678bd417
+      url: "https://github.com/kuhyx/utils.git"
+    source: git
     version: "0.1.0"
   leak_tracker:
     dependency: transitive
@@ -275,18 +287,22 @@ packages:
     source: hosted
     version: "7.4.0"
   python_compat:
-    dependency: "direct overridden"
+    dependency: transitive
     description:
-      path: "../python_compat_dart"
-      relative: true
-    source: path
+      path: python_compat_dart
+      ref: "python_compat_dart-v0.1.0"
+      resolved-ref: a5d82629924fc26ccec100c69e1c7148678bd417
+      url: "https://github.com/kuhyx/utils.git"
+    source: git
     version: "0.1.0"
   sickdays:
-    dependency: "direct overridden"
+    dependency: transitive
     description:
-      path: "../sickdays_dart"
-      relative: true
-    source: path
+      path: sickdays_dart
+      ref: "sickdays_dart-v0.1.0"
+      resolved-ref: a5d82629924fc26ccec100c69e1c7148678bd417
+      url: "https://github.com/kuhyx/utils.git"
+    source: git
     version: "0.1.0"
   sky_engine:
     dependency: transitive
