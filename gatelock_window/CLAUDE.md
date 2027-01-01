@@ -14,6 +14,7 @@ void main() => runLock(errors, (run) async {
 
 - One popup window lies over all monitors, with a surface per monitor. Python has one window per monitor; here they share their state.
 - The runner must make a popup window and not show it, as `linux/runner/my_application.cc` does. Dart shows it.
+- The runner must set `vblank_mode=0` before GTK starts, as `linux/runner/main.cc` does. Else each frame waits up to 2 s while the monitors sleep, on the thread that runs Dart.
 - GTK needs X before Dart starts, so the starter calls `waitForXServer`.
 - Give all surfaces one `TextEditingController`, so that each shows what is typed.
 - Tab stays on its monitor. When that one is unplugged, the keys go to the same field on another.
