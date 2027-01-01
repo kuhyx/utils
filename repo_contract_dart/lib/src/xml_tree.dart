@@ -1,6 +1,6 @@
 import 'package:python_compat/python_compat.dart';
+import 'package:python_compat/xml_strict.dart';
 import 'package:repo_contract/src/files.dart';
-import 'package:repo_contract/src/xml_strict.dart';
 import 'package:xml/xml.dart';
 
 const String _android = 'http://schemas.android.com/apk/res/android';

@@ -1,0 +1,19 @@
+name: coverage_gaps
+description: >-
+  Lists the lines and branches that no test reached, from a coverage report.
+  Pure Dart, no Flutter dependency. The Python twin is in ../coverage_gaps.
+publish_to: 'none'
+version: 0.1.0
+
+environment:
+  sdk: ^3.12.2
+
+# It runs from the checkout and no app pins it, so a path is enough.
+dependencies:
+  python_compat:
+    path: ../python_compat_dart
+  xml: 7.4.0
+
+dev_dependencies:
+  test: 1.34.0
+  very_good_analysis: ^11.1.0

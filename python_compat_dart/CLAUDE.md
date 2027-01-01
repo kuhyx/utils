@@ -19,7 +19,7 @@ RegExp('[$pythonWordClass]', unicode: true);  // Python's \w; pythonSpaceClass i
 PythonPath('a//b.py').suffix;                 // PurePosixPath: parts, name, stem, relativeTo, order
 ```
 
-`package:python_compat/arguments.dart` reads a command line as argparse does (`Arguments`, `Option`, `UsageError`); `lock.dart` is the flock that Python and the shell take.
+`package:python_compat/arguments.dart` reads a command line as argparse does (`Arguments`, `Option`, `UsageError`); `lock.dart` is the flock that Python and the shell take; `xml_strict.dart` finds where a text stops being XML (`package:xml` forgives much that Python refuses).
 
 ## Commands
 

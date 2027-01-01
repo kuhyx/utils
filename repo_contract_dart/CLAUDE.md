@@ -3,7 +3,7 @@
 Dart twin of the Python gate `../repo_contract`; the rules are in its `README.md`. `scripts/check_repo_contract.sh`, `check_agent_ready.sh` and `install_repo_contract_gate.sh` run this one, compiled by `scripts/dart_gate.sh`; `UTILS_GATE=python` runs the Python one, and so does a machine without dart. `sweep`, `hook_sync`, `bootstrap` and `one_word` run as `scripts/dart_gate.sh repo_contract_dart <name>`.
 
 - `lib/src/check.dart`: every rule on one repo, and the exit codes. `contract.dart`: the Commands section. `no_actions.dart`, `visibility.dart`, `order.dart`: small rules. `repo_config.dart`: `repo-contract.toml`. `cli.dart`: arguments.
-- `launcher.dart`, `launcher_label.dart`, `label_widths.dart`, `png_ink.dart`, `android_manifest.dart`, `gradle_blocks.dart`, `xml_strict.dart`, `xml_tree.dart`: name, icon and widget of an app.
+- `launcher.dart`, `launcher_label.dart`, `label_widths.dart`, `png_ink.dart`, `android_manifest.dart`, `gradle_blocks.dart`, `xml_tree.dart`: name, icon and widget of an app.
 - `component_*.dart`, `looks.dart`, `calendar_app.dart`, `site_app.dart`: the looks an app may not have.
 - `one_word*.dart`, `sources.dart`, `text_split.dart`: the one-word rule. `python/` is a parser of Python with the trees of `ast`, for texts in Python apps.
 - `infer.dart`, `stacks.dart`, `bootstrap.dart`, `install.dart`, `precommit.dart`, `hook_sync.dart`, `sweep.dart`: put the gate into a repo and keep it fresh.
