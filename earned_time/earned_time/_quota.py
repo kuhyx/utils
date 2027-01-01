@@ -16,9 +16,12 @@ share of the ask that is done. Only when the lock cannot answer does the copy
 (:data:`CS2_QUOTA_MINUTES`: 40 minutes on a workday, 80 on Monday and Friday,
 130 at the weekend) scale the day's minutes.
 
-From ``CS2_PLAYED_FROM`` (0.30.0) only a day he played pays (kuhy, 2027-01-01:
-"i should get bonus and move cap only if i do something"). Sick that day, the
-lock asked 0 and so owed 0: all 45 units for no play, with the bank untouched.
+From ``CS2_PLAYED_FROM`` (0.30.0) a day the lock asks nothing of (sick, free)
+pays only what he plays (kuhy, 2027-01-01: "i should get bonus and move cap only
+if i do something"): it owed 0 and paid all 45 units for no play, with the bank
+untouched. A day the bank covers pays without play that day (0.31.0; kuhy,
+2027-01-01: "if I banked and did a good job of doing the task before then I
+should get a bonus"): the bank is play of an earlier day, spent on this one.
 """
 
 from __future__ import annotations
@@ -53,7 +56,7 @@ TUTOR_QUOTA_MINUTES: Final[Mapping[frozenset[int], int]] = MappingProxyType(
 CS2_QUOTA_MINUTES: Final[Mapping[frozenset[int], int]] = MappingProxyType(
     {WORKDAYS: 40, EDGE_DAYS: 80, WEEKEND: 130}
 )
-# From this day a day without verified CS2 minutes pays no CS2 units.
+# From this day a day the lock asks nothing of pays only the minutes played on it.
 CS2_PLAYED_FROM: Final = date(2027, 1, 1)
 
 
@@ -92,16 +95,13 @@ def cs2_day_units(earner: Earner, minutes: int, day: date) -> int:
     ``max_units``, else ``(asks - owed) * max_units // asks``. Without one,
     ``minutes`` scale to the copied quota.
 
-    From ``CS2_PLAYED_FROM`` a day without minutes pays 0 whatever the lock
-    says, and a day the lock asks nothing of (sick, free) scales to the copied
-    quota: the bank still tops up a day he played, never one he did not.
+    From ``CS2_PLAYED_FROM`` a day the lock asks nothing of (sick, free) scales
+    to the copied quota: no play, no units. What the bank covers of a day the
+    lock does ask for pays, played on or not.
     """
     most = earner.max_units or 1
-    played_only = day >= CS2_PLAYED_FROM
-    if played_only and minutes <= 0:
-        return 0
     lock = _cs2_lock.lock_day(day)
-    if played_only and lock is not None and lock.asks == 0:
+    if day >= CS2_PLAYED_FROM and lock is not None and lock.asks == 0:
         lock = None
     if lock is None:
         return earner.capped(minutes * most // cs2_quota_for(day))

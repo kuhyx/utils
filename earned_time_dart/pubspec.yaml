@@ -4,7 +4,7 @@ description: >-
   day. Pure Dart, no Flutter dependency. The Python twin is in ../earned_time
   and reads the same signed ledgers.
 publish_to: 'none'
-version: 0.1.2
+version: 0.1.3
 
 environment:
   sdk: ^3.12.2

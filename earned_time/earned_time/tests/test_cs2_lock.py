@@ -63,24 +63,25 @@ def test_a_day_the_bank_covers_pays_in_full(
         (LockDay(asks=0, owed=0), 0, 0),
         (LockDay(asks=0, owed=0), 20, 20 * 45 // 80),
         (LockDay(asks=0, owed=0), 80, 45),
-        # The bank covers all or part of a day without play: nothing.
-        (LockDay(asks=85, owed=0), 0, 0),
-        (LockDay(asks=139, owed=30), 0, 0),
-        # Once he played, the lock decides as before.
+        # The bank covers all, part or nothing of a day without play: that share (0.31.0).
+        (LockDay(asks=85, owed=0), 0, 45),
+        (LockDay(asks=139, owed=30), 0, 109 * 45 // 139),
+        (LockDay(asks=85, owed=85), 0, 0),
+        # A day he played: the same.
         (LockDay(asks=85, owed=0), 20, 45),
         (LockDay(asks=90, owed=45), 20, 22),
         (None, 0, 0),
         (None, 40, 22),
     ],
 )
-def test_only_a_day_he_played_pays(
+def test_a_banked_day_pays_and_an_unasked_one_only_for_play(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
     lock: LockDay | None,
     minutes: int,
     units: int,
 ) -> None:
-    """kuhy, 2027-01-01: the bonus and the cap move only if he does something."""
+    """kuhy, 2027-01-01: the bonus takes doing something, that day or before it (the bank)."""
     monkeypatch.setattr(_cs2_lock, "lock_day", lambda _day: lock)
     rows = [_row(CS2_PLAYED_FROM, "s1", minutes)] if minutes else []
     assert _units(tmp_path, CS2_PLAYED_FROM, rows) == units
