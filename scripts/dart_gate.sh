@@ -22,7 +22,8 @@ readonly CACHE="${XDG_CACHE_HOME:-$HOME/.cache}/kuhy-utils/gates"
 readonly NO_GATE=125
 readonly OLD_DAYS=30
 
-# The package and, one per line, every package it reaches by `path: ../x`.
+# The package and, one per line, every package of this repo it reaches: by
+# `path: ../x`, or by the `path: x` of a git pin.
 with_shared() {
     local -a queue=("$1")
     local seen=" $1 " package shared
@@ -31,10 +32,10 @@ with_shared() {
         queue=("${queue[@]:1}")
         echo "$package"
         while read -r shared; do
-            [[ "$seen" != *" $shared "* ]] || continue
+            [[ "$seen" != *" $shared "* && -f "$UTILS_ROOT/$shared/pubspec.yaml" ]] || continue
             seen+="$shared "
             queue+=("$shared")
-        done < <(sed -n 's|^ *path: \.\./\([^/ ]*\) *$|\1|p' \
+        done < <(sed -En 's|^ *path: (\.\./)?([^/ ]+) *$|\2|p' \
             "$UTILS_ROOT/$package/pubspec.yaml")
     done
 }
@@ -65,6 +66,14 @@ compile() {
         done < <(with_shared "$package")
         cp -R "$package/bin" "$build/$package/"
         cd "$build/$package"
+        # A git pin gives way to the source of this checkout, which is what
+        # the hash is about.
+        echo "dependency_overrides:" >pubspec_overrides.yaml
+        while read -r shared; do
+            [[ "$shared" != "$package" ]] || continue
+            printf '  %s:\n    path: ../%s\n' \
+                "$(sed -n 's/^name: *//p' "../$shared/pubspec.yaml")" "$shared"
+        done < <(with_shared "$package") >>pubspec_overrides.yaml
         dart pub get && dart compile exe "bin/$program.dart" -o "$build/exe"
     ) >"$log" 2>&1; then
         # Hooks run side by side, and a running program reads its own file: one

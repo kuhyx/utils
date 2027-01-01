@@ -21,7 +21,7 @@ if (project != null) {
   FocusProject(
     start: project.start,
     dailyMinutes: project.dailyOn(day),
-    replaces: project.replacesOn(day).toSet(),
+    replaces: project.replaces.toSet(),   // as Python: not replacesOn(day)
   );
 }
 ```

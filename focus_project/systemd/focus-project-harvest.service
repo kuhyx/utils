@@ -6,5 +6,6 @@ StartLimitIntervalSec=0
 [Service]
 Type=oneshot
 WorkingDirectory=/
-ExecStart=/usr/bin/python3 -m focus_project.harvest
+# install_harvest.sh writes the folder of the checkout here.
+ExecStart=@FOCUS_PROJECT_DIR@/harvest.sh
 Nice=10

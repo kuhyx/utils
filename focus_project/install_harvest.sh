@@ -1,7 +1,7 @@
 #!/bin/bash
 # Install + enable the focus_project harvester units (systemd --user).
 # Run as the desktop user (never sudo). Idempotent. Needs focus_project
-# importable by /usr/bin/python3 (see install.sh).
+# importable by /usr/bin/python3 (see install.sh): that is the way back.
 set -euo pipefail
 
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -20,14 +20,21 @@ fi
         exit 1
     }
 
+# A unit file of this repo with the folder of this checkout in it.
+unit_text() {
+    sed "s|@FOCUS_PROJECT_DIR@|$REPO_DIR|" "$REPO_DIR/systemd/$1"
+}
+
 # The .path unit watches files inside this directory.
 mkdir -p "$DATA_DIR" "$UNIT_DIR"
 for unit in "${UNITS[@]}"; do
-    install -m 0644 "$REPO_DIR/systemd/$unit" "$UNIT_DIR/$unit"
+    unit_text "$unit" | install -m 0644 /dev/stdin "$UNIT_DIR/$unit"
 done
+# Compiles the program, so that the first event does not wait for it.
+"$REPO_DIR/harvest.sh"
 systemctl --user daemon-reload
 systemctl --user enable --now focus-project-harvest.path focus-project-harvest.timer
 for unit in "${UNITS[@]}"; do
-    diff -q "$REPO_DIR/systemd/$unit" "$UNIT_DIR/$unit"
+    unit_text "$unit" | diff -q - "$UNIT_DIR/$unit"
 done
 echo "focus-project-harvest units installed and enabled"
