@@ -1,0 +1,24 @@
+name: feedback_inbox
+description: >-
+  Turns every feedback bundle that a game saves into one task of the todo app.
+  Pure Dart, no Flutter dependency. The Python twin is in ../feedback_inbox.
+publish_to: 'none'
+version: 0.1.0
+
+environment:
+  sdk: ^3.12.2
+
+# It runs from the checkout and no app pins it, so a path is enough.
+dependencies:
+  app_errors:
+    path: ../app_errors_dart
+  args: 2.7.0
+  http: 1.7.0
+  kuhy_credit_dart:
+    path: ../kuhy_credit_dart
+  python_compat:
+    path: ../python_compat_dart
+
+dev_dependencies:
+  test: 1.34.0
+  very_good_analysis: ^11.1.0

@@ -6,6 +6,7 @@ import 'package:focus_project/src/files.dart';
 import 'package:focus_project/src/interval.dart';
 import 'package:focus_project/src/project.dart';
 import 'package:focus_project/src/projects.dart';
+import 'package:python_compat/lock.dart';
 import 'package:python_compat/python_compat.dart';
 
 const List<int> _blank = [0x20, 0x09, 0x0a, 0x0d, 0x0b, 0x0c];

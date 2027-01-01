@@ -81,7 +81,7 @@ bool isGreen(String hook, String key) =>
 /// Notes that [hook] passed on [key], in place of its older key.
 Future<void> recordGreen(String hook, String key) async {
   final path = recordPath('gate-green');
-  final lock = await RecordLock.of(path);
+  final lock = await lockRecord(path);
   replaceRecord(path, [
     ...recordLines(path).where((line) => !line.startsWith('$hook ')),
     '$hook $key',

@@ -143,7 +143,7 @@ Future<int> _write({bool dirtyOk = false}) async {
   }
   final tree = _headTree();
   final path = recordPath('gate-stamp');
-  final lock = await RecordLock.of(path);
+  final lock = await lockRecord(path);
   replaceRecord(path, [
     '$tree ${_now()} $scriptName',
     ...recordLines(
@@ -222,7 +222,7 @@ Future<int> _step(List<String> args) async {
   }
   // `steps` runs several of these at once: without the lock a record is lost,
   // or two of them see "missing" and none writes the stamp. Held to the end.
-  await RecordLock.of(recordPath('gate-steps'));
+  await lockRecord(recordPath('gate-steps'));
   recordStep(tree, hook);
   final missing = missingSteps(tree, ids);
   if (missing.isEmpty) {

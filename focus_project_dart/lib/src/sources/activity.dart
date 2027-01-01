@@ -7,6 +7,7 @@ import 'package:focus_project/src/json.dart';
 import 'package:focus_project/src/project.dart';
 import 'package:focus_project/src/projects.dart';
 import 'package:focus_project/src/sources/leetcode.dart';
+import 'package:python_compat/lock.dart';
 import 'package:python_compat/python_compat.dart';
 
 /// The longest gap between two beats of the timer that still counts.

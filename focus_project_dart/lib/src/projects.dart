@@ -5,6 +5,7 @@ import 'package:focus_project/src/files.dart';
 import 'package:focus_project/src/json.dart';
 import 'package:focus_project/src/project.dart';
 import 'package:focus_project/src/wall_time.dart';
+import 'package:python_compat/lock.dart';
 import 'package:python_compat/python_compat.dart';
 
 /// Whether the phone is ready for a trip; null means that nobody could look.
