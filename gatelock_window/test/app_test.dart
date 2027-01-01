@@ -56,12 +56,24 @@ void main() {
     testWidgets('each has a surface at its place', (tester) async {
       await open(tester);
       expect(tester.getTopLeft(on(small)).dx, greaterThanOrEqualTo(3840));
-      expect(tester.getSize(on(big)).width, 3840);
+      expect(tester.getRect(on(big)).width, 3840);
+      expect(tester.getRect(on(small)).width, closeTo(2560, 0.01));
+    });
+
+    testWidgets('each is laid out for 1080p, and drawn bigger', (tester) async {
+      await open(tester);
+      for (final monitor in [big, small]) {
+        expect(tester.getSize(on(monitor)).width, closeTo(1920, 0.01));
+      }
+      double tall(Monitor monitor) => tester
+          .getRect(find.widgetWithText(FilledButton, monitor.name))
+          .height;
+      expect(tall(big) / tall(small), closeTo(1.5, 0.01));
     });
 
     testWidgets('X pixels are turned into units of Flutter', (tester) async {
       await open(tester, ratio: 2);
-      expect(tester.getSize(on(big)).width, 1920);
+      expect(tester.getRect(on(big)).width, 1920);
     });
 
     testWidgets('the primary one has the keys; both show it', (tester) async {
@@ -128,10 +140,10 @@ void main() {
     expect(find.text('Study'), findsOneWidget);
     expect(find.text('three'), findsOneWidget);
     expect(find.text('four'), findsNothing);
-    expect(
-      tester.getBottomLeft(find.text('three')).dy,
-      lessThanOrEqualTo(area.height),
-    );
+    final last = tester.getRect(find.text('three'));
+    expect(last.bottom, lessThanOrEqualTo(area.height));
+    // FakeScreen has a 4K monitor: twice the line of 12 px.
+    expect(last.height, greaterThanOrEqualTo(24));
   });
 
   group('the demo', () {

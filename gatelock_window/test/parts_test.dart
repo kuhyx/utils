@@ -47,11 +47,27 @@ void main() {
     });
   });
 
+  test('the zoom makes a big monitor look like 1080p, not a small one', () {
+    Area of(int width, int height) =>
+        (left: 0, top: 0, width: width, height: height);
+    expect(zoomOf(of(3840, 2160), {}), 2);
+    expect(zoomOf(of(2560, 1440), {}), closeTo(1.333, 0.001));
+    for (final (width, height) in [(1920, 1080), (1366, 768), (800, 600)]) {
+      expect(zoomOf(of(width, height), {}), 1);
+    }
+    // The narrow side counts: a wide or an upright monitor must not overflow.
+    expect(zoomOf(of(3840, 1080), {}), 1);
+    expect(zoomOf(of(1440, 2560), {}), 1);
+    expect(zoomOf(of(3840, 2160), {densityVariable: '1.5'}), 1);
+    expect(zoomOf(of(3840, 2160), {densityVariable: 'x'}), 2);
+  });
+
   test('the strip is at the top right of its monitor', () {
     const theme = GateTheme();
     final one = stripArea(small, const StripContent('a'), theme);
-    expect(one.left + one.width + 16, 3840 + 2560);
-    expect(one.top, 16);
+    expect(one.width, 560);
+    expect(one.left + one.width + 21, 3840 + 2560);
+    expect(one.top, 21);
     final more = stripArea(small, const StripContent('a', ['b', 'c']), theme);
     expect(more.height, greaterThan(one.height));
   });

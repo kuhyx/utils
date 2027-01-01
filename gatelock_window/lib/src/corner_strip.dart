@@ -7,7 +7,7 @@ import 'package:flutter/widgets.dart';
 import 'package:gatelock/gatelock.dart';
 import 'package:gatelock_window/src/gate_theme.dart';
 
-/// How wide the strip is.
+/// How wide the strip is, before the zoom of its monitor.
 const kStripWidth = 420;
 
 /// The pause between two looks at what the strip says.
@@ -58,11 +58,14 @@ Area stripArea(Monitor monitor, StripContent content, GateTheme theme) {
     painter.dispose();
   }
   final (:left, :top, :width, height: _) = monitor.area;
+  final zoom = zoomOf(monitor.area);
+  final wide = (kStripWidth * zoom).ceil();
+  final gap = (theme.md * zoom).toInt();
   return (
-    left: left + width - kStripWidth - theme.md.toInt(),
-    top: top + theme.md.toInt(),
-    width: kStripWidth,
-    height: height.ceil(),
+    left: left + width - wide - gap,
+    top: top + gap,
+    width: wide,
+    height: (height * zoom).ceil(),
   );
 }
 

@@ -259,7 +259,7 @@ void main() {
     test('shows in the corner and ends when it has nothing to say', () async {
       await show();
       final strip = bench.screen.strip!;
-      expect(strip.width, kStripWidth);
+      expect(strip.width, 2 * kStripWidth);
       expect(strip.left + strip.width, lessThan(big.area.width));
       expect(bench.window.strip?.title, 'Study');
       content = null;

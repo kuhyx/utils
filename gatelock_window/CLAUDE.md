@@ -21,6 +21,7 @@ void main() => runLock(errors, (run) async {
 - `onClose` has 10 s. After that the screen is given back in any case.
 - `suspend` and `resume` are for study mode; `showStrip` shows what is left of it.
 - `GateScroll` is the fallback for a surface that is too tall, and logs it. Every screen must fit 1366x768: check that in a widget test.
+- A surface is zoomed to its monitor (`zoomOf`: 2 on 4K, 1.33 on 1440p, 1 up to 1080p), so it always lays out for about 1080p. `GATELOCK_UI_DENSITY` turns this off and sets `GateTheme.density`.
 - Buttons, colours and headings come from `design_system`. Sizes come from `GateTheme`.
 - The escape form is not here: each app has its own, over `EscapeTracker`.
 
@@ -39,10 +40,11 @@ void main() => runLock(errors, (run) async {
 
 Each case runs for the Python lock and for this one, and for each mix where two locks meet: a typed word, a click, SIGTERM, `kill -9`, an input that another program has, monitors that go and come, a stronger lock that comes late, a new keymap, a dead sync, an X server that dies or is not there.
 
-Three differences, on purpose:
+Four differences, on purpose:
 
 - When the monitor with the focus goes, this lock moves the keys to the next one. In Python the user has to click on a field first.
 - A sync that never answers stops the Python window. Here the buttons still work.
+- On a monitor above 1080p this lock draws bigger. Python draws the same pixels on each.
 - A teardown that never ends keeps the Python lock on the screen. Here it has 10 s.
 
 A real switch to a text console cannot be tested there. The tests check the keymap option that forbids it.

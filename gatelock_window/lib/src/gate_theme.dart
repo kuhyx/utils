@@ -5,18 +5,53 @@ library;
 import 'dart:io';
 import 'dart:math';
 
-import 'package:flutter/painting.dart';
+import 'package:flutter/widgets.dart';
+import 'package:gatelock/gatelock.dart';
 
-/// Set to a number, it is the scale of every monitor.
+/// Set to a number, it is the scale of every monitor: [densityOf] gives it, and
+/// [zoomOf] adds nothing.
 const densityVariable = 'GATELOCK_UI_DENSITY';
 
 /// How much smaller everything gets on a monitor of [height] pixels. Every
 /// screen of every app fits in 768.
-double densityOf(num height, [Map<String, String>? environment]) {
+double densityOf(num height, [Map<String, String>? environment]) =>
+    _forced(environment) ?? (height < 768 ? 0.7 : 1);
+
+/// How many pixels of a monitor of [area] make one unit of its surface: 2 on
+/// 3840x2160, and never less than 1. So a surface is as big to the eye there as
+/// on 1920x1080.
+double zoomOf(Area area, [Map<String, String>? environment]) =>
+    _forced(environment) != null
+    ? 1
+    : max(1, min(area.width / 1920, area.height / 1080));
+
+double? _forced(Map<String, String>? environment) {
   final forced = (environment ?? Platform.environment)[densityVariable];
   final scale = double.tryParse(forced ?? '');
-  if (scale != null && scale.isFinite && scale > 0) return scale;
-  return height < 768 ? 0.7 : 1;
+  return scale != null && scale.isFinite && scale > 0 ? scale : null;
+}
+
+/// Draws [child] with [zoom] of its parent's units to one of its own, over all
+/// the room there is.
+class Zoomed extends StatelessWidget {
+  /// Draws [child] bigger by [zoom].
+  const new({required this.zoom, required this.child, super.key});
+
+  /// How much bigger.
+  final double zoom;
+
+  /// What is drawn.
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => SizedBox.expand(
+    child: LayoutBuilder(
+      builder: (context, room) => FittedBox(
+        fit: BoxFit.fill,
+        child: SizedBox.fromSize(size: room.biggest / zoom, child: child),
+      ),
+    ),
+  );
 }
 
 /// The sizes on one monitor.

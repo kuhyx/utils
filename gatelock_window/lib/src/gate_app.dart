@@ -100,13 +100,16 @@ class _GateAppState extends State<GateApp> {
     final window = widget.window;
     final main = window.main;
     final strip = window.strip;
+    final ratio = MediaQuery.devicePixelRatioOf(context);
     if (strip != null && main != null) {
-      return CornerStrip(
-        content: strip,
-        theme: GateTheme(densityOf(main.area.height)),
+      return Zoomed(
+        zoom: zoomOf(main.area) / ratio,
+        child: CornerStrip(
+          content: strip,
+          theme: GateTheme(densityOf(main.area.height)),
+        ),
       );
     }
-    final ratio = MediaQuery.devicePixelRatioOf(context);
     return Stack(
       children: [
         for (final monitor in window.monitors)
@@ -115,16 +118,19 @@ class _GateAppState extends State<GateApp> {
             rect: _logical(monitor.area, ratio),
             child: FocusScope(
               node: _scopes[monitor.name],
-              // Its own overlay: the tip of a button stays on its monitor.
-              child: Overlay.wrap(
-                child: ColoredBox(
-                  color: AppPalette.ink,
-                  child: Builder(
-                    builder: (context) => widget.surface(context, (
-                      monitor: monitor,
-                      theme: GateTheme(densityOf(monitor.area.height)),
-                      first: monitor == main,
-                    )),
+              child: Zoomed(
+                zoom: zoomOf(monitor.area) / ratio,
+                // Its own overlay: the tip of a button stays on its monitor.
+                child: Overlay.wrap(
+                  child: ColoredBox(
+                    color: AppPalette.ink,
+                    child: Builder(
+                      builder: (context) => widget.surface(context, (
+                        monitor: monitor,
+                        theme: GateTheme(densityOf(monitor.area.height)),
+                        first: monitor == main,
+                      )),
+                    ),
                   ),
                 ),
               ),
