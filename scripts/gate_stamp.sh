@@ -315,4 +315,9 @@ main() {
     esac
 }
 
+# The Dart twin, gate_stamp_dart, runs where it can. The code above is the way
+# back: no dart, or UTILS_GATE=python. Both share the records and their locks.
+rc=0
+UTILS_HOME="$SCRIPT_DIR/.." "$SCRIPT_DIR/dart_gate.sh" gate_stamp_dart gate_stamp "$@" || rc=$?
+[[ $rc -eq 125 ]] || exit "$rc"
 main "$@"
