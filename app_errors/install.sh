@@ -3,9 +3,10 @@
 # ============================================================================
 # Install the app-errors CLI and its ingest timer for the current user.
 #
-# Own venv at ~/.local/share/app-errors/venv, the package installed editable
-# from this checkout (run it from the live ~/src/utils, never a worktree).
-# crdt-sync comes from the sibling directory, so the venv runs what is on disk.
+# ~/.local/bin/app-errors links to app-errors.sh of this checkout (run it from
+# the live ~/src/utils, never a worktree), which runs the compiled Dart program.
+# Its way back is the Python package, installed editable in its own venv at
+# ~/.local/share/app-errors/venv with crdt-sync from the sibling directory.
 # Idempotent: rerun it after any change. Exits non-zero unless the timer is
 # active and one ingest pass over the local spool succeeds.
 # ============================================================================
@@ -29,7 +30,7 @@ build_venv() {
     "$VENV_DIR/bin/pip" install --quiet --no-deps "$UTILS_DIR/kuhy_credit" || fail "kuhy_credit"
     "$VENV_DIR/bin/pip" install --quiet --no-deps -e "$REPO_DIR" || fail "app-errors"
     mkdir -p "$BIN_DIR"
-    ln -sf "$VENV_DIR/bin/app-errors" "$BIN_DIR/app-errors"
+    ln -sf "$REPO_DIR/app-errors.sh" "$BIN_DIR/app-errors"
 }
 
 install_timer() {
@@ -41,13 +42,16 @@ install_timer() {
 
 verify() {
     systemctl --user is-active --quiet "$TIMER" || fail "$TIMER is not active"
-    "$VENV_DIR/bin/app-errors" ingest --no-rtdb >/dev/null || fail "a spool-only ingest pass failed"
+    "$VENV_DIR/bin/app-errors" --help >/dev/null || fail "the Python way back does not start"
+    "$BIN_DIR/app-errors" ingest --no-rtdb >/dev/null || fail "a spool-only ingest pass failed"
     log "ok: $TIMER active, ingest runs"
 }
 
 main() {
     log "installing app-errors from $REPO_DIR"
     build_venv
+    # Compiles the program, so that the timer does not wait for it.
+    "$BIN_DIR/app-errors" --help >/dev/null || fail "app-errors does not start"
     install_timer
     verify
 }

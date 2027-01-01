@@ -4,7 +4,7 @@ After=network-online.target
 
 [Service]
 Type=oneshot
-ExecStart=%h/.local/share/app-errors/venv/bin/app-errors ingest
+ExecStart=%h/.local/bin/app-errors ingest
 Nice=19
 IOSchedulingClass=idle
 TimeoutStartSec=120

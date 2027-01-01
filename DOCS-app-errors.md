@@ -61,3 +61,6 @@ shipped fixes by `fixed_build`.
 `scripts/deploy.sh` runs `app_errors/install.sh`. That installs the venv and
 `~/.local/bin/app-errors`, enables the timer, and checks that the timer is
 active and the venv imports the live checkout.
+
+The command runs the Dart code in `app_errors_dart`.
+With `UTILS_GATE=python` it runs the Python code.

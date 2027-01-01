@@ -1,6 +1,6 @@
 # app_errors (Dart)
 
-Dart twin of the Python package `../app_errors`: same signatures, same state file, same board reports, same requests to the database. What it is for and why stays in the docstrings there and in `../README.md`. The command still has the Python one as its way back.
+Dart twin of the Python package `../app_errors`: same signatures, same state file, same board reports, same requests to the database. What it is for and why stays in the docstrings there and in `../README.md`. The command `../app_errors/app-errors.sh` runs it compiled; `UTILS_GATE=python` runs the Python one.
 
 `ingest` reads the database and the spool, merges by signature into `~/.local/state/app-errors-ingest/state.json` and writes `~/.local/state/app-errors/<app>.json` for the board of todoImplementer. That state is the only copy of old reports: a test never writes to it, it passes its own `Paths`.
 

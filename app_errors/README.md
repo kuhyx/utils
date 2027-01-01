@@ -46,6 +46,9 @@ app-errors ingest --no-rtdb    # local spool only
 app-errors resolve <app> <signature>   # mark it fixed; a newer build reopens it
 ```
 
+The command runs the `Dart` code in `app_errors_dart`.
+With `UTILS_GATE=python` it runs the `Python` code here.
+
 `app_errors/install.sh` installs the venv
 (`~/.local/share/app-errors/venv`), the `app-errors` link and
 `app-errors-ingest.timer`. `scripts/deploy.sh` runs it.
