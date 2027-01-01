@@ -37,4 +37,9 @@ main() {
     fi
 }
 
+# The Dart twin, gate_checks_dart, runs where it can. The code above is the way
+# back: no dart, or UTILS_GATE=python.
+rc=0
+UTILS_HOME="$REPO_ROOT" "$(dirname "${BASH_SOURCE[0]}")/dart_gate.sh" gate_checks_dart check_subproject_scope "$@" || rc=$?
+[[ $rc -eq 125 ]] || exit "$rc"
 main "$@"

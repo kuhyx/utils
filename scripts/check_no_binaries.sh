@@ -51,7 +51,7 @@ build_pattern() {
 load_allowlist() {
 	[[ -f "$ALLOWLIST_FILE" ]] || return 0
 	local line
-	while IFS= read -r line; do
+	while IFS= read -r line || [[ -n "$line" ]]; do
 		[[ "$line" =~ ^[[:space:]]*# ]] && continue
 		[[ -z "${line// /}" ]] && continue
 		allowed_patterns+=("$line")
@@ -101,4 +101,9 @@ main() {
 	fi
 }
 
+# The Dart twin, gate_checks_dart, runs where it can. The code above is the way
+# back: no dart, or UTILS_GATE=python.
+rc=0
+"$(dirname "${BASH_SOURCE[0]}")/dart_gate.sh" gate_checks_dart check_no_binaries "$@" || rc=$?
+[[ $rc -eq 125 ]] || exit "$rc"
 main "$@"

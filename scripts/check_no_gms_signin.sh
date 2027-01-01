@@ -106,7 +106,7 @@ gradle_offenders() {
         grep -nE "$GRADLE_PATTERN" "$file" \
             | grep -vE '^[0-9]+:[[:space:]]*(//|#|\*|/\*)' \
             | sed "s|^|$file:|" || true
-    done < <(find "$android_dir" \( "${PRUNE[@]}" \) -prune -o -type f \
+    done < <(find -H "$android_dir" \( "${PRUNE[@]}" \) -prune -o -type f \
         \( -name 'build.gradle*' -o -name '*.versions.toml' \) -print0)
 }
 
@@ -153,7 +153,7 @@ collect_locks() {
     local arg
     for arg in "$@"; do
         if [[ -d "$arg" ]]; then
-            find "$arg" \( "${PRUNE[@]}" \) -prune -o -type f \
+            find -H "$arg" \( "${PRUNE[@]}" \) -prune -o -type f \
                 -name pubspec.lock -print0
         else
             printf '%s\0' "$arg"
@@ -190,4 +190,9 @@ main() {
     return "$failed"
 }
 
+# The Dart twin, gate_checks_dart, runs where it can. The code above is the way
+# back: no dart, or UTILS_GATE=python.
+rc=0
+"$(dirname "${BASH_SOURCE[0]}")/dart_gate.sh" gate_checks_dart check_no_gms_signin "$@" || rc=$?
+[[ $rc -eq 125 ]] || exit "$rc"
 main "$@"
