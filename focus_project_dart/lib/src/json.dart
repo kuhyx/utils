@@ -16,14 +16,6 @@ int intOf(Object? value) => switch (value) {
   _ => throw FormatException('not a whole number: $value'),
 };
 
-/// Whether Python's `if value` takes this value of JSON for true.
-bool isTruthy(Object? value) => switch (value) {
-  null || false || 0 || '' => false,
-  final List<Object?> list => list.isNotEmpty,
-  final Map<Object?, Object?> map => map.isNotEmpty,
-  _ => true,
-};
-
 /// A row of JSON, read with a [FormatException] for what is not right.
 extension JsonRow on Map<String, Object?> {
   /// The value of a [key] that must be there.

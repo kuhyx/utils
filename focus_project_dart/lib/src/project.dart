@@ -101,7 +101,7 @@ class Project {
       final ended = row['ended_on'];
       final test = row['test_at'];
       String text(String key) =>
-          isTruthy(row[key]) ? pythonStrOf(row[key]) : '';
+          pythonTruthOf(row[key]) ? pythonStrOf(row[key]) : '';
       final kind = text('kind');
       return Project(
         id: pythonStrOf(row.need('id')),
@@ -113,14 +113,14 @@ class Project {
         unlockMinutes: intOf(row.need('unlock_minutes')),
         subjects: row.texts('subjects'),
         sitePatterns: row.texts('site_patterns'),
-        endedOn: isTruthy(ended) ? dayOf(ended) : null,
+        endedOn: pythonTruthOf(ended) ? dayOf(ended) : null,
         createdMs: row.containsKey('created_ms') ? intOf(row['created_ms']) : 0,
         workUrl: text('work_url'),
         history: [
           for (final item in row.rows('history')) Limits.fromJson(rowOf(item)),
         ],
         kind: kind.isEmpty ? focusKind : kind,
-        testAt: isTruthy(test) ? _testAt(test) : null,
+        testAt: pythonTruthOf(test) ? _testAt(test) : null,
         inviteUrl: text('invite_url'),
         trips: [
           for (final item in row.rows('trips')) Trip.fromJson(rowOf(item)),
@@ -138,7 +138,7 @@ class Project {
       (value is String ? WallTime.tryParse(value) : null) ??
       (throw FormatException('test_at is no time without a zone: $value'));
 
-  static Map<Day, bool> _answers(Object? value) => !isTruthy(value)
+  static Map<Day, bool> _answers(Object? value) => !pythonTruthOf(value)
       ? const {}
       : byDay({
           for (final MapEntry(:key, :value) in rowOf(value).entries)

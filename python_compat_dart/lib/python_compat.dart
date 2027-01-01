@@ -11,7 +11,13 @@ export 'src/path.dart' show PythonPath;
 export 'src/pattern.dart' show pythonRegExp;
 export 'src/read.dart' show pythonJsonDecode, pythonJsonDecodeBytes;
 export 'src/scalar.dart'
-    show pythonFloatOf, pythonInstantOf, pythonReprOf, pythonStrOf, pythonStrip;
+    show
+        pythonFloatOf,
+        pythonInstantOf,
+        pythonReprOf,
+        pythonStrOf,
+        pythonStrip,
+        pythonTruthOf;
 export 'src/sign.dart' show rowIsGenuine, rowSignature;
 export 'src/text.dart'
     show

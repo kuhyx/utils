@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:agent_ready/src/context.dart';
 import 'package:agent_ready/src/formats.dart';
 import 'package:agent_ready/src/site.dart';
+import 'package:python_compat/python_compat.dart';
 
 const Map<String, Object> _initialize = {
   'jsonrpc': '2.0',
@@ -47,15 +48,6 @@ Future<void> _checkAuth(Context context) async {
   ], 'OAuth metadata discoverable under /.well-known');
 }
 
-/// Whether Python takes [value] for true.
-bool _truthy(Object? value) => switch (value) {
-  null || false || '' => false,
-  final num number => number != 0,
-  final List<Object?> list => list.isNotEmpty,
-  final Map<Object?, Object?> map => map.isNotEmpty,
-  _ => true,
-};
-
 Future<void> _checkOpenApi(Context context) async {
   final report = context.report;
   final document = await _json(context, '/openapi.json');
@@ -74,7 +66,7 @@ Future<void> _checkOpenApi(Context context) async {
             if (_methods.contains(key)) value,
   ];
   final missing = operations
-      .where((o) => o is! Map || !_truthy(o['operationId']))
+      .where((o) => o is! Map || !pythonTruthOf(o['operationId']))
       .length;
   report.verdict('AR-ACT-02', [
     if (operations.isEmpty) 'no operations in paths',

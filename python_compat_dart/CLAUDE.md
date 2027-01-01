@@ -13,6 +13,7 @@ dayOfSeconds(stamp);                          // the local day of a unix time
 pythonFloatOf(raw);                           // float(str(raw)), null for a ValueError
 pythonInstantOf(raw);                         // datetime.fromisoformat(str(raw)), the same
 pythonReprOf(text);                           // repr(text), for the messages
+pythonTruthOf(raw);                           // bool(raw), of a value from JSON
 pythonSplitLines(text);  pythonReadText(path);  // splitlines(); read_text(), null if unreadable
 RegExp('[$pythonWordClass]', unicode: true);  // Python's \w; pythonSpaceClass is its \s
 PythonPath('a//b.py').suffix;                 // PurePosixPath: parts, name, stem, relativeTo, order

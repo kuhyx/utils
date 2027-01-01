@@ -4,7 +4,6 @@ import 'dart:math' show min;
 import 'package:focus_project/src/errors.dart';
 import 'package:focus_project/src/files.dart';
 import 'package:focus_project/src/interval.dart';
-import 'package:focus_project/src/json.dart';
 import 'package:focus_project/src/project.dart';
 import 'package:focus_project/src/projects.dart';
 import 'package:python_compat/python_compat.dart';
@@ -119,7 +118,7 @@ int _paidMinutes(
         minutes >= 1 &&
         row['day'] == '$day' &&
         detail['project'] == id &&
-        isTruthy(detail['carry']) == carry &&
+        pythonTruthOf(detail['carry']) == carry &&
         rowIsGenuine(row, key)) {
       byId.update(
         pythonStrOf(row['entry_id']),

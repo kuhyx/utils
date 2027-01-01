@@ -34,6 +34,14 @@ String pythonReprOf(String text) {
 
 String _hex(int rune, int width) => rune.toRadixString(16).padLeft(width, '0');
 
+/// Whether Python's `if value` takes a value that came from JSON for true.
+bool pythonTruthOf(Object? value) => switch (value) {
+  null || false || 0 || '' => false,
+  final List<Object?> list => list.isNotEmpty,
+  final Map<Object?, Object?> map => map.isNotEmpty,
+  _ => true,
+};
+
 /// Python's `str(value)` of a value that came from JSON.
 ///
 /// A list or an object gives its JSON text instead: no reader accepts either.

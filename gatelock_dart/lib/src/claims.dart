@@ -60,11 +60,11 @@ class Claim {
       pid: pid,
       started: pythonStrOf(raw['started']),
       grab: grab,
-      disableVt: _truth(raw['disable_vt']),
+      disableVt: pythonTruthOf(raw['disable_vt']),
       instanceId: pythonStrOf(raw['instance_id']),
       // Writers before 0.11 had no such key: trust the grab they declare.
       grabHeld: raw.containsKey('grab_held')
-          ? _truth(raw['grab_held'])
+          ? pythonTruthOf(raw['grab_held'])
           : grab != 'none',
       released: raw.containsKey('released') ? pythonStrOf(raw['released']) : '',
     );
@@ -152,15 +152,6 @@ final _digits = RegExp(r'^[+-]?[0-9]+(?:_[0-9]+)*$');
 int? _intOfText(String text) => _digits.hasMatch(text)
     ? BigInt.parse(text.replaceAll('_', '')).toInt()
     : null;
-
-/// Python's `bool(value)`.
-bool _truth(Object? value) => switch (value) {
-  null || false || 0 || '' => false,
-  final double number => number != 0,
-  final List<Object?> list => list.isNotEmpty,
-  final Map<String, Object?> map => map.isNotEmpty,
-  _ => true,
-};
 
 /// The folder of the claims and of the screen's lock file.
 ///
