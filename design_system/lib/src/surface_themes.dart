@@ -65,6 +65,14 @@ ThemeData withSurfaceThemes(ThemeData base, {bool onCpu = false}) {
       ),
       clipBehavior: Clip.antiAlias,
     ),
+    // Material's own are at 60% strength: 4.4:1.
+    datePickerTheme: DatePickerThemeData(
+      subHeaderForegroundColor: scheme.onSurfaceVariant,
+      toggleButtonTextStyle: font.copyWith(
+        color: scheme.onSurfaceVariant,
+        fontSize: AppTextSize.body,
+      ),
+    ),
     popupMenuTheme: PopupMenuThemeData(
       color: scheme.surfaceContainerHighest,
       elevation: 0,

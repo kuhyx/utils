@@ -41,33 +41,69 @@ Future<List<String>> contrastFaults(
     if (_isExempt(element, exempt)) {
       continue;
     }
+    final opacity = _opacity(box);
+    // Not painted at all, as the hint under a resting label is not.
+    if (opacity == 0) {
+      continue;
+    }
     // A line of text right above or below is no background.
-    final ground = shot.around(place, [
+    final others = [
       for (final other in places.entries)
         if (other.key != element &&
             !other.value.contains(place.center) &&
             other.value.overlaps(place.inflate(1)))
           other.value,
-    ]);
+    ];
+    final ground = shot.around(place, others);
     if (ground == null) {
       continue;
     }
-    final opacity = _opacity(box);
-    for (final ink in _inks(element)) {
-      final seen = Color.alphaBlend(
-        ink.color.withValues(alpha: ink.color.a * opacity),
-        ground,
+    var found = _faint(element, opacity, ground);
+    // The line around the text can hold the edge of a glyph, as that of a bold
+    // one in a badge, or the border of a pill. What is behind a text shows when
+    // the text is not painted.
+    if (found.isNotEmpty && box is RenderParagraph) {
+      final bare = await _Shot.without(tester, view, box);
+      found = _faint(element, opacity, bare.behind(place, others) ?? ground);
+    }
+    faults.addAll(found);
+  }
+  return faults;
+}
+
+/// The inks of [element] that are too faint on [ground].
+List<String> _faint(Element element, double opacity, Color ground) {
+  final faults = <String>[];
+  for (final ink in _inks(element)) {
+    final seen = Color.alphaBlend(
+      ink.color.withValues(alpha: ink.color.a * opacity),
+      ground,
+    );
+    final ratio = _ratio(seen, ground);
+    if (ratio < ink.need - 0.01) {
+      faults.add(
+        '${ink.name} is ${ratio.toStringAsFixed(2)}:1, needs ${ink.need}:1 '
+        '(${_hex(seen)} on ${_hex(ground)})',
       );
-      final ratio = _ratio(seen, ground);
-      if (ratio < ink.need - 0.01) {
-        faults.add(
-          '${ink.name} is ${ratio.toStringAsFixed(2)}:1, needs ${ink.need}:1 '
-          '(${_hex(seen)} on ${_hex(ground)})',
-        );
-      }
     }
   }
   return faults;
+}
+
+/// [span] with no glyph to see; a background of its own stays.
+InlineSpan _unpainted(InlineSpan span) {
+  if (span is! TextSpan) {
+    return span;
+  }
+  const clear = Color(0x00000000);
+  final style = span.style ?? const TextStyle();
+  return TextSpan(
+    text: span.text,
+    style: style.foreground == null
+        ? style.copyWith(color: clear)
+        : style.copyWith(foreground: Paint()..color = clear),
+    children: span.children?.map(_unpainted).toList(),
+  );
 }
 
 String _hex(Color color) =>
@@ -222,10 +258,32 @@ class _Shot {
     return shot!;
   }
 
+  /// The page with the text of [paragraph] left out.
+  static Future<_Shot> without(
+    WidgetTester tester,
+    RenderView view,
+    RenderParagraph paragraph,
+  ) async {
+    final text = paragraph.text;
+    paragraph.text = _unpainted(text);
+    await tester.pump();
+    final shot = await take(tester, view);
+    paragraph.text = text;
+    await tester.pump();
+    return shot;
+  }
+
   /// The commonest colour in the line of pixels just outside [place], less
   /// those in [texts].
-  Color? around(Rect place, List<Rect> texts) {
-    final box = place.inflate(1);
+  Color? around(Rect place, List<Rect> texts) =>
+      _commonest(place.inflate(1), texts, inside: false);
+
+  /// The commonest colour in [place], less the pixels in [texts].
+  Color? behind(Rect place, List<Rect> texts) =>
+      _commonest(place, texts, inside: true);
+
+  /// The commonest colour on the edge of [box], or with [inside] in all of it.
+  Color? _commonest(Rect box, List<Rect> texts, {required bool inside}) {
     final left = box.left.floor();
     final right = box.right.ceil() - 1;
     final top = box.top.floor();
@@ -250,6 +308,9 @@ class _Shot {
     for (var y = top; y <= bottom; y++) {
       look(left, y);
       look(right, y);
+      for (var x = left + 1; inside && x < right; x++) {
+        look(x, y);
+      }
     }
     if (count.isEmpty) {
       return null;

@@ -24,6 +24,17 @@ void main() {
     expect(find.byIcon(Icons.lock_open), findsOneWidget);
   });
 
+  testWidgets('the button, the field and the check have a name', (t) async {
+    final semantics = t.ensureSemantics();
+    await pump(t, locked: true);
+    await expectLater(t, meetsGuideline(labeledTapTargetGuideline));
+    await t.tap(find.byType(IconButton));
+    await t.pumpAndSettle();
+    expect(find.text('Passphrase'), findsOneWidget);
+    await expectLater(t, meetsGuideline(labeledTapTargetGuideline));
+    semantics.dispose();
+  });
+
   testWidgets('entering a passphrase stores it and notifies', (t) async {
     var saved = 0;
     await pump(t, locked: true, cb: () => saved++);

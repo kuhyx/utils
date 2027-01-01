@@ -8,11 +8,22 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// 2.5.5 Target Size (Enhanced).
-const _target = MinimumTapTargetGuideline(
-  size: Size(44, 44),
-  link: 'https://www.w3.org/TR/WCAG22/#target-size-enhanced',
-);
+/// 2.5.5 Target Size (Enhanced), less the targets in [equivalent]: those with
+/// another control of full size on the page that does the same.
+// ignore: invalid_use_of_visible_for_testing_member, this library is for tests
+class _Target extends MinimumTapTargetGuideline {
+  const _Target(this.equivalent)
+    : super(
+        size: const Size(44, 44),
+        link: 'https://www.w3.org/TR/WCAG22/#target-size-enhanced',
+      );
+
+  final Set<int> equivalent;
+
+  @override
+  bool shouldSkipNode(SemanticsNode node) =>
+      equivalent.contains(node.id) || super.shouldSkipNode(node);
+}
 
 /// Fails when the page that [tester] shows breaks WCAG 2.2 level AAA. Pump the
 /// page first, then call this once for each state worth a look (a list, an
@@ -44,7 +55,7 @@ Future<void> expectWcagAaa(
       final found = [
         ...await contrastFaults(tester, skip: except.keys),
         ..._unreachable(tester),
-        for (final guideline in [_target, labeledTapTargetGuideline])
+        for (final guideline in [_Target(_days()), labeledTapTargetGuideline])
           ?await _reasonOf(guideline, tester),
       ];
       faults.addAll([for (final fault in found) '${brightness.name}: $fault']);
@@ -108,6 +119,32 @@ List<String> _unreachable(WidgetTester tester) {
     visit(view.owner!.semanticsOwner!.rootSemanticsNode!);
   }
   return faults;
+}
+
+/// The days of Material's date picker, which are as low as its window makes
+/// them, when its button to type the date instead is there.
+Set<int> _days() {
+  final days = <int>{};
+  for (final day in find.byElementPredicate((element) {
+    return '${element.widget.runtimeType}' == '_Day';
+  }).evaluate()) {
+    final mode = day
+        .findAncestorWidgetOfExactType<DatePickerDialog>()
+        ?.initialEntryMode;
+    if (mode != DatePickerEntryMode.calendar &&
+        mode != DatePickerEntryMode.input) {
+      continue;
+    }
+    // The grid around the days may own the node, so look up from the day.
+    RenderObject? part = day.renderObject;
+    while (part != null && part.debugSemantics == null) {
+      part = part.parent;
+    }
+    if (part?.debugSemantics case final node? when node.rect.size == day.size) {
+      days.add(node.id);
+    }
+  }
+  return days;
 }
 
 /// The drag handle of each sheet that Escape closes: a tap on it does the same.

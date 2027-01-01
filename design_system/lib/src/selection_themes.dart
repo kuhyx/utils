@@ -55,7 +55,8 @@ ThemeData withSelectionThemes(ThemeData base) {
         fontSize: AppTextSize.label,
         color: _OnOffColor(scheme.onPrimary, scheme.onSurface),
       ),
-      iconTheme: IconThemeData(color: scheme.onSurfaceVariant, size: 18),
+      // No colour: Material's own follows on and off, one given here does not.
+      iconTheme: const IconThemeData(size: 18),
       checkmarkColor: scheme.onPrimary,
       deleteIconColor: scheme.onSurfaceVariant,
       elevation: 0,

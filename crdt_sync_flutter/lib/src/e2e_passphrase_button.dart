@@ -1,5 +1,5 @@
-/// A text-free control to enter the shared crdt-sync passphrase: a lock icon
-/// opens a hidden field; the check icon (or Enter) saves it to the keystore.
+/// A control to enter the shared crdt-sync passphrase: a lock icon opens a
+/// hidden field; the check icon (or Enter) saves it to the keystore.
 library;
 
 import 'package:crdt_sync_flutter/src/e2e_bootstrap.dart';
@@ -14,6 +14,7 @@ class E2ePassphraseButton extends StatelessWidget {
     required this.locked,
     this.onSaved,
     this.storage = kSecureStorage,
+    this.label = 'Passphrase',
     super.key,
   });
 
@@ -26,10 +27,13 @@ class E2ePassphraseButton extends StatelessWidget {
   /// The keystore; only tests pass another.
   final FlutterSecureStorage storage;
 
+  /// The name of the button and of the field, in the language of the app.
+  final String label;
+
   Future<void> _ask(BuildContext context) async {
     final entered = await showDialog<String>(
       context: context,
-      builder: (_) => const _PassphraseDialog(),
+      builder: (_) => _PassphraseDialog(label),
     );
     if (entered == null || entered.isEmpty) return;
     await saveE2ePassphrase(entered, storage: storage);
@@ -38,13 +42,16 @@ class E2ePassphraseButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => IconButton(
+    tooltip: label,
     icon: Icon(locked ? Icons.lock : Icons.lock_open),
     onPressed: () => _ask(context),
   );
 }
 
 class _PassphraseDialog extends StatefulWidget {
-  const _PassphraseDialog();
+  const _PassphraseDialog(this.label);
+
+  final String label;
 
   @override
   State<_PassphraseDialog> createState() => _PassphraseDialogState();
@@ -65,10 +72,12 @@ class _PassphraseDialogState extends State<_PassphraseDialog> {
       controller: _controller,
       obscureText: true,
       autofocus: true,
+      decoration: InputDecoration(labelText: widget.label),
       onSubmitted: (value) => Navigator.of(context).pop(value),
     ),
     actions: [
       IconButton(
+        tooltip: MaterialLocalizations.of(context).saveButtonLabel,
         icon: const Icon(Icons.check),
         onPressed: () => Navigator.of(context).pop(_controller.text),
       ),

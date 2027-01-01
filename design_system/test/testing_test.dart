@@ -63,6 +63,113 @@ void main() {
     );
   });
 
+  testWidgets('the label of a badge is measured on its fill', (tester) async {
+    await tester.pumpWidget(
+      _app(Badge.count(count: 7, child: const Icon(Icons.mail))),
+    );
+    await expectWcagAaa(tester);
+    await fails(
+      tester,
+      Badge.count(
+        count: 7,
+        backgroundColor: const Color(0xFFE57373),
+        child: const Icon(Icons.mail),
+      ),
+      '"7" is',
+    );
+  });
+
+  testWidgets('the line of a pill is not the background of its words', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _app(
+        Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (final tone in AppPillTone.values)
+              Padding(
+                padding: const EdgeInsets.only(top: 0.5),
+                child: AppPill('+64h 00m', tone: tone),
+              ),
+          ],
+        ),
+      ),
+    );
+    await expectWcagAaa(tester);
+  });
+
+  testWidgets('the icon of a chip is seen when it is on and off', (
+    tester,
+  ) async {
+    const star = Icon(Icons.star);
+    await tester.pumpWidget(
+      _app(
+        Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (final on in [true, false]) ...[
+              ChoiceChip(
+                avatar: star,
+                label: const Text('A'),
+                selected: on,
+                showCheckmark: false,
+                onSelected: (_) {},
+              ),
+              FilterChip(
+                avatar: star,
+                label: const Text('B'),
+                selected: on,
+                showCheckmark: false,
+                onSelected: (_) {},
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+    await expectWcagAaa(tester);
+  });
+
+  Future<void> pickDate(WidgetTester tester, DatePickerEntryMode mode) async {
+    await tester.pumpWidget(
+      _app(
+        DatePickerDialog(
+          firstDate: DateTime(2026),
+          lastDate: DateTime(2027),
+          initialDate: DateTime(2026, 8, 14),
+          currentDate: DateTime(2026, 8, 16),
+          initialEntryMode: mode,
+        ),
+      ),
+    );
+  }
+
+  testWidgets('the date picker holds AAA, as the date can be typed', (
+    tester,
+  ) async {
+    await pickDate(tester, DatePickerEntryMode.calendar);
+    await expectWcagAaa(tester);
+  });
+
+  testWidgets('a date picker where nothing can be typed needs 44 px', (
+    tester,
+  ) async {
+    await pickDate(tester, DatePickerEntryMode.calendarOnly);
+    await expectLater(() => expectWcagAaa(tester), throwsA(isA<TestFailure>()));
+  });
+
+  testWidgets('a hint under a resting label is not judged', (tester) async {
+    await tester.pumpWidget(
+      _app(
+        const TextField(
+          decoration: InputDecoration(labelText: 'Name', hintText: 'Ada'),
+        ),
+      ),
+    );
+    await expectWcagAaa(tester);
+  });
+
   testWidgets('a line of text is not the background of the next', (
     tester,
   ) async {
