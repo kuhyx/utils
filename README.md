@@ -173,6 +173,15 @@ It adds the `systemd units` and the `pacman` hooks too.
 That repo needs a `clone` of this repo next to it, with `guard-lib/install.sh`.
 The docs of `screen-locker` name it too.
 
+## `vmbox/` runs a script on a test PC
+
+`vm` starts an `Arch` PC on your own PC.
+You run a script there and break what you like.
+Then `vm reset` makes it new again.
+The first run of `vm` builds the code in `vmbox_dart/`.
+To go back to `Bash`, you set `UTILS_GATE=python`.
+You find the steps in `vmbox/README.md`.
+
 ## `app_errors/` takes in the error logs from my apps
 
 This code takes in the shared app error logs on the PC.

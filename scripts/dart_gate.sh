@@ -12,7 +12,10 @@
 # That is the way back: `UTILS_GATE=python git commit`.
 #
 # Usage: scripts/dart_gate.sh <package dir> <program in its bin/> [args...]
+#        scripts/dart_gate.sh --path <package dir> <program in its bin/>
 #        scripts/dart_gate.sh --warm
+# --path runs nothing and says where the compiled program is. For a program
+# whose own exit code may be 125.
 # --warm compiles every program that a launcher of this repo names and runs
 # none. The gate-cap timer does that each hour: a commit has 10 s, and the
 # compile of a new source would take most of them.
@@ -96,7 +99,7 @@ compile() {
 
 # Each launcher that git knows, as one line of plain words.
 launcher_words() {
-    git -C "$UTILS_ROOT" ls-files -z '*.sh' '*.py' ':!*/tests/*' ':!*_dart/*' |
+    git -C "$UTILS_ROOT" ls-files -z '*.sh' '*.py' vmbox/bin/vm ':!*/tests/*' ':!*_dart/*' |
         (cd "$UTILS_ROOT" && xargs -0 cat) | tr -s '\\\n",() ' ' '
 }
 
@@ -121,6 +124,11 @@ main() {
         warm
         return
     fi
+    local is_path=0
+    if [[ "${1:-}" == --path ]]; then
+        is_path=1
+        shift
+    fi
     local package="$1" program="$2" exe
     shift 2
     [[ "${UTILS_GATE:-dart}" != python ]] || exit "$NO_GATE"
@@ -128,6 +136,10 @@ main() {
     if [[ ! -x "$exe" ]]; then
         command -v dart >/dev/null || exit "$NO_GATE"
         compile "$package" "$program" "$exe" || exit "$NO_GATE"
+    fi
+    if ((is_path)); then
+        echo "$exe"
+        return
     fi
     exec "$exe" "$@"
 }

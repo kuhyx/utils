@@ -11,6 +11,15 @@ set -euo pipefail
 
 VMBOX_BIN_DIR="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd -P)"
 readonly VMBOX_BIN_DIR
+
+# The compiled Dart twin (../vmbox_dart). Without it, or with
+# UTILS_GATE=python, the shell below runs. Not by exit code 125: a command in
+# the guest may end with it, and would run twice.
+if [[ -x "$VMBOX_BIN_DIR/../../scripts/dart_gate.sh" ]] &&
+    exe="$("$VMBOX_BIN_DIR/../../scripts/dart_gate.sh" --path vmbox_dart vm)"; then
+    VMBOX_DART_ROOT="$(dirname "$VMBOX_BIN_DIR")" exec "$exe" "$@"
+fi
+
 # shellcheck source=../lib/common.sh
 source "$VMBOX_BIN_DIR/../lib/common.sh"
 

@@ -12,6 +12,11 @@ vm run demo 'sudo systemctl poweroff'
 vm reset demo         # back to pristine
 ```
 
+`vm` runs the `Dart` code in `../vmbox_dart`.
+The first run builds it, and that takes a minute.
+`UTILS_GATE=python vm ...` runs the `Bash` code here.
+Both use the same test PCs.
+
 ## Why this exists
 
 Much of `testsAndMisc/linux_configuration` cannot be tested on the real machine.
