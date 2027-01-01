@@ -3,7 +3,7 @@ description: >-
   The window of the sick-day pool: a month to pick a day from, and a check box per
   locker. The panel is a widget that a lock app can embed.
 publish_to: 'none'
-version: 0.1.0
+version: 0.1.1
 
 environment:
   sdk: ^3.12.2
@@ -19,7 +19,7 @@ dependencies:
   kuhy_credit:
     git:
       url: https://github.com/kuhyx/utils
-      ref: kuhy-credit-v0.4.14
+      ref: kuhy-credit-v0.4.16
       path: kuhy_credit/flutter
   material_ui: 1.14.0
   sickdays:

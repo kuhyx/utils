@@ -164,14 +164,14 @@ List<Dep> parsePackageJson(PythonPath path) {
       ),
     );
   }
-  void add(String name, String spec, String key, [String section = '']) =>
+  void add(String name, String spec, int line, [String section = '']) =>
       deps.add(
         Dep(
           ecosystem: 'npm',
           name: name,
           constraint: spec,
           path: path,
-          line: lines[key] ?? 0,
+          line: line,
           pinned: exactPin(spec),
           override: section == 'resolutions' || section == 'overrides',
           peer: section == 'peerDependencies',
@@ -181,12 +181,14 @@ List<Dep> parsePackageJson(PythonPath path) {
   if (manager is String && manager.contains('@')) {
     final at = manager.lastIndexOf('@');
     final version = manager.substring(at + 1);
-    add(manager.substring(0, at), version, 'packageManager');
+    add(manager.substring(0, at), version, lines['packageManager'] ?? 0);
   }
   for (final section in _npmSections) {
+    // A package that is a peer and a dev dependency has two lines.
+    final own = sectionIndex(path, section);
     for (final MapEntry(:key, value: spec) in _section(data, section).entries) {
       if (spec is! String || _npmLocal.hasMatch(spec)) continue;
-      add('$key', spec, '$key', section);
+      add('$key', spec, own['$key'] ?? lines['$key'] ?? 0, section);
     }
   }
   return deps;

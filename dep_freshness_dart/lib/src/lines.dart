@@ -46,6 +46,28 @@ Map<String, int> lineIndex(PythonPath path, [Set<String> sections = const {}]) {
   return {for (final e in best.entries) e.key: e.value.$3};
 }
 
+/// The line of each key inside one JSON object, [section], of [path].
+///
+/// The block runs from the `"section": {` line to the next line that is
+/// indented no deeper. Empty when the file is not laid out that way.
+Map<String, int> sectionIndex(PythonPath path, String section) {
+  final start = lineIndex(path)[section] ?? 0;
+  if (start == 0) return const {};
+  final lines = looseLines(path);
+  final outer = _width(_indent.stringMatch(lines[start - 1])!);
+  final found = <String, int>{};
+  for (var i = start; i < lines.length; i++) {
+    final line = lines[i];
+    if (pythonStrip(line).isEmpty) continue;
+    if (_width(_indent.stringMatch(line)!) <= outer) break;
+    final match = _key.firstMatch(line);
+    if (match != null) found.putIfAbsent(match[2]!, () => i + 1);
+  }
+  return found;
+}
+
+final RegExp _indent = RegExp('^[$pythonSpaceClass]*');
+
 /// The width of an indent with a tab stop at every fourth column.
 int _width(String indent) => indent.codeUnits.fold(
   0,
