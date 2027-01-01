@@ -139,7 +139,7 @@ dependencies:
   trip_map:
     git:
       url: https://github.com/kuhyx/utils
-      ref: trip_map-v0.1.0
+      ref: trip_map-v0.1.1
       path: trip_map
 ```
 

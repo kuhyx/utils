@@ -69,13 +69,14 @@ class TripMap extends StatelessWidget {
                   _icon(route.from.position, Icons.trip_origin, _blue, 24),
                 _icon(routes.last.to.position, Icons.place, _red, 40),
                 for (final leg in legs)
-                  if (leg.label.isNotEmpty) _label(leg),
+                  if (leg.label.isNotEmpty)
+                    _label(leg, MediaQuery.textScalerOf(context)),
               ],
             ),
             Align(
               alignment: Alignment.bottomRight,
               child: ColoredBox(
-                color: colors.surface.withValues(alpha: 0.7),
+                color: colors.surface.withValues(alpha: 0.9),
                 child: Text(
                   '© OpenStreetMap',
                   style: Theme.of(context).textTheme.labelSmall,
@@ -108,15 +109,33 @@ class TripMap extends StatelessWidget {
         height: size,
         // The tip of the pin is on the spot.
         alignment: icon == Icons.place ? Alignment.topCenter : null,
-        child: Icon(icon, color: color, size: size),
+        // A white edge, as the lines have: it is seen on a dark map too.
+        child: Icon(
+          icon,
+          color: color,
+          size: size,
+          shadows: [
+            for (final x in const [-1.5, 0.0, 1.5])
+              for (final y in const [-1.5, 0.0, 1.5])
+                Shadow(color: Colors.white, offset: Offset(x, y)),
+          ],
+        ),
       );
 
-  static Marker _label(TripLeg leg) {
+  // The ink that holds 7:1 on [color] (WCAG AAA), or null: then none does.
+  static Color? _ink(Color color) {
+    final light = color.computeLuminance();
+    if (1.05 / (light + 0.05) >= 7) return Colors.white;
+    return (light + 0.05) / 0.05 >= 7 ? Colors.black : null;
+  }
+
+  static Marker _label(TripLeg leg, TextScaler scaler) {
     final color = _color(leg);
+    final ink = _ink(color);
     return Marker(
       point: leg.points[leg.points.length ~/ 2],
-      width: 72,
-      height: 20,
+      width: scaler.scale(72),
+      height: scaler.scale(24),
       child: Center(
         // A white edge, as the line under it has.
         child: ColoredBox(
@@ -125,17 +144,22 @@ class TripMap extends StatelessWidget {
             padding: const EdgeInsets.all(1),
             child: ColoredBox(
               color: color,
-              child: Text(
-                ' ${leg.label} ',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.bold,
-                  // White as on a real sign, unless the line is light.
-                  color: color.computeLuminance() > 0.4
-                      ? Colors.black
-                      : Colors.white,
+              child: Padding(
+                padding: const EdgeInsets.all(2),
+                // A sign as on the vehicle. On a colour that no ink can be read
+                // on, the colour is only the edge.
+                child: ColoredBox(
+                  color: ink == null ? Colors.white : color,
+                  child: Text(
+                    ' ${leg.label} ',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.bold,
+                      color: ink ?? Colors.black,
+                    ),
+                  ),
                 ),
               ),
             ),

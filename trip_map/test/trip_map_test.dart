@@ -110,9 +110,41 @@ void main() {
     ]);
     await _show(tester, [trip]);
     expect(tiles().tileBuilder, isNull);
-    expect(tester.widget<Text>(find.text(' R1 ')).style!.color, Colors.white);
+    // No ink holds 7:1 on the usual blue: it is the edge of a white sign.
+    final sign = tester
+        .widgetList<ColoredBox>(
+          find.ancestor(
+            of: find.text(' R1 '),
+            matching: find.byType(ColoredBox),
+          ),
+        )
+        .take(2);
+    expect(
+      [for (final box in sign) box.color],
+      [Colors.white, const Color(0xff4285f4)],
+    );
+    expect(tester.widget<Text>(find.text(' R1 ')).style!.color, Colors.black);
     await _show(tester, [trip], brightness: Brightness.dark);
     expect(tiles().tileBuilder, isNotNull);
+  });
+
+  testWidgets('a dark line has white ink, and a sign grows with the text', (
+    tester,
+  ) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await _show(tester, [
+      _route(_home, _work, [
+        TripLeg(
+          points: [_home.position, _work.position],
+          color: 0xff003366,
+          label: 'M1',
+        ),
+      ]),
+    ]);
+    expect(tester.widget<Text>(find.text(' M1 ')).style!.color, Colors.white);
+    final layer = tester.widget<MarkerLayer>(find.byType(MarkerLayer));
+    expect((layer.markers.last.width, layer.markers.last.height), (144, 48));
   });
 
   testWidgets('no trips, no map', (tester) async {
