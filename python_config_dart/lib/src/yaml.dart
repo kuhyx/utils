@@ -25,33 +25,60 @@ final RegExp _time = RegExp(
 
 /// Python's `yaml.safe_load`: maps, lists, text, numbers and [PythonMoment]s.
 ///
-/// Throws a [FormatException] for what is no YAML, and for a key given twice.
-Object? pythonYamlDecode(String text) => _value(loadYamlNode(text));
-
-Object? _value(YamlNode node) => switch (node) {
-  YamlMap() => _map(node),
-  YamlList() => [for (final item in node.nodes) _value(item)],
-  YamlScalar(style: ScalarStyle.PLAIN) => _plain(node),
-  _ => node.value,
-};
-
-Map<Object?, Object?> _map(YamlMap node) {
-  final merged = <Object?, Object?>{};
-  final own = <Object?, Object?>{};
-  for (final MapEntry(key: raw, value: node) in node.nodes.entries) {
-    final key = raw as YamlNode;
-    if (key is! YamlScalar) throw const FormatException('unhashable key');
-    if (key.value == '<<' && key.style == ScalarStyle.PLAIN) {
-      final parts = node is YamlList ? node.nodes.reversed : [node];
-      for (final part in parts) {
-        if (part is! YamlMap) throw const FormatException('nothing to merge');
-        merged.addAll(_map(part));
+/// Throws a [FormatException] for what is no YAML.
+Object? pythonYamlDecode(String text) {
+  // Python takes the last value of a key that is there twice; `package:yaml`
+  // refuses it, and tells where. So that key gets a name of its own at first.
+  final twice = <String, String>{};
+  var unique = text;
+  while (true) {
+    try {
+      return _Reader(twice)._value(loadYamlNode(unique));
+    } on YamlException catch (e) {
+      final span = e.span;
+      if (span == null || !e.message.startsWith('Duplicate mapping key')) {
+        rethrow;
       }
-    } else {
-      own[_value(key)] = _value(node);
+      final (start, end) = (span.start.offset, span.end.offset);
+      final name = '\ue000${twice.length}';
+      twice[name] = unique.substring(start, end);
+      unique = unique.replaceRange(start, end, '"$name"');
     }
   }
-  return merged..addAll(own);
+}
+
+class _Reader {
+  _Reader(this._twice);
+
+  /// The source of each key that has another name.
+  final Map<String, String> _twice;
+
+  Object? _value(YamlNode node) => switch (node) {
+    YamlMap() => _map(node),
+    YamlList() => [for (final item in node.nodes) _value(item)],
+    YamlScalar(style: ScalarStyle.PLAIN) => _plain(node),
+    _ => node.value,
+  };
+
+  Map<Object?, Object?> _map(YamlMap node) {
+    final merged = <Object?, Object?>{};
+    final own = <Object?, Object?>{};
+    for (final MapEntry(key: raw, value: node) in node.nodes.entries) {
+      final source = _twice[(raw as YamlNode).value];
+      final key = source == null ? raw : loadYamlNode(source);
+      if (key is! YamlScalar) throw const FormatException('unhashable key');
+      if (key.value == '<<' && key.style == ScalarStyle.PLAIN) {
+        final parts = node is YamlList ? node.nodes.reversed : [node];
+        for (final part in parts) {
+          if (part is! YamlMap) throw const FormatException('nothing to merge');
+          merged.addAll(_map(part));
+        }
+      } else {
+        own[_value(key)] = _value(node);
+      }
+    }
+    return merged..addAll(own);
+  }
 }
 
 Object? _plain(YamlScalar node) {

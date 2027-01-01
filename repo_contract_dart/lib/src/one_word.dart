@@ -4,7 +4,6 @@ import 'package:python_compat/python_compat.dart';
 import 'package:python_config/python_config.dart';
 import 'package:repo_contract/src/cli.dart';
 import 'package:repo_contract/src/files.dart';
-import 'package:repo_contract/src/fnmatch.dart';
 import 'package:repo_contract/src/git.dart';
 import 'package:repo_contract/src/one_word_code.dart';
 import 'package:repo_contract/src/one_word_count.dart';

@@ -76,6 +76,10 @@ const List<String> _yamlValues = [
   'a\n      1',
 ];
 
+const List<String> _twice = [
+  'a', '"a"', 'on', '10', '010', 'ż 😀', "'on'", '8', //
+];
+
 bool _anchorTwice(String text) =>
     '&x '.allMatches(text).length > 1 || '&m '.allMatches(text).length > 1;
 
@@ -101,6 +105,10 @@ void main() {
                 'k$i:\n  - ${pick(_yamlValues)}', //
                 'm$i: &m {a: 1}\nn$i:\n    <<: *m\n    b: 2',
                 '${pick(['1', 'on', 'x'])}$i: 1',
+                // Keys that come twice: the last value wins.
+                '${pick(_twice)}: ${pick(_yamlValues)}',
+                '${pick(_twice)}:\n  ${pick(_twice)}: 1\n  ${pick(_twice)}: 2',
+                'f$i: {${pick(_twice)}: 1, ${pick(_twice)}: 2, a: 😀, a: 3}',
               ]),
     ].join('\n');
     final files = [
@@ -111,7 +119,7 @@ void main() {
       [
         ..._yamlValues.map((v) => 'k: $v'),
         // PyYAML refuses an anchor given twice, package:yaml takes the last.
-        for (var i = 0; i < 9000; i++)
+        for (var i = 0; i < 15000; i++)
           if (yaml() case final text when !_anchorTwice(text)) text,
       ],
     ];

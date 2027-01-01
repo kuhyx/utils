@@ -1,0 +1,21 @@
+name: plain_docs
+description: >-
+  Fails when a doc for humans has long words, long lines, passive voice or no
+  subject, verb and object. Pure Dart; a Python worker holds the spaCy models.
+publish_to: 'none'
+version: 0.1.0
+
+environment:
+  sdk: ^3.12.2
+
+# A gate runs from the checkout and no app pins it, so a path is enough.
+dependencies:
+  crypto: 3.0.8
+  python_compat:
+    path: ../python_compat_dart
+  python_config:
+    path: ../python_config_dart
+
+dev_dependencies:
+  test: 1.34.0
+  very_good_analysis: ^11.1.0

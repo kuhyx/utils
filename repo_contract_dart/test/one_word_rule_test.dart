@@ -7,7 +7,6 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:python_compat/python_compat.dart';
-import 'package:repo_contract/src/fnmatch.dart';
 import 'package:repo_contract/src/one_word.dart';
 import 'package:repo_contract/src/one_word_hook.dart';
 import 'package:test/test.dart';
