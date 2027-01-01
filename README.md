@@ -222,6 +222,7 @@ It makes the film of a test run from the PC.
 The game does not host the code.
 It stamps the game's own log points on the film.
 A game sets it up with one `Config`.
+The folder `game_recording_dart/` holds the same tool in `Dart`.
 
 An app pulls it in like this:
 

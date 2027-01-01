@@ -29,6 +29,8 @@ for line in sys.stdin:
         print(json.dumps(None if v is None else repr(v)))
     elif kind == "repr":
         print(json.dumps(repr(raw)))
+    elif kind == "str":
+        print(json.dumps(str(raw)))
     else:
         print(json.dumps(attempt(lambda: datetime.fromtimestamp(raw, tz=UTC)
             .astimezone().date().isoformat())))
@@ -45,6 +47,7 @@ Object? runDart(String kind, Object? raw) => switch (kind) {
     final value => pythonFloat(secondsOf(value)),
   },
   'repr' => pythonReprOf(raw! as String),
+  'str' => pythonStrOf(raw),
   _ => dayOfSeconds(raw! as double)?.toString(),
 };
 
@@ -103,6 +106,15 @@ void main() {
         '🙂', '\ufeff', '\ue000', '\u{e0001}', 'zażółć', //
       ])
         ('repr', raw),
+      for (final raw in const <Object>[
+        <Object>[], <String, Object>{}, [null, true, 1e22, 'ó', "it's"], //
+        {
+          'x': 1,
+          'y': ['a', 2.0],
+          "it's": <String, Object>{},
+        },
+      ])
+        ('str', raw),
       for (final day in ['2026-10-20', '20261020', '2026-W43-2', '2026W432'])
         for (final mark in ['T', ' ', '-', '🙂', 'ż'])
           for (final time in times)

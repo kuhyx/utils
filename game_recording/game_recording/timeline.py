@@ -97,6 +97,9 @@ def build_events(
     """The events.json document for one recording (`parts`: file, start_s, duration_s per part file)."""
     rows = [r for r in entries if r.get("session") == session]
     sync = find_sync(rows)
+    if not parts:
+        msg = "no file was recorded"
+        raise ValueError(msg)
     first, last = parts[0]["start_s"], parts[-1]["start_s"] + parts[-1]["duration_s"]
     found = moments.classify(rows, moment_map)
     found += moments.derive(rows, moment_map)

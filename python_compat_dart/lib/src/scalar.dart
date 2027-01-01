@@ -43,8 +43,6 @@ bool pythonTruthOf(Object? value) => switch (value) {
 };
 
 /// Python's `str(value)` of a value that came from JSON.
-///
-/// A list or an object gives its JSON text instead: no reader accepts either.
 String pythonStrOf(Object? value) => switch (value) {
   null => 'None',
   true => 'True',
@@ -55,8 +53,15 @@ String pythonStrOf(Object? value) => switch (value) {
   final String text => text,
   final int number => '$number',
   final BigInt number => '$number',
+  final List<Object?> list => '[${list.map(_inner).join(', ')}]',
+  final Map<Object?, Object?> map =>
+    '{${map.entries.map((e) => '${_inner(e.key)}: ${_inner(e.value)}').join(', ')}}',
   _ => pythonJsonEncode(value),
 };
+
+/// A value inside a list or an object: a text is quoted.
+String _inner(Object? value) =>
+    value is String ? pythonReprOf(value) : pythonStrOf(value);
 
 const String _digits = '[0-9]+(?:_[0-9]+)*';
 final RegExp _float = RegExp(

@@ -1,3 +1,7 @@
+/// How Python's argparse reads a command line, for a port that must take the
+/// same words as its twin.
+library;
+
 import 'package:python_compat/python_compat.dart';
 
 /// What a command line got wrong.

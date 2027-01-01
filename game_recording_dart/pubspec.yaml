@@ -1,0 +1,18 @@
+name: game_recording
+description: >-
+  Records a dev run of a game from outside and stamps its telemetry moments on
+  the video. Pure Dart, no Flutter dependency. The Python twin is in
+  ../game_recording.
+publish_to: 'none'
+version: 0.1.0
+
+environment:
+  sdk: ^3.12.2
+
+dependencies:
+  python_compat:
+    path: ../python_compat_dart
+
+dev_dependencies:
+  test: 1.34.0
+  very_good_analysis: ^11.1.0

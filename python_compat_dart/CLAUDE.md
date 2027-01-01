@@ -19,6 +19,8 @@ RegExp('[$pythonWordClass]', unicode: true);  // Python's \w; pythonSpaceClass i
 PythonPath('a//b.py').suffix;                 // PurePosixPath: parts, name, stem, relativeTo, order
 ```
 
+`package:python_compat/arguments.dart` reads a command line as argparse does (`Arguments`, `Option`, `UsageError`); `lock.dart` is the flock that Python and the shell take.
+
 ## Commands
 
 - test: `dart test` (the two `*_twin_test.dart` files compare thousands of random values with live Python)

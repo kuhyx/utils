@@ -1,10 +1,10 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:flutter_web_drive/src/arguments.dart';
 import 'package:flutter_web_drive/src/driver.dart';
 import 'package:flutter_web_drive/src/errors.dart';
 import 'package:flutter_web_drive/src/state.dart';
+import 'package:python_compat/arguments.dart';
 import 'package:python_compat/python_compat.dart';
 
 const String _usage = '''

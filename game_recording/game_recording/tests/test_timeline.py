@@ -230,3 +230,8 @@ def test_chapters_are_per_part() -> None:
     text = timeline.chapters_ffmetadata(doc["events"], 10.0, 20.0, file="s.part2.mkv")
     assert "START=25000" in text
     assert "[CHAPTER]" not in timeline.chapters_ffmetadata(doc["events"], 10.0, 0.05, file="s.mkv")
+
+
+def test_a_recording_without_a_file_is_a_clean_error() -> None:
+    with pytest.raises(ValueError, match="no file was recorded"):
+        timeline.build_events([sync_entry()], session=SESSION, t0_unix=T0, parts=[], moment_map=MOMENT_MAP)
