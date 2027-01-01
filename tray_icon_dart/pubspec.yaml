@@ -1,0 +1,13 @@
+name: tray_icon
+description: >-
+  An icon in the system tray of i3bar, over GTK 3 and dart:ffi.
+  Pure Dart, no Flutter dependency.
+publish_to: 'none'
+version: 0.1.0
+
+environment:
+  sdk: ^3.13.0
+
+dev_dependencies:
+  test: 1.34.0
+  very_good_analysis: ^11.1.0
