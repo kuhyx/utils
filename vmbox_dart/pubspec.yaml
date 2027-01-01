@@ -1,0 +1,17 @@
+name: vmbox
+description: >-
+  Throwaway Arch virtual machines for scripts that break things. Pure Dart, no
+  Flutter dependency. The shell twin is ../vmbox.
+publish_to: 'none'
+version: 0.1.0
+
+environment:
+  sdk: ^3.12.2
+
+dependencies:
+  python_compat:
+    path: ../python_compat_dart
+
+dev_dependencies:
+  test: 1.34.0
+  very_good_analysis: ^11.1.0
