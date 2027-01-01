@@ -15,6 +15,6 @@ readonly BIN_DIR="${HOME}/.local/bin"
 "${VENV}/bin/python" -m plain_docs.model
 
 mkdir -p "${BIN_DIR}"
-ln -sf "${VENV}/bin/plain-docs" "${BIN_DIR}/plain-docs"
+ln -sf "$(dirname "${REPO_DIR}")/scripts/plain_docs.sh" "${BIN_DIR}/plain-docs"
 "${BIN_DIR}/plain-docs" --help >/dev/null
 echo "plain-docs installed: ${BIN_DIR}/plain-docs"

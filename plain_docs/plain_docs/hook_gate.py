@@ -1,8 +1,8 @@
 """Settle each edit of a file that is no doc, before Python loads anything big.
 
 Claude Code runs this after every Write and Edit, by path, with ``python3 -S -s`` and ``"asyncRewake": true``: the
-session goes on at once. Only a doc goes on to ``plain_docs.hook --rewake`` in the package's own venv, which takes
-seconds (spaCy); when lines break a rule it exits 2 and Claude Code wakes the session with the report.
+session goes on at once. Only a doc goes on to ``scripts/plain_docs_hook.sh --rewake``, which can take seconds
+(spaCy); when lines break a rule it exits 2 and Claude Code wakes the session with the report.
 """
 
 import json
@@ -10,7 +10,8 @@ import os
 import sys
 
 DOC_SUFFIXES = (".md", ".markdown", ".mdx", ".rst")  # scope.DOC_SUFFIXES; a test keeps them the same
-VENV_PYTHON = os.path.join(os.path.dirname(os.path.dirname(os.path.realpath(__file__))), ".venv", "bin", "python")
+UTILS_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.realpath(__file__))))
+FULL_CHECK = os.path.join(UTILS_ROOT, "scripts", "plain_docs_hook.sh")
 
 
 def maybe_doc(raw: bytes) -> bool:
@@ -31,7 +32,7 @@ def main() -> int:
     os.write(again, raw)
     os.lseek(again, 0, os.SEEK_SET)
     os.dup2(again, 0)
-    os.execv(VENV_PYTHON, [VENV_PYTHON, "-m", "plain_docs.hook", "--rewake"])
+    os.execv(FULL_CHECK, [FULL_CHECK, "--rewake"])
 
 
 if __name__ == "__main__":

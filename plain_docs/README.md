@@ -75,6 +75,12 @@ The tool gives back three codes.
 `1` means that at least one line failed.
 `2` means bad flags.
 
+## Dart code checks the docs
+
+`plain_docs_dart` holds the rules, and a Python script asks `spaCy` for the trees.
+The first run builds the tool, so it takes more time.
+`UTILS_GATE=python` runs the old Python code.
+
 ## The tool skips docs for bots
 
 You read a `README.md` or a `docs/` page.
@@ -88,6 +94,7 @@ A repo can skip more files with an `exclude:` list in `.plain-docs.yaml`.
 cd ~/src/utils/plain_docs
 .venv/bin/python -m pytest
 .venv/bin/python scripts/check_glossary.py en pl
+(cd ../plain_docs_dart && dart test)
 ```
 
 ## Two hooks keep the rules in force
@@ -96,7 +103,7 @@ The two hooks check new lines and skip old ones.
 So an old doc can't block your work, but each new line must pass.
 
 The Claude hook runs `hook_gate.py` on each file that Claude writes.
-The gate lets code pass at once and starts `plain-docs-hook` on a doc.
+The gate lets code pass at once and starts `scripts/plain_docs_hook.sh` on a doc.
 It checks the lines that changed since the last commit.
 The check does not block Claude.
 If a line fails, the hook wakes Claude and lists the bad lines.

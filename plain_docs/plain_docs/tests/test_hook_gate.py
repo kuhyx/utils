@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import io
 import json
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -27,13 +28,20 @@ def gate(raw: bytes, script: str = hook_gate.__file__) -> subprocess.CompletedPr
 
 
 def installed_gate(root: Path) -> str:
-    """Lay the gate out as install.sh does: beside a .venv, which a fresh checkout has not."""
-    python = root / ".venv" / "bin" / "python"
-    python.parent.mkdir(parents=True)
-    python.write_text(f'#!/bin/sh\nexec "{sys.executable}" "$@"\n')
-    python.chmod(0o755)
-    (root / "plain_docs").mkdir()
-    return shutil.copy(hook_gate.__file__, root / "plain_docs")
+    """Lay the gate out as in the checkout, with a full check that runs this Python."""
+    package = Path(hook_gate.__file__).parent
+    full = root / "scripts" / "plain_docs_hook.sh"
+    full.parent.mkdir()
+    full.write_text(f'#!/bin/sh\nPYTHONPATH="{package.parent}" exec "{sys.executable}" -m plain_docs.hook "$@"\n')
+    full.chmod(0o755)
+    folder = root / "plain_docs" / "plain_docs"
+    folder.mkdir(parents=True)
+    return shutil.copy(hook_gate.__file__, folder)
+
+
+def test_the_full_check_is_there() -> None:
+    """The gate starts a file of this checkout."""
+    assert os.access(hook_gate.FULL_CHECK, os.X_OK)
 
 
 def test_suffixes_match_the_scope() -> None:

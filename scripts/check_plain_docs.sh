@@ -23,7 +23,8 @@ set -euo pipefail
 
 UTILS_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 readonly UTILS_ROOT
-readonly CHECKER="$UTILS_ROOT/plain_docs/.venv/bin/plain-docs"
+# Both versions need it: the Dart one has its parser there.
+readonly INSTALLED="$UTILS_ROOT/plain_docs/.venv/bin/plain-docs"
 
 main() {
     if [[ -n "${CI:-}" ]]; then
@@ -33,13 +34,13 @@ main() {
     if [[ $# -eq 0 ]]; then
         exit 0
     fi
-    if [[ ! -x "$CHECKER" ]]; then
-        echo "Error: plain-docs is not installed at $CHECKER" >&2
+    if [[ ! -x "$INSTALLED" ]]; then
+        echo "Error: plain-docs is not installed at $INSTALLED" >&2
         echo "       Run $UTILS_ROOT/plain_docs/install.sh" >&2
         exit 1
     fi
 
-    exec "$CHECKER" --staged "$@"
+    exec "$UTILS_ROOT/scripts/plain_docs.sh" --staged "$@"
 }
 
 main "$@"
