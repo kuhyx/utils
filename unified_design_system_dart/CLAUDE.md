@@ -2,7 +2,7 @@
 
 Dart twin of `../unified-design-system/scripts`: same command lines, same reports, same pixels. Tokens, drawings and spec pages stay there: they are data.
 
-Six programs in `bin/`: `palette_check`, `ramp_check`, `structural_check`, `conformance`, `logo_check`, `make_logo_sheet`. The environment variable `UNIFIED_DESIGN_SYSTEM` names the folder `unified-design-system`, because a compiled program does not know where the repo is; without it, it is the one in the current folder. The two logo programs need `rsvg-convert`.
+Six programs in `bin/`: `palette_check`, `ramp_check`, `structural_check`, `conformance`, `logo_check`, `make_logo_sheet`. The scripts of the same names in `../unified-design-system/scripts` run them compiled, `UTILS_GATE=python` runs the Python ones. The environment variable `UNIFIED_DESIGN_SYSTEM` names the folder `unified-design-system`, because a compiled program does not know where the repo is; without it, it is the one in the current folder. The two logo programs need `rsvg-convert`.
 
 `lib/src/palette_map.dart` and `structural_map.dart` are the tables of `palette_map.py` and `structural_map.py`.
 

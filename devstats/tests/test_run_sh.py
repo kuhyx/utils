@@ -20,6 +20,7 @@ import pytest
 from .conftest import DAY, lines
 
 GATES = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "kuhy-utils" / "gates"
+HOME = str(Path.home())  # the real one: isolated_git changes it for each test
 RUN_SH = Path(__file__).resolve().parents[1] / "run.sh"
 # What run.sh needs besides python3 and git, for the stripped-PATH cases.
 BASE_TOOLS = ("bash", "realpath", "dirname", "mkdir", "cat", "setsid", "env")
@@ -66,6 +67,9 @@ def test_the_dart_program_gives_the_same(src: Path, tmp_path: Path, monkeypatch:
     page = report_path().read_text()
     monkeypatch.setenv("UTILS_GATE", "dart")
     monkeypatch.setenv("UTILS_GATE_CACHE", str(GATES))
+    # A compile under the scratch HOME may leave a Flutter SDK mounted there.
+    gate = (str(RUN_SH.parents[1] / "scripts/dart_gate.sh"), "devstats_dart", "devstats", "--help")
+    subprocess.run(gate, env={**os.environ, "HOME": HOME}, check=True, capture_output=True)
     bindir, log = tmp_path / "bin", tmp_path / "python3.log"
     bindir.mkdir()
     _recorder(bindir, "python3", log)

@@ -24,6 +24,16 @@ Exit 0 = all sources agree and are complete; 1 = drift or an unmapped token.
 
 from __future__ import annotations
 
+if __name__ == "__main__":  # the compiled Dart twin when there is one; before the imports it does not need
+    import sys
+    from pathlib import Path
+
+    DESIGN = Path(__file__).resolve().parents[1]
+    sys.path.insert(0, str(DESIGN.parent))
+    from dart_twin import hand_over
+
+    hand_over("unified_design_system_dart", "palette_check", UNIFIED_DESIGN_SYSTEM=str(DESIGN))
+
 import re
 import sys
 from dataclasses import dataclass, field
