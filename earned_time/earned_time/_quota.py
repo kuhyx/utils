@@ -15,6 +15,10 @@ CS2 practice (0.27.0) is scaled the same way on cs2-guard's own quota. Since
 share of the ask that is done. Only when the lock cannot answer does the copy
 (:data:`CS2_QUOTA_MINUTES`: 40 minutes on a workday, 80 on Monday and Friday,
 130 at the weekend) scale the day's minutes.
+
+From ``CS2_PLAYED_FROM`` (0.30.0) only a day he played pays (kuhy, 2027-01-01:
+"i should get bonus and move cap only if i do something"). Sick that day, the
+lock asked 0 and so owed 0: all 45 units for no play, with the bank untouched.
 """
 
 from __future__ import annotations
@@ -49,6 +53,8 @@ TUTOR_QUOTA_MINUTES: Final[Mapping[frozenset[int], int]] = MappingProxyType(
 CS2_QUOTA_MINUTES: Final[Mapping[frozenset[int], int]] = MappingProxyType(
     {WORKDAYS: 40, EDGE_DAYS: 80, WEEKEND: 130}
 )
+# From this day a day without verified CS2 minutes pays no CS2 units.
+CS2_PLAYED_FROM: Final = date(2027, 1, 1)
 
 
 def tutor_quota_for(day: date) -> int | None:
@@ -85,9 +91,18 @@ def cs2_day_units(earner: Earner, minutes: int, day: date) -> int:
     The lock's answer wins: owed 0 (played, or ahead from the bank) pays
     ``max_units``, else ``(asks - owed) * max_units // asks``. Without one,
     ``minutes`` scale to the copied quota.
+
+    From ``CS2_PLAYED_FROM`` a day without minutes pays 0 whatever the lock
+    says, and a day the lock asks nothing of (sick, free) scales to the copied
+    quota: the bank still tops up a day he played, never one he did not.
     """
     most = earner.max_units or 1
+    played_only = day >= CS2_PLAYED_FROM
+    if played_only and minutes <= 0:
+        return 0
     lock = _cs2_lock.lock_day(day)
+    if played_only and lock is not None and lock.asks == 0:
+        lock = None
     if lock is None:
         return earner.capped(minutes * most // cs2_quota_for(day))
     if lock.owed == 0:

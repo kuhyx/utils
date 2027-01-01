@@ -21,6 +21,7 @@ export 'src/policy.dart';
 export 'src/progress.dart' show Progress, ProgressReader;
 export 'src/quota.dart'
     show
+        cs2PlayedFrom,
         cs2QuotaFor,
         cs2QuotaMinutes,
         tutorQuotaFor,

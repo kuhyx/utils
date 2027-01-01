@@ -117,6 +117,7 @@ from earned_time._policy import (
 )
 from earned_time._progress import Progress, progress_map, read_progress
 from earned_time._quota import (
+    CS2_PLAYED_FROM,
     CS2_QUOTA_MINUTES,
     TUTOR_QUOTA_FROM,
     TUTOR_QUOTA_MINUTES,
@@ -159,6 +160,7 @@ __all__ = [
     "CS2",
     "CS2_FROM",
     "CS2_LADDER",
+    "CS2_PLAYED_FROM",
     "CS2_QUOTA_MINUTES",
     "EARLY_FROM",
     "EARLY_MINUTES",

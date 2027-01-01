@@ -10,7 +10,7 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from earned_time import CS2, _cs2_lock
+from earned_time import CS2, CS2_PLAYED_FROM, _cs2_lock
 from earned_time._cs2_lock import LockDay
 from earned_time.tests.test_cs2 import SAT, _row, _units
 
@@ -53,6 +53,37 @@ def test_a_day_the_bank_covers_pays_in_full(
     """Minutes played past a day's ask (capped at 45 there) pay on the day they cover."""
     monkeypatch.setattr(_cs2_lock, "lock_day", lambda _day: LockDay(130, 0))
     assert _units(tmp_path, SAT, []) == CS2.max_units == 45
+
+
+
+@pytest.mark.parametrize(
+    ("lock", "minutes", "units"),
+    [
+        # 2027-01-01 (a Friday, sick): the lock asked 0, he played 0, and it paid 45.
+        (LockDay(asks=0, owed=0), 0, 0),
+        (LockDay(asks=0, owed=0), 20, 20 * 45 // 80),
+        (LockDay(asks=0, owed=0), 80, 45),
+        # The bank covers all or part of a day without play: nothing.
+        (LockDay(asks=85, owed=0), 0, 0),
+        (LockDay(asks=139, owed=30), 0, 0),
+        # Once he played, the lock decides as before.
+        (LockDay(asks=85, owed=0), 20, 45),
+        (LockDay(asks=90, owed=45), 20, 22),
+        (None, 0, 0),
+        (None, 40, 22),
+    ],
+)
+def test_only_a_day_he_played_pays(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    lock: LockDay | None,
+    minutes: int,
+    units: int,
+) -> None:
+    """kuhy, 2027-01-01: the bonus and the cap move only if he does something."""
+    monkeypatch.setattr(_cs2_lock, "lock_day", lambda _day: lock)
+    rows = [_row(CS2_PLAYED_FROM, "s1", minutes)] if minutes else []
+    assert _units(tmp_path, CS2_PLAYED_FROM, rows) == units
 
 
 @pytest.mark.parametrize(

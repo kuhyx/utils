@@ -94,6 +94,22 @@ void main() {
     });
   });
 
+  group('CS2', () {
+    int paid(int minutes, LockDay? lock, {Day day = cs2PlayedFrom}) =>
+        cs2.match!.dayUnits!(cs2, minutes, day, (_) => lock);
+
+    test('pays only a day he played', () {
+      const sick = LockDay(0, 0);
+      expect(paid(0, sick), 0);
+      expect(paid(20, sick), 20 * 45 ~/ 80);
+      expect(paid(80, sick), 45);
+      expect(paid(0, const LockDay(85, 0)), 0);
+      expect(paid(0, const LockDay(139, 30)), 0);
+      expect(paid(20, const LockDay(85, 0)), 45);
+      expect(paid(0, sick, day: cs2PlayedFrom - 1), 45);
+    });
+  });
+
   group('a cut', () {
     const start = Day(2026, 10, 1);
 
