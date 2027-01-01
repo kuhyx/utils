@@ -72,7 +72,7 @@ Future<bool> _package(String folder) async {
         ['python3', '-m', 'pytest', '-q', '--tb=short', '$folder/tests'],
         environment: {'PYTHONPATH': '.'},
       ),
-    if (has('pubspec.yaml')) await _flutter(folder),
+    if (has('pubspec.yaml')) await _dart(folder),
     if (has('package.json'))
       await allOf([
         () => passes([
@@ -98,14 +98,14 @@ bool _hasPythonTests(String folder) {
       );
 }
 
-Future<bool> _flutter(String folder) async {
-  const test = ['flutter', 'test', '--reporter=failures-only'];
+Future<bool> _dart(String folder) async {
+  // A test of plain Dart may start the dart that runs it, and that of
+  // `flutter test` is another program.
+  final manifest = File('$folder/pubspec.yaml').readAsStringSync();
+  final tool = manifest.contains('sdk: flutter') ? 'flutter' : 'dart';
+  final test = [tool, 'test', '--reporter=failures-only'];
   final green = await allOf([
-    () => passes(
-      ['flutter', 'pub', 'get'],
-      folder: folder,
-      words: Words.errorsOnly,
-    ),
+    () => passes([tool, 'pub', 'get'], folder: folder, words: Words.errorsOnly),
     () => passes(test, folder: folder),
   ]);
   final forBrowser = _browserTests(folder);

@@ -19,6 +19,14 @@
 
 set -euo pipefail
 
+# The Dart twin, scripts_dart, runs where it can. The code below is the way
+# back: no dart, or UTILS_GATE=python.
+UTILS_HOME="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+export UTILS_HOME
+rc=0
+"$UTILS_HOME/scripts/dart_gate.sh" scripts_dart run_subproject_tests "$@" || rc=$?
+[[ $rc -eq 125 ]] || exit "$rc"
+
 readonly REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 readonly SCRIPT_NAME="$(basename "$0")"
 readonly PYTHON=/usr/bin/python3

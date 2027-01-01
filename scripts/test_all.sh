@@ -14,6 +14,14 @@
 
 set -euo pipefail
 
+# The Dart twin, scripts_dart, runs where it can. The code below is the way
+# back: no dart, or UTILS_GATE=python.
+UTILS_HOME="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+export UTILS_HOME
+rc=0
+"$UTILS_HOME/scripts/dart_gate.sh" scripts_dart test_all "$@" || rc=$?
+[[ $rc -eq 125 ]] || exit "$rc"
+
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
 # Python tests that open a window get a screen of their own, never kuhy's.
@@ -36,14 +44,18 @@ test_package() {
         PYTHONPATH=. python3 -m pytest -q --tb=short "$dir/tests" || rc=1
     fi
     if [[ -f "$dir/pubspec.yaml" ]]; then
-        (cd "$dir" && flutter pub get >/dev/null && flutter test --reporter=failures-only) || rc=1
+        # A test of plain Dart may start the dart that runs it, and that of
+        # `flutter test` is another program.
+        local tool=dart
+        if grep -q 'sdk: flutter' "$dir/pubspec.yaml"; then tool=flutter; fi
+        (cd "$dir" && "$tool" pub get >/dev/null && "$tool" test --reporter=failures-only) || rc=1
         # Tests of what only a browser has. The wrapper in /usr/local/bin hides
         # the line that tells flutter that the browser is ready.
         local web=()
         mapfile -t web < <(cd "$dir" && grep -rlF "@TestOn('browser')" test 2>/dev/null)
         if ((${#web[@]})); then
             (cd "$dir" && CHROME_EXECUTABLE=/usr/bin/chromium \
-                flutter test --platform chrome --reporter=failures-only "${web[@]}") || rc=1
+                "$tool" test --platform chrome --reporter=failures-only "${web[@]}") || rc=1
         fi
     fi
     if [[ -f "$dir/package.json" ]]; then

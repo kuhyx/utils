@@ -42,6 +42,12 @@ def utils(tmp_path: Path) -> Path:
     git(root, "config", "core.hooksPath", "/dev/null")
     (root / "scripts").mkdir()
     shutil.copy(SCRIPT, root / "scripts/deploy.sh")
+    # The source of the compiled script is in the real checkout.
+    _write(
+        root / "scripts/dart_gate.sh",
+        f'#!/bin/sh\nexec "{SCRIPT.parent}/dart_gate.sh" "$@"\n',
+        run=True,
+    )
     for name in PINS.values():
         _write(root / name / "pyproject.toml", '[project]\nversion = "0.1.0"\n')
         _write(root / name / "code.py", "X = 1\n")
@@ -75,6 +81,9 @@ def _verify(utils: Path) -> subprocess.CompletedProcess[str]:
     env = {
         **os.environ,
         "HOME": str(utils.parent / "home"),
+        # The compiled script is found here, not built again for each test.
+        "XDG_CACHE_HOME": os.environ.get("XDG_CACHE_HOME")
+        or str(Path.home() / ".cache"),
         "PATH": f"{utils.parent / 'bin'}:{os.environ['PATH']}",
     }
     return subprocess.run(

@@ -112,7 +112,6 @@ void main() {
     'SALT': '$_salt',
     'STATE': '${temp.path}/$copy',
     'UTILS_HOME': root.path,
-    'UTILS_GATE': 'python',
   };
 
   void git(List<String> args) {
@@ -165,6 +164,8 @@ void main() {
         runs: true,
       );
     }
+    // No gate, so each launcher goes on to its shell code.
+    write('utils/scripts/dart_gate.sh', '#!/bin/sh\nexit 125\n', runs: true);
     git(['init', '-q', '-b', 'main']);
   }
 
@@ -235,9 +236,11 @@ void main() {
 
   /// A folder that may be a package of any kind, or of several.
   void package(String name) {
+    // In one piece it would make this file a test for a browser.
+    const testOn = '@TestOn';
     for (final (file, text) in [
       ('pyproject.toml', '[project]\n'),
-      ('pubspec.yaml', 'name: x\n'),
+      ('pubspec.yaml', _maybe(0.5) ? 'name: x\n' : '    sdk: flutter\n'),
       ('package.json', '{}\n'),
       ('tests/test_x.py', ''),
       ('tests/conftest.py', ''),
@@ -245,7 +248,7 @@ void main() {
       ('example/pubspec.yaml', ''),
       ('sub/pubspec.yaml', ''),
       ('test/a_test.dart', ''),
-      ('test/b_test.dart', "@TestOn('browser')\n"),
+      ('test/b_test.dart', "$testOn('browser')\n"),
       ('x.dart', ''),
     ]) {
       if (_maybe(0.3)) write('utils/$name/$file', text);
@@ -265,7 +268,7 @@ void main() {
 
   test('test_all', () {
     for (var i = 0; i < _cases; i++) {
-      clear(['uv', 'flutter', 'pnpm', 'python3', 'xvfb-run']);
+      clear(['uv', 'dart', 'flutter', 'pnpm', 'python3', 'xvfb-run']);
       write('utils/scripts/check_md_naming.sh', _stub, runs: true);
       if (_maybe(0.8)) write('utils/kuhy_credit/flutter/example/x', '');
       names.where((_) => _maybe(0.5)).forEach(package);

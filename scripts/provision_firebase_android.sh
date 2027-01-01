@@ -21,6 +21,14 @@
 
 set -euo pipefail
 
+# The Dart twin, scripts_dart, runs where it can. The code below is the way
+# back: no dart, or UTILS_GATE=python.
+UTILS_HOME="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+export UTILS_HOME
+rc=0
+"$UTILS_HOME/scripts/dart_gate.sh" scripts_dart provision_firebase_android "$@" || rc=$?
+[[ $rc -eq 125 ]] || exit "$rc"
+
 readonly PROJECT="kuhy-syncs"
 
 # Fingerprints, read from the keystores rather than pasted, so a rotated key
