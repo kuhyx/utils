@@ -34,6 +34,9 @@ text in the body.
 
 ## How it runs
 
+The command runs the `Dart` code in `feedback_inbox_dart`.
+With `UTILS_GATE=python` it runs the `Python` code here.
+
 | Unit | Does |
 |---|---|
 | `feedback-inbox.path` | `PathChanged` on every existing `*_binaries/feedback` folder; runs `feedback-inbox run` |

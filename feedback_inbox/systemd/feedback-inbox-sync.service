@@ -6,7 +6,7 @@ StartLimitIntervalSec=0
 [Service]
 Type=oneshot
 WorkingDirectory=/
-ExecStart=%h/.local/share/feedback-inbox/venv/bin/feedback-inbox sync
-ExecStart=%h/.local/share/feedback-inbox/venv/bin/feedback-inbox run --wait 0
+ExecStart=%h/.local/bin/feedback-inbox sync
+ExecStart=%h/.local/bin/feedback-inbox run --wait 0
 Nice=10
 TimeoutStartSec=2min

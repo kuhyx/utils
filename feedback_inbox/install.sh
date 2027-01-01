@@ -1,9 +1,13 @@
 #!/bin/bash
 
 # ============================================================================
-# Install feedback-inbox for the current user: its own venv, the CLI on PATH,
-# a todo-server token, and the systemd user units that watch every game's
+# Install feedback-inbox for the current user: the CLI on PATH, a todo-server
+# token, and the systemd user units that watch every game's
 # ~/data/<game>_binaries/feedback/ folder. Idempotent; rerun after any change.
+#
+# ~/.local/bin/feedback-inbox links to feedback-inbox.sh of this checkout (run
+# it from the live ~/src/utils, never a worktree), which runs the compiled Dart
+# program. Its way back is the Python package in its own venv.
 #
 # Enabling the units runs the inbox once (the sweep timer fires at once), so
 # every bundle already on disk becomes a task: that is the backfill.
@@ -43,7 +47,11 @@ build_venv() {
     "$VENV_DIR/bin/pip" install --quiet --no-deps -e "$REPO_DIR" \
         || fail "feedback-inbox itself"
     mkdir -p "$BIN_DIR"
-    ln -sf "$VENV_DIR/bin/feedback-inbox" "$BIN_DIR/feedback-inbox"
+    ln -sf "$REPO_DIR/feedback-inbox.sh" "$BIN_DIR/feedback-inbox"
+    "$VENV_DIR/bin/feedback-inbox" --help >/dev/null \
+        || fail "the Python way back does not start"
+    # Compiles the program, so that no unit waits for it.
+    "$BIN_DIR/feedback-inbox" --help >/dev/null || fail "feedback-inbox does not start"
 }
 
 ensure_token() {
@@ -67,7 +75,7 @@ install_units() {
     done
     systemctl --user daemon-reload || fail "daemon-reload"
     # Drop-ins first, so the paths are armed with every current game folder.
-    "$VENV_DIR/bin/feedback-inbox" sync || fail "writing the watch lists"
+    "$BIN_DIR/feedback-inbox" sync || fail "writing the watch lists"
     systemctl --user enable --now feedback-inbox.path feedback-inbox-sync.path \
         feedback-inbox-sync.timer || fail "enabling the units"
 }
