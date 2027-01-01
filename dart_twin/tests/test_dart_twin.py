@@ -11,7 +11,8 @@ from pathlib import Path
 
 import pytest
 
-from site_app import dart_twin
+import dart_twin
+from site_app.dart_twin import hand_over as site_app_hand_over
 
 
 def gate(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, code: str) -> None:
@@ -21,7 +22,7 @@ def gate(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, code: str) -> None:
     script.chmod(0o755)
     monkeypatch.setattr(dart_twin, "GATE", script)
     monkeypatch.delenv("UTILS_GATE", raising=False)
-    monkeypatch.setattr(sys, "argv", ["smoke.py", "a b", "--name", "x"])
+    monkeypatch.setattr(sys, "argv", ["program.py", "a b", "--name", "x"])
 
 
 def test_the_exit_code_and_the_words_go_through(
@@ -29,7 +30,7 @@ def test_the_exit_code_and_the_words_go_through(
 ) -> None:
     gate(tmp_path, monkeypatch, 'printf "%s|" "$@" "$SITE_APP_UTILS"; exit 1')
     with pytest.raises(SystemExit) as ended:
-        dart_twin.hand_over("smoke")
+        site_app_hand_over("smoke")
     assert ended.value.code == 1
     assert capfd.readouterr().out == f"site_app_dart|site_app|smoke|a b|--name|x|{dart_twin.UTILS}|"
 
@@ -37,11 +38,11 @@ def test_the_exit_code_and_the_words_go_through(
 def test_no_compiled_program_or_the_way_back_runs_python(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     before = signal.getsignal(signal.SIGTERM)
     gate(tmp_path, monkeypatch, "exit 125")
-    dart_twin.hand_over("smoke")
+    dart_twin.hand_over("x_dart", "x")
     assert signal.getsignal(signal.SIGTERM) is before
     gate(tmp_path, monkeypatch, "exit 1")
     monkeypatch.setenv("UTILS_GATE", "python")
-    dart_twin.hand_over("smoke")
+    dart_twin.hand_over("x_dart", "x")
 
 
 def test_a_signal_reaches_the_twin(tmp_path: Path) -> None:
@@ -49,8 +50,8 @@ def test_a_signal_reaches_the_twin(tmp_path: Path) -> None:
     script.write_text(f"#!/bin/bash\ntouch {tmp_path}/up\nexec sleep 60\n")
     script.chmod(0o755)
     code = (
-        "from pathlib import Path; from site_app import dart_twin; "
-        f"dart_twin.GATE = Path({str(script)!r}); dart_twin.hand_over('serve')"
+        "from pathlib import Path; import dart_twin; "
+        f"dart_twin.GATE = Path({str(script)!r}); dart_twin.hand_over('x_dart', 'x')"
     )
     env = {**os.environ, "PYTHONPATH": str(dart_twin.UTILS)}
     env.pop("UTILS_GATE", None)

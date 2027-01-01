@@ -41,6 +41,11 @@ Other findings from the spike:
 - Secrets go through `text --stdin` / `text --file PATH` (MCP: `from_file`),
   never argv. `tree` shows password fields as `*`.
 
+## Dart runs it
+
+The code in `../flutter_web_drive_dart` does the work now.
+`UTILS_GATE=python` brings the old code back.
+
 ## CLI
 
 ```bash

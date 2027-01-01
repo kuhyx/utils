@@ -2,7 +2,7 @@
 
 Monorepo of shared gates and libraries (app_errors, dep_freshness, file_length, md_naming,
 repo_contract, coverage_gaps, devstats (`devstats/run.sh`: one-shot run + HTML report), crdt-sync, gatelock, freedays, sickdays, earned_time, music_theory, game_recording,
-flutter_web_drive (headless Flutter-web E2E driver + MCP), relay_http_flutter (a phone app for a PC-only server, PC half `rtdb_relay/rtdb_relay/http_bridge.py`), ...).
+flutter_web_drive (headless Flutter-web E2E driver + MCP; runs `flutter_web_drive_dart`), relay_http_flutter (a phone app for a PC-only server, PC half `rtdb_relay/rtdb_relay/http_bridge.py`), ...).
 `godot_dev_tools/` is a Godot addon (GDScript): `godot_dev_tools/test.sh` runs its GUT tests.
 `kuhy_credit/` is the shared "Created by kuhy" credit, one implementation per stack (web, Flutter,
 Godot, Tk, terminal, LaTeX) generated from `kuhy_credit/credit.json`; `kuhy_credit/README.md` lists each
@@ -15,7 +15,7 @@ overwrite it with `repo_contract/templates/check_repo_contract.shim.sh`.
 ## Commands
 
 - run: n/a: collection of gates and libraries, no single entry point
-- test: `PYTHONPATH=. python -m pytest -q agent_ready/tests coverage_gaps/tests dep_freshness/tests devstats/tests file_length/tests flutter_web_drive/tests home_paths/tests md_naming/tests repo_contract/tests scripts/tests site_app/tests unified-design-system/tests`
+- test: `PYTHONPATH=. python -m pytest -q agent_ready/tests coverage_gaps/tests dart_twin/tests dep_freshness/tests devstats/tests file_length/tests flutter_web_drive/tests home_paths/tests md_naming/tests repo_contract/tests scripts/tests site_app/tests unified-design-system/tests`
 - nightly: `scripts/test_all.sh`
 - test-changed: `scripts/test_changed.sh`
 - lint: n/a: dropped (kuhy, 2026-11-27)

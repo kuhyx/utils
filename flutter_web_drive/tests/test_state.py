@@ -36,6 +36,7 @@ def test_stamp_is_sortable() -> None:
 
 
 def test_module_entry_point_runs_cli(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("UTILS_GATE", "python")
     monkeypatch.setattr(sys, "argv", ["flutter_web_drive", "--help"])
     with pytest.raises(SystemExit) as err:
         runpy.run_module("flutter_web_drive", run_name="__main__")

@@ -10,6 +10,13 @@ from __future__ import annotations
 from collections.abc import Callable
 from pathlib import Path
 
+if __name__ == "__main__":
+    from dart_twin import hand_over
+
+    hand_over(
+        "flutter_web_drive_dart", "flutter_web_drive", "mcp"
+    )  # it needs no mcp library
+
 from mcp.server.mcpserver import MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
 
