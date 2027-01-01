@@ -3,6 +3,7 @@
 #include <flutter_linux/flutter_linux.h>
 
 #include "flutter/generated_plugin_registrant.h"
+#include "no_wait.h"
 
 struct _MyApplication {
   GtkApplication parent_instance;
@@ -21,6 +22,7 @@ static void my_application_activate(GApplication* application) {
       g_object_new(GTK_TYPE_APPLICATION_WINDOW, "application", application,
                    "type", GTK_WINDOW_POPUP, nullptr));
   gtk_window_set_title(window, "gatelock");
+  no_wait_finish(window);
 
   g_autoptr(FlDartProject) project = fl_dart_project_new();
   fl_dart_project_set_dart_entrypoint_arguments(
