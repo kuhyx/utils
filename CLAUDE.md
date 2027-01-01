@@ -19,8 +19,8 @@ overwrite it with `repo_contract/templates/check_repo_contract.shim.sh`.
 - nightly: `scripts/test_all.sh`
 - test-changed: `scripts/test_changed.sh`
 - lint: n/a: dropped (kuhy, 2026-11-27)
-- coverage: n/a: dropped (kuhy, 2026-11-27)
-- coverage-gaps: n/a: dropped (kuhy, 2026-11-27)
+- coverage: `PYTHONPATH=. python -m pytest -q -n 4 agent_ready/tests coverage_gaps/tests dart_twin/tests dep_freshness/tests devstats/tests file_length/tests flutter_web_drive/tests home_paths/tests md_naming/tests repo_contract/tests scripts/tests site_app/tests unified-design-system/tests --cov --cov-branch --cov-report=xml`
+- coverage-gaps: `coverage-gaps coverage.xml`
 - deploy: `git -C ~/src/utils pull --ff-only && ~/src/utils/scripts/deploy.sh` (installs the sickdays CLI + launcher from the live checkout, then exits 1 unless every released library's version tag is on origin and matches HEAD and the live `sickdays` runs the text-free checkout; `--verify-only` for the health check alone)
 
 ## Rules

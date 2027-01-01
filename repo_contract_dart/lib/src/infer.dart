@@ -12,6 +12,17 @@ const String flutterTest = 'flutter test --reporter=compact';
 const String testChanged = 'scripts/test_changed.sh';
 const String _noTests = 'n/a: no automated tests yet';
 const String _dropped = 'n/a: dropped (kuhy, 2026-11-27)';
+const String _noCoverage = 'n/a: no coverage tooling for this stack';
+
+/// The report that each stack's coverage command writes.
+const Map<String, String> _reports = {
+  'python': 'coverage.xml',
+  'flutter': 'coverage/lcov.info',
+  'node': 'coverage/lcov.info',
+  'go': 'coverage.out',
+  'rust': 'lcov.info',
+  'gradle': 'build/reports/jacoco/test/jacocoTestReport.xml',
+};
 const String _s = '[$pythonSpaceClass]';
 final RegExp _verboseToken = RegExp('$_s(-v+|--verbose)(?=$_s|\$)');
 final RegExp _quietFlag = RegExp('$_s-q+(?![$pythonWordClass])', unicode: true);
@@ -87,19 +98,29 @@ String? _godotTest(PythonPath repo) {
 }
 
 /// What a repo of [stack] usually runs for the entry [key].
-String? _stackDefault(PythonPath repo, String stack, String key) =>
-    switch ((stack, key)) {
-      ('python', 'test') => '${_pythonPrefix(repo)} pytest -q',
-      ('flutter', 'run') => 'flutter run',
-      ('flutter', 'test') => flutterTest,
-      ('node', 'test') => '${packageManager(repo)} test --silent',
-      ('go', 'test') => 'go test ./...',
-      ('rust', 'test') => 'cargo test --quiet',
-      ('gradle', 'test') => './gradlew test --quiet',
-      ('godot', 'run') => 'godot --path .',
-      ('godot', 'test') => _godotTest(repo),
-      _ => null,
-    };
+String? _stackDefault(PythonPath repo, String stack, String key) => switch ((
+  stack,
+  key,
+)) {
+  ('python', 'test') => '${_pythonPrefix(repo)} pytest -q',
+  ('flutter', 'run') => 'flutter run',
+  ('flutter', 'test') => flutterTest,
+  ('node', 'test') => '${packageManager(repo)} test --silent',
+  ('go', 'test') => 'go test ./...',
+  ('rust', 'test') => 'cargo test --quiet',
+  ('gradle', 'test') => './gradlew test --quiet',
+  ('python', 'coverage') =>
+    '${_pythonPrefix(repo)} pytest -q --cov --cov-branch --cov-report=xml',
+  ('flutter', 'coverage') => '$flutterTest --coverage',
+  ('node', 'coverage') => '${packageManager(repo)} test --silent --coverage',
+  ('go', 'coverage') => 'go test -coverprofile=coverage.out ./...',
+  ('rust', 'coverage') => 'cargo llvm-cov --lcov --output-path lcov.info',
+  ('gradle', 'coverage') => './gradlew jacocoTestReport --quiet',
+  ('shell' || 'godot', 'coverage') => _noCoverage,
+  ('godot', 'run') => 'godot --path .',
+  ('godot', 'test') => _godotTest(repo),
+  _ => null,
+};
 
 /// The Flutter apps below the root of [repo]: `app`, `apps/app`.
 ///
@@ -186,11 +207,11 @@ Proposal propose(PythonPath repo, List<String> stacks) {
     'run',
     from,
   );
-  for (final key in ['lint', 'coverage', 'coverage-gaps']) {
-    values[key] = _dropped;
-  }
+  values['lint'] = _dropped;
   if (!tested && const {'godot', 'shell', 'unknown'}.contains(stack)) {
-    values['test'] = values['test-changed'] = _noTests;
+    for (final key in ['test', 'test-changed', 'coverage', 'coverage-gaps']) {
+      values[key] = _noTests;
+    }
     proposal.notes.add('no tests detected: test chain proposed as n/a');
     return proposal;
   }
@@ -202,6 +223,17 @@ Proposal propose(PythonPath repo, List<String> stacks) {
   }
   values['test'] = proposal._format(test, 'test', source);
   values['test-changed'] = '`$testChanged`';
+  final (coverage, origin) = _pick(repo, 'coverage', stack, doc, ci);
+  final command = proposal._format(coverage, 'coverage', origin);
+  values['coverage'] = command;
+  if (command.startsWith('n/a')) {
+    values['coverage-gaps'] = _noCoverage;
+  } else if (_reports[stack] case final report?) {
+    values['coverage-gaps'] = '`$lister $report`';
+  } else {
+    values['coverage-gaps'] = '`<FILL IN>`';
+    proposal.notes.add('coverage-gaps: unknown report path, fill in');
+  }
   if (!tested) {
     proposal.notes.add('no tests detected, but the stack normally has them');
   }

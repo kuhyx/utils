@@ -7,7 +7,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from repo_contract import launcher
-from repo_contract.contract import KEYS, is_verbose
+from repo_contract.contract import KEYS, LISTER, is_verbose
 from repo_contract.sources import (
     MAKE_TARGETS,
     NPM_SCRIPTS,
@@ -25,6 +25,16 @@ FLUTTER_TEST = "flutter test --reporter=compact"
 TEST_CHANGED = "scripts/test_changed.sh"
 NO_TESTS = "n/a: no automated tests yet"
 DROPPED = "n/a: dropped (kuhy, 2026-11-27)"
+NO_COVERAGE = "n/a: no coverage tooling for this stack"
+# The report that each stack's coverage command writes.
+REPORTS = {
+    "python": "coverage.xml",
+    "flutter": "coverage/lcov.info",
+    "node": "coverage/lcov.info",
+    "go": "coverage.out",
+    "rust": "lcov.info",
+    "gradle": "build/reports/jacoco/test/jacocoTestReport.xml",
+}
 _VERBOSE_TOKEN = re.compile(r"\s(-v+|--verbose)(?=\s|$)")
 
 
@@ -78,12 +88,32 @@ def stack_defaults(repo: Path, stack: str) -> dict[str, str]:
     py = _prefix(repo)
     pm = _pm(repo)
     table: dict[str, dict[str, str]] = {
-        "python": {"test": f"{py} pytest -q"},
-        "flutter": {"run": "flutter run", "test": "flutter test --reporter=compact"},
-        "node": {"test": f"{pm} test --silent"},
-        "go": {"test": "go test ./..."},
-        "rust": {"test": "cargo test --quiet"},
-        "gradle": {"test": "./gradlew test --quiet"},
+        "python": {
+            "test": f"{py} pytest -q",
+            "coverage": f"{py} pytest -q --cov --cov-branch --cov-report=xml",
+        },
+        "flutter": {
+            "run": "flutter run",
+            "test": FLUTTER_TEST,
+            "coverage": f"{FLUTTER_TEST} --coverage",
+        },
+        "node": {
+            "test": f"{pm} test --silent",
+            "coverage": f"{pm} test --silent --coverage",
+        },
+        "go": {
+            "test": "go test ./...",
+            "coverage": "go test -coverprofile=coverage.out ./...",
+        },
+        "rust": {
+            "test": "cargo test --quiet",
+            "coverage": "cargo llvm-cov --lcov --output-path lcov.info",
+        },
+        "gradle": {
+            "test": "./gradlew test --quiet",
+            "coverage": "./gradlew jacocoTestReport --quiet",
+        },
+        "shell": {"coverage": NO_COVERAGE},
         "godot": _godot_defaults(repo),
     }
     return table.get(stack, {})
@@ -91,7 +121,7 @@ def stack_defaults(repo: Path, stack: str) -> dict[str, str]:
 
 def _godot_defaults(repo: Path) -> dict[str, str]:
     """Godot commands; the test runner comes from addons/ (GUT or gdUnit4)."""
-    out = {"run": "godot --path ."}
+    out = {"run": "godot --path .", "coverage": NO_COVERAGE}
     if (repo / "addons/gut/gut_cmdln.gd").is_file():
         out["test"] = "godot --headless -s addons/gut/gut_cmdln.gd -gexit -glog=0"
     elif (repo / "addons/gdUnit4").is_dir():
@@ -183,10 +213,9 @@ def propose(repo: Path, stacks: list[str]) -> Proposal:
     tested = has_tests(repo, stacks)
     cmd, src = _pick(repo, "run", stack, doc, ci)
     prop.values["run"] = _fmt(cmd or _run_default(repo, stack), prop, "run", src)
-    for key in ("lint", "coverage", "coverage-gaps"):
-        prop.values[key] = DROPPED
+    prop.values["lint"] = DROPPED
     if not tested and stack in {"godot", "shell", "unknown"}:
-        for key in ("test", "test-changed"):
+        for key in ("test", "test-changed", "coverage", "coverage-gaps"):
             prop.values[key] = NO_TESTS
         prop.notes.append("no tests detected: test chain proposed as n/a")
         return _order(prop)
@@ -196,6 +225,15 @@ def propose(repo: Path, stacks: list[str]) -> Proposal:
         test, src = f"cd {apps[0]} && {FLUTTER_TEST}", f"Flutter app in {apps[0]}/"
     prop.values["test"] = _fmt(test, prop, "test", src)
     prop.values["test-changed"] = f"`{TEST_CHANGED}`"
+    cov, src = _pick(repo, "coverage", stack, doc, ci)
+    prop.values["coverage"] = _fmt(cov, prop, "coverage", src)
+    if prop.values["coverage"].startswith("n/a"):
+        prop.values["coverage-gaps"] = NO_COVERAGE
+    elif stack in REPORTS:
+        prop.values["coverage-gaps"] = f"`{LISTER} {REPORTS[stack]}`"
+    else:
+        prop.values["coverage-gaps"] = "`<FILL IN>`"
+        prop.notes.append("coverage-gaps: unknown report path, fill in")
     if not tested:
         prop.notes.append("no tests detected, but the stack normally has them")
     return _order(prop)

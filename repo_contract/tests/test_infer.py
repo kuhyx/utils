@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from repo_contract.infer import DROPPED, propose, quiet, stack_defaults
+from repo_contract.infer import DROPPED, NO_COVERAGE, propose, quiet, stack_defaults
 
 from .conftest import write
 
@@ -36,8 +36,8 @@ def test_python_no_ruff_and_run_default(tmp_path: Path) -> None:
     prop = propose(tmp_path, ["python"])
     assert prop.values["lint"] == DROPPED
     assert prop.values["run"] == "`python3 main.py`"
-    assert prop.values["coverage"] == DROPPED
-    assert prop.values["coverage-gaps"] == DROPPED
+    assert "--cov-report=xml" in prop.values["coverage"]
+    assert prop.values["coverage-gaps"] == "`coverage-gaps coverage.xml`"
     assert prop.values["test-changed"] == "`scripts/test_changed.sh`"
     assert prop.lines()[0].startswith("- run:")
 
@@ -66,7 +66,7 @@ def test_stack_defaults_each(tmp_path: Path) -> None:
     for stack in ("flutter", "node", "go", "rust", "gradle"):
         prop = propose(tmp_path, [stack])
         assert prop.values["test"].startswith("`")
-        assert prop.values["coverage-gaps"] == DROPPED
+        assert prop.values["coverage-gaps"].startswith("`coverage-gaps ")
     write(tmp_path, "yarn.lock")
     (tmp_path / "pnpm-lock.yaml").unlink()
     assert propose(tmp_path, ["node"]).values["test"].startswith("`yarn")
@@ -106,7 +106,8 @@ def test_godot_with_runner(tmp_path: Path) -> None:
     write(tmp_path, "addons/gut/gut_cmdln.gd")
     prop = propose(tmp_path, ["godot"])
     assert "gut_cmdln" in prop.values["test"]
-    assert prop.values["coverage-gaps"] == DROPPED
+    assert prop.values["coverage"] == NO_COVERAGE
+    assert prop.values["coverage-gaps"] == NO_COVERAGE
     (tmp_path / "addons/gut/gut_cmdln.gd").unlink()
     (tmp_path / "addons/gdUnit4").mkdir()
     assert "GdUnitCmdTool" in propose(tmp_path, ["godot"]).values["test"]
@@ -114,12 +115,13 @@ def test_godot_with_runner(tmp_path: Path) -> None:
     assert propose(tmp_path, ["godot"]).values["test"] == "`<FILL IN>`"
 
 
-def test_untested_note_and_dropped_coverage(tmp_path: Path) -> None:
+def test_unknown_report_and_untested_note(tmp_path: Path) -> None:
     write(tmp_path, "scripts/a.sh")
     prop = propose(tmp_path, ["python"])
     assert any("no tests detected, but" in n for n in prop.notes)
     write(tmp_path, "tests/a.txt")
     write(tmp_path, "Makefile", "coverage:\n\tx\n")
     shell = propose(tmp_path, ["shell"])
-    assert shell.values["coverage"] == DROPPED
-    assert shell.values["coverage-gaps"] == DROPPED
+    assert shell.values["coverage"] == "`make coverage`"
+    assert shell.values["coverage-gaps"] == "`<FILL IN>`"
+    assert any("fill in" in n for n in shell.notes)
