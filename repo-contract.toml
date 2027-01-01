@@ -4,6 +4,17 @@
 [site_app]
 skip = "shared libraries and gates for the other repos, nothing to open"
 
+# The spec pages and the demos: opened by kuhy, so they hold WCAG 2.2 AAA.
+[wcag]
+dist = "."
+pages = [
+    "/unified-design-system/button.html",
+    "/unified-design-system/components.html",
+    "/unified-design-system/components-more.html",
+    "/web_ui/demo.html",
+    "/kuhy_credit/web/demo/index.html",
+]
+
 [one_word]
 names = ["Sick days"]
 content = [
@@ -14,5 +25,6 @@ content = [
     "phone_claude/lib/testing.dart",
     "sync_settings_ui/lib/src/sync_settings_screen.dart",
     "devstats_dart/lib/src/render.dart",
+    "repo_contract_dart/lib/src/wcag.dart",
 ]
 reason = "the spec pages and the tables of devstats are there to be read; the rest is on no screen: a log, a check's output, lint messages, a test's fake, the spoken half of a sync glyph"

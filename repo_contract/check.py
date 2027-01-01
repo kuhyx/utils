@@ -32,6 +32,7 @@ from repo_contract.one_word import problems as one_word_problems
 from repo_contract.site_app import problems as site_app_problems
 from repo_contract.stacks import detect_stacks, has_tests
 from repo_contract.visibility import ci_says_public
+from repo_contract.wcag import problems as wcag_problems
 from repo_contract.web import problems as web_problems
 
 EXIT_OK, EXIT_VIOLATIONS, EXIT_UNREADABLE = 0, 1, 2
@@ -113,13 +114,14 @@ def violations(repo: Path, *, public: bool = False) -> tuple[list[str], list[str
     the AgentReady gate (web.problems), Flutter apps the launcher rules
     (launcher.problems), repos on the shared components no look of their own
     (component_styles.problems), apps no calendar but kuhy's own
-    (calendar_app.problems) and at most one word per thing on a screen
-    (one_word.problems), and `public` repos a browser version
+    (calendar_app.problems), no screen under WCAG 2.2 AAA (wcag.problems) and
+    at most one word per thing on a screen (one_word.problems), and `public` repos a browser version
     (site_app.problems), reported whatever state the Commands section is in.
     """
     found, stacks = _doc_violations(repo)
     found += actions_problems(repo) + web_problems(repo) + launcher_problems(repo)
     found += style_problems(repo) + calendar_problems(repo) + one_word_problems(repo)
+    found += wcag_problems(repo)
     return found + site_app_problems(repo, public=public), stacks
 
 

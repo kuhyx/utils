@@ -4,7 +4,7 @@
 are in unified-design-system/DOCS-components.md. No comment turns this off: a
 part that is missing goes into design_system or web_ui first. "Fix it and make
 all previous and future apps use ONLY them" (kuhy, 2026-12-30). Each app pins
-0.7.0 or newer, the first release with every part, so a new app starts with it.
+SINCE or newer, the first releases that hold WCAG 2.2 level AAA.
 """
 
 from __future__ import annotations
@@ -24,14 +24,15 @@ from repo_contract.component_css import companions, css_looks, page_looks
 from repo_contract.component_dart import dart_looks
 from repo_contract.sources import read_text
 
-SINCE = {"design_system": (0, 7, 6), "web_ui": (0, 7, 0)}
+# The first releases that hold WCAG 2.2 level AAA (kuhy, 2027-01-01).
+SINCE = {"design_system": (0, 14, 0), "web_ui": (0, 15, 0)}
 DOC = "utils/unified-design-system/DOCS-components.md"
 SHOWN = 12
 RELEASED = Path(__file__).resolve().parent.parent / "web_ui/released.json"
 COPY = "ui.css"
 # ui.css is these four in this order. A repo that caps the size of a file copies them.
 _PIECES = ("tokens.css", "components-controls.css", "components-content.css", "components-surfaces.css")
-# The files of a copy that are not ui.css; one from before 0.7.0 is no release.
+# The files of a copy that are not ui.css; one from before SINCE is too old.
 _OLD = {*_PIECES, "components.css"}
 # archive: put away, nobody opens it. The others hold pages that no app shows:
 # saved government pages, and pages that a model under test wrote.
@@ -53,7 +54,8 @@ _MODULE = re.compile(r"<script[^>]*\btype=[\"']module")
 # The page that starts a Flutter app or a Godot game: a frame, not a screen.
 _FRAME = re.compile(r"flutter(?:_bootstrap)?\.js|\$GODOT_")
 _MARKUP = re.compile(r"<(script|style)\b.*?</\1>|<!--.*?-->|<[^>]*>", re.S)
-_STARTS = re.compile(r"(?<!\w)runApp\w*\(")
+# Called, or given on as a value: `run({RunApp run = runApp})`.
+_STARTS = re.compile(r"(?<!\w)runApp\w*(?=\s*[(,;})])")
 
 
 def _git(repo: Path, *words: str) -> str:
@@ -107,7 +109,9 @@ def _is_release(copy: Path) -> bool:
     """Whether this ui.css, or the four files it is made of, is one release: not old, not edited."""
     names = _PIECES if copy.name in _PIECES else (copy.name,)
     whole = b"".join(path.read_bytes() for path in (copy.parent / name for name in names) if path.is_file())
-    return hashlib.sha256(whole).hexdigest() in json.loads(read_text(RELEASED)).values()
+    digest = hashlib.sha256(whole).hexdigest()
+    released = json.loads(read_text(RELEASED)).items()
+    return any(own == digest and tuple(map(int, version.split("."))) >= SINCE["web_ui"] for version, own in released)
 
 
 def _off_the_parts(files: list[Path], apps: list[Path], sites: list[Path], copies: list[Path]) -> list[tuple[Path, str]]:
@@ -136,7 +140,7 @@ def _off_the_parts(files: list[Path], apps: list[Path], sites: list[Path], copie
         linked = _LINKED.search(text) or (copies and _MODULE.search(text))
         _, body, inside = text.partition("<body")
         if _MARKUP.sub("", body + inside).strip() and not linked and not _FRAME.search(text):
-            found.append((page, "a page takes the shared CSS, web_ui 0.7.0 or newer"))
+            found.append((page, f"a page takes the shared CSS, {_since('web_ui')}"))
     return found
 
 

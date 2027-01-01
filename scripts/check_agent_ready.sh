@@ -7,6 +7,9 @@
 # site, skip = not a website), runs the build, then agent_ready/check.sh.
 # See repo_contract/web.py and agent_ready/README.md.
 #
+# The pages also have to hold WCAG 2.2 AAA: check_wcag.sh runs after it, so each
+# site that is wired for the one is checked for the other (kuhy, 2027-01-01).
+#
 # This is the REAL gate. Per-repo scripts/check_agent_ready.sh files are thin
 # shims that exec this one -- do not overwrite this file with a shim.
 #
@@ -25,7 +28,7 @@ set -euo pipefail
 UTILS_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 readonly UTILS_ROOT
 
-main() {
+agent_ready() {
     local box=()
     [[ -z "${GATE_CAP_END:-}" ]] || box=("$UTILS_ROOT/gate_cap/fit.sh" --)
     # The compiled program lives in ~/.cache, so it is told where utils is.
@@ -33,10 +36,27 @@ main() {
     local gate=("$UTILS_ROOT/scripts/dart_gate.sh" repo_contract_dart check_agent_ready)
     # Compiled before the box: a stopped compile would start anew every time.
     if "${gate[@]}" --help >/dev/null; then
-        exec "${box[@]}" "${gate[@]}" "$@"
+        "${box[@]}" "${gate[@]}" "$@"
+        return
     fi
     PYTHONPATH="$UTILS_ROOT${PYTHONPATH:+:$PYTHONPATH}" \
         "${box[@]}" python3 "$UTILS_ROOT/repo_contract/agent_ready_gate.py" "$@"
+}
+
+main() {
+    local args=() status=0
+    agent_ready "$@" || status=$?
+    # Its own words (--strict, --install) mean nothing to the page check.
+    while (($#)); do
+        case "$1" in
+            -h | --help) return "$status" ;;
+            --repo) args=(--repo "${2:-.}"); shift ;;
+            --repo=*) args=("$1") ;;
+        esac
+        shift
+    done
+    "$UTILS_ROOT/scripts/check_wcag.sh" "${args[@]}" || status=$?
+    return "$status"
 }
 
 main "$@"

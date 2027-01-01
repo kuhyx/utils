@@ -13,6 +13,7 @@ import 'package:repo_contract/src/site_app.dart';
 import 'package:repo_contract/src/stacks.dart';
 import 'package:repo_contract/src/text_split.dart';
 import 'package:repo_contract/src/visibility.dart';
+import 'package:repo_contract/src/wcag.dart';
 import 'package:repo_contract/src/web.dart';
 
 /// The text of CLAUDE.md, links followed; null when it is absent.
@@ -119,6 +120,7 @@ List<String> _docProblems(PythonPath repo, List<String> stacks) {
       ...styleProblems(repo),
       ...calendarProblems(repo),
       ...oneWordProblems(repo),
+      ...wcagProblems(repo),
       ...siteAppProblems(repo, public: public),
     ],
     stacks,

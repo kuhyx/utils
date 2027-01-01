@@ -52,6 +52,15 @@ repos:
         language: system
         files: \.(md|markdown|mdx|rst)$
 
+      # The spec pages and demos hold WCAG 2.2 AAA (pages: repo-contract.toml
+      # [wcag]; kuhy, 2027-01-01).
+      - id: agent-ready
+        name: own pages (WCAG 2.2 AAA)
+        entry: scripts/check_agent_ready.sh
+        language: system
+        pass_filenames: false
+        files: ^(unified-design-system/|web_ui/|kuhy_credit/web/).*\.(html|css|js|ts|svg)$|^repo-contract\.toml$
+
       # Every dependency on its ecosystem's newest STABLE release, exact-pinned
       # so the question is mechanically answerable at all.
       #

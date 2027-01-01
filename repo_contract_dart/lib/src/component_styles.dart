@@ -10,9 +10,10 @@ import 'package:repo_contract/src/git.dart';
 import 'package:repo_contract/src/looks.dart';
 import 'package:repo_contract/src/utils_root.dart';
 
+/// The first releases that hold WCAG 2.2 level AAA (kuhy, 2027-01-01).
 const Map<String, List<int>> _since = {
-  'design_system': [0, 7, 6],
-  'web_ui': [0, 7, 0],
+  'design_system': [0, 14, 0],
+  'web_ui': [0, 15, 0],
 };
 const String _doc = 'utils/unified-design-system/DOCS-components.md';
 const int _shown = 12;
@@ -25,13 +26,13 @@ const List<String> _pieces = [
   'components-surfaces.css',
 ];
 
-/// The files of a copy that are not ui.css; one from before 0.7.0 is no
-/// release.
+/// The files of a copy that are not ui.css; one from before [_since] is
+/// too old.
 const Set<String> _old = {..._pieces, 'components.css'};
 
 /// archive: put away, nobody opens it. The others hold pages that no app
 /// shows: saved government pages, and pages that a model under test wrote.
-const Set<String> _notApps = {
+const Set<String> notApps = {
   'archive', 'mkidn-granty', 'omniroute-tetris-test', //
 };
 
@@ -49,11 +50,15 @@ final RegExp _skip = pythonRegExp(
 /// The picture of a form that a bank made: kuhy finds the ring of the real
 /// page by it.
 const String _copiedForm = 'mbank_form_mock.dart';
-const List<String> _sheets = ['.css', '.scss'];
-const List<String> _pages = [
+
+/// The kinds of a style sheet.
+const List<String> sheetKinds = ['.css', '.scss'];
+
+/// The kinds of a page or a part of one.
+const List<String> pageKinds = [
   '.astro', '.svelte', '.vue', '.html', '.tsx', '.jsx', //
 ];
-final RegExp _framework = pythonRegExp(
+final RegExp framework = pythonRegExp(
   r'"(?:astro|svelte|react|preact|vue|solid-js|@angular/core)"\s*:',
 );
 final RegExp _linked = pythonRegExp(
@@ -62,12 +67,14 @@ final RegExp _linked = pythonRegExp(
 final RegExp _module = pythonRegExp(r'''<script[^>]*\btype=[\"']module''');
 
 /// The page that starts a Flutter app or a Godot game: a frame, not a screen.
-final RegExp _frame = pythonRegExp(r'flutter(?:_bootstrap)?\.js|\$GODOT_');
+final RegExp framePage = pythonRegExp(r'flutter(?:_bootstrap)?\.js|\$GODOT_');
 final RegExp _markup = pythonRegExp(
   r'<(script|style)\b.*?</\1>|<!--.*?-->|<[^>]*>',
   dotAll: true,
 );
-final RegExp _starts = pythonRegExp(r'(?<!\w)runApp\w*\(');
+
+/// What starts a Flutter app: called, or given on as a value.
+final RegExp startsApp = pythonRegExp(r'(?<!\w)runApp\w*(?=\s*[(,;})])');
 
 typedef _Found = (PythonPath, int, String);
 
@@ -76,7 +83,7 @@ bool _isIn(PythonPath path, PythonPath home) => home.text.endsWith('/')
     : path.text.startsWith('${home.text}/');
 
 /// Each file of the repo, but not the two packages that hold the parts.
-List<PythonPath> _tracked(PythonPath repo) {
+List<PythonPath> trackedFiles(PythonPath repo) {
   final names = gitOutput(repo, ['ls-files', '-z']).split('\x00');
   return [
     for (final name in names)
@@ -91,14 +98,15 @@ List<PythonPath> _tracked(PythonPath repo) {
 
 /// Whether the repo wrote this file for a screen. A page in docs is a text
 /// about the app.
-bool _isOwn(PythonPath name) {
+bool isOwnFile(PythonPath name) {
   final folders = name.parts..removeLast();
   return !folders.any((folder) => _skip.matchAsPrefix(folder) != null) &&
       !(folders.contains('docs') &&
           const {'.html', '.css'}.contains(name.suffix));
 }
 
-List<PythonPath> _within(
+/// The [files] in [home] whose names end in one of [suffixes].
+List<PythonPath> filesWithin(
   List<PythonPath> files,
   PythonPath home,
   List<String> suffixes,
@@ -117,26 +125,34 @@ bool _pinned(PythonPath manifest, String name) {
     multiLine: true,
   ).allMatches(readText(manifest)).toList();
   return pins.isNotEmpty &&
-      pins.every((pin) {
-        for (final (part, least) in _since[name]!.indexed) {
-          final own = int.tryParse(pin[part + 1]!) ?? least;
-          if (own != least) return own > least;
-        }
-        return true;
-      });
+      pins.every(
+        (pin) => _isNew(name, [
+          for (var part = 1; part <= 3; part++) int.tryParse(pin[part]!),
+        ]),
+      );
+}
+
+/// Whether this version of the library is [_since] or newer.
+bool _isNew(String name, List<int?> version) {
+  for (final (part, least) in _since[name]!.indexed) {
+    final own = version[part] ?? least;
+    if (own != least) return own > least;
+  }
+  return true;
 }
 
 String _newer(String name) => '$name ${_since[name]!.join('.')} or newer';
 
 Set<_Found> _web(List<PythonPath> files, PythonPath home) {
   final texts = {
-    for (final path in _within(files, home, _pages)) path: readText(path),
+    for (final path in filesWithin(files, home, pageKinds))
+      path: readText(path),
   };
   final beside = {for (final text in texts.values) ...companions(text)};
   return {
     for (final MapEntry(key: path, value: text) in texts.entries)
       for (final (line, kind) in pageLooks(text, beside)) (path, line, kind),
-    for (final path in _within(files, home, _sheets))
+    for (final path in filesWithin(files, home, sheetKinds))
       if (path.name != _copy && !_old.contains(path.name))
         for (final (line, kind) in cssLooks(readText(path), beside))
           (path, line, kind),
@@ -144,7 +160,7 @@ Set<_Found> _web(List<PythonPath> files, PythonPath home) {
 }
 
 Iterable<_Found> _code(List<PythonPath> files, PythonPath app) => [
-  for (final path in _within(files, app / 'lib', ['.dart']))
+  for (final path in filesWithin(files, app / 'lib', ['.dart']))
     for (final (line, kind) in dartLooks(readText(path)))
       if (path.name != _copiedForm || !kind.contains('radio'))
         (path, line, kind),
@@ -160,7 +176,12 @@ bool _isRelease(PythonPath copy) {
         ...File((copy.parent / name).text).readAsBytesSync(),
   ];
   final released = jsonDecode(readText(utilsRoot / 'web_ui/released.json'));
-  return (released as Map).containsValue('${sha256.convert(whole)}');
+  final digest = '${sha256.convert(whole)}';
+  return (released as Map<String, dynamic>).entries.any(
+    (entry) =>
+        entry.value == digest &&
+        _isNew('web_ui', [...entry.key.split('.').map(int.tryParse)]),
+  );
 }
 
 /// Each app, page project and page that does not take the shared parts.
@@ -173,8 +194,8 @@ List<(PythonPath, String)> _offTheParts(
   final projects = [
     for (final path in files)
       if (path.name == 'package.json' &&
-          _framework.hasMatch(readText(path)) &&
-          _within(files, path.parent, _pages).isNotEmpty)
+          framework.hasMatch(readText(path)) &&
+          filesWithin(files, path.parent, pageKinds).isNotEmpty)
         path.parent,
   ];
   bool draws(PythonPath page) {
@@ -184,15 +205,15 @@ List<(PythonPath, String)> _offTheParts(
         pythonStrip(text.substring(at).replaceAll(_markup, '')).isNotEmpty &&
         !_linked.hasMatch(text) &&
         !(copies.isNotEmpty && _module.hasMatch(text)) &&
-        !_frame.hasMatch(text);
+        !framePage.hasMatch(text);
   }
 
   return [
     for (final app in apps)
       if (!_pinned(app / 'pubspec.yaml', 'design_system') &&
-          _within(files, app / 'lib', [
+          filesWithin(files, app / 'lib', [
             '.dart',
-          ]).any((path) => _starts.hasMatch(readText(path))))
+          ]).any((path) => startsApp.hasMatch(readText(path))))
         (app / 'pubspec.yaml', 'a Flutter app pins ${_newer('design_system')}'),
     for (final copy in copies)
       if (!_isRelease(copy))
@@ -205,7 +226,7 @@ List<(PythonPath, String)> _offTheParts(
           !sites.any((home) => _isIn(page, home)) &&
           !projects.any((home) => _isIn(page, home)) &&
           draws(page))
-        (page, 'a page takes the shared CSS, web_ui 0.7.0 or newer'),
+        (page, 'a page takes the shared CSS, ${_newer('web_ui')}'),
   ];
 }
 
@@ -215,20 +236,20 @@ List<(PythonPath, String)> _offTheParts(
 /// "ALL EXISTING AND NEW apps use ONLY components that we just defined" (kuhy,
 /// 2026-12-25). The parts are in unified-design-system/DOCS-components.md. No
 /// comment turns this off: a part that is missing goes into design_system or
-/// web_ui first. Each app pins 0.7.0 or newer, the first release with every
-/// part, so a new app starts with it.
+/// web_ui first. Each app pins [_since] or newer, the first releases
+/// that hold WCAG 2.2 level AAA.
 List<String> styleProblems(PythonPath repo) {
   final name = mainCheckoutName(repo);
-  if (_notApps.contains(name) || _handsOff.contains(name)) return [];
+  if (notApps.contains(name) || _handsOff.contains(name)) return [];
   String own(PythonPath path) => path.relativeTo(repo)!.text;
-  final tracked = _tracked(repo);
+  final tracked = trackedFiles(repo);
   final copies = [
     for (final path in tracked)
       if (path.name == _copy || _old.contains(path.name)) path,
   ];
   final files = [
     for (final path in tracked)
-      if (_isOwn(path.relativeTo(repo)!)) path,
+      if (isOwnFile(path.relativeTo(repo)!)) path,
   ];
   final apps = [
     for (final path in files)
