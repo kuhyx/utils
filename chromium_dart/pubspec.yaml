@@ -1,0 +1,13 @@
+name: chromium
+description: >-
+  Starts a headless Chromium and talks to its pages over the DevTools protocol.
+  Pure Dart, no Flutter dependency.
+publish_to: 'none'
+version: 0.1.0
+
+environment:
+  sdk: ^3.12.2
+
+dev_dependencies:
+  test: 1.34.0
+  very_good_analysis: ^11.1.0
