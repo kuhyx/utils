@@ -28,10 +28,15 @@ String _same(String text, String root) => text
     .replaceAll(RegExp(r'\d{8}-\d{6}-\d{3}'), 'STAMP')
     .replaceAll(root, 'ROOT');
 
-void main() {
+/// Into how many suites the cases go.
+const int _parts = 5;
+
+/// The tests of one [part]: `twin_<part>_test.dart` share the cases out, and
+/// run side by side.
+void twinTests(int part) {
   final seed = int.parse(Platform.environment['SEED'] ?? '1');
-  final rounds = int.parse(Platform.environment['ROUNDS'] ?? '300');
-  final random = Random(seed);
+  final rounds = int.parse(Platform.environment['ROUNDS'] ?? '300') / _parts;
+  final random = Random(seed * _parts + part);
   T pick<T>(List<T> from) => from[random.nextInt(from.length)];
   bool chance(int percent) => random.nextInt(100) < percent;
 

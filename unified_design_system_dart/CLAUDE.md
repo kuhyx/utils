@@ -18,4 +18,4 @@ A new rule or token goes into both twins in one commit; the twin tests fail if t
 
 ## Commands
 
-- test: `dart test` (`test/twin_test.dart` edits copies of the real sources and makes repos and drawings in a folder of its own; `SEED` and `ROUNDS` change them, `SHOW=1` prints the exit codes)
+- test: `dart test` (`test/twin_*_test.dart` share the cases of `twin.dart`, which edits copies of the real sources and makes repos and drawings in a folder of its own; `SEED` and `ROUNDS` change them, `SHOW=1` prints the exit codes)

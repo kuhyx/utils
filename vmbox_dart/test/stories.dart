@@ -80,6 +80,9 @@ final Map<String, List<Step>> stories = {
     _run('code 3'),
     _run('exit 4'),
     _run('exit 125'),
+  ],
+  'runs on the other firmware': [
+    _vm('new a'),
     _vm('run a --bios'),
     _run('cut'),
     _vm('list'),
@@ -104,6 +107,10 @@ final Map<String, List<Step>> stories = {
     _run('dirty 2'),
     _run('reset 1'),
     _vm('reset a'),
+    _run('echo back'),
+  ],
+  'a guest that dies': [
+    _vm('new a --uefi'),
     _run('kill 3'),
     _run('panic 3'),
     _vm('run a', last: 'echo after a panic', env: _serial),

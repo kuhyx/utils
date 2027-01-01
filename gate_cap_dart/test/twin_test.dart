@@ -214,15 +214,4 @@ void main() {
       unorderedEquals(['up', 'down']),
     );
   });
-
-  test('the shell tests of fit.sh pass both ways', () async {
-    for (final way in ['python', 'dart']) {
-      final done = await Process.run(
-        '$_utils/gate_cap/tests/test_fit.sh',
-        [],
-        environment: {'UTILS_GATE': way},
-      );
-      expect(done.exitCode, 0, reason: '$way: ${done.stdout}');
-    }
-  });
 }

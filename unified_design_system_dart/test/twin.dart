@@ -15,10 +15,15 @@ import 'package:unified_design_system/src/structural_check.dart';
 
 import 'support.dart';
 
-void main() {
+/// Into how many suites the cases go.
+const int _parts = 3;
+
+/// The tests of one [part]: `twin_<part>_test.dart` share the cases out, and
+/// run side by side.
+void twinTests(int part) {
   final seed = int.parse(Platform.environment['SEED'] ?? '1');
-  final rounds = int.parse(Platform.environment['ROUNDS'] ?? '60');
-  final random = Random(seed);
+  final rounds = int.parse(Platform.environment['ROUNDS'] ?? '60') ~/ _parts;
+  final random = Random(seed * _parts + part);
   final codes = <String, int>{};
   late Directory place;
   setUp(() => place = Directory.systemTemp.createTempSync('uds_twin'));
@@ -63,6 +68,11 @@ void main() {
       }
     }
     return lines.join('\n');
+  }
+
+  /// A test without random cases: the first part has it.
+  void once(String name, Future<void> Function() body) {
+    if (part == 0) test(name, body);
   }
 
   test('the checks of the tokens say the same on edited sources', () async {
@@ -203,7 +213,7 @@ void main() {
     }
   });
 
-  test('every command line gets the same words', () async {
+  once('every command line gets the same words', () async {
     final programs = {
       'conformance': runConformance,
       'logo_check': runLogoCheck,
@@ -245,7 +255,7 @@ void main() {
       await same(one, two);
     }
 
-    test('the checks of every logo have the same pixels', () async {
+    once('the checks of every logo have the same pixels', () async {
       for (final file in Directory('$design/logo').listSync(recursive: true)) {
         if (file.path.endsWith('.svg')) await checked(file.path);
       }
@@ -274,7 +284,7 @@ void main() {
       }
     });
 
-    test('the contact sheet has the same pixels', () async {
+    once('the contact sheet has the same pixels', () async {
       final (one, two) = ('${place.path}/one.png', '${place.path}/two.png');
       final words = ['--dir', '$design/logo', '--out'];
       expect(await python('make_logo_sheet', [...words, one]), (
@@ -289,7 +299,7 @@ void main() {
       await same(one, two);
     });
 
-    test('a logo that breaks the rules is refused in the same words', () async {
+    once('a logo that breaks the rules is refused in the same words', () async {
       final good = File(
         '$design/tests/fixtures/logo-fixture.svg',
       ).readAsStringSync();

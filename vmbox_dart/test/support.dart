@@ -151,10 +151,20 @@ class World {
   }
 
   /// [text] with each line that comes again right after itself only once: how
-  /// often a wait asks depends on the speed of this PC.
+  /// often a wait asks depends on the speed of this PC. So does whether the
+  /// first `ssh` is there before the machine, which starts in the background:
+  /// the machine goes first.
   String _once(String text) {
     final lines = <String>[];
     for (final line in text.replaceAll(RegExp(' {2,}'), ' ').split('\n')) {
+      if (line.startsWith('qemu-system')) {
+        var at = lines.length;
+        while (at > 0 && lines[at - 1].startsWith('ssh ')) {
+          at--;
+        }
+        lines.insert(at, line);
+        continue;
+      }
       if (lines.isEmpty || lines.last != line) lines.add(line);
     }
     return lines.join('\n');

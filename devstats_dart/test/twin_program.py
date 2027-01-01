@@ -1,5 +1,5 @@
 # Copyright (c) 2026 Krzysztof Rudnicki
-"""The Python twin for ``twin_test.dart``: one command line for each JSON line."""
+"""The Python twin for ``twin.dart``: one command line for each JSON line."""
 
 from __future__ import annotations
 

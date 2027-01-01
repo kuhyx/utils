@@ -2,7 +2,6 @@
 /// codes, calls of other programs, and files.
 ///
 /// `SEED=3 ROUNDS=40 dart test` takes other and more random stories.
-@Timeout(Duration(minutes: 40))
 library;
 
 import 'dart:io';
@@ -41,7 +40,9 @@ void _same(String past, String what, String old, String now) {
   );
 }
 
-void main() {
+/// The stories of `stories.dart`, or the [random] ones: each kind has a suite
+/// of its own, and they run side by side.
+void twinTests({required bool random}) {
   late Directory folder;
   late Programs programs;
 
@@ -102,8 +103,19 @@ void main() {
       }
     }
 
-    await Future.wait([for (var count = 0; count < 6; count++) work()]);
+    await Future.wait([for (var count = 0; count < 8; count++) work()]);
     if (wrong.isNotEmpty) fail(wrong.join('\n=====\n'));
+  }
+
+  if (random) {
+    test('random stories', () async {
+      final random = Random(_seed);
+      await tellAll({
+        for (var count = 0; count < _rounds; count++)
+          'seed $_seed, story $count': randomStory(random),
+      });
+    });
+    return;
   }
 
   test('the stories', () async {
@@ -111,14 +123,6 @@ void main() {
     await tellAll({
       for (final MapEntry(:key, :value) in stories.entries)
         if (only == null || key.contains(only)) key: value,
-    });
-  });
-
-  test('random stories', () async {
-    final random = Random(_seed);
-    await tellAll({
-      for (var count = 0; count < _rounds; count++)
-        'seed $_seed, story $count': randomStory(random),
     });
   });
 }

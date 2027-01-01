@@ -15,4 +15,4 @@ A new rule goes into both twins in one commit; the twin tests fail if they diffe
 
 ## Commands
 
-- test: `dart test` (`test/twin_test.dart` makes repos in a folder of its own; `SEED` and `ROUNDS` change them, `SHOW=1` prints the exit codes, `LIVE=1` also compares both twins on `~/src`).
+- test: `dart test` (`test/twin_*_test.dart` share the cases of `twin.dart`, which makes repos in a folder of its own; `SEED` and `ROUNDS` change them, `SHOW=1` prints the exit codes, `LIVE=1` also compares both twins on `~/src`).

@@ -1,7 +1,8 @@
 /// Runs the checker and its Python twin on the same random repos: docs, repo
 /// configs, commits, flags and edits, and wants the same words and exit codes.
-@TestOn('linux')
-@Timeout(Duration(minutes: 20))
+///
+/// Most cases start the language parser, so `python_twin_<part>_test.dart`
+/// share them out: each part is a process of its own.
 library;
 
 import 'dart:convert';
@@ -12,10 +13,13 @@ import 'package:plain_docs/plain_docs.dart';
 import 'package:test/test.dart';
 
 /// `SEED=n` gives other random cases.
-final Random _random = Random(int.parse(Platform.environment['SEED'] ?? '7'));
+final int _seed = int.parse(Platform.environment['SEED'] ?? '7');
+late Random _random;
 
 /// `TWIN_CASES=n` gives more of them.
-final int _cases = int.parse(Platform.environment['TWIN_CASES'] ?? '40');
+final int _allCases = int.parse(Platform.environment['TWIN_CASES'] ?? '40');
+const _parts = 5;
+final int _cases = (_allCases / _parts).ceil();
 
 T _pick<T>(List<T> items) => items[_random.nextInt(items.length)];
 bool _maybe(double chance) => _random.nextDouble() < chance;
@@ -204,7 +208,9 @@ for case in json.load(sys.stdin):
 print(json.dumps(answers))
 ''';
 
-void main() {
+/// The tests of one [part]: its share of the cases, from a seed of its own.
+void twinTests(int part) {
+  _random = Random(_seed * _parts + part);
   final skip = File(_python).existsSync()
       ? null
       : 'plain_docs/install.sh has not run here';

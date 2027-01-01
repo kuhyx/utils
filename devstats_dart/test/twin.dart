@@ -1,4 +1,4 @@
-@Timeout(Duration(minutes: 20))
+/// Compares the program with its Python twin.
 library;
 
 import 'dart:async';
@@ -12,10 +12,15 @@ import 'package:test/test.dart';
 
 import 'support.dart';
 
-void main() {
+/// Into how many suites the cases go.
+const int _parts = 4;
+
+/// The tests of one [part]: `twin_<part>_test.dart` share the cases out, and
+/// run side by side.
+void twinTests(int part) {
   final seed = int.parse(Platform.environment['SEED'] ?? '1');
   final rounds = int.parse(Platform.environment['ROUNDS'] ?? '12');
-  final random = Random(seed);
+  final random = Random(seed * _parts + part);
   final codes = <Object?, int>{};
   late Process python;
   late StreamIterator<String> answers;
@@ -70,7 +75,7 @@ void main() {
   }
 
   test('made-up repos give the same tables, page and doc', () async {
-    for (var round = 0; round < rounds; round++) {
+    for (var round = 0; round < rounds / _parts; round++) {
       final repos = Repos(random);
       for (var at = random.nextInt(5); at >= 0; at--) {
         repos.make('repo$at');
@@ -96,6 +101,8 @@ void main() {
       repos.remove();
     }
   });
+
+  if (part > 0) return;
 
   test('wrong words and the help are the same', () async {
     final place = Directory.systemTemp.createTempSync('devst');

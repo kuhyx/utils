@@ -17,4 +17,4 @@ Change a rule? Change it in both, until the Python one is deleted.
 
 ## Commands
 
-- test: `dart test` (`test/python_twin_test.dart` runs the Python twin on 80 random repos; `SEED=n TWIN_CASES=n` gives others). It needs `plain_docs/install.sh` once.
+- test: `dart test` (`test/python_twin_*_test.dart` share the work: they run the Python twin on 80 random repos; `SEED=n TWIN_CASES=n` gives others). It needs `plain_docs/install.sh` once.

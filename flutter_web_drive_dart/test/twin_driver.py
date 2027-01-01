@@ -1,5 +1,5 @@
 # Copyright (c) 2026 Krzysztof Rudnicki
-"""Runs Python ``flutter_web_drive`` for ``twin_test.dart``: a JSON line in, one out."""
+"""Runs Python ``flutter_web_drive`` for ``twin.dart``: a JSON line in, one out."""
 
 from __future__ import annotations
 

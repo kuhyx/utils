@@ -14,4 +14,4 @@ Change a rule? Change it in both, until the shell one is deleted.
 
 ## Commands
 
-- test: `dart test` (`test/twin_test.dart` runs both on random output; `SEED=n ROUNDS=n` give others; it runs `../gate_cap/tests/test_fit.sh` both ways too)
+- test: `dart test` (`test/twin_test.dart` runs both on random output; `SEED=n ROUNDS=n` give others; `test/shell_tests_test.dart` runs `../gate_cap/tests/test_fit.sh` both ways)

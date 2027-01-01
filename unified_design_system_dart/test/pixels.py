@@ -1,5 +1,5 @@
 # Copyright (c) 2026 Krzysztof Rudnicki
-"""Exit 0 if the two PNG files show the same pixels; for ``twin_test.dart``."""
+"""Exit 0 if the two PNG files show the same pixels; for ``twin.dart``."""
 
 from __future__ import annotations
 

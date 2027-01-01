@@ -18,5 +18,5 @@ A new rule goes into both twins in one commit; the twin tests fail if they diffe
 
 ## Commands
 
-- test: `dart test` (`test/twin_test.dart` gives random pages and verbs to both twins, `SEED` and `ROUNDS` change them; `test/mcp_test.dart` compares the MCP servers; `test/browser_test.dart` starts a real Chromium). The Python twin needs `/usr/bin/python3` with `mcp` and `websocket-client`.
+- test: `dart test` (`test/twin_*_test.dart` share the cases of `twin.dart`, which gives random pages and verbs to both twins, `SEED` and `ROUNDS` change them; `test/mcp_test.dart` compares the MCP servers; `test/browser_test.dart` starts a real Chromium). The Python twin needs `/usr/bin/python3` with `mcp` and `websocket-client`.
 - run: `dart run flutter_web_drive --app x tree`
