@@ -43,6 +43,7 @@ if __package__ in (None, ""):  # pragma: no cover - plain-script import path
 
 from repo_contract.site_app import ConfigError, SiteApp, load
 from site_app import android, fonts, one_response, reuse, scan, serve
+from site_app.dart_twin import hand_over
 from site_app.headers import CSP
 
 HERE = Path(__file__).resolve().parent
@@ -351,4 +352,5 @@ def main(argv: list[str] | None = None) -> int:
 
 
 if __name__ == "__main__":
+    hand_over("publish")
     sys.exit(main())

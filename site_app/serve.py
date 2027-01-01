@@ -8,6 +8,7 @@ import threading
 from functools import partial
 from pathlib import Path
 
+from site_app.dart_twin import hand_over
 from site_app.headers import CSP
 
 TYPES = {
@@ -51,6 +52,7 @@ def start(root: Path, port: int = 0) -> http.server.ThreadingHTTPServer:
 
 
 if __name__ == "__main__":  # pragma: no cover - manual use
+    hand_over("serve")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", type=Path, help="directory that holds <name>/index.html")
     parser.add_argument("--port", type=int, default=8099)

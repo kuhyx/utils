@@ -15,6 +15,9 @@ a client's site. "It needs a server today" is not a reason: port the logic.
     python3 ~/src/utils/site_app/publish.py --repo . --check   # build, leak scan, desktop + phone load
     python3 ~/src/utils/site_app/publish.py --repo .           # the same, then live
 
+The programs here keep their paths, but run their compiled Dart twin, `../site_app_dart`. `UTILS_GATE=python` in
+front runs the Python code. Change a rule in both, in one commit: the twin tests compare them.
+
 Screenshots land in `~/.cache/site-apps/shots/<name>-{desktop,phone}.png`. Look at both.
 Three Flutter or Godot builds run at once across all sessions; other builds never queue. With the board's shims first
 on PATH its build queue decides alone, and all builds of one run keep one place there. An unchanged tree is not

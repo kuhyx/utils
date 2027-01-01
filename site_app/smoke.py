@@ -22,8 +22,14 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any
 
-from PIL import Image
-from playwright.sync_api import Page, sync_playwright
+if __name__ == "__main__":
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+    from site_app.dart_twin import hand_over
+
+    hand_over("smoke")  # before the browser library is loaded: the Dart one needs none
+
+from PIL import Image  # noqa: E402 - see above
+from playwright.sync_api import Page, sync_playwright  # noqa: E402 - see above
 
 CHROMIUM = "/usr/local/bin/chromium"
 PHONE_UA = (

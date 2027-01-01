@@ -19,6 +19,7 @@ if __package__ in (None, ""):  # pragma: no cover - plain-script import path
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from site_app import publish
+from site_app.dart_twin import hand_over
 
 VERSION = "314.0.8"
 URL = "https://github.com/pyodide/pyodide/releases/download/{v}/pyodide-{v}.tar.bz2"
@@ -46,5 +47,6 @@ def install(version: str = VERSION) -> bool:
 
 
 if __name__ == "__main__":  # pragma: no cover - thin CLI
+    hand_over("pyodide")
     wanted = sys.argv[1] if len(sys.argv) > 1 else VERSION
     print(f"pyodide {wanted}: {'installed' if install(wanted) else 'already there'}")
