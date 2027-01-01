@@ -157,17 +157,16 @@ void main() {
     'CI': (['-t', '1', '--', 'sleep', '1.5'], {'GITHUB_ACTIONS': 'true'}),
     'CI, not there': (['--', 'no-such-command'], {'GITHUB_ACTIONS': 'true'}),
     'pytest options are kept': (
-      ['-t', '4', '--', 'env'],
+      // Only these: fit.sh shows the last 40 lines, and a PC may have more.
+      ['-t', '4', '--', 'sh', '-c', 'env | grep ^PYT | sort'],
       {'PYTEST_ADDOPTS': '-q', 'PYTHONPATH': '/a:/b'},
     ),
   };
   for (final MapEntry(:key, value: (words, env)) in cases.entries) {
     test(key, () async {
-      // `env` also shows what the two launch ways differ in on purpose.
-      String same(String text) => LineSplitter.split(text)
-          .where((l) => !words.contains('env') || l.startsWith('PYT'))
-          .map((l) => l.replaceFirst(RegExp('^.*line [0-9]+: '), ''))
-          .join('\n');
+      String same(String text) => LineSplitter.split(
+        text,
+      ).map((l) => l.replaceFirst(RegExp('^.*line [0-9]+: '), '')).join('\n');
       final shell = await _run(words, python: true, environment: env);
       final dart = await _run(words, python: false, environment: env);
       expect(dart.$1, shell.$1);
