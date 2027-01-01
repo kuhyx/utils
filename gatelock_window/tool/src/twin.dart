@@ -22,15 +22,19 @@ enum Kind {
 /// One lock, as a process.
 class Twin {
   new _(this.name, this._process) {
-    _process.stdout
+    final heard = _process.stdout
         .transform(utf8.decoder)
         .transform(const LineSplitter())
-        .listen(_heard);
+        .listen(_heard)
+        .asFuture<void>();
     _process.stderr
         .transform(utf8.decoder)
         .transform(const LineSplitter())
         .listen(log.add);
     unawaited(_process.exitCode.then((code) => _code = code));
+    unawaited(
+      Future.wait([_process.exitCode, heard]).then((_) => _isOver = true),
+    );
   }
 
   /// Starts the lock [app] with [rank], on [display] and in [folder].
@@ -79,6 +83,7 @@ class Twin {
 
   final Process _process;
   int? _code;
+  bool _isOver = false;
 
   /// What it said, but for the lines that come four times a second.
   final List<String> said = [];
@@ -109,14 +114,30 @@ class Twin {
   /// Whether it runs.
   bool get runs => _code == null;
 
+  /// Whether [isTrue] comes within [limit]. Once this lock has ended and all
+  /// that it said is heard, nothing more comes, so it does not wait for it.
+  Future<bool> comes(
+    FutureOr<bool> Function() isTrue, {
+    Duration limit = const Duration(seconds: 20),
+  }) async {
+    var came = false;
+    await becomes(() async {
+      // Asked first, so that the last look is after the end of the lock.
+      final ended = _isOver;
+      came = await isTrue();
+      return came || ended;
+    }, limit: limit);
+    return came;
+  }
+
   /// Whether it is on the screen.
   Future<bool> armed() => says('ARMED');
 
   /// Whether it says [line] soon, or has said it.
-  Future<bool> says(String line) => becomes(() => said.contains(line));
+  Future<bool> says(String line) => comes(() => said.contains(line));
 
   /// Whether it is on the screen and has the input.
-  Future<bool> locks() async => await armed() && await becomes(() => held);
+  Future<bool> locks() async => await armed() && await comes(() => held);
 
   /// Whether it ends within [limit].
   Future<bool> ends([Duration limit = const Duration(seconds: 5)]) =>

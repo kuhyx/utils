@@ -32,7 +32,7 @@ void main() => runLock(errors, (run) async {
 
 - test: `flutter test`
 - build the demo: `flutter build linux --release`
-- test both versions on hidden X servers (some minutes): `scripts/verify_nested.sh [WORD of a case]`
+- test both versions on hidden X servers, 8 cases at once (about a minute): `scripts/verify_nested.sh [WORD of a case]`
 - an app tests its own lock the same way with `package:gatelock_window/nested.dart` (`HiddenScreen`, `becomes`), in a `dart run` tool
 
 ## What the nested tests cover

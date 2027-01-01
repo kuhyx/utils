@@ -8,9 +8,13 @@
 /// and for the Dart one, and where two locks meet, for each mix of them. It
 /// starts screens of its own, so the screen of whoever runs it is never
 /// locked, and its locks queue in a folder of their own.
+///
+/// Nearly all of a case is a wait for a screen. So they run side by side, and
+/// no case waits for what a lock that has ended cannot do any more.
 library;
 
 import 'dart:io';
+import 'dart:math';
 
 import 'package:gatelock_window/nested.dart';
 
@@ -22,6 +26,9 @@ typedef _Body = Future<void> Function(_Case at);
 /// not have.
 const _settle = Duration(seconds: 3);
 
+/// How many cases run at once.
+final int _wide = max(2, min(8, Platform.numberOfProcessors ~/ 2));
+
 /// One case: a screen, a folder, and the checks.
 class _Case {
   new(this.screen, this.folder);
@@ -29,6 +36,9 @@ class _Case {
   final HiddenScreen screen;
   final String folder;
   final List<Twin> twins = [];
+
+  /// What it says. Cases run side by side, so each says it at its end.
+  final List<String> said = [];
   int failed = 0;
 
   Future<Twin> start(
@@ -51,34 +61,36 @@ class _Case {
   }
 
   void check(String what, {required bool isTrue}) {
-    stdout.writeln('  ${isTrue ? 'ok     ' : 'FAILED '} $what');
+    said.add('  ${isTrue ? 'ok     ' : 'FAILED '} $what');
     if (!isTrue) failed++;
   }
 
-  /// Whether another program finds the input taken, or free, soon.
-  Future<bool> input({required bool held}) =>
-      becomes(() => screen.other.isHeld == held);
+  /// Whether another program finds the input free, soon.
+  Future<bool> isFree() => becomes(() => screen.other.isHeld == false);
+
+  /// Whether another program finds the input taken, soon, while [by] runs.
+  Future<bool> isTaken(Twin by) => by.comes(() => screen.other.isHeld == true);
 
   Future<void> checkFree(Twin twin, {int code = 0}) async {
     check('${twin.name} ends with $code', isTrue: await twin.ends());
     check('its code is $code (${twin.code})', isTrue: twin.code == code);
-    check('the input is free', isTrue: await input(held: false));
+    check('the input is free', isTrue: await isFree());
     check('the consoles are back', isTrue: !await screen.consolesOff());
   }
 
   Future<Twin> locked(Kind kind, {List<String> more = const []}) async {
     final twin = await start(kind, more: more);
     check('${twin.name} locks', isTrue: await twin.locks());
-    check('nobody else gets the input', isTrue: await input(held: true));
+    check('nobody else gets the input', isTrue: await isTaken(twin));
     return twin;
   }
 
   /// Whether a word that is typed reaches [twin]. The first letters may come
   /// before the window has drawn its field, so it tries again.
   Future<bool> reaches(Twin twin, String word) async {
-    for (var left = 8; left > 0; left--) {
+    for (var left = 8; left > 0 && twin.runs; left--) {
       await screen.type(word);
-      if (await becomes(
+      if (await twin.comes(
         () => twin.said.any((line) => line == 'TEXT $word'),
         limit: const Duration(seconds: 2),
       )) {
@@ -101,14 +113,14 @@ Future<void> _word(_Case at, Kind kind) async {
   final lock = await at.locked(kind);
   at.check(
     'the consoles are off',
-    isTrue: await becomes(at.screen.consolesOff),
+    isTrue: await lock.comes(at.screen.consolesOff),
   );
   at.check('it gets a word', isTrue: await at.reaches(lock, 'hello'));
   at.check('it gets one that throws', isTrue: await at.reaches(lock, 'boom'));
   await Future<void>.delayed(_settle);
   at.check(
     'it holds on after a failure',
-    isTrue: lock.runs && lock.held && await at.input(held: true),
+    isTrue: lock.runs && lock.held && await at.isTaken(lock),
   );
   await at.screen.type('open');
   await at.checkFree(lock);
@@ -144,7 +156,7 @@ Future<void> _killed(_Case at, Kind kind, Kind next) async {
   at
     ..check('${lock.name} is dead', isTrue: await lock.ends())
     ..check('${after.name} locks', isTrue: await after.locks())
-    ..check('nobody else gets it', isTrue: await at.input(held: true));
+    ..check('nobody else gets it', isTrue: await at.isTaken(after));
   after.signal(ProcessSignal.sigterm);
   await at.checkFree(after);
 }
@@ -154,14 +166,14 @@ Future<void> _late(_Case at, Kind kind) async {
   final lock = await at.start(kind);
   at.check(
     '${lock.name} covers the screen',
-    isTrue: await becomes(at.screen.isCovered),
+    isTrue: await lock.comes(at.screen.isCovered),
   );
   await Future<void>.delayed(_settle);
   at.check('it knows that it has no input', isTrue: lock.runs && !lock.held);
   at.screen.other.letGo();
   at
-    ..check('it takes the input', isTrue: await becomes(() => lock.held))
-    ..check('nobody else gets it', isTrue: await at.input(held: true))
+    ..check('it takes the input', isTrue: await lock.comes(() => lock.held))
+    ..check('nobody else gets it', isTrue: await at.isTaken(lock))
     ..check('it gets a word', isTrue: await at.reaches(lock, 'hello'));
   await at.screen.type('open');
   await at.checkFree(lock);
@@ -177,9 +189,11 @@ Future<void> _unplugged(_Case at, Kind kind) async {
   at
     ..check(
       'the button is on the other monitor',
-      isTrue: await becomes(() => (lock.button?.$1 ?? 0) > HiddenScreen.width),
+      isTrue: await lock.comes(
+        () => (lock.button?.$1 ?? 0) > HiddenScreen.width,
+      ),
     )
-    ..check('nobody else gets the input', isTrue: await at.input(held: true));
+    ..check('nobody else gets the input', isTrue: await at.isTaken(lock));
   // The Tk lock forgets who had the keys when their monitor goes, until its
   // user clicks on a field.
   if (kind == Kind.python) {
@@ -193,14 +207,14 @@ Future<void> _unplugged(_Case at, Kind kind) async {
   at
     ..check(
       'it holds on in the dark',
-      isTrue: lock.runs && await at.input(held: true),
+      isTrue: lock.runs && await at.isTaken(lock),
     )
     ..screen.other.plug(0, on: true);
   await Future<void>.delayed(_settle);
   at
     ..check(
       'the button is back',
-      isTrue: await becomes(() => lock.button == before),
+      isTrue: await lock.comes(() => lock.button == before),
     )
     ..check('it gets words again', isTrue: await at.reaches(lock, 'left'));
   await at.screen.click(lock.button!);
@@ -222,11 +236,14 @@ Future<void> _stronger(_Case at, Kind kind, Kind next) async {
   at
     ..check('the stronger one ends', isTrue: await strong.ends())
     ..check('its code is 0', isTrue: strong.code == 0)
-    ..check('the weaker one comes back', isTrue: await becomes(() => weak.held))
-    ..check('nobody else gets the input', isTrue: await at.input(held: true))
+    ..check(
+      'the weaker one comes back',
+      isTrue: await weak.comes(() => weak.held),
+    )
+    ..check('nobody else gets the input', isTrue: await at.isTaken(weak))
     ..check(
       'the consoles are off again',
-      isTrue: await becomes(
+      isTrue: await weak.comes(
         at.screen.consolesOff,
         limit: const Duration(seconds: 45),
       ),
@@ -240,12 +257,12 @@ Future<void> _keymap(_Case at, Kind kind) async {
   final lock = await at.locked(kind);
   at.check(
     'the consoles are off',
-    isTrue: await becomes(at.screen.consolesOff),
+    isTrue: await lock.comes(at.screen.consolesOff),
   );
   await at.screen.resetKeymap();
   at.check(
     'they are off again after a new keymap',
-    isTrue: await becomes(
+    isTrue: await lock.comes(
       at.screen.consolesOff,
       limit: const Duration(seconds: 45),
     ),
@@ -262,7 +279,7 @@ Future<void> _deadSync(_Case at, Kind kind) async {
   at
     ..check(
       'it holds on while the sync fails',
-      isTrue: lock.runs && await at.input(held: true),
+      isTrue: lock.runs && await at.isTaken(lock),
     )
     ..check('it still gets words', isTrue: await at.reaches(lock, 'hello'));
   credit.writeAsStringSync('yes');
@@ -300,8 +317,8 @@ Future<void> _study(_Case at) async {
   at
     ..check('it gets the word', isTrue: await at.reaches(lock, 'study'))
     ..check('it shows the strip', isTrue: await lock.says('STRIP'))
-    ..check('the input is free', isTrue: await at.input(held: false))
-    ..check('it comes back', isTrue: await at.input(held: true));
+    ..check('the input is free', isTrue: await at.isFree())
+    ..check('it comes back', isTrue: await at.isTaken(lock));
   await at.screen.type('open');
   await at.checkFree(lock);
 }
@@ -353,34 +370,51 @@ Map<String, _Body> _cases() => {
   'study mode of dart': _study,
 };
 
+/// Runs a case, and says how it went. Whether it holds.
+Future<bool> _run(String name, _Body body, String folder) async {
+  final spent = Stopwatch()..start();
+  Directory(folder).createSync();
+  final at = _Case(await HiddenScreen.start(), folder);
+  try {
+    await body(at);
+  } on Object catch (error, stack) {
+    // The other cases go on.
+    at.check('$error\n$stack', isTrue: false);
+  } finally {
+    await at.stop();
+  }
+  stdout.writeln('$name (${spent.elapsed.inSeconds} s)');
+  at.said.forEach(stdout.writeln);
+  if (at.failed == 0) return true;
+  for (final twin in at.twins) {
+    stdout.writeln('  ${twin.name} said ${twin.said}, and logged:');
+    twin.log.map((line) => '    $line').forEach(stdout.writeln);
+  }
+  return false;
+}
+
 Future<void> main(List<String> args) async {
   final wanted = args.join(' ');
-  final cases = _cases().entries.where((one) => one.key.contains(wanted));
-  if (cases.isEmpty) {
+  final left = [
+    for (final (index, MapEntry(:key, :value)) in _cases().entries.indexed)
+      if (key.contains(wanted)) (name: key, body: value, index: index),
+  ];
+  if (left.isEmpty) {
     stderr.writeln('verify_nested: no case has "$wanted" in its name');
     exit(2);
   }
-  final work = Directory.systemTemp.createTempSync('verify_nested.');
+  final count = left.length;
+  final folder = Directory.systemTemp.createTempSync('verify_nested.');
   var bad = 0;
-  for (final (index, MapEntry(key: name, value: body)) in cases.indexed) {
-    stdout.writeln(name);
-    final folder = Directory('${work.path}/$index')..createSync();
-    final at = _Case(await HiddenScreen.start(), folder.path);
-    try {
-      await body(at);
-    } on Object catch (error, stack) {
-      at.check('$error\n$stack', isTrue: false);
-    } finally {
-      await at.stop();
-    }
-    if (at.failed == 0) continue;
-    bad++;
-    for (final twin in at.twins) {
-      stdout.writeln('  ${twin.name} said ${twin.said}, and logged:');
-      twin.log.map((line) => '    $line').forEach(stdout.writeln);
+  Future<void> work() async {
+    while (left.isNotEmpty) {
+      final (:name, :body, :index) = left.removeAt(0);
+      if (!await _run(name, body, '${folder.path}/$index')) bad++;
     }
   }
-  work.deleteSync(recursive: true);
-  stdout.writeln(bad == 0 ? 'all ${cases.length} cases hold' : '$bad FAILED');
+
+  await Future.wait([for (var i = 0; i < _wide; i++) work()]);
+  folder.deleteSync(recursive: true);
+  stdout.writeln(bad == 0 ? 'all $count cases hold' : '$bad FAILED');
   exit(bad == 0 ? 0 : 1);
 }
