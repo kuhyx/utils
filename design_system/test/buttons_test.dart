@@ -1,4 +1,5 @@
 import 'package:design_system/design_system.dart';
+import 'package:design_system/testing.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -128,6 +129,25 @@ void main() {
         find.descendant(of: find.byType(Icon), matching: find.byType(RichText)),
       );
       expect(icon.text.style?.color, tone.ink);
+    });
+
+    testWidgets('tinted ${tone.name} holds AAA on a light page', (
+      tester,
+    ) async {
+      if (tone == AppButtonTone.onImage) return;
+      final semantics = tester.ensureSemantics();
+      await pump(
+        tester,
+        IconButton(
+          style: AppButton.tinted(tone),
+          tooltip: 'Stop',
+          onPressed: () {},
+          icon: const Icon(Icons.stop),
+        ),
+        theme: buildLightTheme(),
+      );
+      await expectWcagAaa(tester);
+      semantics.dispose();
     });
   }
 

@@ -152,6 +152,15 @@ void main() {
     await expectWcagAaa(tester);
   });
 
+  testWidgets('a date picker lying on its side holds AAA too', (tester) async {
+    tester.view
+      ..devicePixelRatio = 1
+      ..physicalSize = const Size(800, 600);
+    addTearDown(tester.view.reset);
+    await pickDate(tester, DatePickerEntryMode.calendar);
+    await expectWcagAaa(tester);
+  });
+
   testWidgets('a date picker where nothing can be typed needs 44 px', (
     tester,
   ) async {

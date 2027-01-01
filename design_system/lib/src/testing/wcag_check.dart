@@ -140,7 +140,10 @@ Set<int> _days() {
     while (part != null && part.debugSemantics == null) {
       part = part.parent;
     }
-    if (part?.debugSemantics case final node? when node.rect.size == day.size) {
+    // A day of a seventh of the window has a size that floats round.
+    if (part?.debugSemantics case final node?
+        when (node.rect.width - day.size!.width).abs() < 0.01 &&
+            (node.rect.height - day.size!.height).abs() < 0.01) {
       days.add(node.id);
     }
   }

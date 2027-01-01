@@ -1,4 +1,5 @@
 import 'package:design_system/design_system.dart';
+import 'package:design_system/testing.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -34,6 +35,24 @@ void main() {
     await mouse.moveTo(Offset.zero);
     await tester.pumpAndSettle();
     expect(find.text('Copy'), findsNothing);
+  });
+
+  testWidgets('the word is the name of the control', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await tester.pumpWidget(
+      _page(
+        AppTip(
+          word: 'Copy',
+          child: IconButton(onPressed: () {}, icon: const Icon(Icons.copy)),
+        ),
+      ),
+    );
+    expect(
+      tester.getSemantics(find.byType(IconButton)),
+      isSemantics(tooltip: 'Copy', isButton: true, hasTapAction: true),
+    );
+    await expectWcagAaa(tester);
+    semantics.dispose();
   });
 
   testWidgets('a long press opens it and does not act', (tester) async {

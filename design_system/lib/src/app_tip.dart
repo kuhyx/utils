@@ -79,17 +79,20 @@ class _AppTipState extends State<AppTip> {
       canRequestFocus: false,
       skipTraversal: true,
       onFocusChange: _focus,
-      child: RawTooltip(
-        key: _tip,
-        semanticsTooltip: widget.word,
-        hoverDelay: AppTip.hoverAfter,
-        ignorePointer: true,
-        positionDelegate: _place,
-        tooltipBuilder: (_, shown) => FadeTransition(
-          opacity: shown,
-          child: _Bubble(widget.word, widget.demo),
+      // Else the word names a part around the control, which stays nameless.
+      child: MergeSemantics(
+        child: RawTooltip(
+          key: _tip,
+          semanticsTooltip: widget.word,
+          hoverDelay: AppTip.hoverAfter,
+          ignorePointer: true,
+          positionDelegate: _place,
+          tooltipBuilder: (_, shown) => FadeTransition(
+            opacity: shown,
+            child: _Bubble(widget.word, widget.demo),
+          ),
+          child: widget.child,
         ),
-        child: widget.child,
       ),
     ),
   );

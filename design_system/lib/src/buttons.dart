@@ -52,8 +52,18 @@ enum AppButtonTone {
   /// Label and icon on [fill].
   final Color onFill;
 
-  /// Icon of a button without a fill.
+  /// Icon of a button without a fill, in the dark theme.
   Color get ink => this == onImage ? onFill : fill;
+
+  /// [ink] in the theme of [brightness].
+  Color inkOn(Brightness brightness) => brightness == Brightness.dark
+      ? ink
+      : switch (this) {
+          danger => AppPalette.dangerOnLight,
+          success => AppPalette.successOnLight,
+          warning => AppPalette.warningOnLight,
+          onImage => onFill,
+        };
 }
 
 /// Adds the button spec to [base].

@@ -69,8 +69,23 @@ class AppButton extends StatelessWidget {
   /// For an `IconButton` without a fill that carries [tone], and for any
   /// button without a fill on a photo. A label is never coloured by a tone:
   /// danger red as text is under 4.5:1, so a dangerous label is [filled].
-  static ButtonStyle tinted(AppButtonTone tone) =>
-      ButtonStyle(foregroundColor: faded(tone.ink), iconColor: faded(tone.ink));
+  static ButtonStyle tinted(AppButtonTone tone) => ButtonStyle(
+    foregroundColor: faded(tone.ink),
+    iconColor: faded(tone.ink),
+    // A style knows no theme, and the shade of the dark one is 1.7:1 on paper.
+    foregroundBuilder: (context, states, child) {
+      final ink = faded(
+        tone.inkOn(Theme.of(context).brightness),
+      ).resolve(states);
+      return IconTheme.merge(
+        data: IconThemeData(color: ink),
+        child: DefaultTextStyle.merge(
+          style: TextStyle(color: ink),
+          child: child ?? const SizedBox.shrink(),
+        ),
+      );
+    },
+  );
 
   @override
   Widget build(BuildContext context) {
