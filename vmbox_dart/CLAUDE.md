@@ -29,8 +29,10 @@ Change a rule? Change it in both, until the shell one is deleted.
 ```bash
 dart pub get
 dart analyze
-dart test                  # ROUNDS=40 SEED=3 dart test: more random stories
+dart test                  # cold about 40 s (was 51 s). ROUNDS=40 SEED=3 dart test: more random stories
 ONLY="wake-up" dart test --plain-name "the stories"
 ```
+
+`VMBOX_SETTLE_POWEROFF` is how long a run waits for a guest that goes down (30 s). Two stories set it to 6 s, as their guest never does.
 
 The tests use a fake qemu, guest and ssh (`test/fakes/fake.dart`). On real VMs: `../vmbox/tests/destructive_demo.sh` and `../vmbox/tests/rtcwake_e2e.sh`, under `capped.sh`. Give them a `HOME` of their own with links to the base image, and another `VMBOX_SSH_PORT_BASE`.

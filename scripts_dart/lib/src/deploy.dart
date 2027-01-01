@@ -29,10 +29,11 @@ const Map<String, String> _tags = {
   'rtdb_relay_dart': 'rtdb_relay_dart',
   'gatelock_dart': 'gatelock_dart',
   'gatelock_window': 'gatelock_window',
+  'tray_icon_dart': 'tray_icon_dart',
 };
 
-/// Files no app gets from a pin: docs, lock files and tests. A release for
-/// these alone would make every app with a pin update for nothing.
+/// Files no app gets from a pin: docs, lock files, tests and generators. A
+/// release for these alone would make every app with a pin update for nothing.
 const List<String> _notShipped = [
   ':(exclude,glob)**/*.md',
   ':(exclude,glob)**/uv.lock',
@@ -40,6 +41,9 @@ const List<String> _notShipped = [
   ':(exclude,glob)**/pnpm-lock.yaml',
   ':(exclude,glob)**/tests/**',
   ':(exclude,glob)**/test/**',
+  ':(exclude,glob)**/dart_test.yaml',
+  ':(exclude,glob)kuhy_credit/generator/**',
+  ':(exclude,glob)kuhy_credit_dart/tool/**',
   ':(exclude,glob)**/*.test.ts',
 ];
 

@@ -1,5 +1,5 @@
 # Copyright (c) 2026 Krzysztof Rudnicki
-"""Runs the Python ``focus_project`` for ``twin_test.dart``."""
+"""Runs the Python ``focus_project`` for ``twin.dart``."""
 
 from __future__ import annotations
 

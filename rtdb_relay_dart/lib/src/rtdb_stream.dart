@@ -132,6 +132,9 @@ class RtdbStream {
           emit(const RtdbConnected());
           end = await consume(res);
           await sub?.cancel();
+          // The cancel is the last word, and waits in the chain: let it out
+          // before the stream closes, or the listener takes it for an end.
+          if (end == _End.stop) await chain;
         } on Object catch (error) {
           // `on Object`: a token failure is a FirebaseAuthError, a bad frame
           // a FormatException, a dropped socket a ClientException; all of

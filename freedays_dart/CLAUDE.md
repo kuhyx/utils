@@ -18,9 +18,9 @@ Differences from Python, on purpose:
 - `sync` reads the file again after the network and merges, so a day marked meanwhile stays.
 - A lost or broken pool starts again from the copy of this device on the server, and the broken file stays as `free_days.json.broken`. Python pushes an empty pool over that copy.
 
-A new rule goes into both twins in one commit; `test/twin_test.dart` fails if they differ.
+A new rule goes into both twins in one commit; the twin tests fail if they differ.
 
 ## Commands
 
-- test: `dart test` (`test/twin_test.dart` runs 1500 random commands on both twins)
+- test: `dart test` (cold about 15 s; before the split in four compiled files, 68 s; `test/twin_*_test.dart` share the 1500 random commands that `twin.dart` runs on both twins)
 - run: `dart run freedays status`

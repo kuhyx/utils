@@ -15,4 +15,4 @@ Change a rule? Change it in both, until the shell one is deleted.
 
 ## Commands
 
-- test: `dart test` (`test/shell_twin_test.dart` runs both on two copies of a random repo; `SEED=n TWIN_CASES=n` gives others). `scripts/tests/test_gate_stamp*.py` run the script itself
+- test: `dart test` (cold about 42 s; before the split in two files, 49 s; `test/shell_twin_*_test.dart` share the cases of `twin.dart`, which runs both on two copies of a random repo; `SEED=n TWIN_CASES=n` gives others). `scripts/tests/test_gate_stamp*.py` run the script itself

@@ -87,10 +87,9 @@ class LiveRtdb {
   /// Ends every connection.
   Future<void> close() => _server.close(force: true);
 
-  void _event(HttpResponse out, String event, Object? data) {
-    out.write('event: $event\ndata: ${jsonEncode(data)}\n\n');
-    unawaited(out.flush().catchError((_) {}));
-  }
+  /// No flush: the answer has no buffer, and a write during one throws.
+  void _event(HttpResponse out, String event, Object? data) =>
+      out.write('event: $event\ndata: ${jsonEncode(data)}\n\n');
 
   Object? _resolve(Object? v) => switch (v) {
     {'.sv': 'timestamp'} => serverTime,

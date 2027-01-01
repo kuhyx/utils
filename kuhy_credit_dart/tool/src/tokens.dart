@@ -1,11 +1,16 @@
 /// Page background and panel colours for one theme.
-typedef Palette = ({String bg, String surface, String border, String text});
+typedef Palette = ({
+  String bg,
+  String surface,
+  String border,
+  String text,
+  String focus,
+});
 
 /// Both palettes plus the theme-free sizes, in px.
 typedef Tokens = ({
   Palette dark,
   Palette light,
-  String focus,
   int radius,
   int spaceSm,
   int spaceMd,
@@ -32,7 +37,6 @@ Tokens parseTokens(String source) {
   return (
     dark: _palette(root),
     light: _palette(light),
-    focus: _get(root, '--focus-ring'),
     radius: _px(root, '--radius-md'),
     spaceSm: _px(root, '--space-2'),
     spaceMd: _px(root, '--space-3'),
@@ -53,6 +57,7 @@ Palette _palette(Map<String, String> table) => (
   surface: _get(table, '--surface-1'),
   border: _get(table, '--border'),
   text: _get(table, '--text'),
+  focus: _get(table, '--focus-ring'),
 );
 
 int _px(Map<String, String> table, String name) {

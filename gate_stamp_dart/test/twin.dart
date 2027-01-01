@@ -1,7 +1,5 @@
 /// Runs the compiled gate and its shell twin on two copies of the same random
 /// repo: the same words, exit codes and records after every command.
-@TestOn('linux')
-@Timeout(Duration(minutes: 15))
 library;
 
 import 'dart:io';
@@ -10,7 +8,8 @@ import 'dart:math';
 import 'package:test/test.dart';
 
 /// `SEED=n` gives other random cases.
-final Random _random = Random(int.parse(Platform.environment['SEED'] ?? '5'));
+final int _seed = int.parse(Platform.environment['SEED'] ?? '5');
+late Random _random;
 
 /// `TWIN_CASES=n` gives more of them.
 final int _cases = int.parse(Platform.environment['TWIN_CASES'] ?? '25');
@@ -37,7 +36,13 @@ bool _maybe(double chance) => _random.nextDouble() < chance;
 List<T> _some<T>(int most, T Function() make) =>
     List.generate(_random.nextInt(most + 1), (_) => make());
 
-void main() {
+/// Into how many suites the cases go.
+const int _parts = 2;
+
+/// The tests of one [part]: `shell_twin_<part>_test.dart` share the cases out,
+/// and run side by side.
+void twinTests(int part) {
+  _random = Random(_seed * _parts + part);
   late Directory temp;
   late String exe;
   late Map<String, String> environment;
@@ -159,7 +164,22 @@ void main() {
 
   test('commands in any order', () {
     final codes = <String, Set<int>>{};
-    for (var i = 0; i < _cases; i++) {
+    const wanted = {
+      'check': [0, 1],
+      'steps': [0, 1, 2],
+      'step': [0, 1, 2],
+      'full': [0, 1, 2],
+      'write': [0, 1],
+    };
+    Set<String> missing() => {
+      for (final MapEntry(key: command, value: all) in wanted.entries)
+        if (!(codes[command]?.containsAll(all) ?? false)) command,
+    };
+    // A part has few cases: when they left out an exit code, more follow, with
+    // only the commands that still owe one.
+    final cases = _cases / _parts;
+    for (var i = 0; i < cases || (missing().isNotEmpty && i < cases * 4); i++) {
+      final only = i < cases ? null : missing();
       clear();
       final ids = [
         ..._some(3, () => 'h${_random.nextInt(4)}').toSet(),
@@ -221,7 +241,7 @@ void main() {
               write(copy, 'f', 'dirty');
             }
         }
-        final args = _pick<List<String>>([
+        final all = <List<String>>[
           ['check'], ['check'], ['write'], ['write', '--dirty-ok'], //
           ['full'], ['full', '--list'], ['full', 'x'], ['steps'], //
           ['steps', '-j', '2'], ['steps', '--jobs', '1'], ['steps', '-j'], //
@@ -229,6 +249,10 @@ void main() {
           for (final id in ids) ...[
             ['step', id], ['step', id], //
           ],
+        ];
+        final args = _pick([
+          for (final args in all)
+            if (only?.contains(args.firstOrNull) ?? true) args,
         ]);
         final more = {
           if (args.firstOrNull == 'step' && _maybe(0.1)) 'SPOIL': '1',
@@ -248,11 +272,9 @@ void main() {
       }
     }
     printOnFailure('$codes');
-    expect(codes['check'], containsAll([0, 1]));
-    expect(codes['steps'], containsAll([0, 1, 2]));
-    expect(codes['step'], containsAll([0, 1, 2]));
-    expect(codes['full'], containsAll([0, 1, 2]));
-    expect(codes['write'], containsAll([0, 1]));
+    for (final MapEntry(key: command, value: codesOf) in wanted.entries) {
+      expect(codes[command], containsAll(codesOf), reason: command);
+    }
   });
 
   test('full --list', () {
@@ -262,7 +284,7 @@ void main() {
       '[manual]', '[pre-push, manual]', '[pre-push]', 'manual', 'manually', //
       '[]', '', '~', '[1, manual]', '{manual: 1}', '"manual"', '0', '3', //
     ]);
-    for (var i = 0; i < _cases * 8; i++) {
+    for (var i = 0; i < _cases * 8 / _parts; i++) {
       final text = StringBuffer();
       if (_maybe(0.6)) text.writeln('default_stages: ${stages()}');
       text.writeln(_pick(['repos:', 'repos:', 'repos:', 'repos: []', 'x: 1']));
@@ -291,6 +313,6 @@ void main() {
       );
       if (ours.exitCode == 0) good++;
     }
-    expect(good, inInclusiveRange(_cases, _cases * 8 - 1));
+    expect(good, inInclusiveRange(_cases ~/ _parts, _cases * 8 ~/ _parts - 1));
   });
 }

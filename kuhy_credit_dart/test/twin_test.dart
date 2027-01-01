@@ -74,9 +74,11 @@ void _writeSources(Directory root, Random random) {
       if (fault != 5 || name != '--space-3')
         '  $name: ${random.nextInt(40)}${pick(['px', ''])};\n',
   ].join();
-  const colours = ['--bg', '--surface-1', '--border', '--text'];
+  const colours = [
+    ...['--bg', '--surface-1', '--border', '--text', '--focus-ring'],
+  ];
   final css =
-      ':root {\n${table([...colours, '--focus-ring'])}$sizes}\n'
+      ':root {\n${table(colours)}$sizes}\n'
       '@media (prefers-color-scheme: light) {\n  :root {\n'
       '${table(colours.sublist(random.nextInt(4)))}  }\n}\n';
   void put(String path, String text) => File('${root.path}/$path')

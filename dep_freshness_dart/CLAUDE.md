@@ -17,4 +17,4 @@ Dart twin of the Python gate `../dep_freshness`: fails when a dependency is not 
 
 ## Commands
 
-- test: `dart test` (`test/python_twin_test.dart` also runs the Python twin on random repos; `SEED=n` gives other ones, `TWIN_CASES=n` more of them)
+- test: `dart test` (cold about 26 s; before the tests were compiled and ran side by side, 79 s; `test/python_twin_test.dart` also runs the Python twin on random repos; `SEED=n` gives other ones, `TWIN_CASES=n` more of them)

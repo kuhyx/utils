@@ -109,7 +109,8 @@ class _Run {
     bool isQuiet() => box.isRunning && code != 255 && !_isGoingDown;
     await waitWhile(isQuiet, box.settings.number('VMBOX_SETTLE_GRACE', 3));
     if (isQuiet()) return;
-    await waitWhile(() => box.isRunning && !_isDown, 30);
+    final poweroff = box.settings.number('VMBOX_SETTLE_POWEROFF', 30);
+    await waitWhile(() => box.isRunning && !_isDown, poweroff);
     await waitWhile(() => box.isRunning && _isDown, 15);
   }
 

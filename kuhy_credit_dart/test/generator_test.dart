@@ -93,8 +93,9 @@ void main() {
       surface: '#2b2624',
       border: tokens.dark.border,
       text: '#eceae9',
+      focus: '#e2bc68',
     ));
-    expect((tokens.light.bg, tokens.light.text), ('#f6f4f3', '#211d1b'));
+    expect((tokens.light.bg, tokens.light.focus), ('#f6f4f3', '#674e1a'));
     expect((tokens.radius, tokens.spaceSm, tokens.spaceMd), (12, 8, 16));
     expect(() => parseTokens(''), _refuses('--bg'));
     expect(

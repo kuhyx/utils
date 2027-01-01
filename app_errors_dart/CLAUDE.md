@@ -21,5 +21,5 @@ A new rule goes into both twins in one commit; `test/twin_test.dart` fails if th
 
 ## Commands
 
-- test: `dart test` (`test/twin_test.dart` runs random reports through both twins; `SEED` and `ROUNDS` change them)
+- test: `dart test` (cold about 22 s; before the tests were compiled, 100 s; `test/twin_test.dart` runs random reports through both twins; `SEED` and `ROUNDS` change them)
 - run: `dart run app_errors ingest --no-rtdb`

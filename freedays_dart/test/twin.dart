@@ -1,5 +1,4 @@
 /// Runs the same commands with the live Python twin, for as long as it exists.
-@TestOn('linux')
 library;
 
 import 'dart:async';
@@ -44,7 +43,12 @@ Object? shape(Home home) => !home.poolFile.existsSync()
         final other => other,
       };
 
-void main() {
+/// Into how many suites the commands go.
+const int _parts = 4;
+
+/// The commands of one [part]: `twin_<part>_test.dart` share them out, and run
+/// side by side.
+void twinTests(int part) {
   test('each command answers as Python does', () async {
     final twin = File('test/twin_driver.py').absolute;
     final root = twin.parent.parent.parent.path;
@@ -65,7 +69,7 @@ void main() {
     );
     addTearDown(process.kill);
 
-    final random = Random(656);
+    final random = Random(656 * _parts + part);
     T pick<T>(List<T> from) => from[random.nextInt(from.length)];
     final today = Day.of(DateTime.now());
     final temp = Directory.systemTemp.createTempSync('freedays_twin');
@@ -142,7 +146,7 @@ void main() {
       _ => ['release', day()],
     };
 
-    for (var step = 0; step < 1500; step++) {
+    for (var step = 0; step < 1500 / _parts; step++) {
       if (step % 15 == 0) newBase();
       final argv = command();
       copyInto(base, python.folder);

@@ -31,6 +31,9 @@ Step _run(String command, [Map<String, String> env = const {}]) =>
 
 Map<String, String> _fail(String words) => {'FAKE_FAIL': words};
 
+/// For a guest that goes down and never does: both would wait the whole 30 s.
+const Map<String, String> _shortPoweroff = {'VMBOX_SETTLE_POWEROFF': '6'};
+
 const Map<String, String> _serial = {'VMBOX_TRANSPORT': 'serial'};
 
 /// The stories that always run.
@@ -84,7 +87,7 @@ final Map<String, List<Step>> stories = {
   'runs on the other firmware': [
     _vm('new a'),
     _vm('run a --bios'),
-    _run('cut'),
+    _run('cut', _shortPoweroff),
     _vm('list'),
     _vm('start a'),
     _run('echo it', {'VMBOX_X_WAIT': '7'}),
@@ -112,7 +115,7 @@ final Map<String, List<Step>> stories = {
   'a guest that dies': [
     _vm('new a --uefi'),
     _run('kill 3'),
-    _run('panic 3'),
+    _run('panic 3', _shortPoweroff),
     _vm('run a', last: 'echo after a panic', env: _serial),
     _vm('rm a'),
   ],
@@ -128,6 +131,9 @@ final Map<String, List<Step>> stories = {
     _run('brick 7 broken'),
     _run('echo hi', {'VMBOX_TRANSPORT': 'serial'}),
     _vm('reset a'),
+  ],
+  'a guest that does not come back at all': [
+    _vm('new a'),
     _run('brick 7 dead'),
     _vm('start a', env: {'VMBOX_START_TIMEOUT': '2'}),
     _run('echo hi'),

@@ -16,4 +16,4 @@ await icon.close();
 
 ## Commands
 
-- test: `dart test` (real clicks on a real i3bar, on a hidden screen)
+- test: `dart test` (cold about 10 s; a broken icon fails after 10 s per step, not after 60 s; real clicks on a real i3bar, on a hidden screen)

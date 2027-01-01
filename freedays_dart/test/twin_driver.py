@@ -1,5 +1,5 @@
 # Copyright (c) 2026 Krzysztof Rudnicki
-"""Runs the Python ``freedays`` command for ``twin_test.dart``."""
+"""Runs the Python ``freedays`` command for ``twin.dart``."""
 
 from __future__ import annotations
 

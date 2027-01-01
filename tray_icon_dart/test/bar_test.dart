@@ -1,11 +1,12 @@
-@Timeout(Duration(minutes: 1))
-library;
-
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
 import 'package:test/test.dart';
+
+/// How long a step may take. It takes 1 s at most, and 3 s on a full PC. A lost
+/// click kept the test, and with it the build slot, for over 60 s.
+const Duration _step = .new(seconds: 10);
 
 /// The icon in a real i3bar on a hidden screen, with real clicks.
 void main() {
@@ -25,7 +26,11 @@ void main() {
       asked.stdout.transform(utf8.decoder).transform(const LineSplitter()),
     );
     Future<String> next() async {
-      expect(await said.moveNext(), isTrue, reason: 'the program ended');
+      final isNext = await said.moveNext().timeout(
+        _step,
+        onTimeout: () => fail('the program said nothing for $_step'),
+      );
+      expect(isNext, isTrue, reason: 'the program ended');
       return said.current;
     }
 
@@ -40,7 +45,7 @@ void main() {
     await _run(screen, 'xdotool', ['key', 'Down', 'Return']);
     expect(await next(), 'pick quit');
     expect(await next(), 'done');
-    expect(await asked.exitCode, 0);
+    expect(await asked.exitCode.timeout(_step), 0);
   }, skip: missing.isEmpty ? false : 'not installed: $missing');
 
   test('without a screen it says so', () async {
@@ -94,6 +99,7 @@ Future<Map<String, String>> _screen() async {
 /// The middle of the window [name], once the bar has taken it in.
 Future<(int, int)> _place(Map<String, String> screen, String name) async {
   final line = RegExp('"$name".* \\+(\\d+)\\+(\\d+)\$', multiLine: true);
+  final clock = Stopwatch()..start();
   while (true) {
     final tree = await _run(screen, 'xwininfo', ['-root', '-tree']);
     final found = line.firstMatch(tree);
@@ -101,6 +107,7 @@ Future<(int, int)> _place(Map<String, String> screen, String name) async {
       final (x, y) = (int.parse(found[1]!), int.parse(found[2]!));
       if (y > 900) return (x + 5, y + 5);
     }
+    if (clock.elapsed > _step) fail('no icon $name in the bar:\n$tree');
     await Future<void>.delayed(const Duration(milliseconds: 50));
   }
 }

@@ -4,6 +4,7 @@ library;
 
 import 'dart:convert';
 import 'dart:io';
+import 'dart:isolate';
 import 'dart:math';
 
 import 'package:dep_freshness/src/constraints.dart';
@@ -58,20 +59,36 @@ void main() {
     final out = process.stdout.transform(utf8.decoder).join();
     process.stdin.write(jsonEncode(cases));
     await process.stdin.close();
+    // Python works on them at the same time.
+    final mine = [
+      for (final part in await Future.wait([
+        for (var at = 0; at < cases.length; at += 2500)
+          _allMine(cases.sublist(at, at + 2500)),
+      ]))
+        ...part,
+    ];
     final theirs = jsonDecode(await out) as List;
+    expect(mine.length, theirs.length);
     for (final (i, abc) in cases.indexed) {
-      final [a, b, c] = abc;
-      final mine = [
-        behind(a, b), behind(b, a), isPrerelease(a), exactPin(a), //
-        newestStable(abc), reference(abc), newestPerGeneration(abc),
-        lowerBound(a),
-        satisfies(a, c),
-        [
-          for (final o in _operators)
-            for (final p in _operators) satisfies('$o$a $p$b', c),
-        ],
-      ];
-      expect(mine, theirs[i], reason: '$abc');
+      expect(mine[i], theirs[i], reason: '$abc');
     }
   });
+}
+
+/// The answers on [cases], from a thread of its own.
+Future<List<Object?>> _allMine(List<List<String>> cases) =>
+    Isolate.run(() => cases.map(_mine).toList());
+
+List<Object?> _mine(List<String> abc) {
+  final [a, b, c] = abc;
+  return [
+    behind(a, b), behind(b, a), isPrerelease(a), exactPin(a), //
+    newestStable(abc), reference(abc), newestPerGeneration(abc),
+    lowerBound(a),
+    satisfies(a, c),
+    [
+      for (final o in _operators)
+        for (final p in _operators) satisfies('$o$a $p$b', c),
+    ],
+  ];
 }

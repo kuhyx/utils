@@ -138,6 +138,7 @@ _run_exec_serial() {
 # anything in a sandbox at all -- 41s for a `true`, of which 31s was this.
 _run_settle() {
     local name="$1" serial="$2" ssh_rc="${3:-0}" waited=0 grace="${VMBOX_SETTLE_GRACE:-3}"
+    local poweroff="${VMBOX_SETTLE_POWEROFF:-30}"
     while (( grace > 0 )); do
         vm_is_running "$name" || break
         grep -qa 'System Power Off\|systemd-shutdown\|reboot: ' "$serial" 2>/dev/null && break
@@ -151,7 +152,7 @@ _run_settle() {
        (( ssh_rc != 255 )); then
         return 0
     fi
-    while vm_is_running "$name" && (( waited < 30 )); do
+    while vm_is_running "$name" && (( waited < poweroff )); do
         grep -qa "$POWEROFF_MARKER" "$serial" 2>/dev/null && break
         sleep 1; waited=$(( waited + 1 ))
     done

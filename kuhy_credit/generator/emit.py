@@ -104,9 +104,11 @@ def web(c: Credit) -> str:
 
 
 def flutter(c: Credit) -> str:
-    """flutter/lib/src/credit_data.g.dart."""
+    """flutter/lib/src/credit_data.g.dart, in the lines of `dart format`."""
     shapes = "".join(
-        f"  (\n    {_argb(s.fill)},\n    <double>[\n{_points(s.points, 6)}\n    ],\n  ),\n"
+        f"  (\n    {_argb(s.fill)},\n    <double>[\n"
+        + "".join(f"      {_num(p)},\n" for p in s.points)
+        + "    ],\n  ),\n"
         for s in c.logo.shapes
     )
     t = c.tokens

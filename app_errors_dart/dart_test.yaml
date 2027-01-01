@@ -1,0 +1,4 @@
+# Compiled suites: each is a process of its own. Dart forks itself to start a
+# program, and the one big process of a plain run pays far more for that: these
+# tests start hundreds. One suite alone also runs faster so.
+compilers: [exe]

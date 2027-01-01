@@ -68,6 +68,27 @@ List<String> _write(String folder, Map<String, String> files) => [
         .path,
 ];
 
+/// Does [work] on all of [items], one for each processor at a time; the answers
+/// are in the order of the items.
+Future<List<R>> _sideBySide<T, R>(
+  List<T> items,
+  Future<R> Function(T) work,
+) async {
+  final answers = List<R?>.filled(items.length, null);
+  var next = 0;
+  Future<void> worker() async {
+    while (next < items.length) {
+      final i = next++;
+      answers[i] = await work(items[i]);
+    }
+  }
+
+  await Future.wait([
+    for (var i = 0; i < Platform.numberOfProcessors; i++) worker(),
+  ]);
+  return answers.cast<R>();
+}
+
 List<String> _lines(Object? run) => '$run'.split('\n');
 
 /// Fails with the first few of the [mine] that are not as in [theirs]. A run
@@ -135,7 +156,6 @@ void main() {
     final random = Random(_seed);
     final source = Manifests(random);
     final runs = <(String, Map<String, String>, List<String>)>[];
-    final mine = <Object?>[];
     for (var i = 0; i < _runs(400); i++) {
       final root = Directory('${tmp.path}/$i')..createSync();
       final paths = _write(root.path, source.repo());
@@ -144,7 +164,6 @@ void main() {
           source.pick(['app/\n', 'ż ó/\n', 'package.json\n', '*\n']),
         );
       }
-      await Process.run('git', ['init', '-q', root.path]);
       final deps = paths.map(PythonPath.new).expand(parseManifest).toList();
       final home = '${tmp.path}/home$i';
       _write(home, {
@@ -170,15 +189,18 @@ void main() {
       ));
     }
     // Neither writes the cache: with --offline there is nothing new.
-    for (final (folder, env, args) in runs) {
+    final mine = await _sideBySide(runs, (one) async {
+      final (folder, env, args) = one;
+      final git = await Process.run('git', ['init', '-q', folder]);
+      expect(git.exitCode, 0, reason: '${git.stderr}');
       final run = await Process.run(
         exe,
         args,
         workingDirectory: folder,
         environment: env,
       );
-      mine.add([run.exitCode, run.stdout, run.stderr]);
-    }
+      return <Object?>[run.exitCode, run.stdout, run.stderr];
+    });
     final theirs = await _python(_gate, [
       for (final (folder, env, args) in runs) [folder, env, args],
     ]);

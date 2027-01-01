@@ -1,7 +1,6 @@
 /// Publishes the same random repos with both whole programs, each in a world
 /// of its own: same words, same exit codes, same site, same catalog, same
 /// calls of the store and of the SDK tools.
-@TestOn('linux')
 library;
 
 import 'dart:convert';
@@ -46,7 +45,7 @@ exit 0
 
 /// One of the twins with a home, a repo and a site of its own.
 class World {
-  World(this.root, this.command, String url, String utils)
+  World(this.root, this.command, this.apps, String url, String utils)
     : environment = {
         'HOME': '${root.text}/home',
         'PATH': '${root.text}/bin:${Platform.environment['PATH']}',
@@ -92,6 +91,9 @@ class World {
 
   final PythonPath root;
   final List<String> command;
+
+  /// The names its apps may have.
+  final List<String> apps;
   final Map<String, String> environment;
 
   void put(String path, String text) => File('${root.text}/$path')
@@ -110,7 +112,7 @@ class World {
       .replaceAll(
         RegExp(
           r'^\S+ is not folded in, bun says: [\s\S]*?'
-          r'(?=^(?:demo: |my-app: |building |\S+ is not folded)|(?![\s\S]))',
+          r'(?=^(?:demo\d: |my-app\d: |building |\S+ is not folded)|(?![\s\S]))',
           multiLine: true,
         ),
         'NOT FOLDED\n',
@@ -154,17 +156,25 @@ class World {
             ? latin1.decode(gzip.decode(latin1.encode(value)))
             : same(utf8.decode(latin1.encode(value), allowMalformed: true)),
     // The fake `zip` makes a list of what is in it.
-    for (final name in ['demo', 'my-app'])
+    for (final name in apps)
       if (File('${root.text}/home/.cache/site-apps/android/$name.apk')
           case final apk when apk.existsSync())
         '$name.apk': apk.readAsStringSync(),
   };
 }
 
-void main() {
+/// Into how many suites the rounds go.
+const int _parts = 4;
+
+/// The rounds of one [part]: `whole_twin_<part>_test.dart` share them out, and
+/// run side by side.
+void wholeTwinTests(int part) {
   final seed = int.parse(Platform.environment['SEED'] ?? '1');
   final rounds = int.parse(Platform.environment['ROUNDS'] ?? '8');
   final utils = Directory.current.parent.path;
+  // Names of its own: an app is checked on a port made from its name, and two
+  // parts would take it from each other.
+  final names = ['demo$part', 'my-app$part'];
   late Directory temp;
   late HttpServer server;
   late String program;
@@ -194,15 +204,16 @@ void main() {
   });
 
   test('random repos are published alike', () async {
-    for (var round = 0; round < rounds; round++) {
+    for (var round = part; round < rounds; round += _parts) {
       final fuzz = Fuzz(seed * 1000 + round);
       final home = PythonPath('${temp.path}/r$round');
       final url = 'http://127.0.0.1:${server.port}';
       final worlds = [
-        World(home / 'dart', [program, 'publish'], url, utils),
+        World(home / 'dart', [program, 'publish'], names, url, utils),
         World(
           home / 'python',
           ['python3', '$utils/site_app/publish.py'],
+          names,
           url,
           utils,
         ),
@@ -229,7 +240,7 @@ void main() {
         });
       }
 
-      final apps = ['demo', if (fuzz.chance(50)) 'my-app'];
+      final apps = [names.first, if (fuzz.chance(50)) names.last];
       final tables = [
         for (final app in apps)
           () {
@@ -297,10 +308,7 @@ void main() {
           if (fuzz.chance(20)) '--fresh',
           if (fuzz.chance(15)) '--no-build',
           if (fuzz.chance(15)) '--debug-apk',
-          if (fuzz.chance(20)) ...[
-            '--only',
-            fuzz.pick(['demo', 'my-app']),
-          ],
+          if (fuzz.chance(20)) ...['--only', fuzz.pick(names)],
           if (fuzz.chance(15)) ...['--shots', 'SHOTS'],
         ];
         final said = <List<Object?>>[];

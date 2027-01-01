@@ -66,7 +66,8 @@ void main() {
   test('without git there is one line, not one for each repo', () async {
     repo('good');
     final done = await Process.run(
-      Platform.resolvedExecutable,
+      // A compiled suite runs on `dartaotruntime`; `dart` is next to it.
+      '${File(Platform.resolvedExecutable).parent.path}/dart',
       ['bin/devstats.dart', 'compare', '--root', repos.src],
       environment: {'PATH': repos.src},
     );

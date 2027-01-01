@@ -13,7 +13,7 @@ import 'package:test/test.dart';
 import 'support.dart';
 
 /// Into how many suites the cases go.
-const int _parts = 4;
+const int _parts = 6;
 
 /// The tests of one [part]: `twin_<part>_test.dart` share the cases out, and
 /// run side by side.

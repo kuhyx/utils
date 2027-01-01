@@ -90,7 +90,7 @@ String _argb(String colour) => '0xFF${_hex(colour)}';
 String python(Credit c) {
   String palette(Palette p) =>
       '{"bg": "${p.bg}", "surface": "${p.surface}", '
-      '"border": "${p.border}", "text": "${p.text}"}';
+      '"border": "${p.border}", "text": "${p.text}", "focus": "${p.focus}"}';
   final t = c.tokens;
   final shapes = c.logo.shapes
       .map(
@@ -110,7 +110,6 @@ LOGO_SHAPES: tuple[tuple[str, tuple[float, ...]], ...] = (
 $shapes)
 DARK = ${palette(t.dark)}
 LIGHT = ${palette(t.light)}
-FOCUS = "${t.focus}"
 RADIUS = ${t.radius}
 SPACE_SM = ${t.spaceSm}
 SPACE_MD = ${t.spaceMd}
@@ -122,7 +121,7 @@ TEXT_BODY = ${t.textBody}
 String web(Credit c) {
   String palette(Palette p) =>
       '{ bg: "${p.bg}", surface: "${p.surface}", '
-      'border: "${p.border}", text: "${p.text}" }';
+      'border: "${p.border}", text: "${p.text}", focus: "${p.focus}" }';
   final t = c.tokens;
   return '''
 // The shared credit data ($_mark).
@@ -133,7 +132,6 @@ export const LOGO_SVG =
 export const TOKENS = {
   dark: ${palette(t.dark)},
   light: ${palette(t.light)},
-  focus: "${t.focus}",
   radius: ${t.radius},
   spaceSm: ${t.spaceSm},
   spaceMd: ${t.spaceMd},
@@ -142,14 +140,15 @@ export const TOKENS = {
 ''';
 }
 
-/// `flutter/lib/src/credit_data.g.dart`.
+/// `flutter/lib/src/credit_data.g.dart`, in the lines of `dart format`.
 String flutter(Credit c) {
   final t = c.tokens;
   final shapes = c.logo.shapes
       .map(
         (s) =>
             '  (\n    ${_argb(s.fill)},\n    <double>[\n'
-            '${_points(s.points, 6)}\n    ],\n  ),\n',
+            '${[for (final p in s.points) '      ${number(p)},\n'].join()}'
+            '    ],\n  ),\n',
       )
       .join();
   return '''
@@ -170,7 +169,8 @@ const int kDarkText = ${_argb(t.dark.text)};
 const int kLightSurface = ${_argb(t.light.surface)};
 const int kLightBorder = ${_argb(t.light.border)};
 const int kLightText = ${_argb(t.light.text)};
-const int kFocus = ${_argb(t.focus)};
+const int kDarkFocus = ${_argb(t.dark.focus)};
+const int kLightFocus = ${_argb(t.light.focus)};
 const double kRadius = ${t.radius};
 const double kSpaceSm = ${t.spaceSm};
 const double kSpaceMd = ${t.spaceMd};
@@ -198,7 +198,8 @@ const String creditUrl = ${quoted(c.url)};
 String godot(Credit c) {
   String palette(Palette p) =>
       '{\n\t"bg": Color("${p.bg}"),\n\t"surface": Color("${p.surface}"),'
-      '\n\t"border": Color("${p.border}"),\n\t"text": Color("${p.text}"),\n}';
+      '\n\t"border": Color("${p.border}"),\n\t"text": Color("${p.text}"),'
+      '\n\t"focus": Color("${p.focus}"),\n}';
   final t = c.tokens;
   return '''
 ## The shared credit data ($_mark).
@@ -212,7 +213,6 @@ const LOGO_SVG := (
 )
 const DARK := ${palette(t.dark)}
 const LIGHT := ${palette(t.light)}
-const FOCUS := Color("${t.focus}")
 const RADIUS := ${t.radius}
 const SPACE_SM := ${t.spaceSm}
 const SPACE_MD := ${t.spaceMd}

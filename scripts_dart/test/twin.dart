@@ -1,8 +1,6 @@
 /// Runs the compiled scripts and their shell twins in the same random
 /// checkout, with programs that only note how they were called: the same
 /// calls, words and exit codes.
-@TestOn('linux')
-@Timeout(Duration(minutes: 15))
 library;
 
 import 'dart:io';
@@ -11,6 +9,8 @@ import 'dart:math';
 import 'package:test/test.dart';
 import 'package:utils_scripts/utils_scripts.dart';
 
+import 'fakes.dart';
+
 /// `SEED=n` gives other random cases.
 final Random _random = Random(int.parse(Platform.environment['SEED'] ?? '7'));
 
@@ -18,53 +18,6 @@ final Random _random = Random(int.parse(Platform.environment['SEED'] ?? '7'));
 final int _cases = int.parse(Platform.environment['TWIN_CASES'] ?? '40');
 
 final String _home = Directory.current.parent.path;
-
-/// Notes the call and, by chance, fails: the same call ends the same way.
-const String _stub = r'''
-#!/bin/bash
-name="$(basename "$0")"
-if [[ "$name" == python3 && "$1" == -c ]]; then exec /usr/bin/python3 "$@"; fi
-echo "$name $* | $PWD | ${PYTHONPATH:-} ${CHROME_EXECUTABLE:-}" >>"$LOG"
-echo "out of $name"
-echo "err of $name" >&2
-if [[ "$name" == xvfb-run ]]; then shift 3; exec "$@"; fi
-sum="$(cksum <<<"$* $SALT")"
-((${sum%% *} % 5)) || exit 3
-''';
-
-/// Firebase with its state in a folder: a file per app, with its id and the
-/// fingerprints that it has.
-const String _firebase = r'''
-#!/bin/bash
-echo "firebase $*" >>"$LOG"
-cd "$STATE"
-case "$1" in
-    login:list) cat login ;;
-    apps:list)
-        [[ ! -e broken ]] || { echo '{"status":"error"}'; exit 1; }
-        [[ ! -e odd ]] || { echo 'not json'; exit 0; }
-        sep=""
-        echo '{"status": "success", "result": ['
-        for app in *.app; do
-            [[ -e "$app" ]] || continue
-            echo "$sep{\"packageName\": \"${app%.app}\", \"appId\": \"$(head -n 1 "$app")\"}"
-            sep=,
-        done
-        echo ']}' ;;
-    apps:create)
-        echo "made $3"
-        [[ ! -e full ]] || exit 4
-        echo "1:$3" >"$5.app" ;;
-    apps:android:sha:list)
-        echo '{"result": ['
-        cat -- $(grep -lx -- "$2" *.app)
-        echo ']}' ;;
-    apps:android:sha:create)
-        echo "sha"
-        [[ ! -e nosha ]] || exit 5
-        echo "$3" | tr -d : | tr A-Z a-z >>"$(grep -lx -- "$2" *.app)" ;;
-esac
-''';
 
 /// The version that the shell twin finds for a library.
 const String _newest = r'''
@@ -86,7 +39,9 @@ bool _maybe(double chance) => _random.nextDouble() < chance;
 List<T> _some<T>(int most, T Function() make) =>
     List.generate(_random.nextInt(most + 1), (_) => make());
 
-void main() {
+/// The tests of these [scripts]: `shell_twin_<part>_test.dart` share the
+/// scripts out, and run side by side.
+void twinTests(Set<String> scripts) {
   late Directory temp;
   late Directory root;
   var codes = <int>{};
@@ -132,10 +87,9 @@ void main() {
   setUpAll(() {
     temp = Directory.systemTemp.createTempSync('utils_scripts');
     root = Directory('${temp.path}/utils');
-    for (final file in Directory('bin').listSync()) {
-      final name = file.uri.pathSegments.last.split('.').first;
+    for (final name in scripts) {
       final done = Process.runSync('dart', [
-        'compile', 'exe', file.path, '-o', '${temp.path}/exe-$name', //
+        'compile', 'exe', 'bin/$name.dart', '-o', '${temp.path}/exe-$name', //
       ]);
       expect(done.exitCode, 0, reason: '${done.stdout}${done.stderr}');
     }
@@ -143,6 +97,10 @@ void main() {
   tearDownAll(() => temp.deleteSync(recursive: true));
 
   setUp(() => codes = {});
+
+  void check(String script, String name, void Function() body) {
+    if (scripts.contains(script)) test(name, body);
+  }
 
   void clear(List<String> stubs) {
     for (final name in ['utils', 'stubs', 'home', 'a', 'b']) {
@@ -152,7 +110,7 @@ void main() {
     }
     _salt = _random.nextInt(1000);
     for (final name in stubs) {
-      write('stubs/$name', _stub, runs: true);
+      write('stubs/$name', stub, runs: true);
     }
     for (final name in [
       'deploy', 'provision_firebase_android', 'run_subproject_tests', //
@@ -192,7 +150,7 @@ void main() {
     expect(ours, theirs, reason: '$script $args\n$situation');
   }
 
-  test('compareVersions is sort -V', () {
+  check('deploy', 'compareVersions is sort -V', () {
     String version() => _some(
       9,
       () => _pick([
@@ -215,7 +173,7 @@ void main() {
     }
   });
 
-  test('run_subproject_tests', () {
+  check('run_subproject_tests', 'run_subproject_tests', () {
     for (var i = 0; i < _cases; i++) {
       clear(['uv']);
       final extras = _pick([
@@ -266,10 +224,10 @@ void main() {
     'agent_ready', 'B', 'a_b', 'ab', 'repo_contract', 'scripts', 'ż', 'c d', //
   ];
 
-  test('test_all', () {
+  check('test_all', 'test_all', () {
     for (var i = 0; i < _cases; i++) {
       clear(['uv', 'dart', 'flutter', 'pnpm', 'python3', 'xvfb-run']);
-      write('utils/scripts/check_md_naming.sh', _stub, runs: true);
+      write('utils/scripts/check_md_naming.sh', stub, runs: true);
       if (_maybe(0.8)) write('utils/kuhy_credit/flutter/example/x', '');
       names.where((_) => _maybe(0.5)).forEach(package);
       commit();
@@ -283,7 +241,7 @@ void main() {
     expect(codes, containsAll([0, 1]));
   });
 
-  test('test_changed', () {
+  check('test_changed', 'test_changed', () {
     for (var i = 0; i < _cases * 3; i++) {
       clear(['uv', 'python3']);
       names.where((_) => _maybe(0.5)).forEach(package);
@@ -313,7 +271,7 @@ void main() {
     expect(codes, containsAll([0, 3]));
   });
 
-  test('deploy', () {
+  check('deploy', 'deploy', () {
     final pins = RegExp(
       r'^ {4}check_tag (\S+) (\S+)$',
       multiLine: true,
@@ -423,10 +381,10 @@ void main() {
     expect(codes, containsAll([0, 1]));
   });
 
-  test('provision_firebase_android', () {
+  check('provision_firebase_android', 'provision_firebase_android', () {
     for (var i = 0; i < _cases * 2; i++) {
       clear([]);
-      write('stubs/firebase', _firebase, runs: true);
+      write('stubs/firebase', firebase, runs: true);
       const sha = r'printf "\t SHA1: AB:0%s\n\t SHA1: 2\n" "${#4}"';
       write(
         'stubs/keytool',

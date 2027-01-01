@@ -10,4 +10,4 @@ Change a script? Change it in both, until the shell one is deleted.
 
 ## Commands
 
-- test: `dart test` (`test/shell_twin_test.dart` runs both on random checkouts, with programs that only note how they were called; `SEED=n TWIN_CASES=n` gives others). `scripts/tests/test_deploy_check_tag.py` runs `deploy.sh` itself
+- test: `dart test` (cold about 26 s; before the split by script, 52 s; `test/shell_twin_*_test.dart` share the scripts of `twin.dart`, which runs both on random checkouts, with programs that only note how they were called; `SEED=n TWIN_CASES=n` gives others). `scripts/tests/test_deploy_check_tag.py` runs `deploy.sh` itself
