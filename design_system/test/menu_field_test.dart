@@ -169,6 +169,90 @@ void main() {
     expect(find.byIcon(Icons.check).hitTestable(), findsOneWidget);
   });
 
+  for (final (name, view, field) in const [
+    ('upright', Size(384, 853), Alignment.topCenter),
+    ('sideways', Size(853, 384), Alignment.center),
+  ]) {
+    testWidgets('a long menu stays between the bars of a phone held $name', (
+      tester,
+    ) async {
+      tester.view
+        ..devicePixelRatio = 1
+        ..physicalSize = view
+        ..padding = const FakeViewPadding(top: 47, bottom: 34)
+        ..viewPadding = const FakeViewPadding(top: 47, bottom: 34);
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildDarkTheme(),
+          home: Scaffold(
+            // It takes the padding off for what is in it.
+            body: SafeArea(
+              child: Align(
+                alignment: field,
+                child: AppMenuField(
+                  initialValue: 3,
+                  items: [
+                    for (var i = 0; i < 40; i++)
+                      DropdownMenuItem(value: i, child: Text('Choice $i')),
+                  ],
+                  tooltip: 'Number',
+                  onChanged: (_) {},
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.byType(OutlinedButton));
+      await tester.pumpAndSettle();
+      final menu = tester.getRect(
+        find.ancestor(
+          of: find.byType(MenuItemButton).first,
+          matching: find.byType(SingleChildScrollView),
+        ),
+      );
+      expect(menu.top, greaterThanOrEqualTo(47));
+      expect(menu.bottom, lessThanOrEqualTo(view.height - 34));
+      // The last choice can be reached.
+      await tester.drag(
+        find.byType(SingleChildScrollView),
+        const Offset(0, -9000),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        tester.getRect(find.text('Choice 39')).bottom,
+        lessThanOrEqualTo(view.height - 34),
+      );
+    });
+  }
+
+  testWidgets('a long menu stays above an open keyboard', (tester) async {
+    tester.view
+      ..devicePixelRatio = 1
+      ..physicalSize = const Size(384, 853)
+      ..padding = const FakeViewPadding(top: 47)
+      ..viewInsets = const FakeViewPadding(bottom: 300);
+    addTearDown(tester.view.reset);
+    await _pump(
+      tester,
+      buildDarkTheme(),
+      AppMenuField(
+        items: [
+          for (var i = 0; i < 40; i++)
+            DropdownMenuItem(value: i, child: Text('$i')),
+        ],
+        tooltip: 'Number',
+        onChanged: (_) {},
+      ),
+    );
+    await tester.tap(find.byType(OutlinedButton));
+    await tester.pumpAndSettle();
+    final menu = tester.getRect(find.byType(SingleChildScrollView));
+    expect(menu.top, greaterThanOrEqualTo(47));
+    expect(menu.bottom, lessThanOrEqualTo(553));
+  });
+
   testWidgets('a field without onChanged is off', (tester) async {
     await _pump(
       tester,

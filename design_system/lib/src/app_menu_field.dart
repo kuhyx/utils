@@ -10,6 +10,7 @@ import 'package:material_ui/material_ui.dart';
 /// `Dropdown...` of Material.
 ///
 /// It is as wide as the choice shown, and cuts it off where there is no room.
+/// A menu with more choices than fit scrolls, between the bars of the phone.
 class AppMenuField<T> extends StatelessWidget {
   /// Creates a field that shows [initialValue] and offers [items].
   const AppMenuField({
@@ -47,7 +48,7 @@ class AppMenuField<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (!showsLabel) return _field();
+    if (!showsLabel) return _field(context);
     final theme = Theme.of(context);
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -62,14 +63,34 @@ class AppMenuField<T> extends StatelessWidget {
             ),
           ),
         ),
-        _field(),
+        _field(context),
       ],
     );
   }
 
-  Widget _field() {
+  Widget _field(BuildContext context) {
     final shown = items.where((item) => item.value == initialValue).firstOrNull;
+    // The menu lies over the whole page, but is told of the bars of the phone
+    // by what is around the field. A page or a SafeArea has taken them off
+    // there, so the menu hears of them from the layer it is in.
+    final here = MediaQuery.of(context);
+    final layer = MediaQuery.of(Overlay.of(context).context);
+    final bars = layer.padding + layer.viewInsets;
+    return MediaQuery(
+      data: here.copyWith(padding: layer.padding, viewInsets: layer.viewInsets),
+      child: _menu(shown, bars, here),
+    );
+  }
+
+  Widget _menu(
+    DropdownMenuItem<T>? shown,
+    EdgeInsets bars,
+    MediaQueryData here,
+  ) {
     return MenuAnchor(
+      // Material takes only this off the height a menu may have, and not the
+      // bars: a long menu went out of the screen by as much as they are high.
+      reservedPadding: bars + const EdgeInsets.all(AppSpacing.sm),
       menuChildren: [
         for (final item in items)
           Semantics(
@@ -86,27 +107,30 @@ class AppMenuField<T> extends StatelessWidget {
             ),
           ),
       ],
-      builder: (context, menu, _) => Tooltip(
-        message: tooltip,
-        child: (on ? FilledButton.new : OutlinedButton.new)(
-          onPressed: onChanged == null
-              ? null
-              : () => menu.isOpen ? menu.close() : menu.open(),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            spacing: AppSpacing.xs,
-            children: [
-              ?icon,
-              if (shown != null)
-                Flexible(
-                  child: DefaultTextStyle.merge(
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    child: shown.child,
+      builder: (context, menu, _) => MediaQuery(
+        data: here,
+        child: Tooltip(
+          message: tooltip,
+          child: (on ? FilledButton.new : OutlinedButton.new)(
+            onPressed: onChanged == null
+                ? null
+                : () => menu.isOpen ? menu.close() : menu.open(),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              spacing: AppSpacing.xs,
+              children: [
+                ?icon,
+                if (shown != null)
+                  Flexible(
+                    child: DefaultTextStyle.merge(
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      child: shown.child,
+                    ),
                   ),
-                ),
-              const Icon(Icons.arrow_drop_down),
-            ],
+                const Icon(Icons.arrow_drop_down),
+              ],
+            ),
           ),
         ),
       ),
