@@ -166,6 +166,8 @@ The repo does not ship it as a package.
 To install it, you run `guard-lib/install.sh` as root.
 That script puts its files on the PC.
 The script fills `/usr/local/bin` and `/usr/local/lib/guard-lib`.
+It builds the same tool from `guard_lib_dart/` and runs that one.
+To go back to `Bash`, you run it with `UTILS_GATE=python`.
 It adds the `systemd units` and the `pacman` hooks too.
 `steam-backlog-enforcer` pulls it in.
 That repo needs a `clone` of this repo next to it, with `guard-lib/install.sh`.

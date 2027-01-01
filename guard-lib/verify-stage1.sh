@@ -13,6 +13,13 @@ if [[ $EUID -ne 0 ]]; then
 fi
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+# The installed Dart twin does the same checks; UTILS_GATE=python is the way back.
+DART_TWIN=/usr/local/lib/guard-lib/guardctl-dart
+if [[ "${UTILS_GATE:-dart}" != python && -x "$DART_TWIN" ]]; then
+    exec "$DART_TWIN" verify-stage1 "$SCRIPT_DIR/install.sh"
+fi
+
 TEST_TARGET=/etc/guard-test-file
 FG_NAME=dummy-test
 PB_NAME=steam-test

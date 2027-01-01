@@ -14,6 +14,13 @@ else
     exit 1
 fi
 
+# install.sh puts the compiled Dart twin (../guard_lib_dart) next to the shell
+# files. The way back: UTILS_GATE=python, or delete that program.
+if [[ "${UTILS_GATE:-dart}" != python && -x "$LIB_DIR/guardctl-dart" ]]; then
+    export GUARD_LIB_HOME="$LIB_DIR"
+    exec "$LIB_DIR/guardctl-dart" "$@"
+fi
+
 # shellcheck source=lib/common.sh
 source "$LIB_DIR/common.sh"
 # shellcheck source=lib/file_guard.sh
