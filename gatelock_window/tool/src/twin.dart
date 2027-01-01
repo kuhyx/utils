@@ -5,6 +5,8 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:gatelock_window/nested.dart';
+
 /// The version of a lock.
 enum Kind {
   /// `gatelock`, with Tk.
@@ -15,19 +17,6 @@ enum Kind {
 
   /// The other one.
   Kind get twin => this == python ? dart : python;
-}
-
-/// Looks at [isTrue] until it is, for at most [limit].
-Future<bool> becomes(
-  FutureOr<bool> Function() isTrue, {
-  Duration limit = const Duration(seconds: 20),
-}) async {
-  final spent = Stopwatch()..start();
-  while (!await isTrue()) {
-    if (spent.elapsed > limit) return false;
-    await Future<void>.delayed(const Duration(milliseconds: 50));
-  }
-  return true;
 }
 
 /// One lock, as a process.

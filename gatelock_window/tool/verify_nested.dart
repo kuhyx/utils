@@ -12,7 +12,8 @@ library;
 
 import 'dart:io';
 
-import 'src/hidden_screen.dart';
+import 'package:gatelock_window/nested.dart';
+
 import 'src/twin.dart';
 
 typedef _Body = Future<void> Function(_Case at);
@@ -176,14 +177,14 @@ Future<void> _unplugged(_Case at, Kind kind) async {
   at
     ..check(
       'the button is on the other monitor',
-      isTrue: await becomes(() => (lock.button?.$1 ?? 0) > kMonitorWidth),
+      isTrue: await becomes(() => (lock.button?.$1 ?? 0) > HiddenScreen.width),
     )
     ..check('nobody else gets the input', isTrue: await at.input(held: true));
   // The Tk lock forgets who had the keys when their monitor goes, until its
   // user clicks on a field.
   if (kind == Kind.python) {
     final (x, y) = lock.button!;
-    await at.screen.click((x, y - kMonitorHeight ~/ 10));
+    await at.screen.click((x, y - HiddenScreen.height ~/ 10));
   }
   at
     ..check('it still gets words', isTrue: await at.reaches(lock, 'right'))

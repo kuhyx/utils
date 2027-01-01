@@ -2,6 +2,7 @@
 /// input like any other program.
 library;
 
+import 'dart:async';
 import 'dart:convert';
 import 'dart:ffi';
 import 'dart:io';
@@ -126,16 +127,23 @@ _setCrtc = _randr
       )
     >('XRRSetCrtcConfig');
 
-/// How wide each of the two monitors is.
-const kMonitorWidth = 1152;
-
-/// How tall each of them is.
-const kMonitorHeight = 1024;
+/// Looks at [isTrue] until it is, for at most [limit].
+Future<bool> becomes(
+  FutureOr<bool> Function() isTrue, {
+  Duration limit = const Duration(seconds: 20),
+}) async {
+  final spent = Stopwatch()..start();
+  while (!await isTrue()) {
+    if (spent.elapsed > limit) return false;
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+  }
+  return true;
+}
 
 /// One client of the X server. Its calls are answered before they return.
 class XClient {
-  /// Talks with the server [display].
-  new(String display) {
+  /// Talks with the server [display], whose monitors are [width] wide.
+  new(String display, {this.width = HiddenScreen.width}) {
     final name = [...utf8.encode(display), 0];
     final text = _calloc(name.length, 1);
     text.cast<Uint8>().asTypedList(name.length).setAll(0, name);
@@ -145,6 +153,9 @@ class XClient {
   }
 
   late final _P _link;
+
+  /// How wide each monitor is.
+  final int width;
 
   /// Takes the keyboard and the mouse; says which of them it got.
   ({bool keys, bool mouse}) take() {
@@ -182,7 +193,7 @@ class XClient {
         all,
         all.ref.crtcs[index],
         0,
-        on ? index * kMonitorWidth : 0,
+        on ? index * width : 0,
         0,
         on ? mode : 0,
         1,
@@ -202,28 +213,38 @@ class XClient {
 
 /// An Xvfb of its own, with the left monitor on and the right one dark.
 class HiddenScreen {
-  new _(this._server, this.display) : other = XClient(display);
+  new _(this._server, this.display, int width)
+    : other = XClient(display, width: width);
 
-  /// Starts one, on a number that is free.
-  static Future<HiddenScreen> start() async {
+  /// Starts one, on a number that is free. Each monitor is [width] x [height].
+  static Future<HiddenScreen> start({
+    int width = HiddenScreen.width,
+    int height = HiddenScreen.height,
+  }) async {
     // The number comes on the standard output, as Dart passes no other pipe.
     final server = await Process.start('Xvfb', [
       '-displayfd', '1', '-screen', '0', //
-      '${2 * kMonitorWidth}x${kMonitorHeight}x24',
-      '-crtcs', '2@${kMonitorWidth}x$kMonitorHeight',
+      '${2 * width}x${height}x24',
+      '-crtcs', '2@${width}x$height',
     ]);
     server.stderr.drain<void>().ignore();
     final number = await server.stdout
         .transform(utf8.decoder)
         .transform(const LineSplitter())
         .first;
-    final screen = HiddenScreen._(server, ':$number');
+    final screen = HiddenScreen._(server, ':$number', width);
     // It starts in the middle, on the dark monitor, where a real one never is.
     // Tk gives no keys to a window that the mouse is not over.
     await screen._run('xdotool', ['mousemove', '100', '100']);
     screen._bare = await screen._underMouse();
     return screen;
   }
+
+  /// How wide a monitor is when nothing is said.
+  static const width = 1152;
+
+  /// How tall a monitor is when nothing is said.
+  static const height = 1024;
 
   final Process _server;
   late final String _bare;
