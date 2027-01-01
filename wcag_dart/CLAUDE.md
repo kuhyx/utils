@@ -27,7 +27,7 @@ Only `kaliszpsycholog-site` and `cleanup-plate` are left out, by his word.
 
 ## What to do
 
-- Take the shared parts. They hold the grade: `design_system` 0.14.0, `web_ui` 0.15.0 or newer.
+- Take the shared parts. They hold the grade: `design_system` 0.14.5, `web_ui` 0.15.0 or newer.
 - Flutter: `import 'package:design_system/testing.dart';`, pump a screen, call `await expectWcagAaa(tester);`. Do it for each screen, and for an open dialog.
 - Flutter: read a colour from the theme, `Theme.of(context).colorScheme` or `context.statusColors`. `AppPalette.accent` is the shade of the dark theme only.
 - Website: say in `repo-contract.toml` where the pages are. `[agent_ready]` or `[site_app]` is enough; else write a `[wcag]` table.

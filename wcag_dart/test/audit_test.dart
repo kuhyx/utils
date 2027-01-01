@@ -62,4 +62,35 @@ void main() {
     expect(await gate('/bad.html'), 1);
     expect('$said', contains('44x44 is the least'));
   });
+
+  test('a Flutter app is left out before its build, a page is not', () async {
+    final repo = Directory.systemTemp.createTempSync('wcag-repo-');
+    addTearDown(() => repo.deleteSync(recursive: true));
+    Future<(int, String)> gate(String script) async {
+      File(
+        '${repo.path}/repo-contract.toml',
+      ).writeAsStringSync('[wcag]\nbuild = "bash b.sh"\ndist = "out"\n');
+      File('${repo.path}/b.sh').writeAsStringSync(script);
+      final said = StringBuffer();
+      final code = await runWcagGate(
+        ['--repo', repo.path],
+        out: said,
+        err: said,
+        scripts: Directory('page'),
+      );
+      return (code, '$said');
+    }
+
+    final (left, why) = await gate('exit 9\nflutter build web --release\n');
+    expect(left, 0);
+    expect(why, contains('widget tests'));
+    for (final script in [
+      'exit 9\nflutter build web\npnpm build\n',
+      '# flutter build web\nexit 9\n',
+    ]) {
+      final (code, said) = await gate(script);
+      expect(code, 1);
+      expect(said, contains('build failed'));
+    }
+  });
 }

@@ -111,6 +111,24 @@ bool _isCanvas(Directory dist) =>
     File('${dist.path}/flutter_bootstrap.js').existsSync() ||
     File('${dist.path}/main.dart.js').existsSync();
 
+final _flutter = RegExp(r'^[^#\n]*\bflutter build web\b', multiLine: true);
+final _pages = RegExp(r'\b(pnpm|npm|npx|astro|vite|hugo|cp -r|rsync)\b');
+const String _measured = 'wcag: a Flutter app: its widget tests measure it';
+
+/// Whether [build] makes a Flutter app and no page beside it. A web release
+/// takes a minute and a turn in the build queue, only to be left out after.
+bool _buildsCanvas(PythonPath repo, String build) {
+  final scripts = [
+    for (final word in build.split(' '))
+      if (word.isNotEmpty) File('${repo.text}/$word'),
+  ].where((one) => one.existsSync());
+  final words = [
+    build,
+    for (final one in scripts) one.readAsStringSync(),
+  ].join('\n');
+  return _flutter.hasMatch(words) && !_pages.hasMatch(words);
+}
+
 int _report(
   Map<String, List<Finding>> results,
   String base,
@@ -197,6 +215,10 @@ Future<int> _check(
     var folder = given.values.containsKey('--dist') ? '' : '${repo.text}/';
     final build = settings.build;
     if (build != null && !given.on.contains('--built')) {
+      if (settings.url == null && _buildsCanvas(repo, build)) {
+        say.writeln(_measured);
+        return 0;
+      }
       final copy = await run.build(repo, build, warn);
       if (copy == null) return 1;
       folder = '$copy/';
@@ -214,7 +236,7 @@ Future<int> _check(
         return 1;
       }
       if (_isCanvas(dist)) {
-        say.writeln('wcag: a Flutter app: its widget tests measure it');
+        say.writeln(_measured);
         return 0;
       }
       base = await run.folder(dist);
