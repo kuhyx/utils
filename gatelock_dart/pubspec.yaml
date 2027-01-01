@@ -4,7 +4,7 @@ description: >-
   lockers and the evening chain. Pure Dart, no Flutter dependency. The Python
   twin is in ../gatelock and uses the same files.
 publish_to: 'none'
-version: 0.1.3
+version: 0.1.4
 
 environment:
   sdk: ^3.13.5
@@ -18,7 +18,7 @@ dependencies:
     git:
       url: https://github.com/kuhyx/utils.git
       path: earned_time_dart
-      ref: earned_time_dart-v0.1.2
+      ref: earned_time_dart-v0.1.3
   freedays:
     git:
       url: https://github.com/kuhyx/utils.git
