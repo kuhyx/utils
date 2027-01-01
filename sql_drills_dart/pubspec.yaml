@@ -4,7 +4,7 @@ description: >-
   and the examples of LeetCode statements. Pure Dart, no Flutter dependency.
   The Python twin is in ../sql_drills.
 publish_to: 'none'
-version: 0.1.0
+version: 0.1.1
 
 environment:
   sdk: ^3.12.2
@@ -12,7 +12,10 @@ environment:
 dependencies:
   crypto: 3.0.8
   python_compat:
-    path: ../python_compat_dart
+    git:
+      url: https://github.com/kuhyx/utils.git
+      path: python_compat_dart
+      ref: python_compat_dart-v0.1.0
 
 dev_dependencies:
   test: 1.34.0

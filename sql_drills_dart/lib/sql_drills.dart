@@ -12,3 +12,4 @@ export 'src/normalize.dart' show cleanGrid, compareRows, parseRows;
 export 'src/problem.dart' show DeclaredColumn, Example, Problem;
 export 'src/sandbox.dart' show Engine, Sandbox;
 export 'src/spec.dart' show DrillSpec;
+export 'src/statement_text.dart' show unescapeHtml;
