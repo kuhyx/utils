@@ -1,0 +1,3 @@
+# One suite at a time: the cases have a limit of 1 s, and a busy neighbour
+# makes them miss it.
+concurrency: 1
