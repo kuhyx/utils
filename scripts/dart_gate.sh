@@ -25,6 +25,12 @@ set -euo pipefail
 
 UTILS_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 readonly UTILS_ROOT
+# Without HOME, `~` is the home that the system knows for this user.
+if [[ -z "${HOME:-}" ]]; then
+    unset HOME
+    HOME=~
+    export HOME
+fi
 # A launcher that is called with another HOME sets UTILS_GATE_CACHE.
 readonly CACHE="${UTILS_GATE_CACHE:-${XDG_CACHE_HOME:-$HOME/.cache}/kuhy-utils/gates}"
 readonly NO_GATE=125
