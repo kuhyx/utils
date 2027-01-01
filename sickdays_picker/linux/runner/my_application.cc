@@ -11,9 +11,33 @@ struct _MyApplication {
 
 G_DEFINE_TYPE(MyApplication, my_application, GTK_TYPE_APPLICATION)
 
-// Called when first Flutter frame received.
-static void first_frame_cb(MyApplication* self, FlView* view) {
-  gtk_widget_show(gtk_widget_get_toplevel(GTK_WIDGET(view)));
+// Opens the window empty, in the color of the page, before Flutter starts.
+// Flutter draws its first frame 0.2 to 0.5 s later, into this same window.
+static GdkRGBA show_empty(GtkWidget* window) {
+  gboolean dark = FALSE;
+  GSettingsSchemaSource* source = g_settings_schema_source_get_default();
+  g_autoptr(GSettingsSchema) schema =
+      source == nullptr ? nullptr
+                        : g_settings_schema_source_lookup(
+                              source, "org.gnome.desktop.interface", TRUE);
+  if (schema != nullptr &&
+      g_settings_schema_has_key(schema, "color-scheme")) {
+    g_autoptr(GSettings) settings =
+        g_settings_new("org.gnome.desktop.interface");
+    g_autofree gchar* scheme = g_settings_get_string(settings, "color-scheme");
+    dark = g_str_equal(scheme, "prefer-dark");
+  }
+  GdkRGBA color;
+  gdk_rgba_parse(&color, dark ? "#211D1B" : "#F6F4F3");  // AppPalette
+  gtk_widget_realize(window);
+  // The X server paints this color itself; a GTK style would wait for the main
+  // loop, which Flutter's start holds up.
+  G_GNUC_BEGIN_IGNORE_DEPRECATIONS
+  gdk_window_set_background_rgba(gtk_widget_get_window(window), &color);
+  G_GNUC_END_IGNORE_DEPRECATIONS
+  gtk_widget_show(window);
+  gdk_display_flush(gtk_widget_get_display(window));
+  return color;
 }
 
 // Implements GApplication::activate.
@@ -27,22 +51,18 @@ static void my_application_activate(GApplication* application) {
   gtk_window_set_title(window, "Sick days");
   gtk_window_set_icon_name(window, "face-sick");
 
+  GdkRGBA background_color = show_empty(GTK_WIDGET(window));
+
   g_autoptr(FlDartProject) project = fl_dart_project_new();
   fl_dart_project_set_dart_entrypoint_arguments(
       project, self->dart_entrypoint_arguments);
 
   FlView* view = fl_view_new(project);
-  GdkRGBA background_color;
-  // The dark ground of the design system, so that no black flashes first.
-  gdk_rgba_parse(&background_color, "#211D1B");
   fl_view_set_background_color(view, &background_color);
   gtk_widget_show(GTK_WIDGET(view));
   gtk_container_add(GTK_CONTAINER(window), GTK_WIDGET(view));
 
-  // Show the window when Flutter renders.
-  // Requires the view to be realized so we can start rendering.
-  g_signal_connect_swapped(view, "first-frame", G_CALLBACK(first_frame_cb),
-                           self);
+  // Flutter starts to draw once the view is realized.
   gtk_widget_realize(GTK_WIDGET(view));
 
   fl_register_plugins(FL_PLUGIN_REGISTRY(view));
