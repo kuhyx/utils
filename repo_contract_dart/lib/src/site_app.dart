@@ -15,9 +15,26 @@ final RegExp _slug = RegExp(r'^[a-z0-9]+(-[a-z0-9]+)*$');
 const Set<String> _reserved = {'catalog', 'shared'};
 final RegExp _script = RegExp(r'\.(sh|py|mjs|js|ts)$');
 
-/// One browser app of a repo: the part that the gate looks at. The rest is
-/// checked and dropped; `site_app/publish.py` reads it itself.
-typedef SiteApp = ({String name, String build});
+/// The Android app around the same build: its name and the folder of its icons.
+typedef AndroidApp = ({String label, String icon});
+
+/// One browser app of a repo. Empty [limits] and no [android] when the table
+/// has none; [phoneOnly] keeps it off the site.
+typedef SiteApp = ({
+  String name,
+  String title,
+  String summary,
+  String kind,
+  String build,
+  String dist,
+  String limits,
+  List<String> allow,
+  bool phoneOnly,
+  AndroidApp? android,
+});
+
+/// What a repo offers: apps, or in `skip` the reason for none.
+typedef SiteConfig = ({List<SiteApp> apps, String? skip});
 
 String _text(Map<String, Object?> table, String key) {
   final value = table[key];
@@ -28,26 +45,27 @@ String _text(Map<String, Object?> table, String key) {
   return pythonStrip(value);
 }
 
-void _checkInside(String value, String key) {
+String _inside(String value, String key) {
   if (value.startsWith('/') || PythonPath(value).parts.contains('..')) {
     throw ConfigError('$key must be a path inside the repo');
   }
+  return value;
 }
 
-void _checkAndroid(Object? table) {
+AndroidApp _android(Object? table) {
   if (table is! Map<String, Object?> ||
       table.keys.any((key) => key != 'label' && key != 'icon')) {
     throw const ConfigError(
       'android must be a table with label and, if need be, icon',
     );
   }
-  final wrong = labelProblems(_text(table, 'label'));
+  final label = _text(table, 'label');
+  final wrong = labelProblems(label);
   if (wrong.isNotEmpty) {
     throw ConfigError('android label: ${wrong.join('; ')}');
   }
-  if (table.containsKey('icon')) {
-    _checkInside(_text(table, 'icon'), 'android icon');
-  }
+  final icon = _text({'icon': 'assets/icon', ...table}, 'icon');
+  return (label: label, icon: _inside(icon, 'android icon'));
 }
 
 SiteApp _app(Map<String, Object?> table) {
@@ -67,24 +85,36 @@ SiteApp _app(Map<String, Object?> table) {
   if (!_kinds.contains(values['kind'])) {
     throw ConfigError('kind must be one of ${_kinds.join(', ')}');
   }
-  _checkInside(values['dist']!, 'dist');
+  final dist = _inside(values['dist']!, 'dist');
   final allow = table['allow'] ?? const <Object?>[];
   if (allow is! List || !allow.every((text) => text is String && text != '')) {
     throw const ConfigError('allow must be a list of non-empty strings');
   }
-  if (table.containsKey('limits')) _text(table, 'limits');
-  final android = table.containsKey('android');
-  if (android) _checkAndroid(table['android']);
+  final limits = table.containsKey('limits') ? _text(table, 'limits') : '';
+  final android = table.containsKey('android')
+      ? _android(table['android'])
+      : null;
   final phoneOnly = table['phone_only'] ?? false;
-  if (phoneOnly is! bool || (phoneOnly && !android)) {
+  if (phoneOnly is! bool || (phoneOnly && android == null)) {
     throw const ConfigError(
       'phone_only must be true or false, and needs the android table',
     );
   }
-  return (name: name, build: values['build']!);
+  return (
+    name: name,
+    title: values['title']!,
+    summary: values['summary']!,
+    kind: values['kind']!,
+    build: values['build']!,
+    dist: dist,
+    limits: limits,
+    allow: allow.cast<String>(),
+    phoneOnly: phoneOnly,
+    android: android,
+  );
 }
 
-/// The apps that [repo] offers, none with a reason; null without the table.
+/// What [repo] offers; null without the table.
 ///
 ///     [site_app]                      # or several [[site_app]] tables
 ///     name = "todo"                   # the end of its address
@@ -103,7 +133,7 @@ SiteApp _app(Map<String, Object?> table) {
 ///
 ///     [site_app]
 ///     skip = "a library, nothing to open"
-List<SiteApp>? loadSiteApps(PythonPath repo) {
+SiteConfig? loadSiteConfig(PythonPath repo) {
   final path = repo / configName;
   if (!isFile(path)) return null;
   final Object? raw;
@@ -123,7 +153,7 @@ List<SiteApp>? loadSiteApps(PythonPath repo) {
     if (reason.runes.length < 10) {
       throw const ConfigError('skip needs a real reason');
     }
-    return [];
+    return (apps: const [], skip: reason);
   }
   final tables = raw is Map<String, Object?> ? [raw] : raw;
   if (tables is! List || tables.any((one) => one is! Map<String, Object?>)) {
@@ -133,7 +163,7 @@ List<SiteApp>? loadSiteApps(PythonPath repo) {
   if (apps.map((app) => app.name).toSet().length != apps.length) {
     throw const ConfigError('two apps share one name');
   }
-  return apps;
+  return (apps: apps, skip: null);
 }
 
 /// The script that [build] starts with, if [repo] does not have it.
@@ -155,13 +185,13 @@ String? _missingScript(PythonPath repo, String build) {
 /// public repos". So only a [public] repo owes a table; one that is there must
 /// be right anywhere.
 List<String> siteAppProblems(PythonPath repo, {required bool public}) {
-  final List<SiteApp>? apps;
+  final SiteConfig? config;
   try {
-    apps = loadSiteApps(repo);
+    config = loadSiteConfig(repo);
   } on ConfigError catch (error) {
     return ['site-app: [$_table] in $configName: ${error.message}'];
   }
-  if (apps == null) {
+  if (config == null) {
     const missing =
         'site-app: no [$_table] table in $configName: every public repo ships '
         'a browser version for kuhy.duckdns.org/apps, or a skip reason '
@@ -169,7 +199,7 @@ List<String> siteAppProblems(PythonPath repo, {required bool public}) {
     return [if (public) missing];
   }
   return [
-    for (final app in apps)
+    for (final app in config.apps)
       if (_missingScript(repo, app.build) case final missing?)
         'site-app: ${app.name}: build script $missing does not exist',
   ];

@@ -4,6 +4,7 @@ import 'package:python_compat/src/text.dart';
 
 /// Writes [value] as `json.dumps(value, ...)` does, pure ASCII.
 ///
+/// Without [ascii] it is `ensure_ascii=False`: other letters stay as they are.
 /// [compact] is `separators=(",", ":")`; [indent] is Python's `indent`.
 /// Takes what `pythonJsonDecode` gives: null, bool, int, [BigInt], double,
 /// String, List and Map with String keys. Anything else throws an
@@ -12,8 +13,10 @@ String pythonJsonEncode(
   Object? value, {
   bool sortKeys = false,
   bool compact = false,
+  bool ascii = true,
   int? indent,
 }) {
+  final quote = ascii ? _quote : jsonEncode;
   final out = StringBuffer();
   final colon = compact ? ':' : ': ';
   final comma = compact || indent != null ? ',' : ', ';
@@ -43,7 +46,7 @@ String pythonJsonEncode(
       case double():
         out.write(pythonFloat(node));
       case String():
-        out.write(_quote(node));
+        out.write(quote(node));
       case List<Object?>():
         items('[', ']', depth, [
           for (final item in node) () => write(item, depth + 1),
@@ -55,7 +58,7 @@ String pythonJsonEncode(
           for (final key in keys)
             () {
               out
-                ..write(_quote(key))
+                ..write(quote(key))
                 ..write(colon);
               write(node[key], depth + 1);
             },

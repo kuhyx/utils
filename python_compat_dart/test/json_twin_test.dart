@@ -11,7 +11,7 @@ import 'package:python_compat/python_compat.dart';
 import 'package:test/test.dart';
 
 const String driver = r'''
-import hashlib, hmac, json, sys
+import hashlib, hmac, json, re, sys
 for line in sys.stdin:
     text = json.loads(line)
     try:
@@ -23,6 +23,9 @@ for line in sys.stdin:
     print(json.dumps([
         json.dumps(v), canon, json.dumps(v, indent=2),
         json.dumps(v, indent=1, sort_keys=True),
+        # Half a pair cannot be saved as UTF-8, so Dart writes it as an escape.
+        re.sub("[\ud800-\udfff]", lambda m: f"\\u{ord(m[0]):04x}",
+               json.dumps(v, indent=1, ensure_ascii=False)),
         hmac.new(b"k\x00y", canon.encode(), hashlib.sha256).hexdigest(),
     ]))
 ''';
@@ -39,6 +42,7 @@ List<Object?>? runDart(String text) {
     pythonJsonEncode(value, sortKeys: true, compact: true),
     pythonJsonEncode(value, indent: 2),
     pythonJsonEncode(value, indent: 1, sortKeys: true),
+    pythonJsonEncode(value, indent: 1, ascii: false),
     if (value is Map<String, Object?>)
       rowSignature(value, utf8.encode('k\x00y')),
   ];
