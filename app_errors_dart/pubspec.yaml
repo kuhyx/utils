@@ -1,0 +1,26 @@
+name: app_errors
+description: >-
+  Merges the error and slow-wait reports of the apps by signature, for the
+  board of todoImplementer. Pure Dart, no Flutter dependency. The Python twin
+  is in ../app_errors.
+publish_to: 'none'
+version: 0.1.0
+
+environment:
+  sdk: ^3.12.2
+
+# It runs from the checkout and no app pins it, so a path is enough.
+dependencies:
+  args: 2.7.0
+  crdt_sync:
+    path: ../crdt_sync_dart
+  crypto: 3.0.8
+  http: 1.7.0
+  kuhy_credit_dart:
+    path: ../kuhy_credit_dart
+  python_compat:
+    path: ../python_compat_dart
+
+dev_dependencies:
+  test: 1.34.0
+  very_good_analysis: ^11.1.0

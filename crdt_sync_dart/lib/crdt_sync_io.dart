@@ -11,4 +11,5 @@ export 'src/io_e2e_state.dart';
 export 'src/io_firebase.dart';
 export 'src/io_http.dart';
 export 'src/io_log.dart';
+export 'src/io_private_file.dart' show writePrivateFile;
 export 'src/io_store.dart';
