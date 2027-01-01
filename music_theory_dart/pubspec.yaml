@@ -1,0 +1,19 @@
+name: music_theory
+description: >-
+  Music theory from first principles, as code: pitch, tuning, scales, chords,
+  progressions, and a small synth to hear them. Pure Dart, no Flutter
+  dependency. The Python twin is in ../music_theory.
+publish_to: 'none'
+version: 0.1.0
+
+environment:
+  sdk: ^3.12.2
+
+dependencies:
+  crypto: 3.0.8
+  python_compat:
+    path: ../python_compat_dart
+
+dev_dependencies:
+  test: 1.34.0
+  very_good_analysis: ^11.1.0

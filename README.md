@@ -212,6 +212,7 @@ An app pulls it in like this:
 ```
 music_theory @ git+https://github.com/kuhyx/utils@music-theory-v0.1.0#subdirectory=music_theory
 ```
+The folder `music_theory_dart/` holds the same tool in `Dart`.
 
 ## `game_recording/` makes a film of a test run
 

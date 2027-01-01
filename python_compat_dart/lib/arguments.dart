@@ -56,7 +56,12 @@ enum Kind {
 /// An option `--name`; it takes [values] values, and none makes it a switch.
 class Option {
   /// Creates the option.
-  const Option({this.kind = Kind.text, this.values = 1, this.required = false});
+  const Option({
+    this.kind = Kind.text,
+    this.values = 1,
+    this.required = false,
+    this.again = false,
+  });
 
   /// A switch.
   const Option.flag() : this(values: 0);
@@ -69,6 +74,9 @@ class Option {
 
   /// Whether it must be there.
   final bool required;
+
+  /// Whether each use adds to a list; without it the last one counts.
+  final bool again;
 }
 
 /// An argument with a place in place of a name.
@@ -87,8 +95,8 @@ class Arguments {
   /// In their order.
   final List<Place> places;
 
-  /// The values by name: a text, a number, a list for more than one value, and
-  /// true for a switch. What is not there has no entry. With [stopAtPlace] the
+  /// The values by name: a text, a number, a list for more than one value or
+  /// use, and true for a switch. What is not there has no entry. With [stopAtPlace] the
   /// first place ends the reading.
   ({Map<String, Object> values, List<String> rest, List<String> unknown}) read(
     List<String> arguments, {
@@ -156,7 +164,11 @@ class Arguments {
         );
       }
       final read = [for (final text in given) option.kind._read(name, text)];
-      values[name] = option.values == 1 ? read.single : read;
+      if (option.again) {
+        values[name] = [...?values[name] as List<Object>?, ...read];
+      } else {
+        values[name] = option.values == 1 ? read.single : read;
+      }
     }
     _require(values);
     return (values: values, rest: const [], unknown: unknown);
