@@ -21,6 +21,13 @@
     node.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true }) &&
     !node.closest("[inert]") &&
     node.getClientRects().length > 0;
+  // Text for a screen reader only, clipped to a pixel: no line of it is seen.
+  const isClipped = (node) => {
+    for (let at = node; at; at = at.parentElement) {
+      if (at.clientWidth <= 1 && at.clientHeight <= 1 && getComputedStyle(at).overflowX !== "visible") return true;
+    }
+    return false;
+  };
   const isOff = (node) => node.matches(":disabled,[aria-disabled=true]") || node.closest("fieldset:disabled") !== null;
 
   // Colours -----------------------------------------------------------------
@@ -102,7 +109,7 @@
       const extra = document.documentElement.scrollWidth - room;
       if (extra <= 1) return [];
       const wide = [...document.body.querySelectorAll("*")].filter((node) => {
-        if (!isSeen(node) || node.getBoundingClientRect().right <= room + 1) return false;
+        if (!isSeen(node) || node.getBoundingClientRect().right <= room + 1 || isClipped(node)) return false;
         for (let at = node.parentElement; at && at !== document.body; at = at.parentElement) {
           if (getComputedStyle(at).overflowX !== "visible" && at.scrollWidth <= room) return false;
         }
@@ -137,7 +144,7 @@
     prose() {
       const found = [];
       for (const node of document.querySelectorAll("p,li,blockquote,dd")) {
-        if (!isSeen(node) || ruledOn(node, "prose")) continue;
+        if (!isSeen(node) || isClipped(node) || ruledOn(node, "prose")) continue;
         const style = getComputedStyle(node);
         if (style.textAlign === "justify") found.push({ rule: "prose", where: where(node), what: "justified text (1.4.8)" });
         const text = [...node.childNodes].filter((child) => child.nodeType === 3 || getComputedStyle(child).display === "inline");

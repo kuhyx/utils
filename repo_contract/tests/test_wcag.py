@@ -28,6 +28,7 @@ BAD = [
     (".dart", "textAlign: TextAlign.justify"),
     (".dart", "tapTargetSize: MaterialTapTargetSize.shrinkWrap"),
     (".dart", "color: AppPalette.accent,"),
+    (".dart", "Icon(Icons.call, color: AppPillTone.success.color)"),
 ]
 GOOD = [
     (".html", '<html class="a" lang="en"><img alt="" src="a"><iframe title="Map"></iframe>'),

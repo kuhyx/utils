@@ -68,7 +68,10 @@ final List<_Rule> _code = [
   (pythonRegExp(r'TextAlign\.justify'), 'justified text'),
   (pythonRegExp(r'MaterialTapTargetSize\.shrinkWrap'), 'a target under 44 px'),
   (
-    pythonRegExp(r'AppPalette\.(?:accent|info|success|warning|danger)\b'),
+    pythonRegExp(
+      r'AppPalette\.(?:accent|info|success|warning|danger)\b'
+      r'|AppPillTone\.\w+\.color\b',
+    ),
     'a colour of the dark theme; take Theme.of(context).colorScheme or '
         'context.statusColors',
   ),

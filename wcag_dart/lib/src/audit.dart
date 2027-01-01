@@ -31,6 +31,10 @@ const List<View> views = [
 
 const Duration _patience = Duration(seconds: 30);
 
+/// The checks of one view. A page of 3000 rows needs more than [_patience],
+/// and a stopped check would hide all that it had found.
+const Duration _patienceOfChecks = Duration(minutes: 5);
+
 /// Fonts, scripts and the first requests are done, or a second has passed.
 const String _settled = '''
 new Promise((done) => {
@@ -83,8 +87,7 @@ Future<List<Finding>> _look(
     }
     // A page that is an image for the screen reader has nothing to measure.
     await page.evaluate('$script;0');
-    final said = await page.evaluate('__wcag(${jsonEncode(checks)})');
-    for (final one in (said! as List<Object?>).cast<Map<String, Object?>>()) {
+    for (final one in await _run(page, checks)) {
       found.add((
         rule: '${one['rule']}',
         where: '${one['where']}',
@@ -93,6 +96,22 @@ Future<List<Finding>> _look(
     }
   }
   return found;
+}
+
+Future<List<Map<String, Object?>>> _run(
+  CdpSession page,
+  List<String> checks,
+) async {
+  final said = await page.call('Runtime.evaluate', {
+    'expression': '__wcag(${jsonEncode(checks)})',
+    'returnByValue': true,
+    'awaitPromise': true,
+  }, _patienceOfChecks);
+  final result = said['result']! as Map<String, Object?>;
+  if (said['exceptionDetails'] != null) {
+    throw CdpError('the checks broke: ${result['description']}'.split('\n')[0]);
+  }
+  return (result['value']! as List<Object?>).cast<Map<String, Object?>>();
 }
 
 /// What fails on each of [urls], under `<url> (<view>)`. Only the checks

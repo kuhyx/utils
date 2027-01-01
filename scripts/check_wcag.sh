@@ -13,7 +13,7 @@
 # Usage: scripts/check_wcag.sh [--repo PATH] [--dist DIR | --url URL] [--all]
 # In a commit or push (gate_cap.sh sets GATE_CAP_END) it gets the few seconds
 # of gate_cap/fit.sh: a slow laptop leaves the rest to the PC's night run.
-# Exit: 0 pass or nothing to check | 1 FAIL | 2 bad config
+# Exit: 0 pass or nothing to check | 1 FAIL or not compiled | 2 bad config
 # ============================================================================
 
 set -euo pipefail
@@ -31,7 +31,9 @@ main() {
     if "${gate[@]}" --help >/dev/null; then
         exec "${box[@]}" "${gate[@]}" "$@"
     fi
-    echo "wcag: no dart here, not checked; the PC's night run does it" >&2
+    echo "wcag: not checked; the PC's night run does it" >&2
+    # By hand or on that night run, a check that did not run is no pass.
+    [[ -n "${GATE_CAP_END:-}" ]] || ! command -v dart >/dev/null
 }
 
 main "$@"
