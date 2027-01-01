@@ -1,6 +1,6 @@
 {
   "name": "@kuhyx/ts-core",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "private": false,
   "type": "module",
   "description": "Framework-free TypeScript utilities shared across kuhy's games and web apps: an injectable Clock, a seeded mulberry32 RNG and a list search that forgives typos. Deliberately no React and no CSS -- see @kuhyx/web-ui for the UI layer.",
