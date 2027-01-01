@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:gate_stamp/src/shell.dart';
+import 'package:python_compat/python_compat.dart';
 import 'package:python_config/python_config.dart';
 
 const String _config = '.pre-commit-config.yaml';

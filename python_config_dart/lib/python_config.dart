@@ -4,6 +4,6 @@
 library;
 
 export 'src/moment.dart' show PythonMoment;
-export 'src/text.dart' show pythonTextOf, pythonTruthOf;
+export 'src/text.dart' show pythonTextOf;
 export 'src/toml.dart' show pythonTomlDecode;
 export 'src/yaml.dart' show pythonYamlDecode;

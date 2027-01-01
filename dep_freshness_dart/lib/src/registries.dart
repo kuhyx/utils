@@ -2,6 +2,7 @@ import 'package:dep_freshness/src/git_sources.dart';
 import 'package:dep_freshness/src/net.dart';
 import 'package:dep_freshness/src/pacman_repo.dart';
 import 'package:dep_freshness/src/versions.dart';
+import 'package:python_compat/python_compat.dart';
 import 'package:python_config/python_config.dart';
 import 'package:xml/xml.dart';
 
