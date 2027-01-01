@@ -190,6 +190,7 @@ class DemoLock {
               listenable: window,
               builder: (context, _) => Icon(
                 window.failed ? Icons.warning_amber : Icons.lock_outline,
+                // wcag-ok: a lock is dark in both themes.
                 color: window.failed ? AppPalette.warning : AppPalette.accent,
               ),
             ),

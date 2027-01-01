@@ -39,6 +39,7 @@ List<(String, TextStyle)> _rows(StripContent content, GateTheme theme) => [
     (
       line,
       index == 0
+          // wcag-ok: a lock is dark in both themes, and this is its accent.
           ? theme.body(AppPalette.accent)
           : theme.caption(AppPalette.mutedOnDark),
     ),

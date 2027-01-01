@@ -158,12 +158,12 @@ class _PickerWindowState extends State<PickerWindow> {
         child: switch (_block) {
           final block? => Icon(
             block.icon,
-            color: block.color,
+            color: block.colorIn(context),
             semanticLabel: block.name,
           ),
-          null when _isSaved => const Icon(
+          null when _isSaved => Icon(
             Icons.check,
-            color: AppPalette.success,
+            color: context.statusColors.success,
             semanticLabel: 'Saved',
           ),
           null => null,

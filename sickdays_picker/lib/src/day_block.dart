@@ -7,27 +7,29 @@ import 'package:sickdays/sickdays.dart';
 /// The window shows the icon; the reason in words goes to the log.
 enum DayBlock {
   /// The day has passed.
-  past(Icons.lock_outline, AppPalette.mutedOnDark),
+  past(Icons.lock_outline),
 
   /// The day is a free day, and no date is in both pools.
-  free(Icons.do_not_disturb_on_outlined, AppPalette.danger),
+  free(Icons.do_not_disturb_on_outlined),
 
   /// The pool of free days cannot be read.
-  unavailable(Icons.warning_amber, AppPalette.danger),
+  unavailable(Icons.warning_amber),
 
   /// The library refused the write, or the disk did.
-  refused(Icons.warning_amber, AppPalette.danger),
+  refused(Icons.warning_amber),
 
   /// An earlier write is still on its way to the server.
-  busy(Icons.hourglass_empty, AppPalette.danger);
+  busy(Icons.hourglass_empty);
 
-  const DayBlock(this.icon, this.color);
+  const DayBlock(this.icon);
 
   /// What the window shows.
   final IconData icon;
 
-  /// The colour of [icon].
-  final Color color;
+  /// The colour of [icon] in the theme of [context].
+  Color colorIn(BuildContext context) => this == past
+      ? Theme.of(context).colorScheme.onSurfaceVariant
+      : context.statusColors.danger;
 
   /// Why the pool of free days forbids that [day] becomes sick, or null.
   ///

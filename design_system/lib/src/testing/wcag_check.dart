@@ -80,6 +80,7 @@ Future<String?> _reasonOf(
 /// 2.1.3 Keyboard (No Exception): what a tap does, a key must do too.
 List<String> _unreachable(WidgetTester tester) {
   final faults = <String>[];
+  final handles = _sheetHandles(tester);
   void visit(SemanticsNode node) {
     node.visitChildren((child) {
       visit(child);
@@ -94,7 +95,8 @@ List<String> _unreachable(WidgetTester tester) {
         flags.isEnabled == Tristate.isFalse ||
         !data.hasAction(SemanticsAction.tap) ||
         // The dimmed page behind a dialog: Escape does the same.
-        data.hasAction(SemanticsAction.dismiss)) {
+        data.hasAction(SemanticsAction.dismiss) ||
+        handles.contains(node.id)) {
       return;
     }
     faults.add(
@@ -107,6 +109,26 @@ List<String> _unreachable(WidgetTester tester) {
   }
   return faults;
 }
+
+/// The drag handle of each sheet that Escape closes: a tap on it does the same.
+///
+/// The handle is private to Material, so its name is all there is to find it.
+Set<int> _sheetHandles(WidgetTester tester) => {
+  for (final handle in find.byElementPredicate((element) {
+    return '${element.widget.runtimeType}' == '_DragHandle' &&
+        (ModalRoute.of(element)?.barrierDismissible ?? false);
+  }).evaluate())
+    ?find
+        .descendant(
+          of: find.byElementPredicate((element) => element == handle),
+          matching: find.byType(Semantics),
+        )
+        .evaluate()
+        .first
+        .renderObject
+        ?.debugSemantics
+        ?.id,
+};
 
 /// 1.4.4 Resize Text and 1.4.10 Reflow: an overflow is content cut off.
 Future<List<String>> _cutOff(

@@ -142,7 +142,11 @@ class _KeepPanelState extends State<KeepPanel> {
           ),
           for (final locker in Locker.values) _box(locker),
           if (block != null)
-            Icon(block.icon, color: block.color, semanticLabel: block.name),
+            Icon(
+              block.icon,
+              color: block.colorIn(context),
+              semanticLabel: block.name,
+            ),
           if (_closed == null || widget.onCancel != null) _buttons(),
         ],
       ),

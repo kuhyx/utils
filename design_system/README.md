@@ -23,7 +23,7 @@ dependencies:
   design_system:
     git:
       url: https://github.com/kuhyx/utils
-      ref: design_system-v0.14.1
+      ref: design_system-v0.14.2
       path: design_system
 ```
 

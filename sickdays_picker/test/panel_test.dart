@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:design_system/design_system.dart';
+import 'package:design_system/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sickdays_picker/sickdays_picker.dart';
@@ -83,6 +85,29 @@ void main() {
     await refuses(day, DayBlock.free);
     home.free = null;
     await refuses(day, DayBlock.unavailable);
+  });
+
+  testWidgets('each reason holds WCAG AAA in both themes', (tester) async {
+    for (final theme in [buildLightTheme(), buildDarkTheme()]) {
+      for (final block in DayBlock.values) {
+        await tester.pumpWidget(
+          MaterialApp(
+            key: UniqueKey(),
+            theme: theme,
+            home: Scaffold(
+              body: Builder(
+                builder: (context) => Icon(
+                  block.icon,
+                  color: block.colorIn(context),
+                  semanticLabel: block.name,
+                ),
+              ),
+            ),
+          ),
+        );
+        await expectWcagAaa(tester);
+      }
+    }
   });
 
   testWidgets('a sick day on a free day can still be cleared', (tester) async {

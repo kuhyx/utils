@@ -1,5 +1,6 @@
 import 'package:design_system/design_system.dart';
 import 'package:design_system/testing.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -136,5 +137,29 @@ void main() {
     Navigator.of(context).pop();
     await tester.pumpAndSettle();
     await shown;
+  });
+
+  testWidgets('a sheet with a handle holds AAA, as Escape closes it', (
+    tester,
+  ) async {
+    Future<void> open({required bool closes}) async {
+      await tester.pumpWidget(_app(const Text('Page')));
+      showModalBottomSheet<void>(
+        context: tester.element(find.text('Page')),
+        isDismissible: closes,
+        builder: (_) => const Text('Sheet'),
+      ).ignore();
+      await tester.pumpAndSettle();
+    }
+
+    await open(closes: true);
+    await expectWcagAaa(tester);
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+    expect(find.text('Sheet'), findsNothing);
+
+    await tester.pumpWidget(const SizedBox());
+    await open(closes: false);
+    await expectLater(() => expectWcagAaa(tester), throwsA(isA<TestFailure>()));
   });
 }
