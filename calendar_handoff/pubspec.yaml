@@ -4,7 +4,7 @@ description: >-
   look, or kept up to date there without a tap. Never to another calendar.
   What there is to do goes to his Tasks app too.
 publish_to: 'none'
-version: 0.4.0
+version: 0.5.0
 
 environment:
   sdk: ^3.12.2

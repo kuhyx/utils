@@ -71,6 +71,20 @@ A script can put events in `google-calendar-client` too.
 Your app gives those to the Tasks app with `giveEventsOfOthers`.
 The Tasks app then shows the list with the last change.
 
+## Your app shows what to do
+
+The Tasks app has the plan for each day.
+Your app shows a task only on its day.
+Your app gets the tasks of the day from the Tasks app.
+
+```kotlin
+val today = TodaysTasks.of(context) ?: return
+for (task in today) remind(task.id, task.title, task.step)
+```
+
+On a free day the list has no tasks.
+Your app then shows no message.
+
 ## The user taps a task
 
 A tap there starts your app and gives you the key.
