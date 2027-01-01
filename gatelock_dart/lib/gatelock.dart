@@ -16,6 +16,7 @@ export 'src/lock_guard.dart';
 export 'src/log_integrity.dart';
 export 'src/morning_session.dart';
 export 'src/night_lockdown.dart';
+export 'src/posix.dart' show LockableFile;
 export 'src/preempt.dart';
 export 'src/server_watch.dart';
 export 'src/stall_watch.dart';
