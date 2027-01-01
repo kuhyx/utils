@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:design_system/design_system.dart';
+import 'package:design_system/testing.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -75,6 +77,19 @@ Future<Object? Function()> _showDialog(
 }
 
 void main() {
+  testWidgets('holds WCAG 2.2 AAA', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildLightTheme(),
+        darkTheme: buildDarkTheme(),
+        home: Scaffold(
+          body: DeviceCodeDialog(device: _device, auth: _pendingAuth()),
+        ),
+      ),
+    );
+    await expectWcagAaa(tester);
+  });
+
   testWidgets('shows the user code and a waiting state', (tester) async {
     await _showDialog(tester, _pendingAuth());
 

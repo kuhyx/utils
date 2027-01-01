@@ -69,16 +69,20 @@ class _DeviceCodeDialogState extends State<DeviceCodeDialog> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
+          // A Wrap: on a 320 px screen the code goes below the glyph.
+          Wrap(
+            spacing: 12,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               const Icon(
                 Icons.keyboard,
                 semanticLabel: 'Enter this code on GitHub:',
               ),
-              const SizedBox(width: 12),
+              // Two lines high: 48 px to touch, as the code can be picked.
               SelectableText(
                 widget.device.userCode,
-                style: Theme.of(context).textTheme.headlineSmall,
+                style: Theme.of(context).textTheme.headlineSmall
+                    ?.copyWith(height: 2),
               ),
             ],
           ),

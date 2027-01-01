@@ -87,6 +87,8 @@ class _FitGridState extends State<FitGrid> {
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, box) {
       final w = widget;
+      // The counter under the grid grows with the text size.
+      final dotsHeight = MediaQuery.textScalerOf(context).scale(_dotsHeight);
       final inner = box.maxWidth - w.padding.horizontal;
       final columns =
           w.columns ??
@@ -100,11 +102,11 @@ class _FitGridState extends State<FitGrid> {
       var rows = _rowsFor(height, minCellH);
       final pages = _pagesFor(rows * columns);
       if (pages > 1) {
-        rows = _rowsFor(height - _dotsHeight, minCellH);
+        rows = _rowsFor(height - dotsHeight, minCellH);
       }
       final perPage = rows * columns;
       final count = _pagesFor(perPage);
-      final pageHeight = height - (count > 1 ? _dotsHeight : 0);
+      final pageHeight = height - (count > 1 ? dotsHeight : 0);
       final cellH = math.max(
         minCellH,
         (pageHeight + w.spacing) / rows - w.spacing,
@@ -159,7 +161,12 @@ class _FitGridState extends State<FitGrid> {
                 SizedBox.fromSize(
                   size: cell,
                   child: first + r * columns + c < w.itemCount
-                      ? w.itemBuilder(context, first + r * columns + c)
+                      // Its own context: the page's is not built again when
+                      // the theme turns dark, and the cell kept its colours.
+                      ? Builder(
+                          builder: (context) =>
+                              w.itemBuilder(context, first + r * columns + c),
+                        )
                       : null,
                 ),
               ],
@@ -182,14 +189,13 @@ class _Dots extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     return ExcludeSemantics(
       child: SizedBox(
-        height: _dotsHeight,
+        height: MediaQuery.textScalerOf(context).scale(_dotsHeight),
         child: count > _maxDots
             ? Center(
                 child: Text(
                   '${current + 1} / $count',
                   key: const ValueKey<String>('fit-grid-page-counter'),
                   style: Theme.of(context).textTheme.labelSmall,
-                  textScaler: TextScaler.noScaling,
                 ),
               )
             : Row(

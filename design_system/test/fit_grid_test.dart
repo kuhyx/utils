@@ -232,4 +232,27 @@ void main() {
     expect(x1, greaterThan(x0));
     expect(x2, x0);
   });
+
+  testWidgets('a cell follows the theme', (tester) async {
+    final seen = <Brightness>[];
+    final grid = FitGrid(
+      itemCount: 2,
+      itemBuilder: (context, i) {
+        seen.add(Theme.of(context).brightness);
+        return Text('$i');
+      },
+    );
+    Widget app(ThemeMode mode) => MaterialApp(
+      theme: buildLightTheme(),
+      darkTheme: buildDarkTheme(),
+      themeMode: mode,
+      home: grid,
+    );
+    await tester.pumpWidget(app(ThemeMode.light));
+    await tester.pumpAndSettle();
+    expect(seen.last, Brightness.light);
+    await tester.pumpWidget(app(ThemeMode.dark));
+    await tester.pumpAndSettle();
+    expect(seen.last, Brightness.dark);
+  });
 }
