@@ -30,6 +30,20 @@ You find the rules in `DOCS-dart-port.md`.
 | Tokens put in the cache | 4.0 M |
 | Tokens read from the cache | 52 M |
 
+## This table shows the cost of `leetcode-guard` on 2027-01-01
+
+| What | leetcode-guard |
+|---|---|
+| Python lines replaced | 1700 in tools and the tray, and 1700 of tests |
+| Dart lines written | 2100, and 1900 of tests |
+| Hours of work | 1.4 |
+| Sessions | 4 |
+| Turns (answers of the model) | 130 |
+| Tool calls | 260 |
+| Tokens written by the model | 0.2 M |
+| Tokens put in the cache | 0.6 M |
+| Tokens read from the cache | 10 M |
+
 ## This table says how to read the cost
 
 | Word | What it means |
@@ -65,6 +79,12 @@ You find the rules in `DOCS-dart-port.md`.
 | new | two exceptions for `xml` in the freshness gate: the second one hides the first | fixed: one version in the whole repo |
 | changed | no button has the keys at the start of the long wait | on purpose |
 
+## This table lists the bugs of `leetcode-guard`
+
+| Code | Bug | State |
+|---|---|---|
+| old | the gate took a full build queue for a red test | fixed: the script gives back 75 |
+
 ## This table shows what we do not know yet
 
 | Thing | State |
@@ -82,19 +102,20 @@ You find the rules in `DOCS-dart-port.md`.
 | Write a script for the way back, as `scripts/pc_side.sh` in diet-guard | one command goes back |
 | Start each hidden lock with `packages/screen_locker_gate/tool/src/own_world.sh` | a test cannot change the real files of the PC |
 | Run `deploy.sh` again when the build queue is full | the build comes first, so the old version still runs |
+| Put the old fault back and run the new check | a check that stays green then proves nothing |
 | List all scripts at the start | most served only the Python side, but two had to move |
 
 ## This table shows the work of the next moves
 
 | Group | Lines | Hours of work | Tokens read from the cache |
 |---|---|---|---|
-| Lock apps: book-guard 19200, wake-alarm 8600, home-guard 3700, leetcode-guard 2100 | 34000 | 3 to 16 | 0.06 to 0.5 billion |
+| Lock apps: book-guard 19200, wake-alarm 8600, home-guard 3700 | 32000 | 3 to 15 | 0.06 to 0.5 billion |
 | todoImplementer 72100, tutor 62400, signal-bot 49300, foss-audit 26400, digital-wellbeing 14700 | 225000 | 23 to 107 | 0.4 to 3.4 billion |
 | Rest of `~/src`: about 50 repos, cs2-coach 43500 and ksiegowosc 20000 the largest | 194000 | 19 to 92 | 0.3 to 2.9 billion |
 | Go: unified-messenger 9000, diskmap 3900, foss-phone-suite 900, mail-client 400 | 14000 | 1 to 7 | 0.02 to 0.2 billion |
 | Games to Godot: margin-call 8800, mahjong-teacher 6000, parody-factory-builder 1900 | 17000 | 2 to 8 | 0.03 to 0.3 billion |
 | testsAndMisc, before pruning | 26000 | 3 to 12 | 0.04 to 0.4 billion |
-| Sum | 510000 | 51 to 242 | 0.9 to 7.7 billion |
+| Sum | 508000 | 51 to 241 | 0.9 to 7.7 billion |
 
 ## This table says how to read the next moves
 
@@ -104,6 +125,7 @@ You find the rules in `DOCS-dart-port.md`.
 | Not in the lines | shell, Dart, GDScript, Kotlin and code that stays |
 | Low number | the speed of the two lock apps, 10000 lines per hour; for Python apps |
 | High number | the speed of the libraries, 2100 lines per hour |
+| Speed of `leetcode-guard` | 2400 lines per hour: its checks run a real browser |
 | TypeScript and games | take the high number: nobody has measured their speed yet |
 | mautrix bridges | not in the sum: the note for unified-messenger measures their size first |
 | Shell | not in the sum: 140000 lines, and most of them stay |
