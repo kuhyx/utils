@@ -39,10 +39,9 @@ Six things must hold on every surface:
 
 ### The focus-ring token
 
-`focus-ring` is `#B8862E` (= `accent`), 2px at 1px offset. It is defined in
-[`tokens.md`](tokens.md#focus-ring) with the rest of the palette, because
-`scripts/palette_check.py` parses that file — a token it cannot see is a token
-nothing compares across the four stacks.
+The ring has `#E2BC68` on dark and `#674E1A` on light.
+[`tokens.md`](tokens.md#focus-ring) holds both values.
+`scripts/palette_check.py` reads that file to check the four stacks.
 
 Platform defaults are wrong on this palette: Tk ships
 `highlightcolor="#000000"` with `highlightthickness=1`, i.e. a black ring on

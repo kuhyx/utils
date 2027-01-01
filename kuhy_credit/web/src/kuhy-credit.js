@@ -15,9 +15,9 @@ import { CREDIT_TEXT, CREDIT_URL, LOGO_SVG, TOKENS } from "./credit-data.js";
 
 const { dark, light } = TOKENS;
 const palette = (p, usePage) =>
-  ["surface", "border", "text"]
+  ["surface", "border", "text", "focus"]
     .map((k) => {
-      const page = { surface: "--surface-1", border: "--border", text: "--text" }[k];
+      const page = { surface: "--surface-1", border: "--border", text: "--text", focus: "--focus-ring" }[k];
       return `--kc-${k}: ${usePage ? `var(${page}, ${p[k]})` : p[k]};`;
     })
     .join(" ");
@@ -33,7 +33,7 @@ button { display: block; padding: 0; border: 0; background: none;
   width: var(--kc-size); height: var(--kc-size); }
 svg { display: block; width: 100%; height: 100%; border-radius: inherit; }
 button:focus-visible, a:focus-visible {
-  outline: 2px solid var(--focus-ring, ${TOKENS.focus}); outline-offset: 2px; }
+  outline: 2px solid var(--kc-focus); outline-offset: 2px; }
 a { position: absolute; bottom: calc(100% + ${TOKENS.spaceSm}px); right: 0; z-index: 1000;
   display: flex; align-items: center; gap: ${TOKENS.spaceSm}px; padding: ${TOKENS.spaceMd}px;
   white-space: nowrap; text-decoration: none; color: var(--kc-text);

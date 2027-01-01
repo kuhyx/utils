@@ -33,6 +33,14 @@ class AppStatusColors extends ThemeExtension<AppStatusColors> {
       info = AppPalette.info,
       onStatus = AppPalette.onFill;
 
+  /// The status colours of the light theme: 7:1 on paper, as text and as fill.
+  const AppStatusColors.onLight()
+    : success = AppPalette.successOnLight,
+      warning = AppPalette.warningOnLight,
+      danger = AppPalette.dangerOnLight,
+      info = AppPalette.accentTextOnLight,
+      onStatus = AppPalette.onFillLight;
+
   /// Completed / healthy / within-budget.
   final Color success;
 

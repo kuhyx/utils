@@ -59,10 +59,9 @@ enum AppButtonTone {
 /// Adds the button spec to [base].
 ThemeData withButtonThemes(ThemeData base) {
   final scheme = base.colorScheme;
-  final dark = scheme.brightness == Brightness.dark;
-  final quietLabel = dark ? AppPalette.accent : AppPalette.accentTextOnLight;
   final font = themeFont(base).merge(_label);
   final filled = _button(
+    scheme: scheme,
     font: font,
     fill: scheme.primary,
     label: scheme.onPrimary,
@@ -73,6 +72,7 @@ ThemeData withButtonThemes(ThemeData base) {
     elevatedButtonTheme: ElevatedButtonThemeData(style: filled),
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: _button(
+        scheme: scheme,
         font: font,
         fill: scheme.surfaceContainer,
         label: scheme.onSurface,
@@ -80,7 +80,7 @@ ThemeData withButtonThemes(ThemeData base) {
       ),
     ),
     textButtonTheme: TextButtonThemeData(
-      style: _button(font: font, label: quietLabel),
+      style: _button(scheme: scheme, font: font, label: scheme.primary),
     ),
     iconButtonTheme: IconButtonThemeData(
       style: ButtonStyle(
@@ -89,7 +89,7 @@ ThemeData withButtonThemes(ThemeData base) {
         ),
         iconSize: const WidgetStatePropertyAll(AppTextSize.title),
         shape: WidgetStatePropertyAll(_corners),
-        side: _side(null),
+        side: _side(scheme, null),
         visualDensity: VisualDensity.standard,
         tapTargetSize: MaterialTapTargetSize.padded,
       ),
@@ -105,7 +105,7 @@ ThemeData withButtonThemes(ThemeData base) {
       shape: WidgetStateOutlinedBorder.resolveWith(
         (states) => RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppRadius.lg),
-          side: focusRing(states) ?? BorderSide.none,
+          side: focusRing(states, scheme) ?? BorderSide.none,
         ),
       ),
       extendedTextStyle: font,
@@ -124,6 +124,7 @@ const TextStyle _label = TextStyle(
 );
 
 ButtonStyle _button({
+  required ColorScheme scheme,
   required TextStyle font,
   required Color label,
   Color? fill,
@@ -138,7 +139,7 @@ ButtonStyle _button({
   foregroundColor: faded(label),
   iconColor: faded(label),
   iconSize: const WidgetStatePropertyAll(AppButtonSize.icon),
-  side: _side(line),
+  side: _side(scheme, line),
   shape: WidgetStatePropertyAll(_corners),
   elevation: const WidgetStatePropertyAll(0),
   // A PC would otherwise draw every button 8 px lower than a phone does.
@@ -147,11 +148,11 @@ ButtonStyle _button({
 );
 
 /// The focus ring, else the button's own [line] if it has one.
-WidgetStateProperty<BorderSide?> _side(Color? line) {
+WidgetStateProperty<BorderSide?> _side(ColorScheme scheme, Color? line) {
   final own = line == null ? null : faded(line);
   return WidgetStateProperty.resolveWith((states) {
     final color = own?.resolve(states);
-    return focusRing(states) ??
+    return focusRing(states, scheme) ??
         (color == null ? null : BorderSide(color: color));
   });
 }

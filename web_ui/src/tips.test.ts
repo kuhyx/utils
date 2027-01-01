@@ -75,7 +75,23 @@ test("the pointer opens the word after a moment and closes it", () => {
   expect(bubble()?.textContent).toBe("Copy");
   expect(bubble()?.querySelector("canvas")?.style.display).toBe("block");
   pointer("pointerover", at("p"), "mouse");
+  vi.advanceTimersByTime(150);
   expect(bubble()).toBeNull();
+});
+
+test("the bubble stays while the pointer is on it or comes back (WCAG 1.4.13)", () => {
+  pointer("pointerover", at("i"), "mouse");
+  vi.advanceTimersByTime(150);
+  const open = bubble();
+  if (open === null) throw new Error("no bubble");
+  pointer("pointerover", at("p"), "mouse");
+  pointer("pointerover", open, "mouse");
+  vi.advanceTimersByTime(1000);
+  expect(bubble()).not.toBeNull();
+  pointer("pointerover", at("p"), "mouse");
+  pointer("pointerover", at("i"), "mouse");
+  vi.advanceTimersByTime(1000);
+  expect(bubble()).not.toBeNull();
 });
 
 test("a finger that stays opens it, a tap does not", () => {

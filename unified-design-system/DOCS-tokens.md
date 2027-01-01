@@ -34,42 +34,47 @@ So each step keeps its light, and the tone turns red.
 | `ink`               | `#211D1B` | Dark bg. Same value as the icon charcoal.         |
 | `ink-raised-1`      | `#2B2624` | Dark elevated surface, step 1.                    |
 | `ink-raised-2`      | `#38312E` | Dark elevated surface, step 2 (≤12% luma vs bg).  |
-| `line-dark`         | `#463E3A` | Border on dark surfaces.                          |
+| `line-dark`         | `#463E3A` | You draw the edge of a card with it on dark.         |
+| `control-line-dark` | `#897971` | You draw the edge of a button with it on dark (3:1). |
 | `text-on-dark`      | `#ECEAE9` | Primary text on dark. Near-white, not pure.       |
-| `muted-on-dark`     | `#AAA09A` | Secondary/caption text on dark.                   |
+| `muted-on-dark`     | `#C6C0BC` | You use it for small text on dark.                   |
 | `paper`             | `#F6F4F3` | Light bg.                                         |
 | `paper-raised`      | `#FCFBFB` | Light elevated surface — lighter than bg (rule 15). |
-| `line-light`        | `#E0DAD7` | Border on light surfaces (≥3:1 vs bg and card).   |
+| `line-light`        | `#E0DAD7` | You draw the edge of a card with it on light. |
+| `control-line-light` | `#9B887F` | You draw the edge of a button with it on light (3:1). |
 | `text-on-light`     | `#211D1B` | Reuses `ink` — deliberate symmetry.               |
-| `muted-on-light`    | `#70625B` | Secondary/caption text on light.                  |
+| `muted-on-light`    | `#5C504B` | You use it for small text on light.                  |
 
 ## Accent + semantic roles
 
-One set, used identically everywhere — UI, icons, everything. All four now
-cluster in the red-orange-yellow-olive wedge, distinguished mainly by
-lightness (danger 130 < accent 143 < success ~150 < warning 171 — a flagged,
-deliberate tradeoff, not an oversight): a colorblind/at-a-glance
-distinguishing risk the user accepted over keeping green/red as a semantic
-exception.
+The code holds the grade `WCAG 2.2 AAA` (kuhy, 2027-01-01).
+Each role has one shade for dark and one for light.
+Each shade gives text 7:1 on each card of its theme.
+Text in `on-fill` gets 7:1 on a fill of the role too.
+So you can use a role for text and for a fill.
 
 | Token     | Hex       |
 | --------- | --------- |
-| `accent`  | `#B8862E` |
-| `accent-text` | `#7D5B1F` |
-| `info`    | `#B8862E` (= accent) |
-| `success` | `#8A9A3C` |
-| `warning` | `#E0A63C` |
-| `danger`  | `#E2585F` |
+| `accent`  | `#E2BC68` |
+| `info`    | `#E2BC68` (= accent) |
+| `success` | `#BAC970` |
+| `warning` | `#F2B486` |
+| `danger`  | `#F1B1B3` |
 | `on-fill` | `#211D1B` (= `ink`) |
+| `accent-on-light`  | `#674E1A` |
+| `success-on-light` | `#4E5721` |
+| `warning-on-light` | `#82410E` |
+| `danger-on-light`  | `#A11C23` |
+| `on-fill-light`    | `#F6F4F3` (= `paper`) |
 
-`on-fill`: text/icon color for anything drawn **on top of** a filled
-accent/success/warning/danger surface (a primary button, a filled badge) —
-never `text-on-dark`. All four fill colors sit in the same mid-light
-lightness band (that's the accent/success/warning/danger clustering noted
-above), so near-white text under-contrasts on every one of them (measured
-2.2:1–3.6:1 against WCAG's 4.5:1 body-text floor); `ink` text passes on all
-four (5.8:1–9.7:1). This is a closed rule, not a per-color judgment call —
-never pick text color per fill, always `on-fill`.
+Some users see no red or green.
+So you add a word to each role.
+
+You use `on-fill` for text on a fill.
+On dark, each fill takes `ink`. On light, each fill takes `paper`.
+Your code reads it from the theme: `colorScheme.onPrimary`, `--on-fill`.
+
+`kuhy.svg` keeps the old gold, `#B8862E`.
 
 Do not confuse `on-fill` with text on a **scrim/overlay** (a dark
 semi-transparent backdrop behind a modal or a translucent control chip over
@@ -211,7 +216,7 @@ Icons adjacent to text render at ~72% opacity of the text's color, or use the
 
 | Token        | Value      | Notes                                        |
 | ------------ | ---------- | -------------------------------------------- |
-| `focus-ring` | `#B8862E` (= `accent`) | 2px, offset 1px. |
+| `focus-ring` | `#E2BC68` (= `accent`) | You use `accent-on-light` on light. |
 
 Why the platform default is not good enough, and the Tk
 `highlightcolor`/`highlightbackground` trap, are in

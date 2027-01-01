@@ -54,15 +54,22 @@ void main() {
       expect(AppPalette.inkRaised2, const Color(0xFF38312E));
       expect(AppPalette.lineDark, const Color(0xFF463E3A));
       expect(AppPalette.textOnDark, const Color(0xFFECEAE9));
-      expect(AppPalette.mutedOnDark, const Color(0xFFAAA09A));
+      expect(AppPalette.mutedOnDark, const Color(0xFFC6C0BC));
       expect(AppPalette.paper, const Color(0xFFF6F4F3));
       expect(AppPalette.paperRaised, const Color(0xFFFCFBFB));
       expect(AppPalette.lineLight, const Color(0xFFE0DAD7));
-      expect(AppPalette.mutedOnLight, const Color(0xFF70625B));
-      expect(AppPalette.accent, const Color(0xFFB8862E));
-      expect(AppPalette.success, const Color(0xFF8A9A3C));
-      expect(AppPalette.warning, const Color(0xFFE0A63C));
-      expect(AppPalette.danger, const Color(0xFFE2585F));
+      expect(AppPalette.mutedOnLight, const Color(0xFF5C504B));
+      expect(AppPalette.accent, const Color(0xFFE2BC68));
+      expect(AppPalette.success, const Color(0xFFBAC970));
+      expect(AppPalette.warning, const Color(0xFFF2B486));
+      expect(AppPalette.danger, const Color(0xFFF1B1B3));
+      expect(AppPalette.controlLineDark, const Color(0xFF897971));
+      expect(AppPalette.controlLineLight, const Color(0xFF9B887F));
+      expect(AppPalette.accentTextOnLight, const Color(0xFF674E1A));
+      expect(AppPalette.successOnLight, const Color(0xFF4E5721));
+      expect(AppPalette.warningOnLight, const Color(0xFF82410E));
+      expect(AppPalette.dangerOnLight, const Color(0xFFA11C23));
+      expect(AppPalette.onFillLight, AppPalette.paper);
     });
 
     test(

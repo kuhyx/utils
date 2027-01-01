@@ -62,7 +62,7 @@ ThemeData withBarThemes(ThemeData base) {
       unselectedLabelColor: scheme.onSurfaceVariant,
       labelStyle: label(selected: true),
       unselectedLabelStyle: label(selected: false),
-      dividerColor: scheme.outline,
+      dividerColor: scheme.outlineVariant,
     ),
   );
 }

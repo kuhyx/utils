@@ -34,12 +34,9 @@ def _cell_colours(*, sick: bool, past: bool, workday: bool) -> tuple[str, str]:
     """(fill, text) for one day, faded when past, as ``DayCell`` draws it."""
     if sick:
         fill = tok.blend(tok.SICK, tok.INK, tok.PAST_ALPHA) if past else tok.SICK
-        return fill, tok.ON_FILL
+        return fill, tok.TEXT_ON_DARK if past else tok.ON_FILL
     fill = tok.INK_RAISED_1 if workday else tok.INK
-    text = (
-        tok.blend(tok.TEXT_ON_DARK, fill, tok.PAST_ALPHA) if past else tok.TEXT_ON_DARK
-    )
-    return fill, text
+    return fill, tok.MUTED_ON_DARK if past else tok.TEXT_ON_DARK
 
 
 class MonthCalendar(tk.Frame):

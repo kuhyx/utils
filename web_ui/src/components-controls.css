@@ -11,6 +11,9 @@
  *
  * Two rules hold everywhere: what is on, picked or current is an accent fill
  * with --on-fill on it, and what is disabled is the same thing at half strength.
+ *
+ * All of it is WCAG 2.2 AAA: text 7:1 in every state, the edge of a control 3:1,
+ * 44 px or more to hit, a focus ring of 2 px that nothing cuts off.
  */
 
 [hidden]:not([hidden="until-found"]) {
@@ -37,7 +40,7 @@ input:where([type="submit"], [type="button"], [type="reset"]),
   min-width: 32px;
   min-height: 32px;
   padding: 4px 12px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-control);
   border-radius: var(--radius-sm);
   background-color: var(--surface-1);
   box-shadow: none;
@@ -106,7 +109,7 @@ input:where([type="submit"], [type="button"], [type="reset"]),
 /* A control that lies on a photo or a video. */
 .on-image {
   border-color: transparent;
-  background-color: rgb(33 29 27 / 45%);
+  background-color: rgb(33 29 27 / 80%); /* 7:1 on a white photo too */
   color: var(--on-scrim);
 }
 
@@ -130,7 +133,7 @@ textarea {
   max-width: 100%;
   min-height: 48px;
   padding: 11px var(--space-3);
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-control);
   border-radius: var(--radius-sm);
   background-color: var(--surface-2);
   box-shadow: none;
@@ -138,11 +141,20 @@ textarea {
   font: 400 var(--text-body) / 1.5 var(--font-sans);
 }
 
-/* One of many: as high as a button, in a form too. */
+/* One of many: as high as a button, in a form too. 32 px to see, 48 px to hit: a
+ * select takes no ::after, so 8 px above and below are a clear border, and the
+ * edge that is seen is a line inside it. */
 select:where(:not([multiple], [size])) {
   appearance: none;
-  min-height: 32px;
+  min-width: 48px;
+  min-height: 48px;
+  margin-block: -8px;
   padding: 4px 36px 4px 12px;
+  border: 0 solid transparent;
+  border-block-width: 8px;
+  border-radius: var(--radius-sm) / calc(var(--radius-sm) + 8px);
+  background-clip: padding-box;
+  box-shadow: inset 0 0 0 1px var(--border-control);
   font-size: var(--text-label);
   background-image:
     linear-gradient(45deg, transparent 50%, currentcolor 50%),
@@ -160,8 +172,18 @@ select:where(:not([multiple], [size])) {
   opacity: 1;
 }
 
-:is(input, select, textarea)[aria-invalid="true"] {
+:is(input, textarea, select:is([multiple], [size]))[aria-invalid="true"] {
   border-color: var(--danger);
+}
+
+select:where(:not([multiple], [size]))[aria-invalid="true"] {
+  box-shadow: inset 0 0 0 1px var(--danger);
+}
+
+/* The ring of a select is inside its clear border, where its edge is. */
+select:where(:not([multiple], [size])):focus-visible {
+  outline-color: transparent;
+  box-shadow: inset 0 0 0 3px var(--focus-ring);
 }
 
 .field {
@@ -187,7 +209,7 @@ input::file-selector-button {
   min-height: 32px;
   margin-right: var(--space-3);
   padding: 0 12px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-control);
   border-radius: var(--radius-sm);
   background-color: var(--surface-1);
   color: var(--text);
@@ -301,7 +323,7 @@ input:where([type="range"])::-moz-range-progress {
   min-width: 0;
   min-height: 32px;
   padding: 5px 12px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-control);
   border-radius: var(--radius-sm);
   background-color: var(--surface-1);
   color: var(--text);
@@ -313,7 +335,7 @@ input:where([type="range"])::-moz-range-progress {
 .segmented {
   display: inline-flex;
   overflow: hidden;
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-control);
   border-radius: var(--radius-sm);
   background-color: var(--surface-1);
 }
@@ -337,7 +359,7 @@ input:where([type="range"])::-moz-range-progress {
 }
 
 .segmented > * + * {
-  border-left: 1px solid var(--border);
+  border-left: 1px solid var(--border-control);
 }
 
 /* The real radio or checkbox of a chip or a segment, read but not seen. */

@@ -37,9 +37,9 @@ describe("components.css", () => {
     expect(css).not.toMatch(new RegExp(String.raw`\.${name}\b`));
   });
 
-  it("moves a bar without a value, and has one height for a choice and a button", () => {
+  it("moves a bar without a value, and shows a choice as high as a button", () => {
     expect(css).toMatch(/progress:indeterminate \{[^}]*animation: ui-wait/);
-    expect(css).toMatch(/select:where\([^{]*\{[^}]*min-height: 32px;/);
+    expect(css).toMatch(/select:where\([^{]*\{[^}]*min-height: 48px;\s*margin-block: -8px;/);
   });
 
   it.each(["summary", "pre", "kbd", "blockquote", "table"])("styles a bare <%s>", (name) => {
@@ -60,13 +60,14 @@ describe("components.css", () => {
   it("uses only tokens that tokens.css declares", () => {
     const used = new Set(css.matchAll(/var\((--[\w-]+)/g).map((m) => m[1] ?? ""));
     used.delete("--tone"); // set by .is-info and friends, or by the page beside .has-tone
+    used.delete("--film"); // set by a fill, else the text colour
     expect([...used].filter((name) => !tokens.includes(`${name}:`))).toEqual([]);
   });
 
   it("has no colour of its own", () => {
     // The scrim is the ink token with an alpha, which a custom property cannot give.
     expect(css.match(/#[\da-f]{3,8}\b/gi)).toBeNull();
-    expect(new Set(css.match(/rgb\([\d ]+/g))).toEqual(new Set(["rgb(33 29 27 "]));
+    expect(new Set(css.match(/rgb\([\d ]+\d/g))).toEqual(new Set(["rgb(33 29 27"]));
   });
 
   it("leaves the thumbs of a RangeSlider alone, which are buttons but no 48 px ones", () => {
@@ -90,6 +91,7 @@ describe("components.css", () => {
   });
 
   it("casts no shadow", () => {
-    expect(new Set(css.match(/box-shadow: [^;]+/g))).toEqual(new Set(["box-shadow: none"]));
+    // An inset line is the edge of a select, not a shadow.
+    expect((css.match(/box-shadow: [^;]+/g) ?? []).filter((rule) => !/: (?:none$|inset 0 0 0 \dpx var)/.test(rule))).toEqual([]);
   });
 });

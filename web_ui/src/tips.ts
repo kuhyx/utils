@@ -14,6 +14,8 @@ import { demoNames, drawDemo, HEIGHT, WIDTH } from "./tip-demos.ts";
 const LOOP_MS = 1500;
 const HOVER_MS = 150;
 const PRESS_MS = 400;
+/** Time to cross the gap to the bubble, which stays while the pointer is on it. */
+const LEAVE_MS = 150;
 const GAP = 6;
 
 interface Bubble {
@@ -28,7 +30,7 @@ function makeBubble(): Bubble {
   // Over dialogs too; a screen reader reads the control itself.
   root.setAttribute("popover", "manual");
   root.setAttribute("aria-hidden", "true");
-  root.style.cssText = "inset:auto;margin:0;pointer-events:none;position:fixed;text-align:center";
+  root.style.cssText = "inset:auto;margin:0;position:fixed;text-align:center";
   const canvas = document.createElement("canvas");
   canvas.style.cssText =
     `background:var(--surface-1);border-radius:var(--radius-sm);height:${String(HEIGHT)}px;` +
@@ -123,6 +125,24 @@ class Tips {
     if (hasDemo) this.play(canvas, demo);
   }
 
+  /** Whether the pointer is on the bubble itself. */
+  holds(event: Event): boolean {
+    return event.target instanceof Node && this.bubble?.root.contains(event.target) === true;
+  }
+
+  /** Closes the bubble in a moment, unless the pointer comes back. */
+  leave(): void {
+    clearTimeout(this.timer);
+    this.timer = setTimeout(() => {
+      this.hide();
+    }, LEAVE_MS);
+  }
+
+  /** Keeps the bubble that is open. */
+  keep(): void {
+    clearTimeout(this.timer);
+  }
+
   /** Opens the bubble of `target` after `ms`. */
   wait(target: HTMLElement, ms: number, isAbove: boolean): void {
     clearTimeout(this.timer);
@@ -147,9 +167,14 @@ export function showTip(target: HTMLElement, isAbove = false): void {
 document.addEventListener("pointerover", (event) => {
   if (event.pointerType !== "mouse") return;
   const target = tipOf(event);
-  if (target !== null && target === tips.shown) return;
-  tips.hide();
-  if (target !== null) tips.wait(target, HOVER_MS, false);
+  if (tips.holds(event) || (target !== null && target === tips.shown)) {
+    tips.keep();
+  } else if (target === null) {
+    tips.leave();
+  } else {
+    tips.hide();
+    tips.wait(target, HOVER_MS, false);
+  }
 });
 document.addEventListener("pointerdown", (event) => {
   tips.hide();

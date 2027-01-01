@@ -20,9 +20,9 @@ KUHY, CMDR = "#C85A32", "#398FC0"
 BAR_SHARE = 82  # % of the track the longest bar fills; the rest holds its value label
 
 CSS = """
-:root{--bg:#F6F4F3;--card:#FCFBFB;--line:#E0DAD7;--text:#211D1B;--muted:#70625B;color-scheme:light dark}
+:root{--bg:#F6F4F3;--card:#FCFBFB;--line:#E0DAD7;--text:#211D1B;--muted:#5C504B;color-scheme:light dark}
 @media (prefers-color-scheme:dark){:root{--bg:#211D1B;--card:#2B2624;--line:#463E3A;--text:#ECEAE9;
---muted:#AAA09A}}
+--muted:#C6C0BC}}
 html{font-size:16px}@media (min-width:2400px){html{font-size:22px}}
 body{margin:0;background:var(--bg);color:var(--text);font:1rem/1.5 system-ui,sans-serif}
 main{max-width:100rem;margin:0 auto;padding:1.5rem 1rem 3rem;box-sizing:border-box}

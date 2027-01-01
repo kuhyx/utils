@@ -1,0 +1,145 @@
+/// One call that measures a pumped page against WCAG 2.2 level AAA.
+library;
+
+import 'dart:ui' show Tristate;
+
+import 'package:design_system/src/testing/wcag_contrast.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// 2.5.5 Target Size (Enhanced).
+const _target = MinimumTapTargetGuideline(
+  size: Size(44, 44),
+  link: 'https://www.w3.org/TR/WCAG22/#target-size-enhanced',
+);
+
+/// Fails when the page that [tester] shows breaks WCAG 2.2 level AAA. Pump the
+/// page first, then call this once for each state worth a look (a list, an
+/// open dialog, an error).
+///
+/// It looks at the page in the light and the dark theme, and measures: text at
+/// 7:1 and icons at 3:1, targets of 44 px, a spoken name on each of them, each
+/// of them reachable by keyboard, and nothing cut off at twice the text size
+/// or in a window 320 px wide.
+///
+/// [except] are parts that a rule does not bind, each with the reason: a logo,
+/// a photo. [reflow] is false only for a page that needs two dimensions to be
+/// understood: a map, a wide table.
+Future<void> expectWcagAaa(
+  WidgetTester tester, {
+  Map<Finder, String> except = const {},
+  bool reflow = true,
+}) async {
+  for (final reason in except.values) {
+    expect(reason.trim(), isNotEmpty, reason: 'say why a part is exempt');
+  }
+  final semantics = tester.ensureSemantics();
+  final platform = tester.platformDispatcher;
+  final faults = <String>{};
+  try {
+    for (final brightness in Brightness.values) {
+      platform.platformBrightnessTestValue = brightness;
+      await _settle(tester);
+      final found = [
+        ...await contrastFaults(tester, skip: except.keys),
+        ..._unreachable(tester),
+        for (final guideline in [_target, labeledTapTargetGuideline])
+          ?await _reasonOf(guideline, tester),
+      ];
+      faults.addAll([for (final fault in found) '${brightness.name}: $fault']);
+    }
+    platform.clearPlatformBrightnessTestValue();
+    faults.addAll(await _cutOff(tester, reflow: reflow));
+  } finally {
+    platform
+      ..clearPlatformBrightnessTestValue()
+      ..clearTextScaleFactorTestValue();
+    semantics.dispose();
+  }
+  await _settle(tester);
+  expect(faults, isEmpty, reason: 'WCAG 2.2 AAA:\n${faults.join('\n')}');
+}
+
+Future<void> _settle(WidgetTester tester) async {
+  // A button starts its own change of colour when that of the theme has ended,
+  // so one long frame is not enough. pumpAndSettle would wait for a spinner.
+  for (var frame = 0; frame < 4; frame++) {
+    await tester.pump(const Duration(milliseconds: 250));
+  }
+}
+
+Future<String?> _reasonOf(
+  AccessibilityGuideline guideline,
+  WidgetTester tester,
+) async {
+  final result = await guideline.evaluate(tester);
+  return result.passed ? null : result.reason;
+}
+
+/// 2.1.3 Keyboard (No Exception): what a tap does, a key must do too.
+List<String> _unreachable(WidgetTester tester) {
+  final faults = <String>[];
+  void visit(SemanticsNode node) {
+    node.visitChildren((child) {
+      visit(child);
+      return true;
+    });
+    final data = node.getSemanticsData();
+    final flags = data.flagsCollection;
+    if (node.isMergedIntoParent ||
+        node.isInvisible ||
+        flags.isHidden ||
+        flags.isFocused != Tristate.none ||
+        flags.isEnabled == Tristate.isFalse ||
+        !data.hasAction(SemanticsAction.tap) ||
+        // The dimmed page behind a dialog: Escape does the same.
+        data.hasAction(SemanticsAction.dismiss)) {
+      return;
+    }
+    faults.add(
+      '"${data.label}" can be tapped but the keyboard cannot reach it',
+    );
+  }
+
+  for (final view in tester.binding.renderViews) {
+    visit(view.owner!.semanticsOwner!.rootSemanticsNode!);
+  }
+  return faults;
+}
+
+/// 1.4.4 Resize Text and 1.4.10 Reflow: an overflow is content cut off.
+Future<List<String>> _cutOff(
+  WidgetTester tester, {
+  required bool reflow,
+}) async {
+  final faults = <String>[];
+  var state = '';
+  final old = FlutterError.onError;
+  FlutterError.onError = (details) {
+    final text = details.exceptionAsString();
+    if (text.contains('overflowed')) {
+      faults.add('$state: ${text.split('\n').first}');
+    } else {
+      old?.call(details);
+    }
+  };
+  final view = tester.view;
+  final size = view.physicalSize;
+  try {
+    state = 'text at 200%';
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    await _settle(tester);
+    tester.platformDispatcher.clearTextScaleFactorTestValue();
+    if (reflow) {
+      state = 'a window 320 px wide';
+      view.physicalSize = Size(320 * view.devicePixelRatio, size.height);
+      await _settle(tester);
+    }
+  } finally {
+    view.physicalSize = size;
+    await _settle(tester);
+    FlutterError.onError = old;
+  }
+  return faults;
+}

@@ -69,7 +69,7 @@ def python(c: Credit) -> str:
     def pal(p: Palette) -> str:
         return (
             f'{{"bg": "{p.bg}", "surface": "{p.surface}", "border": "{p.border}", '
-            f'"text": "{p.text}"}}'
+            f'"text": "{p.text}", "focus": "{p.focus}"}}'
         )
 
     t = c.tokens
@@ -79,7 +79,7 @@ def python(c: Credit) -> str:
         f"LOGO_SIZE = {c.logo.size}\nLOGO_FIELD = {json.dumps(c.logo.field)}\n"
         f"LOGO_SHAPES: tuple[tuple[str, tuple[float, ...]], ...] = (\n{shapes})\n"
         f"DARK = {pal(t.dark)}\nLIGHT = {pal(t.light)}\n"
-        f'FOCUS = "{t.focus}"\nRADIUS = {t.radius}\nSPACE_SM = {t.space_sm}\n'
+        f'RADIUS = {t.radius}\nSPACE_SM = {t.space_sm}\n'
         f"SPACE_MD = {t.space_md}\nTEXT_BODY = {t.text_body}\n"
     )
 
@@ -90,7 +90,7 @@ def web(c: Credit) -> str:
     t = c.tokens
 
     def pal(p: Palette) -> str:
-        return f'{{ bg: "{p.bg}", surface: "{p.surface}", border: "{p.border}", text: "{p.text}" }}'
+        return f'{{ bg: "{p.bg}", surface: "{p.surface}", border: "{p.border}", text: "{p.text}", focus: "{p.focus}" }}'
 
     return (
         f"// The shared credit data ({MARK}).\n"
@@ -98,7 +98,7 @@ def web(c: Credit) -> str:
         f"export const CREDIT_TEXT = {json.dumps(c.text)};\n"
         f"export const LOGO_SVG =\n  {svg};\n"
         f"export const TOKENS = {{\n  dark: {pal(t.dark)},\n  light: {pal(t.light)},\n"
-        f'  focus: "{t.focus}",\n  radius: {t.radius},\n  spaceSm: {t.space_sm},\n'
+        f'  radius: {t.radius},\n  spaceSm: {t.space_sm},\n'
         f"  spaceMd: {t.space_md},\n  textBody: {t.text_body},\n}};\n"
     )
 
@@ -126,7 +126,8 @@ def flutter(c: Credit) -> str:
         f"const int kLightSurface = {_argb(t.light.surface)};\n"
         f"const int kLightBorder = {_argb(t.light.border)};\n"
         f"const int kLightText = {_argb(t.light.text)};\n"
-        f"const int kFocus = {_argb(t.focus)};\n"
+        f"const int kDarkFocus = {_argb(t.dark.focus)};\n"
+        f"const int kLightFocus = {_argb(t.light.focus)};\n"
         f"const double kRadius = {t.radius};\n"
         f"const double kSpaceSm = {t.space_sm};\n"
         f"const double kSpaceMd = {t.space_md};\n"
@@ -158,7 +159,7 @@ def godot(c: Credit) -> str:
     def pal(p: Palette) -> str:
         return (
             f'{{\n\t"bg": Color("{p.bg}"),\n\t"surface": Color("{p.surface}"),'
-            f'\n\t"border": Color("{p.border}"),\n\t"text": Color("{p.text}"),\n}}'
+            f'\n\t"border": Color("{p.border}"),\n\t"text": Color("{p.text}"),\n\t"focus": Color("{p.focus}"),\n}}'
         )
 
     return (
@@ -170,7 +171,6 @@ def godot(c: Credit) -> str:
         f"const LOGO_SVG := (\n\t{svg}\n)\n"
         f"const DARK := {pal(t.dark)}\n"
         f"const LIGHT := {pal(t.light)}\n"
-        f'const FOCUS := Color("{t.focus}")\n'
         f"const RADIUS := {t.radius}\nconst SPACE_SM := {t.space_sm}\n"
         f"const SPACE_MD := {t.space_md}\nconst TEXT_BODY := {t.text_body}\n"
     )

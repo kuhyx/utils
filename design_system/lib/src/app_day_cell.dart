@@ -63,10 +63,13 @@ class AppDayCell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final wash = color ?? tone.color;
+    final wash = color ?? tone.on(scheme);
     final ink = selected
         ? scheme.onPrimary
-        : scheme.onSurface.withValues(alpha: muted ? 0.5 : 1);
+        // On a wash the muted ink is under 7:1; the wash is the fainter one.
+        : muted && wash == null
+        ? scheme.onSurfaceVariant
+        : scheme.onSurface;
     final cell = DecoratedBox(
       decoration: BoxDecoration(
         color: selected

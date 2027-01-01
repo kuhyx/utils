@@ -14,7 +14,7 @@ void main() {
       expect(scheme.surfaceContainerHighest, AppPalette.inkRaised2);
       expect(scheme.onSurface, AppPalette.textOnDark);
       expect(scheme.onSurfaceVariant, AppPalette.mutedOnDark);
-      expect(scheme.outline, AppPalette.lineDark);
+      expect(scheme.outline, AppPalette.controlLineDark);
       expect(scheme.error, AppPalette.danger);
     });
 
@@ -33,8 +33,8 @@ void main() {
       expect(scheme.surfaceContainerHighest, AppPalette.paperRaised);
       expect(scheme.onSurface, AppPalette.textOnLight);
       expect(scheme.onSurfaceVariant, AppPalette.mutedOnLight);
-      expect(scheme.outline, AppPalette.lineLight);
-      expect(scheme.error, AppPalette.danger);
+      expect(scheme.outline, AppPalette.controlLineLight);
+      expect(scheme.error, AppPalette.dangerOnLight);
     });
 
     test('scaffold background matches the surface', () {
@@ -47,6 +47,10 @@ void main() {
     'light': buildLightTheme(),
   }.entries) {
     group('${entry.key} theme', () {
+      final dark = entry.value.colorScheme.brightness == Brightness.dark;
+      final accent = dark ? AppPalette.accent : AppPalette.accentTextOnLight;
+      final onFill = dark ? AppPalette.onFill : AppPalette.onFillLight;
+
       final theme = entry.value;
 
       test('is Material 3', () {
@@ -55,31 +59,34 @@ void main() {
 
       test('has one accent: secondary and tertiary mirror primary', () {
         final scheme = theme.colorScheme;
-        expect(scheme.primary, AppPalette.accent);
-        expect(scheme.secondary, AppPalette.accent);
-        expect(scheme.tertiary, AppPalette.accent);
+        expect(scheme.primary, accent);
+        expect(scheme.secondary, accent);
+        expect(scheme.tertiary, accent);
       });
 
       test('draws dark text on every filled surface', () {
         final scheme = theme.colorScheme;
-        expect(scheme.onPrimary, AppPalette.onFill);
-        expect(scheme.onSecondary, AppPalette.onFill);
-        expect(scheme.onTertiary, AppPalette.onFill);
-        expect(scheme.onError, AppPalette.onFill);
+        expect(scheme.onPrimary, onFill);
+        expect(scheme.onSecondary, onFill);
+        expect(scheme.onTertiary, onFill);
+        expect(scheme.onError, onFill);
       });
 
       test('never leaks stock Material teal into container slots', () {
         final scheme = theme.colorScheme;
-        expect(scheme.onSecondaryContainer, AppPalette.onFill);
-        expect(scheme.onTertiaryContainer, AppPalette.onFill);
-        expect(scheme.secondaryContainer, AppPalette.accent);
-        expect(scheme.tertiaryContainer, AppPalette.accent);
+        expect(scheme.onSecondaryContainer, onFill);
+        expect(scheme.onTertiaryContainer, onFill);
+        expect(scheme.secondaryContainer, accent);
+        expect(scheme.tertiaryContainer, accent);
       });
 
       test('registers the status colors as a theme extension', () {
         final status = theme.extension<AppStatusColors>();
         expect(status, isNotNull);
-        expect(status!.success, AppPalette.success);
+        expect(
+          status!.success,
+          dark ? AppPalette.success : AppPalette.successOnLight,
+        );
       });
 
       test('sizes text from the shared type scale', () {
@@ -98,7 +105,7 @@ void main() {
         expect(input.fillColor, theme.colorScheme.surfaceContainerHighest);
 
         final focused = input.focusedBorder! as OutlineInputBorder;
-        expect(focused.borderSide.color, AppPalette.accent);
+        expect(focused.borderSide.color, accent);
         expect(focused.borderSide.width, 2.0);
         expect(focused.borderRadius, BorderRadius.circular(AppRadius.sm));
 
@@ -111,8 +118,8 @@ void main() {
         expect(input.labelStyle?.color, theme.colorScheme.onSurfaceVariant);
       });
 
-      test('dividers use the outline color at 1px', () {
-        expect(theme.dividerTheme.color, theme.colorScheme.outline);
+      test('dividers use the quiet line at 1px', () {
+        expect(theme.dividerTheme.color, theme.colorScheme.outlineVariant);
         expect(theme.dividerTheme.thickness, 1.0);
         expect(theme.dividerTheme.space, AppSpacing.md);
       });

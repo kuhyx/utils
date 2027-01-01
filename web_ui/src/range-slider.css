@@ -35,7 +35,14 @@
   left: 0;
   height: 4px;
   border-radius: 2px;
-  background: var(--border);
+  background: var(--border-control);
+}
+
+/* 22 px to see, 48 px to hit. */
+.slider-track::after {
+  content: "";
+  position: absolute;
+  inset: -13px 0;
 }
 
 .slider-fill {
@@ -57,6 +64,14 @@
   border-radius: 50%;
   background: var(--bg);
   cursor: pointer;
+  z-index: 1;
+}
+
+/* 14 px to see, 48 px to hit. */
+.slider-thumb::after {
+  content: "";
+  position: absolute;
+  inset: -19px;
 }
 
 /* The thumbs are the keyboard target, so the ring must be unmistakable. The

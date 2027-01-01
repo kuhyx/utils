@@ -18,4 +18,4 @@ extension LockerIcon on Locker {
 ///
 /// The categorical ramp has no warm colours, so a sick day never looks like a
 /// free day, a success or an error.
-const Color sickColor = Color(0xFF398FC0);
+const Color sickColor = Color(0xFF7FB9DC);

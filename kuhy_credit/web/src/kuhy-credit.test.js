@@ -138,7 +138,7 @@ describe("<kuhy-credit>", () => {
 
   it("styles from the design tokens with dark and light fallbacks", () => {
     const css = host.shadowRoot.querySelector("style").textContent;
-    for (const value of [TOKENS.dark.surface, TOKENS.light.surface, TOKENS.dark.text, TOKENS.light.text, TOKENS.focus]) {
+    for (const value of [TOKENS.dark.surface, TOKENS.light.surface, TOKENS.dark.text, TOKENS.light.text, TOKENS.dark.focus, TOKENS.light.focus]) {
       expect(css).toContain(value);
     }
     expect(css).toContain("var(--surface-1");

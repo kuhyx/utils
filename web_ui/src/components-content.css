@@ -210,4 +210,6 @@ th[aria-sort="descending"] > button::before {
 tr:is([aria-selected="true"], .is-on) > :is(td, th) {
   background-color: var(--accent);
   color: var(--on-fill);
+  --text-muted: var(--on-fill);
+  --accent-text: var(--on-fill);
 }

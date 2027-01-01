@@ -25,6 +25,7 @@ overwrite it with `repo_contract/templates/check_repo_contract.shim.sh`.
 
 ## Rules
 
+- Accessibility: every screen of every website and app, present or future, holds WCAG 2.2 level AAA after every change (kuhy, 2027-01-01). How, and who checks it: `wcag_dart/CLAUDE.md`, which is the page auditor.
 - Search: no search in any app may ever show an empty list while there is something to search (kuhy, 2026-12-24). Use `fuzzy_search` (Dart) or `ts_core` (web), never a `contains` of your own; both read `fuzzy_search/test/cases.json`.
 - Calendar: every app, present or future, that adds events hands them to kuhy's own calendar app and never to Google Calendar or Android's calendar store (kuhy, 2026-12-26: "ALL my existing AND future apps should use MY own calendar app to add events"). Use `calendar_handoff`; missing something there? Change the calendar app (`~/src/google-calendar-client`).
 - Steps of 15 minutes: every app, present or future, that gives kuhy something to do makes it of steps, and no step takes more than 15 minutes, worst case (kuhy, 2026-12-29: "every single atomic task should be doable progressed further even on regular workdays"). A long task names its open steps: `HandedStep` in `calendar_handoff`, or the lines `- 10 min: what to do` in the notes from a script. Name them by what to do, never "part 1".

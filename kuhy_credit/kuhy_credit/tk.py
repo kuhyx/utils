@@ -20,7 +20,6 @@ from typing import TYPE_CHECKING
 
 from kuhy_credit._data import (
     DARK,
-    FOCUS,
     LIGHT,
     LOGO_FIELD,
     LOGO_SHAPES,
@@ -76,14 +75,14 @@ class KuhyCredit(tk.Canvas):
         pal = _THEMES[theme]
         super().__init__(
             parent, width=size, height=size, highlightthickness=2, takefocus=1,
-            highlightcolor=FOCUS, highlightbackground=pal["surface"], cursor="hand2",
+            highlightcolor=pal["focus"], highlightbackground=pal["surface"], cursor="hand2",
         )  # fmt: skip
         _draw_logo(self, size)
         self._open_url = opener or _new_tab
         self._top = self.winfo_toplevel()
         self.panel = tk.Frame(
             self._top, bg=pal["surface"], padx=SPACE_MD, pady=SPACE_MD, takefocus=1,
-            highlightthickness=1, highlightbackground=pal["border"], highlightcolor=FOCUS,
+            highlightthickness=2, highlightbackground=pal["border"], highlightcolor=pal["focus"],
             cursor="hand2",
         )  # fmt: skip
         self.panel_logo = tk.Canvas(self.panel, width=size, height=size, highlightthickness=0)

@@ -29,11 +29,15 @@ abstract final class AppPalette {
   /// Border on dark surfaces.
   static const Color lineDark = Color(0xFF463E3A);
 
+  /// Edge of a control on dark (a field, a button, a tick box): 3:1, as
+  /// WCAG 1.4.11 asks.
+  static const Color controlLineDark = Color(0xFF897971);
+
   /// Primary text on dark. Near-white, deliberately not pure white.
   static const Color textOnDark = Color(0xFFECEAE9);
 
   /// Secondary/caption text on dark.
-  static const Color mutedOnDark = Color(0xFFAAA09A);
+  static const Color mutedOnDark = Color(0xFFC6C0BC);
 
   /// Light background.
   static const Color paper = Color(0xFFF6F4F3);
@@ -44,35 +48,50 @@ abstract final class AppPalette {
   /// Border on light surfaces.
   static const Color lineLight = Color(0xFFE0DAD7);
 
+  /// Edge of a control on light: 3:1, WCAG 1.4.11.
+  static const Color controlLineLight = Color(0xFF9B887F);
+
   /// Primary text on light. Reuses [ink] — a deliberate symmetry.
   static const Color textOnLight = ink;
 
   /// Secondary/caption text on light.
-  static const Color mutedOnLight = Color(0xFF70625B);
+  static const Color mutedOnLight = Color(0xFF5C504B);
 
   /// The single accent hue. The palette has one accent, not a second
   /// secondary hue.
-  static const Color accent = Color(0xFFB8862E);
+  static const Color accent = Color(0xFFE2BC68);
 
   /// The accent as text or as a thin icon on a light surface, where [accent]
   /// itself reaches only 2.9:1. On a dark surface use [accent].
-  static const Color accentTextOnLight = Color(0xFF7D5B1F);
+  static const Color accentTextOnLight = Color(0xFF674E1A);
 
   /// Informational status — the accent, reused.
   static const Color info = accent;
 
   /// Success status.
-  static const Color success = Color(0xFF8A9A3C);
+  static const Color success = Color(0xFFBAC970);
 
   /// Warning status.
-  static const Color warning = Color(0xFFE0A63C);
+  static const Color warning = Color(0xFFF2B486);
 
   /// Danger/error status.
-  static const Color danger = Color(0xFFE2585F);
+  static const Color danger = Color(0xFFF1B1B3);
+
+  /// [success] on a light surface.
+  static const Color successOnLight = Color(0xFF4E5721);
+
+  /// [warning] on a light surface.
+  static const Color warningOnLight = Color(0xFF82410E);
+
+  /// [danger] on a light surface.
+  static const Color dangerOnLight = Color(0xFFA11C23);
 
   /// Text drawn on top of a filled accent/status surface. Dark, not white:
   /// the accent is light enough that white text fails contrast on it.
   static const Color onFill = ink;
+
+  /// Text on a filled role of the light theme, whose fills are deep.
+  static const Color onFillLight = paper;
 }
 
 /// Shared spacing scale (4px base) — round any new value to one of these

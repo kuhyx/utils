@@ -23,7 +23,7 @@ ThemeData withSelectionThemes(ThemeData base) {
       // Null on a ticked box leaves it without a line, as it was.
       side: WidgetStateBorderSide.resolveWith(
         (states) =>
-            focusRing(states) ??
+            focusRing(states, scheme) ??
             (states.contains(WidgetState.selected)
                 ? null
                 : BorderSide(color: scheme.onSurfaceVariant, width: 2)),
@@ -45,7 +45,7 @@ ThemeData withSelectionThemes(ThemeData base) {
     ),
     chipTheme: ChipThemeData(
       color: _onOff(scheme.primary, scheme.surfaceContainer),
-      side: _OnOffSide(scheme.primary, scheme.outline),
+      side: _OnOffSide(scheme),
       shape: _LineInside(borderRadius: corners.borderRadius),
       labelStyle: font.copyWith(
         fontSize: AppTextSize.label,
@@ -116,14 +116,14 @@ class _OnOffColor extends WidgetStateColor {
 }
 
 class _OnOffSide extends WidgetStateBorderSide {
-  const _OnOffSide(this.on, this.off);
+  const _OnOffSide(this.scheme);
 
-  final Color on;
-  final Color off;
+  final ColorScheme scheme;
 
   @override
   BorderSide resolve(Set<WidgetState> states) =>
-      focusRing(states) ?? BorderSide(color: _resolve(states, on, off));
+      focusRing(states, scheme) ??
+      BorderSide(color: _resolve(states, scheme.primary, scheme.outline));
 }
 
 /// Corners whose line lies inside the size of the control.

@@ -133,7 +133,7 @@ func _apply_theme() -> void:
 	panel.add_theme_stylebox_override("panel", box)
 	var ring := StyleBoxFlat.new()
 	ring.draw_center = false
-	ring.border_color = CreditData.FOCUS
+	ring.border_color = pal["focus"]
 	ring.set_border_width_all(2)
 	ring.set_corner_radius_all(CreditData.RADIUS)
 	ring.set_expand_margin_all(2)

@@ -113,14 +113,15 @@ const DARK := {
 	"surface": Color("#2b2624"),
 	"border": Color("#463e3a"),
 	"text": Color("#eceae9"),
+	"focus": Color("#e2bc68"),
 }
 const LIGHT := {
 	"bg": Color("#f6f4f3"),
 	"surface": Color("#fcfbfb"),
 	"border": Color("#e0dad7"),
 	"text": Color("#211d1b"),
+	"focus": Color("#674e1a"),
 }
-const FOCUS := Color("#b8862e")
 const RADIUS := 12
 const SPACE_SM := 8
 const SPACE_MD := 16

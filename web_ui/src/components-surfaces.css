@@ -211,6 +211,7 @@ dialog::backdrop,
 :is(.pill, .toast):is(.has-tone, .is-info, .is-success, .is-warning, .is-danger) {
   border-color: color-mix(in srgb, var(--tone) 40%, transparent);
   background-color: color-mix(in srgb, var(--tone) 16%, var(--surface-1));
+  --text-muted: var(--text); /* the quiet colour is under 7:1 on a wash */
 }
 
 :is(.pill, .toast, .list-row):is(.has-tone, .is-info, .is-success, .is-warning, .is-danger) > svg {
@@ -387,6 +388,14 @@ body:has(.page-actions) {
   border-color: var(--accent);
   background-color: var(--accent);
   color: var(--on-fill);
+  --film: rgb(33 29 27);
+  --text-muted: var(--on-fill);
+  --accent-text: var(--on-fill);
+}
+
+/* A control in a picked row: a gold ring would be gold on gold. */
+:is(.list-row, tr):is([aria-selected="true"], [aria-current]:not([aria-current="false"]), .is-on) {
+  --focus-ring: var(--on-fill);
 }
 
 .list-row:is([aria-selected="true"], [aria-current]:not([aria-current="false"]), .is-on) small {
@@ -401,7 +410,13 @@ body:has(.page-actions) {
   cursor: not-allowed;
 }
 
-/* Hover and press are a film of the control's own text colour. */
+/* Hover and press are a film of the control's own text colour. On a fill it is
+ * ink in both themes: a film of paper would take the label under 7:1. What is
+ * quiet or gold at rest turns to plain text beneath the film, for the same reason. */
+:is(.btn-primary, .btn-danger, .fab, .on-image) {
+  --film: rgb(33 29 27);
+}
+
 @media (hover: hover) {
   :is(
       button:not(.bare),
@@ -418,9 +433,22 @@ body:has(.page-actions) {
       .menu :is(button, a)
     ):hover:not(:disabled, [aria-disabled="true"]) {
     background-image: linear-gradient(
-      color-mix(in srgb, currentcolor 8%, transparent),
-      color-mix(in srgb, currentcolor 8%, transparent)
+      color-mix(in srgb, var(--film, currentcolor) 8%, transparent),
+      color-mix(in srgb, var(--film, currentcolor) 8%, transparent)
     );
+  }
+
+  :is(button, a, .tap):hover:not(
+      :disabled,
+      [aria-disabled="true"],
+      [aria-pressed="true"],
+      [aria-selected="true"],
+      [aria-checked="true"],
+      [aria-current]:not([aria-current="false"]),
+      .is-on
+    ) {
+    --text-muted: var(--text);
+    --accent-text: var(--text);
   }
 }
 
@@ -429,7 +457,48 @@ body:has(.page-actions) {
     [aria-disabled="true"]
   ) {
   background-image: linear-gradient(
-    color-mix(in srgb, currentcolor 14%, transparent),
-    color-mix(in srgb, currentcolor 14%, transparent)
+    color-mix(in srgb, var(--film, currentcolor) 14%, transparent),
+    color-mix(in srgb, var(--film, currentcolor) 14%, transparent)
   );
+}
+
+/* Where the neighbours or the box would cut the ring off, it is drawn inside, in
+ * the colour of the label: that one shows on the accent fill too. */
+:is(.segmented > *, .tabs > *, .bottom-bar > *, .list-row, .menu :is(button, a), .on-image):focus-visible,
+.segmented > :has(> input:focus-visible) {
+  outline-color: currentcolor;
+  outline-offset: -3px;
+}
+
+/* High contrast mode takes every fill away: the browser's own box, slider and
+ * list show what is on, and a thing that is picked gets the system's colours. */
+@media (forced-colors: active) {
+  input:where([type="checkbox"], [type="radio"], [type="range"]),
+  progress,
+  select:where(:not([multiple], [size])) {
+    appearance: auto;
+    background-image: none;
+  }
+
+  input:where([type="checkbox"], [type="radio"])::before {
+    content: none !important;
+  }
+
+  select:where(:not([multiple], [size])) {
+    margin-block: 0;
+    border: 1px solid;
+  }
+
+  :is(.chip, .segmented > *, .list-row, .menu :is(button, a), .icon-btn, tr, .bottom-bar > *):is(
+      [aria-pressed="true"],
+      [aria-selected="true"],
+      [aria-checked="true"],
+      [aria-current]:not([aria-current="false"]),
+      .is-on,
+      :has(> input:checked)
+    ) {
+    forced-color-adjust: none;
+    background-color: Highlight;
+    color: HighlightText;
+  }
 }

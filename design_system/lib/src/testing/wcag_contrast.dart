@@ -1,0 +1,243 @@
+/// The contrast half of `expectWcagAaa`: each text and icon on the page against
+/// the pixels around it.
+library;
+
+import 'dart:math' as math;
+import 'dart:typed_data';
+
+import 'package:flutter/rendering.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// 1.4.6 Contrast (Enhanced), and its figure for large text.
+const double _text = 7;
+const double _largeText = 4.5;
+
+/// 1.4.11 Non-text Contrast.
+const double _icon = 3;
+
+/// A text or an icon and the colour it is meant to have.
+typedef _Ink = ({String name, Color color, double need});
+
+/// The texts and icons of the page that are too faint, less those in [skip].
+Future<List<String>> contrastFaults(
+  WidgetTester tester, {
+  Iterable<Finder> skip = const [],
+}) async {
+  final view = tester.binding.renderViews.first;
+  final shot = await _Shot.take(tester, view);
+  final exempt = {for (final finder in skip) ...finder.evaluate()};
+  final faults = <String>[];
+  for (final element in [
+    ...find.byType(RichText).evaluate(),
+    ...find.byType(EditableText).evaluate(),
+  ]) {
+    final box = _boxOf(element);
+    if (box == null || _isExempt(element, exempt)) {
+      continue;
+    }
+    final place = _visible(box, view);
+    final ground = place == null ? null : shot.around(place);
+    if (ground == null) {
+      continue;
+    }
+    final opacity = _opacity(box);
+    for (final ink in _inks(element)) {
+      final seen = Color.alphaBlend(
+        ink.color.withValues(alpha: ink.color.a * opacity),
+        ground,
+      );
+      final ratio = _ratio(seen, ground);
+      if (ratio < ink.need - 0.01) {
+        faults.add(
+          '${ink.name} is ${ratio.toStringAsFixed(2)}:1, needs ${ink.need}:1 '
+          '(${_hex(seen)} on ${_hex(ground)})',
+        );
+      }
+    }
+  }
+  return faults;
+}
+
+String _hex(Color color) =>
+    '#${(color.toARGB32() & 0xFFFFFF).toRadixString(16).padLeft(6, '0')}';
+
+double _ratio(Color a, Color b) {
+  final one = a.computeLuminance();
+  final two = b.computeLuminance();
+  return (math.max(one, two) + 0.05) / (math.min(one, two) + 0.05);
+}
+
+RenderBox? _boxOf(Element element) {
+  final widget = element.widget;
+  if (widget is EditableText) {
+    final state = (element as StatefulElement).state as EditableTextState;
+    return widget.controller.text.isEmpty ? null : state.renderEditable;
+  }
+  final box = element.renderObject;
+  return box is RenderBox && box.hasSize ? box : null;
+}
+
+/// Part of a page under a dialog, of something turned off, or of an exempt
+/// part.
+bool _isExempt(Element element, Set<Element> exempt) {
+  if (ModalRoute.of(element)?.isCurrent == false) {
+    return true;
+  }
+  var found = exempt.contains(element);
+  element.visitAncestorElements((parent) {
+    final widget = parent.widget;
+    found =
+        found ||
+        exempt.contains(parent) ||
+        (widget is Semantics && widget.properties.enabled == false) ||
+        (widget is ExcludeSemantics && widget.excluding && _isArt(parent));
+    return !found;
+  });
+  return found;
+}
+
+/// Whether the hidden part sits in an image that has its own spoken name.
+bool _isArt(Element element) {
+  var art = false;
+  element.visitAncestorElements((parent) {
+    final widget = parent.widget;
+    if (widget is Semantics) {
+      art = widget.properties.image ?? false;
+      return false;
+    }
+    return true;
+  });
+  return art;
+}
+
+List<_Ink> _inks(Element element) {
+  final widget = element.widget;
+  if (widget is EditableText) {
+    return [_inkOf(widget.controller.text, widget.style)];
+  }
+  final inks = <_Ink>[];
+  void visit(InlineSpan span, TextStyle above) {
+    if (span is! TextSpan) {
+      return;
+    }
+    final style = above.merge(span.style);
+    final text = span.text ?? '';
+    if (text.trim().isNotEmpty) {
+      inks.add(_inkOf(text, style));
+    }
+    for (final child in span.children ?? const <InlineSpan>[]) {
+      visit(child, style);
+    }
+  }
+
+  visit((widget as RichText).text, const TextStyle());
+  return inks;
+}
+
+_Ink _inkOf(String text, TextStyle style) {
+  final color = style.foreground?.color ?? style.color ?? Colors.white;
+  final first = text.runes.first;
+  // The private use area is where icon fonts keep their signs.
+  if ((first >= 0xE000 && first <= 0xF8FF) || first >= 0xF0000) {
+    return (
+      name: 'icon U+${first.toRadixString(16)}',
+      color: color,
+      need: _icon,
+    );
+  }
+  final size = style.fontSize ?? 14;
+  final bold = (style.fontWeight ?? FontWeight.normal).value >= 700;
+  return (
+    name: '"${text.length > 40 ? '${text.substring(0, 40)}…' : text}"',
+    color: color,
+    need: size >= 24 || (bold && size >= 18.66) ? _largeText : _text,
+  );
+}
+
+double _opacity(RenderObject box) {
+  var opacity = 1.0;
+  for (RenderObject? at = box; at != null; at = at.parent) {
+    opacity *= switch (at) {
+      RenderOpacity() => at.opacity,
+      RenderAnimatedOpacity() => at.opacity.value,
+      _ => 1,
+    };
+  }
+  return opacity;
+}
+
+/// Where [box] is on the page, or null when most of it is scrolled away.
+Rect? _visible(RenderBox box, RenderView view) {
+  final whole = MatrixUtils.transformRect(
+    box.getTransformTo(null),
+    Offset.zero & box.size,
+  );
+  var seen = whole.intersect(Offset.zero & view.size);
+  RenderObject child = box;
+  for (var at = box.parent; at != null; at = at.parent) {
+    final clip = at.describeApproximatePaintClip(child);
+    if (clip != null) {
+      seen = seen.intersect(
+        MatrixUtils.transformRect(at.getTransformTo(null), clip),
+      );
+    }
+    child = at;
+  }
+  final enough = seen.width > whole.width / 2 && seen.height > whole.height / 2;
+  return whole.isEmpty || !enough ? null : seen;
+}
+
+/// A picture of the page, one pixel for each logical one.
+class _Shot {
+  _Shot(this._bytes, this._width, this._height);
+
+  final ByteData _bytes;
+  final int _width;
+  final int _height;
+
+  static Future<_Shot> take(WidgetTester tester, RenderView view) async {
+    final layer = view.debugLayer! as OffsetLayer;
+    final shot = await tester.binding.runAsync(() async {
+      final image = await layer.toImage(
+        view.paintBounds,
+        pixelRatio: 1 / view.flutterView.devicePixelRatio,
+      );
+      final bytes = await image.toByteData();
+      final shot = _Shot(bytes!, image.width, image.height);
+      image.dispose();
+      return shot;
+    });
+    return shot!;
+  }
+
+  /// The commonest colour in the line of pixels just outside [place].
+  Color? around(Rect place) {
+    final box = place.inflate(1);
+    final left = box.left.floor();
+    final right = box.right.ceil() - 1;
+    final top = box.top.floor();
+    final bottom = box.bottom.ceil() - 1;
+    final count = <int, int>{};
+    void look(int x, int y) {
+      if (x >= 0 && y >= 0 && x < _width && y < _height) {
+        final pixel = _bytes.getUint32((y * _width + x) * 4);
+        count[pixel] = (count[pixel] ?? 0) + 1;
+      }
+    }
+
+    for (var x = left; x <= right; x++) {
+      look(x, top);
+      look(x, bottom);
+    }
+    for (var y = top; y <= bottom; y++) {
+      look(left, y);
+      look(right, y);
+    }
+    if (count.isEmpty) {
+      return null;
+    }
+    final rgba = count.entries.reduce((a, b) => b.value > a.value ? b : a).key;
+    return Color(0xFF000000 | rgba >> 8);
+  }
+}

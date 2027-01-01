@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "sickdays"
-version = "0.5.14"
+version = "0.5.15"
 description = "Shared sick-day pool: per-date, uncapped, synced; every gate respects it"
 requires-python = ">=3.14"
 # Deliberately NOT gatelock (its __init__ imports tkinter); the HMAC lives in
@@ -13,8 +13,8 @@ requires-python = ">=3.14"
 # so the two packages can never form an import cycle.
 dependencies = [
     "crdt-sync @ git+https://github.com/kuhyx/utils@crdt-sync-v0.11.1#subdirectory=crdt-sync",
-    "freedays @ git+https://github.com/kuhyx/utils@freedays-v0.4.8#subdirectory=freedays",
-    "kuhy-credit @ git+https://github.com/kuhyx/utils@kuhy-credit-v0.4.17#subdirectory=kuhy_credit",
+    "freedays @ git+https://github.com/kuhyx/utils@freedays-v0.4.9#subdirectory=freedays",
+    "kuhy-credit @ git+https://github.com/kuhyx/utils@kuhy-credit-v0.4.19#subdirectory=kuhy_credit",
 ]
 
 [project.scripts]

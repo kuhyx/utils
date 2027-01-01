@@ -52,7 +52,7 @@ def test_tokens_read_dark_and_light_from_css() -> None:
     assert tok.light.surface == "#fcfbfb"
     assert tok.dark.text == "#eceae9"
     assert tok.light.text == "#211d1b"
-    assert tok.focus == "#b8862e"
+    assert (tok.dark.focus, tok.light.focus) == ("#e2bc68", "#674e1a")
     assert (tok.radius, tok.space_sm, tok.space_md, tok.text_body) == (12, 8, 16, 16)
 
 

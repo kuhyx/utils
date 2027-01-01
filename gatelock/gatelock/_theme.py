@@ -48,14 +48,14 @@ class LockPalette:
 
     bg: str = "#211D1B"
     fg: str = "#ECEAE9"
-    muted: str = "#AAA09A"
+    muted: str = "#C6C0BC"
     field_bg: str = "#2B2624"
-    accent: str = "#B8862E"
-    success: str = "#8A9A3C"
-    warning: str = "#E0A63C"
-    danger: str = "#E2585F"
+    accent: str = "#E2BC68"
+    success: str = "#BAC970"
+    warning: str = "#F2B486"
+    danger: str = "#F1B1B3"
     on_fill: str = "#211D1B"
-    focus_ring: str = "#B8862E"
+    focus_ring: str = "#E2BC68"
 
 
 @dataclass(frozen=True)

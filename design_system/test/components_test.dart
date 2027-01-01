@@ -58,11 +58,11 @@ void main() {
           theme.segmentedButtonTheme.style!.backgroundColor,
         ];
         for (final fill in fills) {
-          expect(fill!.resolve(on), AppPalette.accent);
-          expect(fill.resolve(off), isNot(AppPalette.accent));
+          expect(fill!.resolve(on), scheme.primary);
+          expect(fill.resolve(off), isNot(scheme.primary));
           expect(
             fill.resolve(onButDisabled),
-            AppPalette.accent.withValues(alpha: 0.5),
+            scheme.primary.withValues(alpha: 0.5),
           );
         }
         final marks = [
@@ -72,9 +72,9 @@ void main() {
           theme.listTileTheme.selectedColor,
           scheme.onSecondaryContainer,
         ];
-        expect(marks, everyElement(AppPalette.onFill));
-        expect(theme.listTileTheme.selectedTileColor, AppPalette.accent);
-        expect(theme.navigationBarTheme.indicatorColor, AppPalette.accent);
+        expect(marks, everyElement(scheme.onPrimary));
+        expect(theme.listTileTheme.selectedTileColor, scheme.primary);
+        expect(theme.navigationBarTheme.indicatorColor, scheme.primary);
       });
 
       test('what is not on keeps the text colours', () {
@@ -147,14 +147,14 @@ void main() {
           );
           expect(
             label.text.style?.color,
-            selected ? AppPalette.onFill : scheme.onSurface,
+            selected ? scheme.onPrimary : scheme.onSurface,
           );
           expect(
             theme.chipTheme.side,
             isA<WidgetStateBorderSide>().having(
               (side) => side.resolve(selected ? on : off)?.color,
               'line',
-              selected ? AppPalette.accent : scheme.outline,
+              selected ? scheme.primary : scheme.outline,
             ),
           );
         }
@@ -180,7 +180,7 @@ void main() {
               matching: find.byType(RichText),
             ),
           );
-          expect(line.text.style?.color, AppPalette.onFill, reason: words);
+          expect(line.text.style?.color, scheme.onPrimary, reason: words);
         }
       });
 
@@ -202,7 +202,7 @@ void main() {
           );
           expect(
             tester.widget<Icon>(find.byType(Icon)).color,
-            tone.color ?? scheme.onSurfaceVariant,
+            tone.on(scheme) ?? scheme.onSurfaceVariant,
           );
         });
       }

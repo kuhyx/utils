@@ -24,6 +24,7 @@ class Palette:
     surface: str
     border: str
     text: str
+    focus: str
 
 
 @dataclass(frozen=True)
@@ -32,7 +33,6 @@ class Tokens:
 
     dark: Palette
     light: Palette
-    focus: str
     radius: int
     space_sm: int
     space_md: int
@@ -56,6 +56,7 @@ def _palette(table: dict[str, str]) -> Palette:
         _get(table, "--surface-1"),
         _get(table, "--border"),
         _get(table, "--text"),
+        _get(table, "--focus-ring"),
     )
 
 
@@ -73,7 +74,6 @@ def parse_tokens(css: str) -> Tokens:
     return Tokens(
         dark=_palette(root),
         light=_palette(light),
-        focus=_get(root, "--focus-ring"),
         radius=_px(root, "--radius-md"),
         space_sm=_px(root, "--space-2"),
         space_md=_px(root, "--space-3"),

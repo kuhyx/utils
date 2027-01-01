@@ -44,17 +44,17 @@ ThemeData buildTheme() => ThemeData(
     surface: Color(0xFF211D1B),        // ink
     surfaceContainerHighest: Color(0xFF38312E), // ink-raised-2
     onSurface: Color(0xFFECEAE9),      // text-on-dark
-    onSurfaceVariant: Color(0xFFAAA09A), // muted-on-dark
-    outline: Color(0xFF463E3A),        // line-dark
-    primary: Color(0xFFB8862E),        // accent
+    onSurfaceVariant: Color(0xFFC6C0BC),
+    outline: Color(0xFF897971),
+    primary: Color(0xFFE2BC68),
     onPrimary: Color(0xFF211D1B),      // on-fill — NOT text-on-dark, see below
-    error: Color(0xFFE2585F),          // danger
+    error: Color(0xFFF1B1B3),
     onError: Color(0xFF211D1B),        // on-fill
   ),
   extensions: const [AppStatusColors(
-    success: Color(0xFF8A9A3C),
+    success: Color(0xFFBAC970),
     onSuccess: Color(0xFF211D1B),      // on-fill
-    warning: Color(0xFFE0A63C),
+    warning: Color(0xFFF2B486),
     onWarning: Color(0xFF211D1B),      // on-fill
   )],
 );
@@ -72,8 +72,8 @@ variable names — kept identical across repos so the vocabulary transfers:
 ```css
 :root {
   --bg: #211d1b; --surface-1: #2b2624; --surface-2: #38312e;
-  --border: #463e3a; --text: #eceae9; --text-muted: #aaa09a;
-  --accent: #b8862e; --success: #8a9a3c; --warning: #e0a63c; --danger: #e2585f;
+  --border: #463e3a; --border-control: #897971; --text: #eceae9; --text-muted: #c6c0bc;
+  --accent: #e2bc68; --success: #bac970; --warning: #f2b486; --danger: #f1b1b3;
   --on-fill: #211d1b;   /* text/icons ON a filled accent/success/warning/danger surface */
   --on-scrim: #eceae9;  /* text/icons on a dark translucent overlay/backdrop — fixed, not theme-tied */
   --radius-sm: 8px; --radius-md: 12px; --radius-lg: 16px;
@@ -85,8 +85,9 @@ variable names — kept identical across repos so the vocabulary transfers:
 @media (prefers-color-scheme: light) {
   :root {
     --bg: #f6f4f3; --surface-1: #fcfbfb; --surface-2: #fcfbfb;
-    --border: #e0dad7; --text: #211d1b; --text-muted: #70625b;
-    /* --on-fill / --on-scrim stay fixed — the fills and the scrim don't change with page theme */
+    --border: #e0dad7; --border-control: #9b887f; --text: #211d1b; --text-muted: #5c504b;
+    --accent: #674e1a; --success: #4e5721; --warning: #82410e; --danger: #a11c23;
+    --on-fill: #f6f4f3; /* --on-scrim stays fixed: the scrim is dark in both themes */
   }
 }
 body { font-size: 16px; font-family: var(--font-sans); }
@@ -115,12 +116,12 @@ module/dataclass with the same token names, and have every `tk.Label`/
 class Tokens:
     bg: str = "#211D1B"
     fg: str = "#ECEAE9"
-    muted: str = "#AAA09A"
+    muted: str = "#C6C0BC"
     field_bg: str = "#2B2624"
-    accent: str = "#B8862E"
-    success: str = "#8A9A3C"
-    warning: str = "#E0A63C"
-    danger: str = "#E2585F"
+    accent: str = "#E2BC68"
+    success: str = "#BAC970"
+    warning: str = "#F2B486"
+    danger: str = "#F1B1B3"
     on_fill: str = "#211D1B"  # text on an accent/success/warning/danger bg — NOT fg
     font_family: str = "Arial"
 ```

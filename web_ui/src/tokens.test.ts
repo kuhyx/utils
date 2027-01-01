@@ -25,11 +25,11 @@ describe("tokens.css", () => {
     ["surface-2", "#38312e"],
     ["border", "#463e3a"],
     ["text", "#eceae9"],
-    ["text-muted", "#aaa09a"],
-    ["accent", "#b8862e"],
-    ["success", "#8a9a3c"],
-    ["warning", "#e0a63c"],
-    ["danger", "#e2585f"],
+    ["text-muted", "#c6c0bc"],
+    ["accent", "#e2bc68"],
+    ["success", "#bac970"],
+    ["warning", "#f2b486"],
+    ["danger", "#f1b1b3"],
   ])("declares --%s with the frozen dark value first", (name, value) => {
     expect(declared(name)[0]).toBe(value);
   });
@@ -39,15 +39,13 @@ describe("tokens.css", () => {
     ["surface-1", "#fcfbfb"],
     ["border", "#e0dad7"],
     ["text", "#211d1b"],
-    ["text-muted", "#70625b"],
+    ["text-muted", "#5c504b"],
   ])("overrides --%s for the light theme", (name, value) => {
     expect(declared(name)).toContain(value);
   });
 
-  it("keeps on-fill dark, never near-white", () => {
-    // Every semantic fill sits in the same mid-light band, where near-white
-    // text measures 2.2:1-3.6:1 against a 4.5:1 floor.
-    expect(declared("on-fill")).toEqual(["#211d1b"]);
+  it("labels a fill with ink on dark and with paper on light", () => {
+    expect(declared("on-fill")).toEqual(["#211d1b", "#f6f4f3"]);
   });
 
   it("keeps on-scrim fixed regardless of page theme", () => {

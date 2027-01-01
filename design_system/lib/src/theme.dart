@@ -20,25 +20,24 @@ ThemeData buildLightTheme() {
     surfaceContainerHighest: AppPalette.paperRaised,
     onSurface: AppPalette.textOnLight,
     onSurfaceVariant: AppPalette.mutedOnLight,
-    outline: AppPalette.lineLight,
+    outline: AppPalette.controlLineLight,
     outlineVariant: AppPalette.lineLight,
-    primary: AppPalette.accent,
-    // Filled surfaces use dark text: the accent is light enough that white
-    // on it fails contrast.
-    onPrimary: AppPalette.onFill,
+    primary: AppPalette.accentTextOnLight,
+    // Deep fills, so paper on them: 7:1 (WCAG 2.2 AAA).
+    onPrimary: AppPalette.onFillLight,
     // secondary/tertiary — the palette has one accent, so both mirror
     // primary. The container roles are what Material draws picked things with
     // (a date, a segment): the accent fill, like everything else that is on.
-    secondary: AppPalette.accent,
-    onSecondary: AppPalette.onFill,
-    secondaryContainer: AppPalette.accent,
-    onSecondaryContainer: AppPalette.onFill,
-    tertiary: AppPalette.accent,
-    onTertiary: AppPalette.onFill,
-    tertiaryContainer: AppPalette.accent,
-    onTertiaryContainer: AppPalette.onFill,
-    error: AppPalette.danger,
-    onError: AppPalette.onFill,
+    secondary: AppPalette.accentTextOnLight,
+    onSecondary: AppPalette.onFillLight,
+    secondaryContainer: AppPalette.accentTextOnLight,
+    onSecondaryContainer: AppPalette.onFillLight,
+    tertiary: AppPalette.accentTextOnLight,
+    onTertiary: AppPalette.onFillLight,
+    tertiaryContainer: AppPalette.accentTextOnLight,
+    onTertiaryContainer: AppPalette.onFillLight,
+    error: AppPalette.dangerOnLight,
+    onError: AppPalette.onFillLight,
   );
   return _buildTheme(colorScheme);
 }
@@ -53,7 +52,7 @@ ThemeData buildDarkTheme() {
     surfaceContainerLow: AppPalette.inkRaised1,
     onSurface: AppPalette.textOnDark,
     onSurfaceVariant: AppPalette.mutedOnDark,
-    outline: AppPalette.lineDark,
+    outline: AppPalette.controlLineDark,
     outlineVariant: AppPalette.lineDark,
     primary: AppPalette.accent,
     onPrimary: AppPalette.onFill,
@@ -79,7 +78,12 @@ ThemeData _buildTheme(ColorScheme colorScheme) {
     visualDensity: VisualDensity.standard,
     materialTapTargetSize: MaterialTapTargetSize.padded,
     scaffoldBackgroundColor: colorScheme.surface,
-    extensions: const [AppStatusColors.standard()],
+    extensions: [
+      if (colorScheme.brightness == Brightness.dark)
+        const AppStatusColors.standard()
+      else
+        const AppStatusColors.onLight(),
+    ],
     textTheme: const TextTheme(
       bodyLarge: TextStyle(fontSize: AppTextSize.body),
       bodyMedium: TextStyle(fontSize: AppTextSize.body),
@@ -115,7 +119,7 @@ ThemeData _buildTheme(ColorScheme colorScheme) {
       labelStyle: TextStyle(color: colorScheme.onSurfaceVariant),
     ),
     dividerTheme: DividerThemeData(
-      color: colorScheme.outline,
+      color: colorScheme.outlineVariant,
       thickness: 1,
       space: AppSpacing.md,
     ),

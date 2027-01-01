@@ -25,16 +25,16 @@ INK_RAISED_1: Final = "#2B2624"
 INK_RAISED_2: Final = "#38312E"
 LINE_DARK: Final = "#463E3A"
 TEXT_ON_DARK: Final = "#ECEAE9"
-MUTED_ON_DARK: Final = "#AAA09A"
-ACCENT: Final = "#B8862E"
-SUCCESS: Final = "#8A9A3C"
-DANGER: Final = "#E2585F"
+MUTED_ON_DARK: Final = "#C6C0BC"
+ACCENT: Final = "#E2BC68"
+SUCCESS: Final = "#BAC970"
+DANGER: Final = "#F1B1B3"
 ON_FILL: Final = INK
-#: ``cat-2``: a sick day's fill.
-SICK: Final = "#398FC0"
+#: ``cat-2``, lighter: a sick day's fill, 7:1 under ``ON_FILL`` (WCAG 2.2 AAA).
+SICK: Final = "#7FB9DC"
 
-#: The phone fades a past day to 38 % opacity; Tk has no alpha, so blend.
-PAST_ALPHA: Final = 0.38
+#: A past sick day is a quarter of its blue, so its number stays 7:1.
+PAST_ALPHA: Final = 0.25
 
 # Spacing scale (4px base).
 XS: Final = 4

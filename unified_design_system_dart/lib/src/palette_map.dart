@@ -67,14 +67,59 @@ const List<PaletteToken> palette = [
     why: 'Tk: no light theme.',
   ),
   (
+    canonical: 'control-line-dark',
+    names: ['control-line-dark', '--border-control', 'controlLineDark', null],
+    why: 'Tk gates draw no borders.',
+  ),
+  (
+    canonical: 'control-line-light',
+    names: ['control-line-light', '--border-control@light', 'controlLineLight', null],
+    why: 'Tk: no light theme.',
+  ),
+  (
+    canonical: 'accent-on-light',
+    names: ['accent-on-light', '--accent@light', 'accentTextOnLight', null],
+    why: 'Tk: no light theme.',
+  ),
+  (
     canonical: 'accent-text',
-    names: ['accent-text', '--accent-text@light', 'accentTextOnLight', null],
-    why: 'Tk: no light theme; on dark the accent itself is readable as text.',
+    names: ['accent-on-light', '--accent-text@light', 'accentTextOnLight', null],
+    why: 'Tk: no light theme.',
   ),
   (
     canonical: 'accent-text-dark',
     names: ['accent', '--accent-text', 'accent', null],
-    why: "On dark the web's text accent is the accent; Tk writes it directly.",
+    why: 'The old web name of the accent as text.',
+  ),
+  (
+    canonical: 'info-on-light',
+    names: ['accent-on-light', '--info@light', 'accentTextOnLight', null],
+    why: 'Tk: no light theme.',
+  ),
+  (
+    canonical: 'success-on-light',
+    names: ['success-on-light', '--success@light', 'successOnLight', null],
+    why: 'Tk: no light theme.',
+  ),
+  (
+    canonical: 'warning-on-light',
+    names: ['warning-on-light', '--warning@light', 'warningOnLight', null],
+    why: 'Tk: no light theme.',
+  ),
+  (
+    canonical: 'danger-on-light',
+    names: ['danger-on-light', '--danger@light', 'dangerOnLight', null],
+    why: 'Tk: no light theme.',
+  ),
+  (
+    canonical: 'on-fill-light',
+    names: ['on-fill-light', '--on-fill@light', 'onFillLight', null],
+    why: 'Tk: no light theme.',
+  ),
+  (
+    canonical: 'focus-ring-light',
+    names: ['accent-on-light', '--focus-ring@light', 'accentTextOnLight', null],
+    why: 'Tk: no light theme.',
   ),
   (
     canonical: 'accent',

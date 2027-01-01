@@ -14,23 +14,24 @@
   --bg: #211d1b;
   --surface-1: #2b2624;
   --surface-2: #38312e;
-  --border: #463e3a;
+  --border: #463e3a; /* decoration only: dividers, card edges */
+  --border-control: #897971; /* edge of a control, 3:1 (WCAG 1.4.11) */
   --text: #eceae9;
-  --text-muted: #aaa09a;
+  --text-muted: #c6c0bc;
 
   /* Accent + semantic roles ---------------------------------------------- */
-  --accent: #b8862e;
-  --info: #b8862e; /* = accent */
-  /* The accent as text or a thin icon: 2.9:1 on a light page, so light has a
-   * darker one. */
-  --accent-text: #b8862e;
-  --success: #8a9a3c;
-  --warning: #e0a63c;
-  --danger: #e2585f;
+  /* WCAG 2.2 AAA: each role is 7:1 as text on every surface of its theme AND
+   * as a fill under --on-fill. So one name serves both, and light has its own. */
+  --accent: #e2bc68;
+  --info: #e2bc68; /* = accent */
+  --accent-text: #e2bc68; /* = accent; the old name, kept for the sites */
+  --success: #bac970;
+  --warning: #f2b486;
+  --danger: #f1b1b3;
 
   /* Text/icons ON a filled accent/success/warning/danger surface. Never
-   * --text: every semantic fill sits in the same mid-light band, where
-   * near-white measures 2.2:1-3.6:1 against a 4.5:1 floor. */
+   * --text: dark fills are light and take ink, light fills are deep and take
+   * paper. */
   --on-fill: #211d1b;
   /* Text/icons on a dark translucent scrim/overlay — fixed, not theme-tied,
    * because the scrim itself is always dark. */
@@ -95,7 +96,7 @@
   --shadow-2: 0 4px 8px rgba(33, 29, 27, 0.16); /* modal */
 
   /* Focus ring: the platform default is black, invisible on --bg. */
-  --focus-ring: #b8862e; /* = accent */
+  --focus-ring: #e2bc68; /* = accent */
 
   /* Motion ----------------------------------------------------------------- */
   /* Frozen in ~/src/utils/unified-design-system/motion.md, which carries the
@@ -122,11 +123,18 @@
     --surface-1: #fcfbfb;
     --surface-2: #fcfbfb;
     --border: #e0dad7;
+    --border-control: #9b887f;
     --text: #211d1b;
-    --text-muted: #70625b;
-    --accent-text: #7d5b1f;
-    /* --on-fill / --on-scrim stay fixed — the fills and the scrim do not
-     * change with page theme. */
+    --text-muted: #5c504b;
+    --accent: #674e1a;
+    --info: #674e1a;
+    --accent-text: #674e1a;
+    --success: #4e5721;
+    --warning: #82410e;
+    --danger: #a11c23;
+    --on-fill: #f6f4f3;
+    --focus-ring: #674e1a;
+    /* --on-scrim stays fixed: the scrim is dark in both themes. */
   }
 }
 
@@ -157,6 +165,17 @@ body {
   color: var(--text);
   font-family: var(--font-sans);
   font-size: var(--text-body);
+  line-height: 1.5; /* WCAG 1.4.8 */
+}
+
+/* The browser's own blue is 2:1 on --bg. Any rule of a page wins over this. */
+:where(a[href]) {
+  color: var(--accent-text);
+}
+
+/* What is scrolled to by a key never ends under a bar that stays in place. */
+:where(html) {
+  scroll-padding-block: var(--space-6);
 }
 
 /* Ships here rather than being left to each consumer: an unstyled focus ring

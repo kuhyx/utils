@@ -27,7 +27,18 @@ enum AppPillTone {
   final Color? color;
 
   /// The wash and the line of a part in this tone.
-  BoxDecoration decoration(ColorScheme scheme) => _wash(color, scheme);
+  BoxDecoration decoration(ColorScheme scheme) => _wash(on(scheme), scheme);
+
+  /// [color] in the theme of [scheme].
+  Color? on(ColorScheme scheme) => scheme.brightness == Brightness.dark
+      ? color
+      : switch (this) {
+          neutral => null,
+          info => AppPalette.accentTextOnLight,
+          success => AppPalette.successOnLight,
+          warning => AppPalette.warningOnLight,
+          danger => AppPalette.dangerOnLight,
+        };
 
   static BoxDecoration _wash(Color? color, ColorScheme scheme) => BoxDecoration(
     color: color?.withValues(alpha: 0.16) ?? scheme.surfaceContainerHighest,
@@ -36,7 +47,7 @@ enum AppPillTone {
   );
 
   /// The colour of an icon in this tone.
-  Color iconColor(ColorScheme scheme) => color ?? scheme.onSurfaceVariant;
+  Color iconColor(ColorScheme scheme) => on(scheme) ?? scheme.onSurfaceVariant;
 }
 
 /// A status or a count beside something. For a thing that can be pressed or
@@ -80,7 +91,7 @@ class AppPill extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return DecoratedBox(
-      decoration: AppPillTone._wash(color ?? tone.color, scheme),
+      decoration: AppPillTone._wash(color ?? tone.on(scheme), scheme),
       child: Padding(
         padding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.sm,
