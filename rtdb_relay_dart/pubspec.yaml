@@ -5,7 +5,7 @@ description: >-
   no Flutter dependency. The Python twin is in ../rtdb_relay/rtdb_relay, the
   phone side in ../rtdb_relay/dart.
 publish_to: 'none'
-version: 0.1.0
+version: 0.2.0
 
 environment:
   sdk: ^3.13.5

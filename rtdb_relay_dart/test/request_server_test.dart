@@ -63,7 +63,7 @@ void main() {
     ran = 0;
     lines.clear();
     fake = await LiveRtdb.start();
-    db = fake.client();
+    db = fake.tutorClient();
   });
   tearDown(() async {
     db.close();
@@ -90,6 +90,17 @@ void main() {
       expect(await answer(), isNull, reason: 'it has a result');
     });
   }
+
+  test('a subclass sees the request and the written result', () async {
+    await db.put('$node/req', _req('echo', {'x': 7}));
+    final raw = await db.raw().get(node);
+    final server = _Marked(db, 'pc', handlers);
+    await server.answer(testRid, raw! as Map<String, Object?>);
+    final got = (await result())!;
+    expect(got['echo'], '$testRid 1 7');
+    expect(got['status'], 'logged');
+    expect(server.written, [testRid]);
+  });
 
   test('a plaintext request and one with another key do not run', () async {
     for (final bad in [
@@ -189,4 +200,25 @@ void main() {
     fake.send('cancel');
     await expectLater(run, throwsA(isA<RtdbError>()));
   });
+}
+
+class _Marked extends RequestServer {
+  new(super.db, super.worker, super.handlers);
+
+  final List<String> written = [];
+
+  @override
+  Map<String, Object?> bodyFor(String rid, Map<String, Object?> req) => {
+    'x': '$rid ${req['created']} ${super.bodyFor(rid, req)['x']}',
+  };
+
+  @override
+  Map<String, Object?> resultFor(String rid, Map<String, Object?> result) => {
+    ...result,
+    'status': 'logged',
+  };
+
+  @override
+  Future<void> onWritten(String rid, Map<String, Object?> result) async =>
+      written.add(rid);
 }

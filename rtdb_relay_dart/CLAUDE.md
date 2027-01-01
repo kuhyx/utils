@@ -12,6 +12,8 @@ await RequestServer(db, 'pc', {'echo': (body) async => {'x': body['x']}}).run();
 ```
 
 - `rtdb_relay_dart.dart` is the core: REST client, stream, layout, seal. `rtdb_relay_pc.dart` adds the worker and needs `dart:io`.
+- A worker that needs the id or the time of a request, or work after the answer, overrides `bodyFor`, `resultFor` or `onWritten` of `RequestServer`.
+- `rtdb_relay_testing.dart` has `LiveRtdb`, a fake database on a local port.
 - The core is a copy of `../rtdb_relay/dart`, which needs Flutter, so no worker could be compiled with it. A change to one goes into both. The phone package can export this core when all apps have moved to a new `crdt_sync` pin.
 - `relayHttpClient` gives up on a silent server. Log an error only with `describeError`: the text of a network error has the token in it.
 - The key derivation blocks the loop for about 90 ms, only at the start.

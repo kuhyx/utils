@@ -15,7 +15,7 @@ void main() {
   late RtdbClient db;
   setUp(() async {
     fake = await LiveRtdb.start();
-    db = fake.client();
+    db = fake.tutorClient();
   });
   tearDown(() async {
     db.close();

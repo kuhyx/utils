@@ -28,7 +28,7 @@ void main() {
   setUp(() async {
     lines.clear();
     fake = await LiveRtdb.start();
-    db = fake.client();
+    db = fake.tutorClient();
     await db.put(req, {'kind': 'echo', 'created': 1, 'body': <String, int>{}});
     fake.log.clear();
   });

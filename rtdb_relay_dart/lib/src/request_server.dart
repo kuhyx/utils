@@ -137,7 +137,10 @@ class RequestServer {
     if (req == null) {
       result = _failure(kind, 'unsealed', 'request was not sealed');
     } else if (handlers[kind] case final handler?) {
-      result = await _run(lease, kind! as String, handler, req['body']);
+      result = resultFor(
+        rid,
+        await _run(lease, kind! as String, handler, bodyFor(rid, req)),
+      );
     } else {
       result = _failure(kind, 'unknown_kind', "no handler for '$kind'");
     }
@@ -150,13 +153,30 @@ class RequestServer {
     final result = _finished[rid]!.result;
     await db.put('${_path(rid)}/result', result);
     _finished[rid] = (result: result, written: true);
+    await onWritten(rid, result);
   }
+
+  /// What the handler gets of [req], the opened request [rid]. A worker that
+  /// needs more than the body, as the time of the request, overrides it.
+  Map<String, Object?> bodyFor(String rid, Map<String, Object?> req) =>
+      switch (req['body']) {
+        final Map<String, Object?> body => body,
+        _ => {},
+      };
+
+  /// What is written for [rid], from the [result] of its handler.
+  Map<String, Object?> resultFor(String rid, Map<String, Object?> result) =>
+      result;
+
+  /// Comes after the [result] of [rid] is in the database, also when only a
+  /// later try could write it.
+  Future<void> onWritten(String rid, Map<String, Object?> result) async {}
 
   Future<Map<String, Object?>> _run(
     Lease lease,
     String kind,
     RequestHandler handler,
-    Object? body,
+    Map<String, Object?> body,
   ) async {
     var renewing = false;
     final keeper = Timer.periodic(renewEvery, (_) async {
@@ -171,7 +191,7 @@ class RequestServer {
       }
     });
     try {
-      final data = await handler(body is Map<String, Object?> ? body : {});
+      final data = await handler(body);
       return {...data, 'ok': true, 'kind': kind, 'at': kServerTime};
     } on RequestError catch (error) {
       return _failure(kind, error.code, error.message, retry: error.retry);
