@@ -71,7 +71,9 @@ def test_tools_delegate_to_driver() -> None:
     assert _call("key", name="Enter").startswith("default:key:")
     assert _call("scroll", dx=0, dy=1).startswith("default:scroll:")
     assert ":scroll:" in _call("scroll", dx=0, dy=1, at_x=2, at_y=3)
-    assert _call("wait", label="L").startswith("default:wait:")
+    assert _call("wait", label="L", row="R") == (
+        "default:wait:('L',):['contains', 'flag', 'gone', 'row', 'timeout']"
+    )
     assert _call("eval_js", expr="1").startswith("default:eval:")
     assert _call("console").startswith("default:console:")
 

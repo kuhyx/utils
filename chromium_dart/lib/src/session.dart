@@ -13,7 +13,7 @@ class CdpError implements Exception {
   /// What went wrong.
   final String message;
 
-  /// Whether the connection is gone.
+  /// Whether the connection is gone, or the browser stopped answering.
   final bool lost;
 
   @override
@@ -123,6 +123,7 @@ class CdpSession {
       _open.remove(id);
       throw CdpError(
         '$method: no answer in ${(within ?? patience).inSeconds}s',
+        lost: true,
       );
     } on CdpError catch (error) {
       throw CdpError('$method: ${error.message}', lost: error.lost);

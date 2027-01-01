@@ -137,7 +137,12 @@ def wait(
     return _run(
         app,
         lambda d: d.wait(
-            label, timeout=timeout, contains=contains, gone=gone, flag=flag
+            label,
+            timeout=timeout,
+            contains=contains,
+            gone=gone,
+            flag=flag,
+            row=row,
         ),
     )
 
