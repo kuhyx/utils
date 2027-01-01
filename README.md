@@ -214,6 +214,12 @@ music_theory @ git+https://github.com/kuhyx/utils@music-theory-v0.1.0#subdirecto
 ```
 The folder `music_theory_dart/` holds the same tool in `Dart`.
 
+## `sql_drills/` checks your `SQL`
+
+It runs your `SQL` on a real `MySQL` or `PostgreSQL`.
+Then it checks your rows.
+The folder `sql_drills_dart/` holds the same tool in `Dart`.
+
 ## `game_recording/` makes a film of a test run
 
 This package makes a film of one `session` of a game.
