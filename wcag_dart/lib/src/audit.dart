@@ -50,6 +50,8 @@ Future<void> _open(CdpSession page, String url) async {
   unawaited(loaded.then((_) {}, onError: (_) {}));
   final went = await page.call('Page.navigate', {'url': url}, _patience);
   if (went['errorText'] case final Object why) throw CdpError('$why');
+  // Another place in the page that is open (`#/list`) loads nothing by itself.
+  if (went['loaderId'] == null) await page.call('Page.reload', {}, _patience);
   await loaded;
   await page.evaluate(_settled);
 }

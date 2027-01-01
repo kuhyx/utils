@@ -87,6 +87,9 @@
         const [x, y] = [box.left + box.width / 2, box.top + box.height / 2];
         if (!hits(x, y)) {
           const top = document.elementFromPoint(x, y);
+          // The page under an open dialog or menu is not for use until that closes.
+          const layer = top?.closest("dialog[open],[aria-modal=true],[popover],[role=menu],[role=listbox]");
+          if (layer && !layer.contains(node)) continue;
           found.push({ rule: "target", where: where(node), what: `covered by ${top ? where(top) : "the edge of the screen"} (2.5.5)` });
           continue;
         }
@@ -185,7 +188,9 @@
 
     focus() {
       const found = [];
+      // Null for a part that is not seen: some show only when they have the focus.
       const look = (node) => {
+        if (!isSeen(node) || node.offsetWidth <= 1) return null;
         const s = getComputedStyle(node);
         const around = () => [behind(node.parentElement ?? node), behind(node)];
         const has = s.outlineStyle !== "none" && Number.parseFloat(s.outlineWidth) > 0 && rgba(s.outlineColor)[3] > 0.1;
@@ -193,7 +198,7 @@
       };
       // A radio that is hidden in a chip shows its ring on the chip.
       const wrappers = (node) =>
-        [node, node.parentElement, node.labels?.[0], node.closest("label")].filter((one) => one && isSeen(one) && one.offsetWidth > 1);
+        [node, node.parentElement, node.labels?.[0], node.closest("label")].filter(Boolean);
       const seen = new Set();
       for (const node of document.querySelectorAll(FOCUSABLE)) {
         if (!node.checkVisibility() || isOff(node) || ruledOn(node, "focus") || node.closest("[inert]")) continue;
@@ -206,8 +211,8 @@
         node.focus({ focusVisible: true, preventScroll: true });
         if (document.activeElement !== node) continue;
         const after = wrappers(node).map(look);
-        const changed = after.some((now, i) => now.rest !== before[i].rest);
-        const rings = after.filter((now, i) => now.ring && JSON.stringify(now.ring) !== JSON.stringify(before[i].ring)).map((now) => now.ring);
+        const changed = after.some((now, i) => now?.rest !== before[i]?.rest);
+        const rings = after.filter((now, i) => now?.ring && JSON.stringify(now.ring) !== JSON.stringify(before[i]?.ring)).map((now) => now.ring);
         if (rings.length === 0 && !changed) {
           found.push({ rule: "focus", where: where(node), what: "nothing shows that it has the focus (2.4.7)" });
         } else if (rings.length > 0) {

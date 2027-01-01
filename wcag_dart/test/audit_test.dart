@@ -12,13 +12,17 @@ void main() {
 
   setUpAll(() async {
     site = Directory.systemTemp.createTempSync('wcag-test-');
-    for (final name in ['good.html', 'bad.html']) {
+    for (final name in ['good.html', 'bad.html', 'layer.html']) {
       File('test/fixtures/$name').copySync('${site.path}/$name');
     }
     File('../web_ui/dist/ui.css').copySync('${site.path}/ui.css');
     server = await FolderServer.start(site);
     results = await auditPages([
-      for (final page in pagesIn(site)) '${server.url}$page',
+      for (final page in pagesIn(site))
+        // An address like that of an app with its own pages behind the `#`.
+        page.contains('layer')
+            ? '${server.url}$page#/open'
+            : '${server.url}$page',
     ], scripts: Directory('page'));
   });
 
@@ -36,6 +40,12 @@ void main() {
     final good = results.entries.where((one) => one.key.contains('good'));
     expect(good, hasLength(views.length));
     expect(good.expand((one) => one.value), isEmpty);
+  });
+
+  test('a page under a dialog, and a control seen only with the focus', () {
+    final layer = results.entries.where((one) => one.key.contains('layer'));
+    expect(layer, hasLength(views.length));
+    expect(layer.expand((one) => one.value), isEmpty);
   });
 
   for (final rule in [
