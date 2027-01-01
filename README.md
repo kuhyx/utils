@@ -250,6 +250,7 @@ You need both of them before you touch a theme file in a repo.
 You need them before you touch a `CSS` file or a style file too.
 The `unified-design-system` skill in `Claude Code` just has a link to this folder.
 That skill does not hold a copy.
+The folder `unified_design_system_dart/` holds its checks in `Dart`.
 
 ## `ts_config/` sets one bar for each `TypeScript` repo
 
