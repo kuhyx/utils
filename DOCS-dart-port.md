@@ -79,7 +79,7 @@ In this order: each one needs only those above it.
 | 25 | `music_theory` | 3642 | cleanup-plate, fifteen-dollar-siege, herosi, roadside-assistance, screen-locker | ports, numpy parts by hand; compare the sound sample by sample. cleanup-plate pins `music-theory-v0.1.0`: never move or delete that tag |
 | 26 | `sql_drills` | 1684 | testsAndMisc, tutor | ports the engine; the SQL and JSON drills stay as data |
 | 27 | `devstats` | 766 | run by hand | ports |
-| 28 | `coverage_gaps` | 378 | none found | ports last. The coverage command was dropped on 2026-11-27, so ask kuhy first if it can go |
+| 28 | `coverage_gaps` | 378 | no code; about 20 repos name the command in their `CLAUDE.md`, teatr-pw and archive among them | ports last. kuhy dropped the coverage command on 2026-11-27 in most repos: ask him before it is deleted |
 | 29 | `unified-design-system` (scripts) | 1474 | 20 repos read its tokens | ports the check scripts. Tokens, SVG and spec pages stay: data |
 | 30 | `gate_cap` | 484 | git hooks of every repo, `gate-cap` timer | `gate_budget.py` stays: it is a pytest plugin, and pytest loads only Python. It goes with the last Python test. Shell below |
 | 31 | `guard-lib` | 904 | digital-wellbeing, testsAndMisc, pacman hooks | ports; runs as root, so treat it like a lock app |

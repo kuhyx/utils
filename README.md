@@ -182,6 +182,11 @@ The first run of `vm` builds the code in `vmbox_dart/`.
 To go back to `Bash`, you set `UTILS_GATE=python`.
 You find the steps in `vmbox/README.md`.
 
+## `coverage_gaps/` lists the code that no test runs
+
+`coverage-gaps` lists each line that did not run in your tests.
+The first run builds the code in `coverage_gaps_dart/`.
+
 ## `app_errors/` takes in the error logs from my apps
 
 This code takes in the shared app error logs on the PC.

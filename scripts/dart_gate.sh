@@ -99,7 +99,8 @@ compile() {
 
 # Each launcher that git knows, as one line of plain words.
 launcher_words() {
-    git -C "$UTILS_ROOT" ls-files -z '*.sh' '*.py' vmbox/bin/vm ':!*/tests/*' ':!*_dart/*' |
+    git -C "$UTILS_ROOT" ls-files -z '*.sh' '*.py' vmbox/bin/vm \
+        coverage_gaps/bin/coverage-gaps ':!*/tests/*' ':!*_dart/*' |
         (cd "$UTILS_ROOT" && xargs -0 cat) | tr -s '\\\n",() ' ' '
 }
 
