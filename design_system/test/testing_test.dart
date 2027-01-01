@@ -237,6 +237,17 @@ void main() {
     );
   });
 
+  testWidgets('the theme and text size of the test come back', (tester) async {
+    final platform = tester.platformDispatcher
+      ..platformBrightnessTestValue = Brightness.dark
+      ..textScaleFactorTestValue = 1.5;
+    addTearDown(platform.clearAllTestValues);
+    await tester.pumpWidget(_app(const Text('Page')));
+    await expectWcagAaa(tester);
+    expect(platform.platformBrightness, Brightness.dark);
+    expect(platform.textScaleFactor, 1.5);
+  });
+
   testWidgets('the page under a dialog is not measured', (tester) async {
     await tester.pumpWidget(_app(const Text('Under')));
     await tester.pump();

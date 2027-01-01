@@ -47,6 +47,9 @@ Future<void> expectWcagAaa(
   }
   final semantics = tester.ensureSemantics();
   final platform = tester.platformDispatcher;
+  // What the test itself asked for comes back at the end.
+  final brightnessBefore = platform.platformBrightness;
+  final scaleBefore = platform.textScaleFactor;
   final faults = <String>{};
   try {
     for (final brightness in Brightness.values) {
@@ -60,12 +63,12 @@ Future<void> expectWcagAaa(
       ];
       faults.addAll([for (final fault in found) '${brightness.name}: $fault']);
     }
-    platform.clearPlatformBrightnessTestValue();
+    platform.platformBrightnessTestValue = brightnessBefore;
     faults.addAll(await _cutOff(tester, reflow: reflow));
   } finally {
     platform
-      ..clearPlatformBrightnessTestValue()
-      ..clearTextScaleFactorTestValue();
+      ..platformBrightnessTestValue = brightnessBefore
+      ..textScaleFactorTestValue = scaleBefore;
     semantics.dispose();
   }
   await _settle(tester);
@@ -190,9 +193,11 @@ Future<List<String>> _cutOff(
   final size = view.physicalSize;
   try {
     state = 'text at 200%';
-    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    final platform = tester.platformDispatcher;
+    final scale = platform.textScaleFactor;
+    platform.textScaleFactorTestValue = 2;
     await _settle(tester);
-    tester.platformDispatcher.clearTextScaleFactorTestValue();
+    platform.textScaleFactorTestValue = scale;
     if (reflow) {
       state = 'a window 320 px wide';
       view.physicalSize = Size(320 * view.devicePixelRatio, size.height);

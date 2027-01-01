@@ -235,6 +235,57 @@ void main() {
     semantics.dispose();
   });
 
+  testWidgets('a change of theme while a bar is up leaves it readable', (
+    tester,
+  ) async {
+    addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+    for (final error in [false, true]) {
+      tester.platformDispatcher.platformBrightnessTestValue = Brightness.light;
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildLightTheme(),
+          darkTheme: buildDarkTheme(),
+          home: Scaffold(
+            body: Builder(
+              builder: (context) => ElevatedButton(
+                onPressed: () => showMark(
+                  context,
+                  const Text('Saved'),
+                  error: error,
+                  action: (icon: Icons.undo, label: 'Undo', onPressed: () {}),
+                ),
+                child: const Text('go'),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('go'));
+      await tester.pump(const Duration(seconds: 1));
+      tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
+      await tester.pump();
+      // The theme turns first, and then the button by itself.
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pump(const Duration(seconds: 1));
+      final bar = tester.widget<Material>(
+        find
+            .descendant(
+              of: find.byType(SnackBar),
+              matching: find.byType(Material),
+            )
+            .first,
+      );
+      for (final part in [find.text('Saved'), find.byIcon(Icons.undo)]) {
+        expect(
+          _contrast(_colorOf(tester, part)!, bar.color!),
+          greaterThanOrEqualTo(7),
+          reason: '$part, error: $error',
+        );
+      }
+      await tester.pumpAndSettle(const Duration(seconds: 9));
+    }
+  });
+
   testWidgets('says nothing once its screen is gone', (tester) async {
     late BuildContext gone;
     await _pumpMessengerScreen(tester, (context) => gone = context);

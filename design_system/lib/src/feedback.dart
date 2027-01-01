@@ -67,18 +67,19 @@ ScaffoldFeatureController<SnackBar, SnackBarClosedReason>? showMark(
     Row(
       children: [
         Expanded(child: mark),
-        IconButton(
-          // The name sits on the icon: around the button it would be a node of
-          // its own, and the button itself would have none.
-          icon: Icon(action.icon, semanticLabel: action.label),
-          // The bar has a fill of its own, so not the ink of the page.
-          color: error
-              ? context.statusColors.onStatus
-              : Theme.of(context).colorScheme.onInverseSurface,
-          onPressed: () {
-            messenger.hideCurrentSnackBar();
-            action.onPressed();
-          },
+        Builder(
+          builder: (context) => IconButton(
+            // The name sits on the icon: around the button it would be a node
+            // of its own, and the button itself would have none.
+            icon: Icon(action.icon, semanticLabel: action.label),
+            // The bar has a fill of its own, so not the ink of the page but
+            // that of the words, as [_show] sets it.
+            color: DefaultTextStyle.of(context).style.color,
+            onPressed: () {
+              messenger.hideCurrentSnackBar();
+              action.onPressed();
+            },
+          ),
         ),
       ],
     ),
@@ -102,24 +103,31 @@ ScaffoldFeatureController<SnackBar, SnackBarClosedReason>? _show(
   // user has already moved on from, and shows up seconds late.
   messenger.clearSnackBars();
   final colors = context.statusColors;
-  final foreground = error
-      ? colors.onStatus
-      : Theme.of(context).colorScheme.onInverseSurface;
   return messenger.showSnackBar(
     SnackBar(
-      content: IconTheme.merge(
-        data: IconThemeData(color: foreground),
-        child: DefaultTextStyle.merge(
-          style: TextStyle(color: foreground),
-          child: content,
-        ),
+      content: Builder(
+        builder: (context) {
+          // The fill of an error is fixed when it is shown, and so is its ink.
+          // The plain bar takes its fill from the theme of the moment: an ink
+          // from before a change of theme could not be read on it.
+          final ink = error
+              ? colors.onStatus
+              : Theme.of(context).colorScheme.onInverseSurface;
+          return IconTheme.merge(
+            data: IconThemeData(color: ink),
+            child: DefaultTextStyle.merge(
+              style: TextStyle(color: ink),
+              child: content,
+            ),
+          );
+        },
       ),
       backgroundColor: error ? colors.danger : null,
       action: action == null
           ? null
           : SnackBarAction(
               label: action.label,
-              textColor: error ? foreground : null,
+              textColor: error ? colors.onStatus : null,
               onPressed: action.onPressed,
             ),
       persist: false,
