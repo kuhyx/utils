@@ -62,6 +62,25 @@ void main() {
     );
   });
 
+  testWidgets('a line of text is not the background of the next', (
+    tester,
+  ) async {
+    const style = TextStyle(fontSize: 16, height: 1);
+    await tester.pumpWidget(
+      _app(
+        const Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text('a wide first line', style: style),
+            Text('next', style: style),
+            Text('a wide third line', style: style),
+          ],
+        ),
+      ),
+    );
+    await expectWcagAaa(tester);
+  });
+
   testWidgets('a small target, a nameless one and a mouse-only one fail', (
     tester,
   ) async {

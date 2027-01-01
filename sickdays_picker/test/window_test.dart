@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:ui';
 
+import 'package:design_system/testing.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -134,5 +135,12 @@ void main() {
         .where((text) => text.runes.every((rune) => rune < 0xE000));
     expect(texts, isNotEmpty);
     expect(texts, everyElement(matches(RegExp(r'^[0-9-]+$'))));
+  });
+
+  testWidgets('holds WCAG 2.2 AAA', (tester) async {
+    await open(tester);
+    await expectWcagAaa(tester);
+    await tester.tapKey('day-2026-10-22');
+    await expectWcagAaa(tester);
   });
 }

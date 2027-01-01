@@ -1,4 +1,5 @@
 import 'package:design_system/design_system.dart';
+import 'package:design_system/testing.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -55,6 +56,14 @@ PageRoute<T> _route<T>(RouteSettings settings, WidgetBuilder builder) =>
     );
 
 void main() {
+  testWidgets('holds WCAG 2.2 AAA, closed and open', (tester) async {
+    await _pump(tester);
+    await expectWcagAaa(tester);
+    await tester.tap(_logo);
+    await tester.pumpAndSettle();
+    await expectWcagAaa(tester);
+  });
+
   testWidgets('shows only the logo, named for screen readers', (tester) async {
     final handle = tester.ensureSemantics();
     final opened = await _pump(tester);

@@ -36,7 +36,7 @@ class AnsweredByLabel extends StatelessWidget {
         Icon(
           small ? Icons.warning_amber_rounded : Icons.smartphone,
           size: AppSpacing.md,
-          color: small ? AppPalette.warning : muted,
+          color: small ? context.statusColors.warning : muted,
         ),
         const SizedBox(width: AppSpacing.xs),
         Flexible(

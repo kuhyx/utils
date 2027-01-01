@@ -73,9 +73,13 @@ class _RelayGateState extends State<RelayGate> {
   Widget build(BuildContext context) => switch (_step) {
     _Step.open => widget.builder(context, widget.door.client),
     _Step.wait => const _Middle([AppProgress()]),
-    _Step.noConfig => const _Middle([
-      Icon(Icons.storage, size: _mark, color: AppPalette.danger),
-      Text('Unconfigured'),
+    _Step.noConfig => _Middle([
+      Icon(
+        Icons.storage,
+        size: _mark,
+        color: Theme.of(context).colorScheme.error,
+      ),
+      const Text('Unconfigured'),
     ]),
     _Step.offline => _Middle([
       const Icon(Icons.cloud_off, size: _mark),
@@ -86,7 +90,10 @@ class _RelayGateState extends State<RelayGate> {
       const Icon(Icons.account_circle_outlined, size: _mark),
       FilledButton(onPressed: _signIn, child: const Text('Login')),
       if (_error.isNotEmpty)
-        Text(_error, style: const TextStyle(color: AppPalette.danger)),
+        Text(
+          _error,
+          style: TextStyle(color: Theme.of(context).colorScheme.error),
+        ),
     ]),
     _Step.locked => _Middle([
       const Text('Passphrase'),

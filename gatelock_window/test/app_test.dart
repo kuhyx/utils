@@ -1,4 +1,5 @@
 import 'package:flutter/services.dart';
+import 'package:design_system/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gatelock_window/gatelock_window.dart';
 import 'package:gatelock_window/src/demo_lock.dart';
@@ -144,6 +145,7 @@ void main() {
     expect(last.bottom, lessThanOrEqualTo(area.height));
     // FakeScreen has a 4K monitor: twice the line of 12 px.
     expect(last.height, greaterThanOrEqualTo(24));
+    await expectWcagAaa(tester, reflow: false);
   });
 
   group('the demo', () {

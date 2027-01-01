@@ -1,4 +1,6 @@
 import 'package:crdt_sync/crdt_sync.dart' show InMemoryCredentialStore;
+import 'package:design_system/design_system.dart';
+import 'package:design_system/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -32,6 +34,8 @@ RelayDoor door(RelayFirebaseConfig config) {
 Future<void> show(WidgetTester tester, RelayFirebaseConfig config) async {
   await tester.pumpWidget(
     MaterialApp(
+      theme: buildLightTheme(),
+      darkTheme: buildDarkTheme(),
       home: RelayGate(
         door: door(config),
         builder: (_, _) => const Text('the app'),
@@ -69,5 +73,21 @@ void main() {
     );
     expect(find.text('Unconfigured'), findsOneWidget);
     expect(find.text('the app'), findsNothing);
+  });
+
+  testWidgets('holds WCAG 2.2 AAA', (tester) async {
+    for (final id in ['', 'id']) {
+      await tester.pumpWidget(const SizedBox());
+      await show(
+        tester,
+        RelayFirebaseConfig(
+          apiKey: id,
+          databaseUrl: id.isEmpty ? '' : 'https://fake',
+          syncUid: id,
+          serverClientId: id,
+        ),
+      );
+      await expectWcagAaa(tester);
+    }
   });
 }

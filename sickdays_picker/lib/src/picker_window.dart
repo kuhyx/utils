@@ -114,7 +114,9 @@ class _PickerWindowState extends State<PickerWindow> {
               child: LayoutBuilder(
                 builder: (context, box) => SingleChildScrollView(
                   child: Flex(
-                    direction: box.maxWidth < _wide
+                    direction:
+                        box.maxWidth <
+                            MediaQuery.textScalerOf(context).scale(_wide)
                         ? Axis.vertical
                         : Axis.horizontal,
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -185,8 +187,9 @@ class _PickerWindowState extends State<PickerWindow> {
       ),
       for (final MapEntry(key: day, value: kept) in _sick.entries)
         if (!(day < _today))
-          Row(
+          Wrap(
             key: ValueKey('ahead-$day'),
+            crossAxisAlignment: WrapCrossAlignment.center,
             spacing: AppSpacing.sm,
             children: [
               Text('$day'),

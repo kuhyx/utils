@@ -28,16 +28,27 @@ Future<List<String>> contrastFaults(
   final shot = await _Shot.take(tester, view);
   final exempt = {for (final finder in skip) ...finder.evaluate()};
   final faults = <String>[];
-  for (final element in [
-    ...find.byType(RichText).evaluate(),
-    ...find.byType(EditableText).evaluate(),
-  ]) {
-    final box = _boxOf(element);
-    if (box == null || _isExempt(element, exempt)) {
+  final places = <Element, Rect>{
+    for (final element in [
+      ...find.byType(RichText).evaluate(),
+      ...find.byType(EditableText).evaluate(),
+    ])
+      if (_boxOf(element) case final box?)
+        if (_visible(box, view) case final place?) element: place,
+  };
+  for (final MapEntry(key: element, value: place) in places.entries) {
+    final box = _boxOf(element)!;
+    if (_isExempt(element, exempt)) {
       continue;
     }
-    final place = _visible(box, view);
-    final ground = place == null ? null : shot.around(place);
+    // A line of text right above or below is no background.
+    final ground = shot.around(place, [
+      for (final other in places.entries)
+        if (other.key != element &&
+            !other.value.contains(place.center) &&
+            other.value.overlaps(place.inflate(1)))
+          other.value,
+    ]);
     if (ground == null) {
       continue;
     }
@@ -211,8 +222,9 @@ class _Shot {
     return shot!;
   }
 
-  /// The commonest colour in the line of pixels just outside [place].
-  Color? around(Rect place) {
+  /// The commonest colour in the line of pixels just outside [place], less
+  /// those in [texts].
+  Color? around(Rect place, List<Rect> texts) {
     final box = place.inflate(1);
     final left = box.left.floor();
     final right = box.right.ceil() - 1;
@@ -220,7 +232,12 @@ class _Shot {
     final bottom = box.bottom.ceil() - 1;
     final count = <int, int>{};
     void look(int x, int y) {
-      if (x >= 0 && y >= 0 && x < _width && y < _height) {
+      final spot = Offset(x + 0.5, y + 0.5);
+      if (x >= 0 &&
+          y >= 0 &&
+          x < _width &&
+          y < _height &&
+          !texts.any((text) => text.contains(spot))) {
         final pixel = _bytes.getUint32((y * _width + x) * 4);
         count[pixel] = (count[pixel] ?? 0) + 1;
       }

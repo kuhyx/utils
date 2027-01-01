@@ -125,8 +125,8 @@ class _KeepPanelState extends State<KeepPanel> {
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: AppSpacing.sm,
         children: [
-          Row(
-            mainAxisSize: MainAxisSize.min,
+          Wrap(
+            crossAxisAlignment: WrapCrossAlignment.center,
             spacing: AppSpacing.sm,
             children: [
               Icon(
@@ -168,8 +168,7 @@ class _KeepPanelState extends State<KeepPanel> {
     ),
   );
 
-  Widget _buttons() => Row(
-    mainAxisSize: MainAxisSize.min,
+  Widget _buttons() => Wrap(
     spacing: AppSpacing.sm,
     children: [
       if (_closed == null)

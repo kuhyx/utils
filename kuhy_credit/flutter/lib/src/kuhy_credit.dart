@@ -109,18 +109,20 @@ class _KuhyCreditState extends State<KuhyCredit> {
   Widget build(BuildContext context) {
     final above = !widget.below;
     final end = !widget.alignStart;
-    final logo = Semantics(
-      button: true,
-      expanded: _portal.isShowing,
-      label: kCreditText,
-      excludeSemantics: true,
-      onTap: _toggle,
-      child: Focus(
-        focusNode: _logoFocus,
-        child: AppTap(
-          key: KuhyCredit.logoKey,
-          onTap: _toggle,
-          child: _Logo(size: widget.size),
+    // Merged, not excluded: a screen reader must see that a key reaches it.
+    final logo = MergeSemantics(
+      child: Semantics(
+        button: true,
+        expanded: _portal.isShowing,
+        label: kCreditText,
+        child: Focus(
+          focusNode: _logoFocus,
+          includeSemantics: false,
+          child: AppTap(
+            key: KuhyCredit.logoKey,
+            onTap: _toggle,
+            child: ExcludeSemantics(child: _Logo(size: widget.size)),
+          ),
         ),
       ),
     );
@@ -186,24 +188,23 @@ class _Panel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Semantics(
-      link: true,
-      label: kCreditText,
-      excludeSemantics: true,
-      onTap: onTap,
-      child: Focus(
-        focusNode: focusNode,
-        onKeyEvent: onKey,
-        child: AppCard(
-          key: KuhyCredit.panelKey,
-          onTap: onTap,
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            spacing: kSpaceSm,
-            children: [
-              _Logo(size: size),
-              const Text(kCreditText, textDirection: TextDirection.ltr),
-            ],
+    return MergeSemantics(
+      child: Semantics(
+        link: true,
+        child: Focus(
+          focusNode: focusNode,
+          onKeyEvent: onKey,
+          child: AppCard(
+            key: KuhyCredit.panelKey,
+            onTap: onTap,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              spacing: kSpaceSm,
+              children: [
+                _Logo(size: size),
+                const Text(kCreditText, textDirection: TextDirection.ltr),
+              ],
+            ),
           ),
         ),
       ),
