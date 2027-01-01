@@ -63,8 +63,15 @@ Future<List<String>> contrastFaults(
     // one in a badge, or the border of a pill. What is behind a text shows when
     // the text is not painted.
     if (found.isNotEmpty && box is RenderParagraph) {
-      final bare = await _Shot.without(tester, view, box);
+      final bare = await _Shot.inked(tester, view, box, _clear);
       found = _faint(element, opacity, bare.behind(place, others) ?? ground);
+      // A text that no colour can show lies under something, as an open menu.
+      if (found.isNotEmpty) {
+        final loud = await _Shot.inked(tester, view, box, _loud);
+        if (!loud.differs(bare, place)) {
+          continue;
+        }
+      }
     }
     faults.addAll(found);
   }
@@ -90,19 +97,25 @@ List<String> _faint(Element element, double opacity, Color ground) {
   return faults;
 }
 
-/// [span] with no glyph to see; a background of its own stays.
-InlineSpan _unpainted(InlineSpan span) {
+/// The inks of a text that is left out, and of one that stands out.
+const Color _clear = Color(0x00000000);
+const Color _loud = Color(0xFFFF00FF);
+
+/// [span] with its glyphs in [ink]; a background of its own stays.
+InlineSpan _inked(InlineSpan span, Color ink) {
   if (span is! TextSpan) {
     return span;
   }
-  const clear = Color(0x00000000);
   final style = span.style ?? const TextStyle();
   return TextSpan(
     text: span.text,
     style: style.foreground == null
-        ? style.copyWith(color: clear)
-        : style.copyWith(foreground: Paint()..color = clear),
-    children: span.children?.map(_unpainted).toList(),
+        ? style.copyWith(color: ink)
+        : style.copyWith(foreground: Paint()..color = ink),
+    children: [
+      for (final child in span.children ?? const <InlineSpan>[])
+        _inked(child, ink),
+    ],
   );
 }
 
@@ -258,19 +271,35 @@ class _Shot {
     return shot!;
   }
 
-  /// The page with the text of [paragraph] left out.
-  static Future<_Shot> without(
+  /// The page with the text of [paragraph] in [ink].
+  static Future<_Shot> inked(
     WidgetTester tester,
     RenderView view,
     RenderParagraph paragraph,
+    Color ink,
   ) async {
     final text = paragraph.text;
-    paragraph.text = _unpainted(text);
+    paragraph.text = _inked(text, ink);
     await tester.pump();
     final shot = await take(tester, view);
     paragraph.text = text;
     await tester.pump();
     return shot;
+  }
+
+  /// Whether a pixel in [place] is not the same in [other].
+  bool differs(_Shot other, Rect place) {
+    final right = math.min(place.right.ceil(), _width);
+    final bottom = math.min(place.bottom.ceil(), _height);
+    for (var y = math.max(place.top.floor(), 0); y < bottom; y++) {
+      for (var x = math.max(place.left.floor(), 0); x < right; x++) {
+        final at = (y * _width + x) * 4;
+        if (_bytes.getUint32(at) != other._bytes.getUint32(at)) {
+          return true;
+        }
+      }
+    }
+    return false;
   }
 
   /// The commonest colour in the line of pixels just outside [place], less

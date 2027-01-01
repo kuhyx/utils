@@ -257,6 +257,21 @@ void main() {
     expect(menus, 2);
   });
 
+  testWidgets('a pin takes the ink that reads best on its colour', (
+    tester,
+  ) async {
+    Future<Color?> inkOn(int fill) async {
+      await tester.pumpWidget(
+        page(AppPin(color: Color(fill), child: const Icon(Icons.home))),
+      );
+      return IconTheme.of(tester.element(find.byIcon(Icons.home))).color;
+    }
+
+    expect(await inkOn(0xFF102030), AppPalette.textOnDark);
+    // A light ink would be 2.97:1 here, under the 3:1 of a sign.
+    expect(await inkOn(0xFF4285F4), AppPalette.onFill);
+  });
+
   testWidgets('dots, pins and surfaces draw their one look', (tester) async {
     await tester.pumpWidget(
       page(

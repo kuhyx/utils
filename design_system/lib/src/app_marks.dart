@@ -88,6 +88,13 @@ class AppPageDots extends StatelessWidget {
   }
 }
 
+/// The contrast of two colours, as WCAG counts it.
+double _ratio(Color a, Color b) {
+  final one = a.computeLuminance() + 0.05;
+  final two = b.computeLuminance() + 0.05;
+  return one > two ? one / two : two / one;
+}
+
 /// A round mark with a sign in it: a place on a map, a person's letter, the
 /// number of today.
 class AppPin extends StatelessWidget {
@@ -107,7 +114,8 @@ class AppPin extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final fill = color ?? scheme.primary;
-    final ink = ThemeData.estimateBrightnessForColor(fill) == Brightness.dark
+    final ink =
+        _ratio(AppPalette.textOnDark, fill) > _ratio(AppPalette.onFill, fill)
         ? AppPalette.textOnDark
         : AppPalette.onFill;
     return SizedBox.square(

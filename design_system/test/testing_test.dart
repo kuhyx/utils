@@ -248,6 +248,28 @@ void main() {
     expect(platform.textScaleFactor, 1.5);
   });
 
+  testWidgets('a text under an open menu is not judged, one beside it is', (
+    tester,
+  ) async {
+    Widget at(double left) => Stack(
+      children: [
+        Positioned(
+          left: left,
+          top: 20,
+          child: const Text('Mon', style: TextStyle(color: Color(0xFF808080))),
+        ),
+        const Positioned(
+          width: 160,
+          height: 100,
+          child: ColoredBox(color: Color(0xFF777777)),
+        ),
+      ],
+    );
+    await tester.pumpWidget(_app(at(20)));
+    await expectWcagAaa(tester);
+    await fails(tester, at(200), '"Mon" is');
+  });
+
   testWidgets('the page under a dialog is not measured', (tester) async {
     await tester.pumpWidget(_app(const Text('Under')));
     await tester.pump();
