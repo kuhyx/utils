@@ -8,7 +8,7 @@ resolution-markers = [
 
 [[package]]
 name = "app-errors"
-version = "0.1.6"
+version = "0.1.8"
 source = { virtual = "." }
 dependencies = [
     { name = "crdt-sync" },
@@ -26,7 +26,7 @@ test = [
 requires-dist = [
     { name = "crdt-sync", git = "https://github.com/kuhyx/utils?subdirectory=crdt-sync&rev=crdt-sync-v0.11.1" },
     { name = "jsonschema", marker = "extra == 'test'", specifier = "==4.26.0" },
-    { name = "kuhy-credit", git = "https://github.com/kuhyx/utils?subdirectory=kuhy_credit&rev=kuhy-credit-v0.3.7" },
+    { name = "kuhy-credit", git = "https://github.com/kuhyx/utils?subdirectory=kuhy_credit&rev=kuhy-credit-v0.4.16" },
     { name = "pytest", marker = "extra == 'test'", specifier = "==9.2.0" },
     { name = "pytest-cov", marker = "extra == 'test'", specifier = "==7.1.0" },
 ]
@@ -400,8 +400,8 @@ wheels = [
 
 [[package]]
 name = "kuhy-credit"
-version = "0.3.7"
-source = { git = "https://github.com/kuhyx/utils?subdirectory=kuhy_credit&rev=kuhy-credit-v0.3.7#3b3759a117d3b5d2d93a81660e0f2b006447e7b2" }
+version = "0.4.16"
+source = { git = "https://github.com/kuhyx/utils?subdirectory=kuhy_credit&rev=kuhy-credit-v0.4.16#c6f5da4f82a0bd206aaafbcbec7ff44e493184e3" }
 
 [[package]]
 name = "packaging"
