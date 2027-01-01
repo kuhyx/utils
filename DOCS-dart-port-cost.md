@@ -44,6 +44,19 @@ You find the rules in `DOCS-dart-port.md`.
 | Tokens put in the cache | 0.6 M |
 | Tokens read from the cache | 10 M |
 
+## This table shows the cost of `wake-alarm` on 2027-01-01
+
+| What | wake-alarm |
+|---|---|
+| Python lines replaced | 6800, and 8800 of tests |
+| Dart lines written | 4900, and 2200 of tests |
+| Hours of work | 2.0 |
+| Sessions | 8 |
+| Turns (answers of the model) | 210 |
+| Tokens written by the model | 0.3 M |
+| Tokens put in the cache | 1.2 M |
+| Tokens read from the cache | 20 M |
+
 ## This table says how to read the cost
 
 | Word | What it means |
@@ -85,6 +98,15 @@ You find the rules in `DOCS-dart-port.md`.
 |---|---|---|
 | old | the gate took a full build queue for a red test | fixed: the script gives back 75 |
 
+## This table lists the bugs of `wake-alarm`
+
+| Code | Bug | State |
+|---|---|---|
+| new | `ring-wav` without its folder crashed | a test found it, fixed |
+| changed | with no bar, a message replaces the box with the dots | on purpose |
+| changed | a stopped ring ends with code 0, not 143 | on purpose: a stop is no error |
+| tests | the first plan left out two tests of the phone code | now in Dart too |
+
 ## This table shows what we do not know yet
 
 | Thing | State |
@@ -109,13 +131,13 @@ You find the rules in `DOCS-dart-port.md`.
 
 | Group | Lines | Hours of work | Tokens read from the cache |
 |---|---|---|---|
-| Lock apps: book-guard 19200, wake-alarm 8600, home-guard 3700 | 32000 | 3 to 15 | 0.06 to 0.5 billion |
+| Lock apps: book-guard 19200, home-guard 3700 | 23000 | 2 to 11 | 0.04 to 0.4 billion |
 | todoImplementer 72100, tutor 62400, signal-bot 49300, foss-audit 26400, digital-wellbeing 14700 | 225000 | 23 to 107 | 0.4 to 3.4 billion |
 | Rest of `~/src`: about 50 repos, cs2-coach 43500 and ksiegowosc 20000 the largest | 194000 | 19 to 92 | 0.3 to 2.9 billion |
 | Go: unified-messenger 9000, diskmap 3900, foss-phone-suite 900, mail-client 400 | 14000 | 1 to 7 | 0.02 to 0.2 billion |
 | Games to Godot: margin-call 8800, mahjong-teacher 6000, parody-factory-builder 1900 | 17000 | 2 to 8 | 0.03 to 0.3 billion |
 | testsAndMisc, before pruning | 26000 | 3 to 12 | 0.04 to 0.4 billion |
-| Sum | 508000 | 51 to 241 | 0.9 to 7.7 billion |
+| Sum | 499000 | 50 to 237 | 0.8 to 7.6 billion |
 
 ## This table says how to read the next moves
 
@@ -126,6 +148,7 @@ You find the rules in `DOCS-dart-port.md`.
 | Low number | the speed of the two lock apps, 10000 lines per hour; for Python apps |
 | High number | the speed of the libraries, 2100 lines per hour |
 | Speed of `leetcode-guard` | 2400 lines per hour: its checks run a real browser |
+| Speed of `wake-alarm` | 3400 lines per hour |
 | TypeScript and games | take the high number: nobody has measured their speed yet |
 | mautrix bridges | not in the sum: the note for unified-messenger measures their size first |
 | Shell | not in the sum: 140000 lines, and most of them stay |
