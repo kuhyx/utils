@@ -97,11 +97,26 @@ class CdpSession {
     String method, [
     Map<String, Object?> params = const {},
     Duration? within,
+  ]) => _send({'method': method, 'params': params}, within);
+
+  /// The same for a worker of the page. Its [session] id comes with the event
+  /// `Target.attachedToTarget` after `Target.setAutoAttach` with `flatten`;
+  /// its events are among [events].
+  Future<Map<String, Object?>> callIn(
+    String session,
+    String method, [
+    Map<String, Object?> params = const {},
+  ]) => _send({'sessionId': session, 'method': method, 'params': params});
+
+  Future<Map<String, Object?>> _send(
+    Map<String, Object?> command, [
+    Duration? within,
   ]) async {
+    final method = command['method'];
     if (_ended) throw CdpError('$method: connection lost', lost: true);
     final id = ++_last;
     final answer = _open[id] = Completer();
-    _socket.add(jsonEncode({'id': id, 'method': method, 'params': params}));
+    _socket.add(jsonEncode({'id': id, ...command}));
     try {
       return await answer.future.timeout(within ?? patience);
     } on TimeoutException {

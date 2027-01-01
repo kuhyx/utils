@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import subprocess
 from pathlib import Path
 from types import SimpleNamespace
@@ -153,3 +154,19 @@ def test_a_passed_check_is_not_run_again(
     publish.main(check)
     publish.main([*check, "--fresh"])
     assert len(seen) == 5
+
+
+def test_key_sees_a_change_in_the_second_of_the_commit(repo: Path) -> None:
+    def git(*args: str) -> None:
+        subprocess.run(["git", "-C", str(repo), *args], check=True)
+
+    source = repo / "src.txt"
+    git("config", "core.trustctime", "false")
+    os.utime(source, (1_000_000_000, 1_000_000_000))
+    git("add", "-A")
+    os.utime(repo / ".git/index", (1_000_000_000, 1_000_000_000))
+    before = reuse.key(repo, APP)
+    with source.open("r+") as file:  # the same inode, size and time
+        file.write("two")
+    os.utime(source, (1_000_000_000, 1_000_000_000))
+    assert reuse.key(repo, APP) != before

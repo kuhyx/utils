@@ -96,7 +96,8 @@ def key(repo: Path, app: SiteApp) -> str:
                 "GIT_ALTERNATE_OBJECT_DIRECTORIES": objects,
             }
             if index.is_file():
-                shutil.copyfile(index, f"{tmp}/index")
+                # With its time: by that git knows which files it must read again.
+                shutil.copy2(index, f"{tmp}/index")
             _git(repo, "add", "-A", env=env)
             tree = _flutter_inputs(repo, env) or _git(repo, "write-tree", env=env)
     except (OSError, subprocess.CalledProcessError):
