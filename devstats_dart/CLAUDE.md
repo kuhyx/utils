@@ -2,7 +2,7 @@
 
 Dart twin of `../devstats`: same command line, same tables, same warnings, same page and the same `DOCS-comparison.md`. It only reads the repos.
 
-`bin/devstats.dart` is the program. The environment variable `DEVSTATS_DOC` names the file of `--write`, because a compiled program does not know where the repo is; without it, it is `devstats/DOCS-comparison.md` in the current folder.
+`bin/devstats.dart` is the program; `../devstats/run.sh` and `python -m devstats` run it compiled, `UTILS_GATE=python` runs the Python one. The environment variable `DEVSTATS_DOC` names the file of `--write`, because a compiled program does not know where the repo is; without it, it is `devstats/DOCS-comparison.md` in the current folder.
 
 Differences from Python, on purpose:
 

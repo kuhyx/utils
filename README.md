@@ -306,4 +306,5 @@ It drops code from other repos and data files too.
 It prints the counts next to the ones from [this page](https://veszelovszki.com/a/tpe/).
 `--by-repo [N]` adds a top `N` table, but just in the shell.
 The `--write` flag builds the file [`devstats/DOCS-comparison.md`](devstats/DOCS-comparison.md) from scratch.
-The folder `devstats_dart/` holds the same tool in `Dart`.
+The command runs the `Dart` code in `devstats_dart/`.
+With `UTILS_GATE=python` it runs the old code.

@@ -33,6 +33,8 @@ def isolated_git(tmp_path_factory: pytest.TempPathFactory, monkeypatch: pytest.M
     monkeypatch.setenv("GIT_CONFIG_GLOBAL", str(cfg))
     monkeypatch.setenv("GIT_CONFIG_NOSYSTEM", "1")
     monkeypatch.setenv("TZ", "UTC")
+    # The Python program is meant here; the compiled one is found under HOME.
+    monkeypatch.setenv("UTILS_GATE", "python")
 
 
 def run(cwd: Path, *args: str, env: dict[str, str] | None = None) -> str:

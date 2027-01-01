@@ -11,6 +11,7 @@ from __future__ import annotations
 import os
 import shutil
 import subprocess
+import sys
 import time
 from pathlib import Path
 
@@ -18,6 +19,7 @@ import pytest
 
 from .conftest import DAY, lines
 
+GATES = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "kuhy-utils" / "gates"
 RUN_SH = Path(__file__).resolve().parents[1] / "run.sh"
 # What run.sh needs besides python3 and git, for the stripped-PATH cases.
 BASE_TOOLS = ("bash", "realpath", "dirname", "mkdir", "cat", "setsid", "env")
@@ -54,6 +56,28 @@ def test_run_prints_tables_writes_report_and_no_warnings(src: Path) -> None:
     page = report_path().read_text()
     assert page.startswith("<!doctype html>")
     assert 'class="chart"' in page
+
+
+@pytest.mark.skipif(not shutil.which("dart"), reason="no dart to compile with")
+def test_the_dart_program_gives_the_same(src: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Both ways of run.sh, and `python -m devstats` by its name; the python3 on PATH only says it ran."""
+    words = ("--no-open", "--root", str(src), "--by-repo")
+    python = run_sh(*words)
+    page = report_path().read_text()
+    monkeypatch.setenv("UTILS_GATE", "dart")
+    monkeypatch.setenv("UTILS_GATE_CACHE", str(GATES))
+    bindir, log = tmp_path / "bin", tmp_path / "python3.log"
+    bindir.mkdir()
+    _recorder(bindir, "python3", log)
+    report_path().unlink()
+    dart = run_sh(*words, path=f"{bindir}:{os.environ['PATH']}")
+    assert not log.exists()
+    assert (dart.returncode, dart.stdout, dart.stderr) == (python.returncode, python.stdout, python.stderr)
+    assert report_path().read_text() == page
+    module = subprocess.run([sys.executable, "-P", "-m", "devstats", "compare", "--nope"], check=False, text=True,
+                            capture_output=True, env={**os.environ, "PYTHONPATH": str(RUN_SH.parents[1])})
+    assert module.returncode == 2
+    assert "unrecognized arguments: --nope" in module.stderr
 
 
 def test_run_from_inside_the_package_dir(src: Path) -> None:

@@ -1,8 +1,9 @@
 #!/bin/bash
 # ============================================================================
-# One-shot devstats run: installs python3/git when missing (pacman), runs
-# `python -m devstats compare` over ~/src (or the given --root), prints the
-# tables, writes ~/data/devstats/report.html and opens it unless --no-open.
+# One-shot devstats run: installs git when missing (pacman), runs the compiled
+# devstats_dart over ~/src (or the given --root), prints the tables, writes
+# ~/data/devstats/report.html and opens it unless --no-open.
+# Without dart, or with UTILS_GATE=python, it runs `python -m devstats`.
 # Works from any cwd: the repo root is found from this script's own path.
 # Usage: run.sh [--no-open] [compare flags...]   (run.sh --help lists them)
 # Exit: devstats' own code (2 = no repos), 3 = setup failed.
@@ -17,27 +18,36 @@ readonly REPO_ROOT
 readonly REPORT="$HOME/data/devstats/report.html"
 readonly CAPPED="$HOME/.claude/scripts/capped.sh"
 readonly EXIT_SETUP=3
+readonly GATE=("$REPO_ROOT/scripts/dart_gate.sh" devstats_dart devstats)
 
 die() {
     echo "devstats: $*" >&2
     exit "$EXIT_SETUP"
 }
 
-# Install every missing tool first, then re-check, so one run installs both.
+# Each argument is command:package. Installs every missing one first, then
+# checks again, so one run installs them all.
 ensure_tools() {
     local pair tool pkg
-    for pair in python3:python git:git; do
+    for pair in "$@"; do
         tool="${pair%%:*}" pkg="${pair#*:}"
         if ! command -v "$tool" >/dev/null; then
             sudo pacman -S --needed "$pkg" || die "pacman could not install $pkg"
         fi
     done
-    for tool in python3 git; do
+    for pair in "$@"; do
+        tool="${pair%%:*}"
         command -v "$tool" >/dev/null || die "$tool still missing after install"
     done
 }
 
-# devstats needs datetime.UTC (3.11+); it has no third-party dependencies.
+# Compiles the Dart program when its source is new: without the cap, which would
+# make that take minutes.
+has_dart() {
+    "${GATE[@]}" --help >/dev/null
+}
+
+# The Python way needs datetime.UTC (3.11+); nothing from PyPI.
 check_python() {
     local ver major minor
     ver="$(python3 -c 'import sys; print("%d.%d" % sys.version_info[:2])')"
@@ -49,7 +59,13 @@ check_python() {
 
 # Capped (2 GiB, 10 % CPU, idle IO) when kuhy's capped.sh exists, plain otherwise.
 run_devstats() {
-    local cmd=(env "PYTHONPATH=$REPO_ROOT${PYTHONPATH:+:$PYTHONPATH}" python3 -P -m devstats compare "$@")
+    local cmd=(env)
+    if ((dart)); then
+        cmd+=("DEVSTATS_DOC=$REPO_ROOT/devstats/DOCS-comparison.md" "${GATE[@]}")
+    else
+        cmd+=(UTILS_GATE=python "PYTHONPATH=$REPO_ROOT${PYTHONPATH:+:$PYTHONPATH}" python3 -P -m devstats)
+    fi
+    cmd+=(compare "$@")
     if [[ -x "$CAPPED" ]]; then
         "$CAPPED" "${cmd[@]}"
     else
@@ -65,7 +81,7 @@ usage() {
 }
 
 main() {
-    local open=1 help=0 args=() arg rc=0
+    local open=1 help=0 dart=0 args=() arg rc=0
     for arg in "$@"; do
         case "$arg" in
             --no-open) open=0 ;;
@@ -73,8 +89,13 @@ main() {
             *) args+=("$arg") ;;
         esac
     done
-    ensure_tools
-    check_python
+    if has_dart; then
+        dart=1
+        ensure_tools git:git
+    else
+        ensure_tools python3:python git:git
+        check_python
+    fi
     if ((help)); then
         usage
         return 0
