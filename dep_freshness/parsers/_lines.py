@@ -51,5 +51,30 @@ def index(path: Path, sections: tuple[str, ...] = ()) -> dict[str, int]:
     return {key: number for key, (_, _, number) in best.items()}
 
 
+def index_section(path: Path, section: str) -> dict[str, int]:
+    """Map `key` -> its 1-based line inside one JSON object, one key per line.
+
+    The block runs from the least indented `"section": {` to the next line that
+    is indented no deeper. Empty when the file is not laid out that way.
+    """
+    start = index(path).get(section, 0)
+    if not start:
+        return {}
+    lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
+    outer = _depth(lines[start - 1])
+    found: dict[str, int] = {}
+    for number, line in enumerate(lines[start:], start=start + 1):
+        if line.strip() and _depth(line) <= outer:
+            break
+        if match := _KEY.match(line):
+            found.setdefault(match.group("key"), number)
+    return found
+
+
+def _depth(line: str) -> int:
+    wide = line.expandtabs(4)
+    return len(wide) - len(wide.lstrip())
+
+
 def find(path: Path, name: str, sections: tuple[str, ...] = ()) -> int:
     return index(path, sections).get(name, 0)

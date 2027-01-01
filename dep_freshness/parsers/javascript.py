@@ -13,7 +13,7 @@ from pathlib import Path
 
 from dep_freshness._tables import NPM, TOOLCHAIN
 from dep_freshness.models import Dep
-from dep_freshness.parsers._lines import index
+from dep_freshness.parsers._lines import index, index_section
 from dep_freshness.versions import exact_pin
 
 # (section, is_dev, is_override, is_peer)
@@ -63,13 +63,17 @@ def parse_package_json(path: Path) -> list[Dep]:
         ))
 
     for section, is_dev, is_override, is_peer in _SECTIONS:
+        # A package pinned as a peer AND a dev dependency has two lines; one
+        # line for both left the second pin old after a bump (utils c1624e2d).
+        own = index_section(path, section)
         for name, spec in (data.get(section) or {}).items():
             if not isinstance(spec, str) or spec.startswith(_LOCAL_PREFIXES):
                 continue
             deps.append(Dep(
                 ecosystem=NPM, name=str(name), constraint=spec, path=path,
-                line=lines.get(str(name), 0), pinned=exact_pin(spec),
-                dev=is_dev, override=is_override, peer=is_peer,
+                line=own.get(str(name), lines.get(str(name), 0)),
+                pinned=exact_pin(spec), dev=is_dev,
+                override=is_override, peer=is_peer,
             ))
     return deps
 

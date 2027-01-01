@@ -132,6 +132,32 @@ def test_peer_dependencies_are_marked_as_such(tmp_path):
     assert javascript.parse_package_json(path)[0].peer
 
 
+def test_c1624e2d_a_peer_that_is_also_a_dev_dependency_has_two_lines(tmp_path):
+    """One line for both pins: the bump raised the peer alone, the gate stayed red."""
+    path = write(
+        tmp_path,
+        "package.json",
+        """\
+{
+  "peerDependencies": {
+    "eslint": "10.16.0"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.11",
+
+    "eslint": "10.16.0"
+  }
+}
+""",
+    )
+    deps = javascript.parse_package_json(path)
+    assert [(d.name, d.peer, d.line) for d in deps] == [
+        ("@types/node", False, 6),
+        ("eslint", False, 8),
+        ("eslint", True, 3),
+    ]
+
+
 def test_package_json_reads_engines_and_overrides(tmp_path):
     path = write(
         tmp_path,
