@@ -9,7 +9,7 @@ final String design = Directory(
 typedef Outcome = (int code, String out, String err);
 
 /// Runs the twin [script] of the folder [scripts], with `UTILS_GATE=python` so
-/// that it does not start the Dart one.
+/// that it does not start the Dart one. A copied script finds `dart_twin` here.
 Future<Outcome> python(
   String script,
   List<String> words, {
@@ -20,6 +20,7 @@ Future<Outcome> python(
     ['${scripts ?? '$design/scripts'}/$script.py', ...words],
     environment: {
       'UTILS_GATE': 'python',
+      'PYTHONPATH': File(design).parent.path,
       'COLUMNS': '80',
       'PYTHONDONTWRITEBYTECODE': '1',
     },
