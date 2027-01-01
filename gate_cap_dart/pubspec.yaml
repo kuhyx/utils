@@ -1,0 +1,13 @@
+name: gate_cap
+description: >-
+  Runs the tests of a change for as long as a commit gate can afford. Pure
+  Dart, no Flutter dependency. The shell twin is ../gate_cap/fit.sh.
+publish_to: 'none'
+version: 0.1.0
+
+environment:
+  sdk: ^3.12.2
+
+dev_dependencies:
+  test: 1.34.0
+  very_good_analysis: ^11.1.0

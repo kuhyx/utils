@@ -19,6 +19,13 @@ set -euo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 readonly HERE DEFAULT_SEC=6 MAX_SEC=8
+
+# The compiled gate_cap_dart. The code below is the way back: no dart here, or
+# UTILS_GATE=python.
+gate=0
+GATE_CAP_HOME="$HERE" "$HERE/../scripts/dart_gate.sh" gate_cap_dart fit "$@" || gate=$?
+[[ $gate -eq 125 ]] || exit "$gate"
+
 # flutter "+3 -1:", vitest/bats/go "FAIL" "not ok", a pytest progress line with F or E.
 readonly FAILED='(^|[[:space:]])\+[0-9]+( ~[0-9]+)? -[0-9]+:|(^|[^[:alnum:]_])FAIL(ED|URES?)?([^[:alnum:]_]|$)|^not ok |^[.sxXFE]*[FE][.sxXFE]*( +\[ *[0-9]+%\])?$'
 

@@ -61,6 +61,8 @@ is "hooks run once after a new pre-commit install" 2 "$(wc -l <.git/runs)"
 is "a slow commit is refused" 1 "$(NAP=30 GATE_CAP_SEC=2 code git commit --allow-empty -m c)"
 is "the refused commit is not in the log" 2 "$(git rev-list --count HEAD)"
 
+# No Dart gate is compiled here: scripts/tests/test_dart_gate.py does that.
+export UTILS_GATE=python
 # --all: a home with a repo of ours, one of somebody else, and a plain folder.
 export HOME="$PWD/home" XDG_STATE_HOME="$PWD/state" PATH="$PWD/bin:$PATH"
 mkdir -p home/src/plain home/src/theirs bin

@@ -12,6 +12,10 @@
 # That is the way back: `UTILS_GATE=python git commit`.
 #
 # Usage: scripts/dart_gate.sh <package dir> <program in its bin/> [args...]
+#        scripts/dart_gate.sh --warm
+# --warm compiles every program that a launcher of this repo names and runs
+# none. The gate-cap timer does that each hour: a commit has 10 s, and the
+# compile of a new source would take most of them.
 # ============================================================================
 
 set -euo pipefail
@@ -90,7 +94,33 @@ compile() {
     return 1
 }
 
+# Each launcher that git knows, as one line of plain words.
+launcher_words() {
+    git -C "$UTILS_ROOT" ls-files -z '*.sh' '*.py' ':!*/tests/*' ':!*_dart/*' |
+        (cd "$UTILS_ROOT" && xargs -0 cat) | tr -s '\\\n",() ' ' '
+}
+
+warm() {
+    local words file package program exe bad=0
+    [[ "${UTILS_GATE:-dart}" != python ]] && command -v dart >/dev/null || return 0
+    words="$(launcher_words)"
+    for file in "$UTILS_ROOT"/*_dart/bin/*.dart; do
+        program="$(basename "$file" .dart)"
+        package="$(basename "$(dirname "$(dirname "$file")")")"
+        # A launcher with several names works its program out: `package ${...}`.
+        [[ "$words" == *" $package $program "* || "$words" == *" $package \${"* ]] || continue
+        exe="$CACHE/$program-$(source_hash "$package")"
+        [[ ! -x "$exe" ]] || continue
+        if compile "$package" "$program" "$exe"; then echo "compiled $package $program"; else bad=1; fi
+    done
+    return "$bad"
+}
+
 main() {
+    if [[ "${1:-}" == --warm ]]; then
+        warm
+        return
+    fi
     local package="$1" program="$2" exe
     shift 2
     [[ "${UTILS_GATE:-dart}" != python ]] || exit "$NO_GATE"

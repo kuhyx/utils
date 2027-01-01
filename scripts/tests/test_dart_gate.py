@@ -84,3 +84,34 @@ def test_the_real_gate(tmp_path: Path) -> None:
     assert [p.name[:17] for p in (tmp_path / "cache/kuhy-utils/gates").iterdir()] == [
         "check_home_paths-"
     ]
+
+
+def test_warm_compiles_what_the_launchers_name(tmp_path: Path) -> None:
+    repo = tmp_path / "repo"
+    for name in ("one_dart/bin/used", "one_dart/bin/unused", "two_dart/bin/by_name", "two_dart/bin/other"):
+        program = repo / f"{name}.dart"
+        program.parent.mkdir(parents=True, exist_ok=True)
+        program.write_text("void main() {}\n")
+    for package in ("one_dart", "two_dart"):
+        (repo / package / "lib").mkdir()
+        (repo / package / "pubspec.yaml").write_text(f"name: {package}\n")
+    (repo / "scripts/tests").mkdir(parents=True)
+    gate = repo / "scripts/dart_gate.sh"
+    shutil.copy(LAUNCHER, gate)
+    (repo / "scripts/use.sh").write_text('"$HERE/dart_gate.sh" \\\n    one_dart used "$@"\n')
+    (repo / "scripts/names.sh").write_text('dart_gate.sh two_dart "${NAME//-/_}" "$@"\n')
+    (repo / "scripts/tests/test_it.sh").write_text("dart_gate.sh one_dart unused\n")
+    subprocess.run(["git", "init", "-q", repo], check=True)
+    subprocess.run(["git", "-C", repo, "add", "-A"], check=True)
+    path = _fake_dart(
+        tmp_path / "bin",
+        '[[ "$1" == compile ]] || exit 0\nprintf "#!/bin/bash\\necho ran" >"$5"; chmod +x "$5"',
+    )
+    first = _run([gate, "--warm"], tmp_path / "cache", PATH=path)
+    assert (first.returncode, first.stderr) == (0, "")
+    assert first.stdout.splitlines() == ["compiled one_dart used", "compiled two_dart by_name", "compiled two_dart other"]
+    again = _run([gate, "--warm"], tmp_path / "cache", PATH=path)
+    assert (again.returncode, again.stdout, again.stderr) == (0, "", "")
+    python = _run([gate, "--warm"], tmp_path / "other", PATH=path, UTILS_GATE="python")
+    assert (python.returncode, python.stdout) == (0, "")
+    assert not (tmp_path / "other").exists()

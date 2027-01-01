@@ -5,6 +5,7 @@
 # --all takes each git repo in ~/src and ~/.claude, and also installs the tools
 # of a changed .pre-commit-config.yaml: that takes minutes, so it must not
 # happen inside a commit's 10 s.
+# It compiles the Dart gates of this repo for the same reason.
 # --timer runs --all now and then every hour, so a new clone or a fresh
 # `pre-commit install` gets its cap without anyone thinking of it.
 #
@@ -111,6 +112,9 @@ main() {
         ((all && !check)) || continue
         install_tools "$repo" || bad=1
     done
+    if ((all && !check)); then
+        "$(dirname "${BASH_SOURCE[0]}")/../scripts/dart_gate.sh" --warm || bad=1
+    fi
     return "$bad"
 }
 

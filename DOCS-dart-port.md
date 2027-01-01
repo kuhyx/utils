@@ -81,7 +81,7 @@ In this order: each one needs only those above it.
 | 27 | `devstats` | 766 | run by hand | ports |
 | 28 | `coverage_gaps` | 378 | none found | ports last. The coverage command was dropped on 2026-11-27, so ask kuhy first if it can go |
 | 29 | `unified-design-system` (scripts) | 1474 | 20 repos read its tokens | ports the check scripts. Tokens, SVG and spec pages stay: data |
-| 30 | `gate_cap` | 484 | git hooks of every repo, `gate-cap` timer | ports `gate_budget.py`; shell below |
+| 30 | `gate_cap` | 484 | git hooks of every repo, `gate-cap` timer | `gate_budget.py` stays: it is a pytest plugin, and pytest loads only Python. It goes with the last Python test. Shell below |
 | 31 | `guard-lib` | 904 | digital-wellbeing, testsAndMisc, pacman hooks | ports; runs as root, so treat it like a lock app |
 | 32 | `vmbox` | 3602 | digital-wellbeing, wake-alarm | ports the host side. `guest/` stays shell: it sets up a bare VM that has no Dart |
 
@@ -110,7 +110,8 @@ Already Dart, nothing to do: `calendar_handoff`, `crdt_sync_dart`, `crdt_sync_fl
 | Other `scripts/check_*.sh`, `todo_hooks.sh`, each `scripts/check_coverage.sh`, `agent_ready/check.sh`, `dep_freshness/templates/delegate.sh`, the `repo_contract/templates/*.shim.sh` | stay: thin launchers. About 80 configs call them by path |
 | `repo_contract/templates/` (`flutter.sh`, `go.sh`, `python.sh` and so on) | stay: small templates that are copied into other repos |
 | Every `install*.sh`, `focus_project/install_harvest.sh`, `rtdb_relay/scripts/install_http_bridge.sh` | stay: installers. Their checks move into the program they install |
-| `gate_cap/gate_cap.sh`, `fit.sh` | stay for now: they wrap every git hook, and a broken wrapper blocks every commit. Port them last |
+| `gate_cap/fit.sh` | ports: it reads test output and decides if a gate passes |
+| `gate_cap/gate_cap.sh`, `install.sh` | stay: thin launchers of `systemd-run` and the git hooks, and a broken wrapper blocks every commit |
 | `guard-lib/guardctl`, `lib/*.sh`, `verify-stage1.sh` | ports; the two pacman hook scripts stay as launchers |
 | `vmbox/bin`, `vmbox/lib` | ports; `vmbox/guest` stays |
 | `crdt-sync/tool/*.sh`, `devstats/run.sh` | ports with their library |
