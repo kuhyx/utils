@@ -14,7 +14,7 @@ cd "$(git rev-parse --show-toplevel)"
 CHANGED=()
 while IFS= read -r f; do
     [[ -n "$f" && -e "$f" ]] && CHANGED+=("$f")
-done < <({ git diff --name-only HEAD 2>/dev/null || true; git ls-files --others --exclude-standard; } | sort -u)
+done < <({ git diff --name-only HEAD 2>/dev/null || true; git ls-files --others --exclude-standard; } | LC_ALL=C sort -u)
 
 readonly GATES=(agent_ready coverage_gaps dep_freshness file_length home_paths md_naming repo_contract)
 dirs=()
@@ -28,7 +28,8 @@ for f in "${CHANGED[@]}"; do
     if [[ "$d" == "$f" ]]; then unmapped=1; continue; fi
     if [[ -d "$d/tests" || -f "$d/pyproject.toml" ]]; then dirs+=("$d"); else unmapped=1; fi
 done
-mapfile -t dirs < <(printf '%s\n' "${dirs[@]}" | sort -u)
+# printf of an empty list gives one empty line, and that is no directory.
+mapfile -t dirs < <(printf '%s\n' "${dirs[@]}" | sed '/^$/d' | LC_ALL=C sort -u)
 
 if [[ ${#CHANGED[@]} -eq 0 ]]; then echo "no changes vs HEAD: nothing to test"; exit 0; fi
 if [[ ${#dirs[@]} -eq 0 && $unmapped -eq 0 ]]; then echo "no code changes: nothing to test"; exit 0; fi

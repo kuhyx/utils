@@ -88,7 +88,7 @@ package = sys.argv[1]
 try:
     apps = json.load(sys.stdin).get('result') or []
 except ValueError:
-    sys.exit(0)
+    sys.exit(1)
 for app in apps:
     if app.get('packageName') == package:
         print(app.get('appId', ''))
@@ -99,7 +99,11 @@ for app in apps:
 # Returns the appId for a package name, creating the app when absent.
 ensure_app() {
     local display="$1" package="$2" existing
-    existing="$(app_id_for "$package")"
+    # A list that fails is no answer: the app may be there.
+    if ! existing="$(app_id_for "$package")"; then
+        echo "    Error: could not list the apps" >&2
+        return 1
+    fi
     if [[ -n "$existing" ]]; then
         echo "$existing"
         return

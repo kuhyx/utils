@@ -86,7 +86,7 @@ mapfile -t packages < <(
     git ls-files | grep -v '/example/' |
         sed -nE -e 's#^(.+)/(pyproject\.toml|pubspec\.yaml|package\.json|test\.sh)$#\1#p' \
             -e 's#^([^/]+)/tests/test_[^/]+\.py$#\1#p' |
-        sort -u
+        LC_ALL=C sort -u
 )
 packages+=(credit_pages generated)
 
