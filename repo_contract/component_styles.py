@@ -36,6 +36,9 @@ _OLD = {*_PIECES, "components.css"}
 # archive: put away, nobody opens it. The others hold pages that no app shows:
 # saved government pages, and pages that a model under test wrote.
 _NOT_APPS = {"archive", "mkidn-granty", "omniroute-tetris-test"}
+# Sites for other people that keep their own look (kuhy, 2026-12-31: do not touch them, he had the shared
+# parts taken out again). design-gallery has the same list. Every other rule still reads them.
+_HANDS_OFF = {"kaliszpsycholog-site", "teatr-pw"}
 # Folders of tools, packages, tests and built pages; each hidden folder too.
 _SKIP = re.compile(
     r"\.|dist(?:[-.]|$)|(?:node_modules|site-packages|vendor|venv|build|coverage|audit|tests?|e2e|fixtures|pdfjs|addons)$"
@@ -139,7 +142,7 @@ def _off_the_parts(files: list[Path], apps: list[Path], sites: list[Path], copie
 
 def problems(repo: Path) -> list[str]:
     """One problem that lists the local looks of the repo, and one per app off the shared parts."""
-    if Path(_git(repo, "rev-parse", "--path-format=absolute", "--git-common-dir").strip()).parent.name in _NOT_APPS:
+    if Path(_git(repo, "rev-parse", "--path-format=absolute", "--git-common-dir").strip()).parent.name in _NOT_APPS | _HANDS_OFF:
         return []
     tracked = _tracked(repo)
     copies = [path for path in tracked if path.name in (COPY, *_OLD)]

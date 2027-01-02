@@ -146,4 +146,24 @@ void main() {
       expect(styleProblems(repo), theirs[i], reason: repo.text);
     }
   }, timeout: const Timeout(Duration(minutes: 5)));
+
+  test('the named repos are left alone, as in Python', () async {
+    final root = scratch().path;
+    final repos = <PythonPath>[];
+    for (final name in [
+      'archive', 'kaliszpsycholog-site', 'teatr-pw', 'teatr-pw-pytania', //
+    ]) {
+      final home = '$root/$name';
+      Process.runSync('git', ['init', '-q', home]);
+      File('$home/index.html').writeAsStringSync('<body><button>Hi</button>');
+      Process.runSync('git', ['-C', home, 'add', '-A']);
+      repos.add(PythonPath(home));
+    }
+    final ours = [for (final repo in repos) styleProblems(repo)];
+    expect(ours, await python(_styles, [for (final r in repos) r.text]));
+    expect(
+      [for (final found in ours) found.isEmpty],
+      [true, true, true, false],
+    );
+  });
 }

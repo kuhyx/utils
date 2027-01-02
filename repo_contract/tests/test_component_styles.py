@@ -76,11 +76,15 @@ def test_only_the_repos_own_files_are_read(repo: Path) -> None:
     assert "... and 2 more" in found
 
 
-def test_a_repo_without_an_app_is_left_alone(tmp_path: Path) -> None:
-    home = tmp_path / "archive"
+@pytest.mark.parametrize(
+    ("name", "checked"),
+    [("archive", False), ("kaliszpsycholog-site", False), ("teatr-pw", False), ("teatr-pw-pytania", True)],
+)
+def test_only_the_named_repos_are_left_alone(tmp_path: Path, name: str, *, checked: bool) -> None:
+    home = tmp_path / name
     subprocess.run(["git", "init", "-q", str(home)], check=True)
     _flutter(home, "0.1.0", "runApp(InkWell(")
-    assert problems(home) == []
+    assert bool(problems(home)) is checked
 
 
 def test_only_the_copy_of_a_bank_form_may_draw_a_ring(repo: Path) -> None:

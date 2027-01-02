@@ -94,11 +94,11 @@ packages:
     dependency: "direct main"
     description:
       path: design_system
-      ref: "design_system-v0.14.1"
-      resolved-ref: "835a6a80dc34f086743317cc64a753030393abb9"
+      ref: "design_system-v0.14.5"
+      resolved-ref: aebe4ae3829a2cfacfa71020b307734960181814
       url: "https://github.com/kuhyx/utils"
     source: git
-    version: "0.14.1"
+    version: "0.14.5"
   fake_async:
     dependency: transitive
     description:
@@ -180,11 +180,11 @@ packages:
     dependency: "direct main"
     description:
       path: "kuhy_credit/flutter"
-      ref: "kuhy-credit-v0.4.20"
-      resolved-ref: "835a6a80dc34f086743317cc64a753030393abb9"
+      ref: "kuhy-credit-v0.4.24"
+      resolved-ref: aebe4ae3829a2cfacfa71020b307734960181814
       url: "https://github.com/kuhyx/utils"
     source: git
-    version: "0.4.20"
+    version: "0.4.24"
   kuhy_credit_dart:
     dependency: transitive
     description:

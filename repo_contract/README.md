@@ -145,6 +145,8 @@ A private repo owes nothing.
 kuhy made this rule on 2026-12-25.
 Each app must use only the shared parts.
 You can not turn the check off.
+Two sites keep their own look: `kaliszpsycholog-site` and `teatr-pw`.
+You must not change them.
 `unified-design-system/DOCS-components.md` lists the parts.
 You must first add a new part to the shared code.
 

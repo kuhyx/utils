@@ -35,6 +35,11 @@ const Set<String> _notApps = {
   'archive', 'mkidn-granty', 'omniroute-tetris-test', //
 };
 
+/// Sites for other people that keep their own look (kuhy, 2026-12-31: do not
+/// touch them, he had the shared parts taken out again). design-gallery has the
+/// same list. Every other rule still reads them.
+const Set<String> _handsOff = {'kaliszpsycholog-site', 'teatr-pw'};
+
 /// Folders of tools, packages, tests and built pages; each hidden folder too.
 final RegExp _skip = pythonRegExp(
   r'\.|dist(?:[-.]|$)|(?:node_modules|site-packages|vendor|venv|build|coverage'
@@ -213,7 +218,8 @@ List<(PythonPath, String)> _offTheParts(
 /// web_ui first. Each app pins 0.7.0 or newer, the first release with every
 /// part, so a new app starts with it.
 List<String> styleProblems(PythonPath repo) {
-  if (_notApps.contains(mainCheckoutName(repo))) return [];
+  final name = mainCheckoutName(repo);
+  if (_notApps.contains(name) || _handsOff.contains(name)) return [];
   String own(PythonPath path) => path.relativeTo(repo)!.text;
   final tracked = _tracked(repo);
   final copies = [
