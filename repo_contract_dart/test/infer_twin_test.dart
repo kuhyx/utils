@@ -7,6 +7,7 @@ import 'dart:io';
 
 import 'package:python_compat/python_compat.dart';
 import 'package:repo_contract/src/calendar_app.dart';
+import 'package:repo_contract/src/godot_feedback.dart';
 import 'package:repo_contract/src/infer.dart';
 import 'package:repo_contract/src/repo_config.dart';
 import 'package:repo_contract/src/site_app.dart';
@@ -19,7 +20,7 @@ import 'twin.dart';
 const String _driver = '''
 import json, sys
 from pathlib import Path
-from repo_contract import calendar_app, infer, site_app, stacks, web
+from repo_contract import calendar_app, godot_feedback, infer, site_app, stacks, web
 from repo_contract.launcher import ConfigError
 for name, command in json.load(sys.stdin):
     repo = Path(name)
@@ -38,9 +39,13 @@ for name, command in json.load(sys.stdin):
         calendar = calendar_app.problems(repo)
     except ConfigError as error:
         calendar = str(error)
+    try:
+        godot = godot_feedback.problems(repo)
+    except ConfigError as error:
+        godot = str(error)
     print(json.dumps([p.stack, p.lines(), p.notes, infer.quiet(command), found,
       loaded, web.problems(repo), site_app.problems(repo, public=True),
-      site_app.problems(repo, public=False), calendar]))
+      site_app.problems(repo, public=False), calendar, godot]))
 ''';
 
 const _app =
@@ -56,7 +61,10 @@ const List<String> _tables = [
   '[agent_ready]\nurl = "https://x.example"\nfiles = "^src/"\n',
   '[agent_ready]\nskip = "behind auth"\n', 'agent_ready = 1\n',
   '[agent_ready]\ndist = "../x"\ninstall = "npm ci"\n',
-  '[calendar]\nskip = "why"\n', '[calendar]\n', '[launcher]\nskip = "x"\n',
+  '[calendar]\nskip = "why"\n',
+  '[calendar]\n',
+  '[godot_feedback]\nskip = "why"\n', //
+  '[launcher]\nskip = "x"\n',
 ];
 const _doc =
     'Run `python3 main.py`, `pytest -v tests` or `flutter test -vv x`; '
@@ -69,6 +77,8 @@ const Map<String, List<String>> _files = {
   'app/pubspec.yaml': [_pubspec],
   'app/linux/x': [''],
   'project.godot': [''],
+  'game/project.godot': [''],
+  'src/a.gd': ['load("res://addons/dev_tools/dev_tools.gd")', ''],
   'addons/gut/gut_cmdln.gd': [''],
   'addons/gdUnit4/x': [''],
   'build.gradle': [''],
@@ -175,6 +185,7 @@ void main() {
         agentReadyProblems(repo), siteAppProblems(repo, public: true),
         siteAppProblems(repo, public: false),
         orError(() => calendarProblems(repo)),
+        orError(() => godotFeedbackProblems(repo)),
       ];
       final other = theirs[i]! as List;
       for (final (part, value) in mine.indexed) {

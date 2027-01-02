@@ -6,6 +6,7 @@ import 'package:repo_contract/src/cli.dart';
 import 'package:repo_contract/src/component_styles.dart';
 import 'package:repo_contract/src/contract.dart';
 import 'package:repo_contract/src/files.dart';
+import 'package:repo_contract/src/godot_feedback.dart';
 import 'package:repo_contract/src/launcher.dart';
 import 'package:repo_contract/src/no_actions.dart';
 import 'package:repo_contract/src/one_word.dart';
@@ -104,8 +105,9 @@ List<String> _docProblems(PythonPath repo, List<String> stacks) {
 /// No repo may have a GitHub workflow. Websites also owe the AgentReady gate,
 /// Flutter apps the launcher rules, repos on the shared components no look of
 /// their own, apps no calendar but kuhy's own and at most one word per thing
-/// on a screen, and [public] repos a browser version; these are reported
-/// whatever state the Commands section is in. Throws [Unreadable].
+/// on a screen, new Godot games the F12 feedback addon, and [public] repos a
+/// browser version; these are reported whatever state the Commands section is
+/// in. Throws [Unreadable].
 (List<String>, List<String>) violations(
   PythonPath repo, {
   bool public = false,
@@ -120,6 +122,7 @@ List<String> _docProblems(PythonPath repo, List<String> stacks) {
       ...styleProblems(repo),
       ...calendarProblems(repo),
       ...oneWordProblems(repo),
+      ...godotFeedbackProblems(repo),
       ...wcagProblems(repo),
       ...siteAppProblems(repo, public: public),
     ],

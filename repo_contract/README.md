@@ -216,6 +216,14 @@ The Flutter package `calendar_handoff` does it.
 Tests and docs may name those two.
 A repo writes `[calendar] skip = "<why>"` in `repo-contract.toml` to turn this off.
 
+## New Godot games load `godot-feedback`
+
+The repo `godot-feedback` holds a tool for Godot games.
+With it, kuhy hits a key and draws on the game what is wrong.
+`~/src/godot-feedback/mount.sh <game>` links the tool, and its guide shows the code.
+`godot_feedback.py` checks each repo with a first commit on `2027-01-02` or later.
+A repo writes `[godot_feedback] skip = "<why>"` in `repo-contract.toml` to turn this off.
+
 ## Flutter apps: no Google non-free sign-in
 
 A repo with a `pubspec.yaml` beside an `android/` dir (root or one level
