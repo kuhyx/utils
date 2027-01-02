@@ -42,9 +42,12 @@ void main() => runLock(errors, (run) async {
 
 Each case runs for the Python lock and for this one, and for each mix where two locks meet: a typed word, a click, SIGTERM, `kill -9`, an input that another program has, monitors that go and come, a stronger lock that comes late, a new keymap, a dead sync, an X server that dies or is not there.
 
-Four differences, on purpose:
+On each hidden screen another window has the focus, as on a real desktop. Without it a lock that gets no keys passes: X then sends them to the window under the mouse (2027-01-02, diet-guard).
+
+Five differences, on purpose:
 
 - When the monitor with the focus goes, this lock moves the keys to the next one. In Python the user has to click on a field first.
+- When another program has the input as the lock comes, the user of the Python one has to click on a field later. Here the typing works at once.
 - A sync that never answers stops the Python window. Here the buttons still work.
 - On a monitor above 1080p this lock draws bigger. Python draws the same pixels on each.
 - A teardown that never ends keeps the Python lock on the screen. Here it has 10 s.

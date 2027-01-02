@@ -44,6 +44,30 @@ final int Function(_P, int) _sync = _x
     .lookupFunction<Int Function(_P, Int), int Function(_P, int)>('XSync');
 final int Function(_P) _close = _x
     .lookupFunction<Int Function(_P), int Function(_P)>('XCloseDisplay');
+final int Function(_P, int, int, int, int, int, int, int, int) _newWindow = _x
+    .lookupFunction<
+      UnsignedLong Function(
+        _P,
+        UnsignedLong,
+        Int,
+        Int,
+        UnsignedInt,
+        UnsignedInt,
+        UnsignedInt,
+        UnsignedLong,
+        UnsignedLong,
+      ),
+      int Function(_P, int, int, int, int, int, int, int, int)
+    >('XCreateSimpleWindow');
+final int Function(_P, int) _map = _x
+    .lookupFunction<Int Function(_P, UnsignedLong), int Function(_P, int)>(
+      'XMapWindow',
+    );
+final int Function(_P, int, int, int) _sendKeys = _x
+    .lookupFunction<
+      Int Function(_P, UnsignedLong, Int, UnsignedLong),
+      int Function(_P, int, int, int)
+    >('XSetInputFocus');
 final int Function(_P, int, int, int, int, int) _grabKeys = _x
     .lookupFunction<
       Int Function(_P, UnsignedLong, Int, Int, Int, UnsignedLong),
@@ -157,6 +181,18 @@ class XClient {
   /// How wide each monitor is.
   final int width;
 
+  /// Opens a tiny window in the corner that has the focus, as the program has
+  /// that somebody works in when a lock comes. Without one the keys go to the
+  /// window under the mouse, and so to a lock that cannot even take them.
+  void work() {
+    final window = _newWindow(_link, _root(_link), 0, 0, 1, 1, 0, 0, 0);
+    _map(_link, window);
+    // X gives the focus only to a window that is on the screen.
+    _sync(_link, 0);
+    _sendKeys(_link, window, 1, 0);
+    _sync(_link, 0);
+  }
+
   /// Takes the keyboard and the mouse; says which of them it got.
   ({bool keys, bool mouse}) take() {
     final root = _root(_link);
@@ -211,7 +247,8 @@ class XClient {
   void close() => _close(_link);
 }
 
-/// An Xvfb of its own, with the left monitor on and the right one dark.
+/// An Xvfb of its own, with the left monitor on and the right one dark. Another
+/// program has the focus.
 class HiddenScreen {
   new _(this._server, this.display, int width)
     : other = XClient(display, width: width);
@@ -237,6 +274,7 @@ class HiddenScreen {
     // Tk gives no keys to a window that the mouse is not over.
     await screen._run('xdotool', ['mousemove', '100', '100']);
     screen._bare = await screen._underMouse();
+    screen.other.work();
     return screen;
   }
 

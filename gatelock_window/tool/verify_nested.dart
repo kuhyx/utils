@@ -173,10 +173,19 @@ Future<void> _late(_Case at, Kind kind) async {
   at.screen.other.letGo();
   at
     ..check('it takes the input', isTrue: await lock.comes(() => lock.held))
-    ..check('nobody else gets it', isTrue: await at.isTaken(lock))
-    ..check('it gets a word', isTrue: await at.reaches(lock, 'hello'));
+    ..check('nobody else gets it', isTrue: await at.isTaken(lock));
+  // The Tk lock asks for the focus once, and that was while it had no keys.
+  if (kind == Kind.python) await _clickField(at, lock);
+  at.check('it gets a word', isTrue: await at.reaches(lock, 'hello'));
   await at.screen.type('open');
   await at.checkFree(lock);
+}
+
+/// Clicks on the field of [lock], which is above its button.
+Future<void> _clickField(_Case at, Twin lock) async {
+  await lock.comes(() => lock.button != null);
+  final (x, y) = lock.button!;
+  await at.screen.click((x, y - HiddenScreen.height ~/ 10));
 }
 
 Future<void> _unplugged(_Case at, Kind kind) async {
@@ -196,10 +205,7 @@ Future<void> _unplugged(_Case at, Kind kind) async {
     ..check('nobody else gets the input', isTrue: await at.isTaken(lock));
   // The Tk lock forgets who had the keys when their monitor goes, until its
   // user clicks on a field.
-  if (kind == Kind.python) {
-    final (x, y) = lock.button!;
-    await at.screen.click((x, y - HiddenScreen.height ~/ 10));
-  }
+  if (kind == Kind.python) await _clickField(at, lock);
   at
     ..check('it still gets words', isTrue: await at.reaches(lock, 'right'))
     ..screen.other.plug(1, on: false);
