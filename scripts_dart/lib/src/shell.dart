@@ -93,6 +93,7 @@ Future<int> run(
   try {
     process = await Process.start(
       'sh',
+      // nosemgrep: dart-shell-c-interpolation -- $redirect is one of three constants above
       ['-c', 'exec "\$@"$redirect', 'sh', ...command],
       workingDirectory: folder,
       environment: environment,

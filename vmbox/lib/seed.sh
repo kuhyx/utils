@@ -34,7 +34,7 @@ users:
   - name: ${VMBOX_GUEST_USER}
     groups: [wheel]
     shell: /bin/bash
-    sudo: ["ALL=(ALL) NOPASSWD:ALL"]
+    sudo: ["ALL=(ALL) NOPASSWD:ALL"] # nosemgrep: sh-sudoers-nopasswd -- throwaway VM guest
     lock_passwd: false
     ssh_authorized_keys:
       - ${pubkey}
