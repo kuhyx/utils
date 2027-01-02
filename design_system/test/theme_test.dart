@@ -125,4 +125,38 @@ void main() {
       });
     });
   }
+
+  testWidgets('a calendar and a clock look like every other dialog', (
+    tester,
+  ) async {
+    for (final theme in [buildDarkTheme(), buildLightTheme()]) {
+      Future<Material> surface(Widget dialog) async {
+        await tester.pumpWidget(MaterialApp(theme: theme, home: dialog));
+        await tester.pumpAndSettle();
+        return tester.widget<Material>(
+          find
+              .descendant(
+                of: find.byType(Dialog),
+                matching: find.byType(Material),
+              )
+              .first,
+        );
+      }
+
+      final plain = await surface(const AlertDialog(title: Text('Plain')));
+      for (final picker in [
+        DatePickerDialog(
+          firstDate: DateTime(2026),
+          lastDate: DateTime(2028),
+          initialDate: DateTime(2027),
+        ),
+        const TimePickerDialog(initialTime: TimeOfDay(hour: 7, minute: 30)),
+      ]) {
+        final drawn = await surface(picker);
+        expect(drawn.shape, plain.shape);
+        expect(drawn.elevation, plain.elevation);
+        expect(drawn.color, plain.color);
+      }
+    }
+  });
 }

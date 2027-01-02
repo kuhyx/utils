@@ -21,6 +21,8 @@ ThemeData withSurfaceThemes(ThemeData base, {bool onCpu = false}) {
   final font = themeFont(base);
   final barrier = onCpu ? Colors.transparent : null;
   final edge = onCpu ? BorderSide(color: scheme.outline) : BorderSide.none;
+  // Flutter's calendar and clock do not take the look of a dialog by themselves.
+  final dialogShape = _corners(AppRadius.lg).copyWith(side: edge);
   final menuStyle = MenuStyle(
     backgroundColor: WidgetStatePropertyAll(scheme.surfaceContainerHighest),
     elevation: const WidgetStatePropertyAll(0),
@@ -42,7 +44,7 @@ ThemeData withSurfaceThemes(ThemeData base, {bool onCpu = false}) {
       backgroundColor: scheme.surfaceContainer,
       barrierColor: barrier,
       elevation: 0,
-      shape: _corners(AppRadius.lg).copyWith(side: edge),
+      shape: dialogShape,
       titleTextStyle: text.copyWith(
         fontSize: AppTextSize.subtitle,
         fontWeight: FontWeight.w600,
@@ -65,13 +67,21 @@ ThemeData withSurfaceThemes(ThemeData base, {bool onCpu = false}) {
       ),
       clipBehavior: Clip.antiAlias,
     ),
-    // Material's own are at 60% strength: 4.4:1.
     datePickerTheme: DatePickerThemeData(
+      backgroundColor: scheme.surfaceContainer,
+      elevation: 0,
+      shape: dialogShape,
+      // Material's own are at 60% strength: 4.4:1.
       subHeaderForegroundColor: scheme.onSurfaceVariant,
       toggleButtonTextStyle: font.copyWith(
         color: scheme.onSurfaceVariant,
         fontSize: AppTextSize.body,
       ),
+    ),
+    timePickerTheme: TimePickerThemeData(
+      backgroundColor: scheme.surfaceContainer,
+      elevation: 0,
+      shape: dialogShape,
     ),
     popupMenuTheme: PopupMenuThemeData(
       color: scheme.surfaceContainerHighest,
