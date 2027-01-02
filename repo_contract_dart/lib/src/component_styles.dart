@@ -73,8 +73,11 @@ final RegExp _markup = pythonRegExp(
   dotAll: true,
 );
 
-/// What starts a Flutter app: called, or given on as a value.
-final RegExp startsApp = pythonRegExp(r'(?<!\w)runApp\w*(?=\s*[(,;})])');
+/// What starts a Flutter app: called, or given on as a value. A lock window
+/// starts with runLock of gatelock_window.
+final RegExp startsApp = pythonRegExp(
+  r'(?<!\w)(?:runLock|runApp\w*)(?=\s*[(,;})])',
+);
 
 typedef _Found = (PythonPath, int, String);
 

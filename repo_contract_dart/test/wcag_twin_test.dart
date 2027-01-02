@@ -59,7 +59,12 @@ void main() {
 
   test('repos are judged alike', () async {
     final random = seeded();
-    const starts = ['void main() => runApp(x);', 'x', 'runAppX()'];
+    const starts = [
+      'void main() => runApp(x);',
+      'void main() => runLock(x, y);',
+      'x',
+      'runAppX()',
+    ];
     const tests = ['expectWcagAaa(tester)', 'x'];
     final repos = randomRepos(random, scratch(), cases(300), {
       'pubspec.yaml': ['name: a'],

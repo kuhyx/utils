@@ -54,8 +54,8 @@ _MODULE = re.compile(r"<script[^>]*\btype=[\"']module")
 # The page that starts a Flutter app or a Godot game: a frame, not a screen.
 _FRAME = re.compile(r"flutter(?:_bootstrap)?\.js|\$GODOT_")
 _MARKUP = re.compile(r"<(script|style)\b.*?</\1>|<!--.*?-->|<[^>]*>", re.S)
-# Called, or given on as a value: `run({RunApp run = runApp})`.
-_STARTS = re.compile(r"(?<!\w)runApp\w*(?=\s*[(,;})])")
+# Called, or given on as a value: `run({RunApp run = runApp})`. A lock window starts with runLock of gatelock_window.
+_STARTS = re.compile(r"(?<!\w)(?:runLock|runApp\w*)(?=\s*[(,;})])")
 
 
 def _git(repo: Path, *words: str) -> str:

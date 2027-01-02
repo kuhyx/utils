@@ -75,6 +75,8 @@ def test_an_app_needs_a_measured_screen(tmp_path: Path) -> None:
     measured = {"test/a_test.dart": "await expectWcagAaa(tester);"}
     assert problems(_repo(tmp_path, APP | measured, "b")) == []
     assert problems(_repo(tmp_path, {"pubspec.yaml": "name: a\n"}, "c")) == []
+    lock = {"lib/main.dart": "void main() => runLock(errors, (run) => x);\n"}
+    assert "no test calls expectWcagAaa" in problems(_repo(tmp_path, APP | lock, "d"))[0]
 
 
 def test_an_app_in_a_folder_at_a_commit(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
