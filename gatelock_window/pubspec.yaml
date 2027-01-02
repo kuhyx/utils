@@ -3,7 +3,7 @@ description: >-
   The window of a lock app in Flutter, for Linux on X11: one surface per
   monitor, the corner strip, and the start and the end of the program.
 publish_to: 'none'
-version: 0.1.22
+version: 0.1.23
 
 environment:
   sdk: ^3.13.5
@@ -20,7 +20,7 @@ dependencies:
     git:
       url: https://github.com/kuhyx/utils.git
       path: gatelock_dart
-      ref: gatelock_dart-v0.1.9
+      ref: gatelock_dart-v0.1.10
   material_ui: 1.14.0
 
 dev_dependencies:
