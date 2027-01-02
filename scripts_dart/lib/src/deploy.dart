@@ -41,6 +41,7 @@ const List<String> _notShipped = [
   ':(exclude,glob)**/pnpm-lock.yaml',
   ':(exclude,glob)**/tests/**',
   ':(exclude,glob)**/test/**',
+  ':(exclude,glob)**/example/**',
   ':(exclude,glob)**/dart_test.yaml',
   ':(exclude,glob)kuhy_credit/generator/**',
   ':(exclude,glob)kuhy_credit_dart/tool/**',
