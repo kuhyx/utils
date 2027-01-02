@@ -19,7 +19,15 @@ from earned_time import (
     tutor_quota_on,
     year_asks,
 )
-from earned_time._year_pace import ASK_CAP_MINUTES, ask_on, weight, year_target
+from earned_time import _year_pace
+from earned_time._year_pace import (
+    ASK_CAP_MINUTES,
+    EXTRA_FROM,
+    EXTRA_TO,
+    ask_on,
+    weight,
+    year_target,
+)
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -114,6 +122,82 @@ def test_a_year_owes_its_shortfall_to_the_next() -> None:
     totals = {day.isoformat(): ask for day, ask in met.items()}
     assert year_asks(totals, jan1)[jan1] == 43
     assert year_asks({}, jan1)[jan1] == 45  # the unpaid 681 move in
+
+
+# --- the extra of early 2027 ---------------------------------------------
+
+DEC31 = date(2027, 12, 31)
+APR1 = EXTRA_TO + timedelta(days=1)
+
+
+def _days(first: date, last: date) -> list[date]:
+    return [first + timedelta(days=n) for n in range((last - first).days + 1)]
+
+
+@pytest.fixture
+def plain(monkeypatch: pytest.MonkeyPatch) -> dict[date, int]:
+    """2027 as it would be without the extra, every ask met."""
+    with monkeypatch.context() as patch:
+        patch.setattr(_year_pace, "EXTRA_WEEK_MINUTES", 0)
+        return year_asks({}, DEC31, met_from=PACE_FROM)
+
+
+def _paid(asks: dict[date, int]) -> dict[str, int]:
+    return {day.isoformat(): ask for day, ask in asks.items()}
+
+
+def test_the_extra_is_90_a_week_from_3_january(plain: dict[date, int]) -> None:
+    asks = year_asks({}, DEC31, met_from=PACE_FROM)
+    before = _days(PACE_FROM, EXTRA_FROM - timedelta(days=1))
+    assert [asks[d] for d in before] == [plain[d] for d in before]
+    sunday, tuesday = EXTRA_FROM, EXTRA_FROM + timedelta(days=2)
+    assert (plain[sunday], asks[sunday]) == (71, 93)
+    assert (plain[tuesday], asks[tuesday]) == (22, 28)
+    for n in range(12):
+        week = _days(EXTRA_FROM, EXTRA_FROM + timedelta(days=6))
+        week = [d + timedelta(days=7 * n) for d in week]
+        assert abs(sum(asks[d] - plain[d] for d in week) - 90) <= 4
+
+
+def test_the_extra_lowers_the_days_from_1_april(plain: dict[date, int]) -> None:
+    asks = year_asks({}, DEC31, met_from=PACE_FROM)
+    year = _days(date(2027, 1, 1), DEC31)
+    assert sum(asks[d] for d in year) == year_target(2027)
+    assert sum(plain[d] for d in year) == year_target(2027)
+    weeks = [_days(d, d + timedelta(days=6)) for d in _days(APR1, DEC31)[::7]]
+    less = [sum(plain[d] - asks[d] for d in week) for week in weeks[:39]]
+    assert 28 <= sum(less) / len(less) <= 30
+    assert set(less[:26]) <= {27, 28, 29, 30}  # April to September
+    assert min(less) >= 27  # asks round up, so December takes off a bit more
+
+
+def test_done_extra_lowers_no_ask_before_april(plain: dict[date, int]) -> None:
+    """Done or left out, the extra changes no other ask of the quarter."""
+    done = _paid(year_asks({}, EXTRA_TO, met_from=PACE_FROM))
+    none = _paid({day: ask for day, ask in plain.items() if day <= EXTRA_TO})
+    assert year_asks(done, EXTRA_TO) == year_asks(none, EXTRA_TO)
+
+
+def test_only_extra_that_was_done_counts(plain: dict[date, int]) -> None:
+    none = _paid({day: ask for day, ask in plain.items() if day <= EXTRA_TO})
+    after = year_asks(none, DEC31, met_from=APR1)
+    assert all(after[d] == plain[d] for d in _days(APR1, DEC31))
+    some = dict(none)
+    some[EXTRA_FROM.isoformat()] += 10
+    partly = year_asks(some, DEC31, met_from=APR1)
+    saved = sum(after[d] - partly[d] for d in _days(APR1, DEC31))
+    assert saved == 10
+
+
+def test_the_extra_respects_the_daily_cap() -> None:
+    asks = year_asks({}, EXTRA_TO)
+    assert max(asks.values()) <= ASK_CAP_MINUTES
+
+
+def test_the_extra_ends_with_its_year(plain: dict[date, int]) -> None:
+    jan1 = date(2028, 1, 1)
+    full = _paid(year_asks({}, DEC31, met_from=PACE_FROM))
+    assert year_asks(full, jan1)[jan1] == year_asks(_paid(plain), jan1)[jan1]
 
 
 # --- the ledger read -----------------------------------------------------

@@ -30,7 +30,7 @@ Days before `TUTOR_FROM` resolve on `EARNERS` exactly as before. Consumers must
 iterate `earners_for(day)`, never `EARNERS`; `resolve`/`base_for` default to
 it, and ignore answers for an earner of another day's registry.
 
-## The year pace sets the ask (0.26.1)
+## The year pace sets the ask (0.32.0)
 
 - From `PACE_FROM`, the day's ask sets the full pay.
 - `PACE_FROM` is `2026-12-14`, the day kuhy set the pace.
@@ -44,6 +44,14 @@ it, and ignore answers for an earner of another day's registry.
 - When a day falls short, the next dawns spread the gap.
 - No day asks more than 160 minutes.
 - What a year still owes moves to the next year.
+- A rule adds 90 minutes to each week.
+- `EXTRA_FROM` sets the first day, `2027-01-03`.
+- `EXTRA_TO` ends the rule on `2027-03-31`.
+- The same weights split these minutes.
+- The year still asks `250 h`.
+- These minutes cut no ask before `2027-04-01`.
+- From that day, each minute you did cuts the asks.
+- The rule drops the minutes you did not do.
 - `tutor_quota_on` gives the ask.
 - `credit_units` takes that ask to scale the day.
 - `_year_pace.py` holds the code.

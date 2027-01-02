@@ -191,6 +191,36 @@ void main() {
       expect(total, yearTargetMinutes);
     });
 
+    test('asks 90 more a week early in 2027, and less from April', () {
+      final asks = yearAsks(
+        const {},
+        const Day(2027, 12, 31),
+        metFrom: paceFrom,
+      );
+      const sunday = Day(2027, 1, 3);
+      const april = Day(2027, 4, 1);
+      expect([asks[sunday - 1], asks[sunday], asks[sunday + 2]], [71, 93, 28]);
+      int week(Day first) => [
+        for (var i = 0; i < 7; i++) asks[first + i]!,
+      ].fold(0, (a, b) => a + b);
+      expect(week(sunday), closeTo(378, 4));
+      expect(week(april), closeTo(259, 2));
+    });
+
+    test('counts only the extra that was done, and only from April', () {
+      const april = Day(2027, 4, 1);
+      final done = yearAsks(const {}, april - 1, metFrom: paceFrom);
+      final some = {...done, const Day(2027, 1, 3): 71};
+      // The same asks all quarter, whether the extra was done or not.
+      expect(yearAsks(some, april - 1), yearAsks(done, april - 1));
+      int left(Map<Day, int> totals) => yearAsks(
+        totals,
+        const Day(2027, 12, 31),
+        metFrom: april,
+      ).entries.fold(0, (a, e) => e.key >= april ? a + e.value : a);
+      expect(left(some) - left(done), 22);
+    });
+
     test('prices the tutor by the ledger; an unread one pays nothing', () {
       final library = home.library();
       const day = Day(2026, 12, 16);
