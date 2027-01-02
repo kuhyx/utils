@@ -15,6 +15,7 @@ const _create = 0x40;
 const _append = 0x400;
 const _closeOnExec = 0x80000;
 const int _exclusiveNoWait = 0x2 | 0x4;
+const _unlock = 0x8;
 const _atWorkingDir = -100;
 const _emptyPath = 0x1000;
 const _wantInode = 0x100;
@@ -227,8 +228,14 @@ class LockableFile {
       _pwrite(_fd, bytes.address, bytes.length, 0) == bytes.length;
 
   /// Lets go of the lock and the file.
+  ///
+  /// The lock is given back first: a process that starts at this moment has a
+  /// copy of the file until its program runs, and a copy keeps the lock.
   void close() {
-    if (_fd >= 0) _close(_fd);
+    if (_fd >= 0) {
+      _flock(_fd, _unlock);
+      _close(_fd);
+    }
     _fd = -1;
   }
 }
