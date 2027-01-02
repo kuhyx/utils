@@ -12,6 +12,7 @@ import 'dart:typed_data';
 const int _openFlags = 0x2 | 0x40 | 0x80000; // O_RDWR, O_CREAT, O_CLOEXEC
 const int _forAll = 0x1b6; // 0666, cut by the umask
 const int _lockNow = 0x2 | 0x4; // LOCK_EX, LOCK_NB
+const int _unlock = 0x8; // LOCK_UN
 
 @Native<Int Function(Pointer<Uint8>, Int, VarArgs<(UnsignedInt,)>)>(
   symbol: 'open',
@@ -58,7 +59,13 @@ class FileLock {
   final int _fd;
 
   /// Gives the lock back.
-  void release() => _close(_fd);
+  ///
+  /// Closing is not enough: a child that is just being started still has a copy
+  /// of the descriptor, and the lock lives as long as any copy.
+  void release() {
+    _flock(_fd, _unlock);
+    _close(_fd);
+  }
 }
 
 /// Runs [body] with the lock of [path], which is made with its folder if it is

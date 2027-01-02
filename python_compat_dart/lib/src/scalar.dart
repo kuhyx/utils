@@ -1,5 +1,4 @@
 import 'package:python_compat/src/day.dart';
-import 'package:python_compat/src/text.dart';
 import 'package:python_compat/src/write.dart';
 
 /// Python's `text.strip()`.

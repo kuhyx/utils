@@ -1,10 +1,25 @@
 @TestOn('linux')
 library;
 
+import 'dart:ffi';
 import 'dart:io';
 
 import 'package:python_compat/lock.dart';
 import 'package:test/test.dart';
+
+@Native<Int Function(Int)>(symbol: 'dup', isLeaf: true)
+external int _dup(int fd);
+
+@Native<Int Function(Int)>(symbol: 'close', isLeaf: true)
+external int _close(int fd);
+
+/// The descriptor of this process that has [path] open.
+int _descriptorOf(String path) {
+  for (var fd = 0; ; fd++) {
+    final link = Link('/proc/self/fd/$fd');
+    if (link.existsSync() && link.targetSync() == path) return fd;
+  }
+}
 
 void main() {
   late Directory temp;
@@ -20,6 +35,16 @@ void main() {
     final first = FileLock.tryOf(path)!;
     expect(FileLock.tryOf(path), isNull);
     first.release();
+    final again = FileLock.tryOf(path);
+    expect(again, isNotNull);
+    again!.release();
+  });
+
+  test('it is free after the release though a child has a copy of it', () {
+    final lock = FileLock.tryOf(path)!;
+    final copy = _dup(_descriptorOf(path));
+    addTearDown(() => _close(copy));
+    lock.release();
     final again = FileLock.tryOf(path);
     expect(again, isNotNull);
     again!.release();
