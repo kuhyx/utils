@@ -35,6 +35,7 @@ Dart twin of the Python package `../gatelock`: the logic, and the hold on the X 
 - `LockGuard` covers every monitor and holds the input. A `GrabPolicy` says what it takes.
 - A retry of zero asks once, then goes on without the grab.
 - `GtkXScreen` talks to X through GTK. It has no unit test, as it needs a real window.
+- It takes the keyboard with `XIGrabDevice`, never `XGrabKeyboard`: GTK drops the key events of the old call, and nobody can type.
 - GTK needs X before Dart starts, so the starter calls `waitForXServer`.
 - `StepBack` hides the lock for a stronger one. A failed return is tried again; Python tries once.
 - `GrabBlocked` names who has the input. It ends a weaker lock only if the policy says so.

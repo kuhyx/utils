@@ -125,10 +125,51 @@ external int _screenWidth(_P a, int b);
 @Native<Int Function(_P, Int)>(symbol: 'XDisplayHeight')
 external int _screenHeight(_P a, int b);
 
-@Native<Int Function(_P, UnsignedLong, Int, Int, Int, UnsignedLong)>(
-  symbol: 'XGrabKeyboard',
-)
-external int _grabKeys(_P a, int b, int c, int d, int e, int f);
+/// The events of one device, for XInput 2.
+final class _DeviceEvents extends Struct {
+  @Int()
+  external int device;
+  @Int()
+  external int length;
+  external Pointer<Uint8> bits;
+}
+
+@Native<_P Function()>(symbol: 'gdk_display_get_default')
+external _P _gdkDisplay();
+
+@Native<_P Function(_P)>(symbol: 'gdk_display_get_default_seat')
+external _P _seat(_P a);
+
+@Native<_P Function(_P)>(symbol: 'gdk_seat_get_keyboard')
+external _P _keyboardOf(_P a);
+
+@Native<Int Function(_P)>(symbol: 'gdk_x11_device_get_id')
+external int _deviceId(_P a);
+
+@Native<
+  Int Function(
+    _P,
+    Int,
+    UnsignedLong,
+    UnsignedLong,
+    UnsignedLong,
+    Int,
+    Int,
+    Int,
+    Pointer<_DeviceEvents>,
+  )
+>(symbol: 'XIGrabDevice')
+external int _grabDevice(
+  _P a,
+  int b,
+  int c,
+  int d,
+  int e,
+  int f,
+  int g,
+  int h,
+  Pointer<_DeviceEvents> i,
+);
 
 @Native<
   Int Function(
@@ -155,8 +196,8 @@ external int _grabMouse(
   int i,
 );
 
-@Native<Int Function(_P, UnsignedLong)>(symbol: 'XUngrabKeyboard')
-external int _freeKeys(_P a, int b);
+@Native<Int Function(_P, Int, UnsignedLong)>(symbol: 'XIUngrabDevice')
+external int _freeDevice(_P a, int b, int c);
 
 @Native<Int Function(_P, UnsignedLong)>(symbol: 'XUngrabPointer')
 external int _freeMouse(_P a, int b);
@@ -333,15 +374,40 @@ class GtkXScreen implements XScreen {
       // 1, 1, 1: our own widgets get their events, and nothing is frozen.
       // 0x4c: button down, button up, movement.
       held =
-          _grabKeys(_display(), window, 1, 1, 1, 0) == 0 &&
+          _grabKeys(window) &&
           _grabMouse(_display(), window, 1, 0x4c, 1, 1, 0, 0, 0) == 0;
     });
     return clean && held;
   }
 
+  /// The keyboard, as XInput 2 knows it.
+  int get _keyboard => _deviceId(_keyboardOf(_seat(_gdkDisplay())));
+
+  /// Takes the keyboard for [window].
+  ///
+  /// By XInput 2, for GTK hears nothing else. XGrabKeyboard takes the keys as
+  /// well, but while another window has the focus it hands them over as core
+  /// events: GTK drops those, and nobody can type.
+  bool _grabKeys(int window) {
+    final room = _allocate(1, sizeOf<_DeviceEvents>() + 1);
+    try {
+      // Key down (2) and key up (3).
+      final bits = (room + sizeOf<_DeviceEvents>())..value = 1 << 2 | 1 << 3;
+      final keyboard = _keyboard;
+      final events = room.cast<_DeviceEvents>()
+        ..ref.device = keyboard
+        ..ref.length = 1
+        ..ref.bits = bits;
+      return _grabDevice(_display(), keyboard, window, 0, 0, 1, 1, 1, events) ==
+          0;
+    } finally {
+      _freeRoom(room);
+    }
+  }
+
   @override
   void ungrab() => _checked(() {
-    _freeKeys(_display(), 0);
+    _freeDevice(_display(), _keyboard, 0);
     _freeMouse(_display(), 0);
   });
 
