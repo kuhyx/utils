@@ -89,7 +89,9 @@ compile() {
                 "$(sed -n 's/^name: *//p' "../$shared/pubspec.yaml")" "$shared"
         done < <(with_shared "$package") >>pubspec_overrides.yaml
         dart pub get && dart compile exe "bin/$program.dart" -o "$build/exe"
-    ) >"$log" 2>&1; then
+        # In a sandbox the dart of the flutter package cannot mount its SDK, and
+        # it says 0 all the same.
+    ) >"$log" 2>&1 && [[ -s "$build/exe" ]]; then
         # Hooks run side by side, and a running program reads its own file: one
         # that another run has put here already must not be replaced.
         ln "$build/exe" "$exe" 2>/dev/null || [[ -x "$exe" ]] || mv "$build/exe" "$exe"

@@ -50,6 +50,19 @@ def test_a_failed_compile_goes_back_to_python(tmp_path: Path) -> None:
     assert list((tmp_path / "cache/kuhy-utils/gates").iterdir()) == []
 
 
+def test_a_compile_that_says_0_and_writes_nothing_goes_back_to_python(
+    tmp_path: Path,
+) -> None:
+    bad = tmp_path / "bad.py"
+    bad.write_text(BAD)
+    path = _fake_dart(tmp_path / "bin", "echo unionfs failed to mount")
+    done = _run([CHECK, bad], tmp_path / "cache", PATH=path)
+    assert done.returncode == 1
+    assert "builds ~/todo" in done.stdout
+    assert "unionfs failed to mount" in done.stderr
+    assert list((tmp_path / "cache/kuhy-utils/gates").iterdir()) == []
+
+
 def test_it_compiles_once_and_passes_arguments_and_exit_code(tmp_path: Path) -> None:
     calls = tmp_path / "calls"
     # `dart compile exe <source> -o <exe>`: writes a program that says its args.
