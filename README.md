@@ -198,6 +198,14 @@ Three spots hold the code that sends the logs.
 Those spots have the names `crdt_sync_flutter`, `gatelock`, and `godot_dev_tools/addons/app_errors`.
 [`DOCS-app-errors.md`](DOCS-app-errors.md) gives the whole tale.
 
+## `app_recorder/` lets my apps take notes on their own use
+
+An app of mine notes each tap, text, and page.
+It takes notes only when my PC turns them on.
+Your copy of an app takes no notes at all.
+My PC reads the notes to find what it can fix.
+[`app_recorder/README.md`](app_recorder/README.md) shows what it writes.
+
 ## `gatelock/` locks a time slot and guards a log
 
 This `Python` package backs a lock on a time slot.

@@ -97,7 +97,7 @@ In this order: each one needs only those above it.
 | `system_one` | none | nothing tracked in git, only a leftover folder in the checkout |
 | Kotlin in `google_account_token`, `platform_location`, `calendar_handoff`, `phone_claude`, `kuhy_credit` | Flutter apps | stays: Android native code behind Dart plugins |
 
-Already Dart, nothing to do: `calendar_handoff`, `crdt_sync_dart`, `crdt_sync_flutter`, `data_transfer_flutter`, `design_system`, `fuzzy_search`, `github_device_auth`, `google_account_token`, `phone_claude`, `platform_location`, `relay_http_flutter`, `sync_settings_ui`, `trip_map`.
+Already Dart, nothing to do: `app_recorder` (its picture is Java: Android native code), `calendar_handoff`, `crdt_sync_dart`, `crdt_sync_flutter`, `data_transfer_flutter`, `design_system`, `fuzzy_search`, `github_device_auth`, `google_account_token`, `phone_claude`, `platform_location`, `relay_http_flutter`, `sync_settings_ui`, `trip_map`.
 
 ## Shell scripts
 

@@ -144,6 +144,7 @@ verify() {
     check_tag app-errors app_errors
     check_tag kuhy-credit kuhy_credit
     check_tag platform_location platform_location
+    check_tag app_recorder app_recorder
     check_tag calendar_handoff calendar_handoff
     check_tag trip_map trip_map
     check_tag rtdb-relay rtdb_relay
