@@ -103,11 +103,11 @@ packages:
     dependency: transitive
     description:
       path: earned_time_dart
-      ref: "earned_time_dart-v0.1.5"
-      resolved-ref: "8400052260181b88992a00e8b86e3f89ef9fd547"
+      ref: "earned_time_dart-v0.1.6"
+      resolved-ref: "25b9c4e1d1b49b78e8cdfffc71568dd459f9db34"
       url: "https://github.com/kuhyx/utils.git"
     source: git
-    version: "0.1.5"
+    version: "0.1.6"
   fake_async:
     dependency: transitive
     description:
@@ -160,11 +160,11 @@ packages:
     dependency: "direct main"
     description:
       path: gatelock_dart
-      ref: "gatelock_dart-v0.1.10"
-      resolved-ref: ce9970e872e804fa704335d7429b62cd57e0490c
+      ref: "gatelock_dart-v0.1.11"
+      resolved-ref: "09b91febdf1c18254b3971d655593e4ba537f4be"
       url: "https://github.com/kuhyx/utils.git"
     source: git
-    version: "0.1.10"
+    version: "0.1.11"
   http:
     dependency: transitive
     description:
