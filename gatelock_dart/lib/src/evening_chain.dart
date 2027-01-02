@@ -118,9 +118,11 @@ class EveningChain {
 
   /// The command that shows the gate of each rung.
   Map<String, List<String>> get gateCommands => {
-    'reading': const [
-      '/usr/bin/python3', '-m', 'book_guard', 'lock', //
-      '--production', '--evening',
+    'reading': [
+      '${home.path}/.local/lib/book_guard/book_guard',
+      'lock',
+      '--production',
+      '--evening',
     ],
     'tutor': const [
       '/usr/bin/python3', '-m', 'tutor.gate', '--production', '--evening', //

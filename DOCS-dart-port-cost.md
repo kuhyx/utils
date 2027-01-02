@@ -57,6 +57,23 @@ You find the rules in `DOCS-dart-port.md`.
 | Tokens put in the cache | 1.2 M |
 | Tokens read from the cache | 20 M |
 
+## This table shows the cost of `remont-guard` and `book-guard` on 2027-01-02
+
+| What | Both guards, and the first part of `tutor` |
+|---|---|
+| Python lines replaced in `remont-guard` | 1800, and 900 of tests |
+| Dart lines written in `remont-guard` | 2700, and 1100 of tests |
+| Python lines replaced in `book-guard` | 16300, and 19700 of tests |
+| Dart lines written in `book-guard` | 15100, and 3100 of tests |
+| Dart lines written in `tutor` in the same hours | 20000, tests too |
+| Hours of work | 2.8 |
+| Sessions | 25 |
+| Turns (answers of the model) | 720 |
+| Tool calls | 1590 |
+| Tokens written by the model | 1.0 M |
+| Tokens put in the cache | 3.8 M |
+| Tokens read from the cache | 59 M |
+
 ## This table says how to read the cost
 
 | Word | What it means |
@@ -107,11 +124,18 @@ You find the rules in `DOCS-dart-port.md`.
 | changed | a stopped ring ends with code 0, not 143 | on purpose: a stop is no error |
 | tests | the first plan left out two tests of the phone code | now in Dart too |
 
+## This table lists the bugs of `remont-guard` and `book-guard`
+
+| Code | Bug | State |
+|---|---|---|
+| new | a program started while a lock file was open kept its lock | a test found it, fixed in `gatelock_dart` 0.1.5 |
+| changed | with no screen, the lock of `remont-guard` waits for one | on purpose |
+
 ## This table shows what we do not know yet
 
 | Thing | State |
 |---|---|
-| The lock in Dart on the real screen | not seen yet; 16 of 16 cases hold on hidden screens |
+| The locks in Dart on the real screen | not seen yet; the cases hold on hidden screens |
 | The Python code of diet-guard | stays as the way back; a note says when it can go |
 
 ## This table helps the next move
@@ -131,13 +155,13 @@ You find the rules in `DOCS-dart-port.md`.
 
 | Group | Lines | Hours of work | Tokens read from the cache |
 |---|---|---|---|
-| Lock apps: book-guard 19200, home-guard 3700 | 23000 | 2 to 11 | 0.04 to 0.4 billion |
+| Lock apps: home-guard 3700, if he wants it back | 4000 | 0.4 to 2 | 0.01 to 0.1 billion |
 | todoImplementer 72100, tutor 62400, signal-bot 49300, foss-audit 26400, digital-wellbeing 14700 | 225000 | 23 to 107 | 0.4 to 3.4 billion |
 | Rest of `~/src`: about 50 repos, cs2-coach 43500 and ksiegowosc 20000 the largest | 194000 | 19 to 92 | 0.3 to 2.9 billion |
 | Go: unified-messenger 9000, diskmap 3900, foss-phone-suite 900, mail-client 400 | 14000 | 1 to 7 | 0.02 to 0.2 billion |
 | Games to Godot: margin-call 8800, mahjong-teacher 6000, parody-factory-builder 1900 | 17000 | 2 to 8 | 0.03 to 0.3 billion |
 | testsAndMisc, before pruning | 26000 | 3 to 12 | 0.04 to 0.4 billion |
-| Sum | 499000 | 50 to 237 | 0.8 to 7.6 billion |
+| Sum | 480000 | 48 to 228 | 0.8 to 7.3 billion |
 
 ## This table says how to read the next moves
 
@@ -149,6 +173,7 @@ You find the rules in `DOCS-dart-port.md`.
 | High number | the speed of the libraries, 2100 lines per hour |
 | Speed of `leetcode-guard` | 2400 lines per hour: its checks run a real browser |
 | Speed of `wake-alarm` | 3400 lines per hour |
+| Speed of `remont-guard` and `book-guard` | 6500 lines per hour, with the work on `tutor` in the same hours |
 | TypeScript and games | take the high number: nobody has measured their speed yet |
 | mautrix bridges | not in the sum: the note for unified-messenger measures their size first |
 | Shell | not in the sum: 140000 lines, and most of them stay |

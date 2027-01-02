@@ -65,9 +65,10 @@ def _run(
 
 def test_gate_commands_match_the_contract() -> None:
     py = "/usr/bin/python3"
+    book = f"{Path.home()}/.local/lib/book_guard/book_guard"
     guard = f"{Path.home()}/.local/lib/leetcode-guard/current/bin/leetcode-guard"
     expected = {
-        "reading": (py, "-m", "book_guard", "lock", "--production", "--evening"),
+        "reading": (book, "lock", "--production", "--evening"),
         "tutor": (py, "-m", "tutor.gate", "--production", "--evening"),
         "leetcode": (guard, "--production", "--evening"),
     }
