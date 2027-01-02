@@ -89,6 +89,7 @@ export class KuhyCredit extends HTMLElement {
 
   #build() {
     const root = this.attachShadow({ mode: "open" });
+    // nosemgrep: js-raw-html-interpolation - STYLE is a constant of this file
     root.innerHTML = `<style>${STYLE}</style>
 <button type="button" aria-expanded="false" aria-controls="panel"></button>
 <a id="panel" hidden target="_blank" rel="noopener noreferrer"><span></span></a>`;

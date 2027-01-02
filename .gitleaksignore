@@ -1,0 +1,4 @@
+# Reviewed, no live secret: test fixtures and a Firebase client key (public by design).
+c939e61361a650841881cceccd8e0d3e12c99a3c:site_app_dart/test/rules_test.dart:private-key:138
+f48210ada54cccdc94bc9266cd7afdaea5ffda59:site_app/tests/test_publish.py:private-key:79
+fff46de4c52cdfb8429e8578e1bc32b2ad41b57a:crdt_sync_flutter/README.md:gcp-api-key:49
