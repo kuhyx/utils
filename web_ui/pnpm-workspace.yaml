@@ -1,0 +1,5 @@
+# OWASP A03: svgo 4.1.0 (latest, via astro) still asks for css-select 6 / css-what 7, whose domutils 3
+# and css-what 7 have advisories fixed only in the next majors. Drop these once svgo moves.
+overrides:
+  'svgo>css-select': ^7.0.0
+  'svgo>css-what': ^8.1.0
