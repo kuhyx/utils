@@ -54,3 +54,7 @@ Five differences, on purpose:
 - A teardown that never ends keeps the Python lock on the screen. Here it has 10 s.
 
 A real switch to a text console cannot be tested there. The tests check the keymap option that forbids it.
+
+## A lock whose rules stay in Python
+
+The window is then a program that Python starts: `gatelock.flutter_window.FlutterWindow` there, `Brain` here. They talk in lines of JSON: `{"state": {...}}` and `{"close": true}` come on stdin, `{"event": "..."}` goes out on stdout, and every other line on stdout is a log line. The end of stdin closes the window, so it never outlives its rules. The last event of an orderly end is `closed`; without it `FlutterWindow.wait` raises `WindowDiedError`, and the lock falls back to Tk.

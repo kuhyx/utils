@@ -100,13 +100,14 @@ class _GateAppState extends State<GateApp> {
     final window = widget.window;
     final main = window.main;
     final strip = window.strip;
+    final on = window.stripMonitor;
     final ratio = MediaQuery.devicePixelRatioOf(context);
-    if (strip != null && main != null) {
+    if (strip != null && on != null) {
       return Zoomed(
-        zoom: zoomOf(main.area) / ratio,
+        zoom: zoomOf(on.area) / ratio,
         child: CornerStrip(
           content: strip,
-          theme: GateTheme(densityOf(main.area.height)),
+          theme: GateTheme(densityOf(on.area.height)),
         ),
       );
     }

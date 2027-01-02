@@ -26,6 +26,7 @@ class GateWindow extends ChangeNotifier {
     this.policy = const GrabPolicy(),
     this.onClose,
     this.onShown,
+    this.stripOn,
     this.takeTurn = waitForTurn,
     this.repeat = Timer.periodic,
     this.uptime = elapsedSoFar,
@@ -69,6 +70,10 @@ class GateWindow extends ChangeNotifier {
   /// Runs once, when the lock is on the screen and has the input it asks for.
   final VoidCallback? onShown;
 
+  /// The monitor for the strip, or null for none of them now: for an app with a
+  /// strip that must not lie over another program. Without it: [main].
+  final Monitor? Function(List<Monitor> monitors)? stripOn;
+
   /// Waits behind the stronger lockers.
   final TakeTurn takeTurn;
 
@@ -104,6 +109,10 @@ class GateWindow extends ChangeNotifier {
   /// What the strip says; null while there is none.
   StripContent? get strip => _strip;
   StripContent? _strip;
+
+  /// The monitor that the strip is on.
+  Monitor? get stripMonitor => _stripMonitor;
+  Monitor? _stripMonitor;
 
   /// Whether something failed since [clearFailure]. A failure never ends the
   /// lock, so the app shows a mark for it.
@@ -228,8 +237,9 @@ class GateWindow extends ChangeNotifier {
     // Over a stronger lock it would hide a part of that one.
     if (outranking(arbiter).isNotEmpty) return _hideStrip();
     _monitors = screen.monitors() ?? _monitors;
-    final on = main;
-    if (on == null) return;
+    final on = stripOn == null ? main : stripOn!(_monitors);
+    if (on == null) return _hideStrip();
+    _stripMonitor = on;
     final theme = GateTheme(densityOf(on.area.height));
     _strip = content;
     // Each time: another window may have come over it.

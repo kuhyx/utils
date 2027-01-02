@@ -4,6 +4,7 @@ library;
 
 export 'package:gatelock/gatelock.dart';
 
+export 'src/brain.dart';
 export 'src/corner_strip.dart';
 export 'src/gate_app.dart';
 export 'src/gate_run.dart';

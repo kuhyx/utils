@@ -28,6 +28,7 @@ class WindowBench {
     FutureOr<void> Function()? onClose,
     TakeTurn? takeTurn,
     FakeScreen? over,
+    Monitor? Function(List<Monitor> monitors)? stripOn,
   }) : screen = over ?? FakeScreen() {
     addTearDown(() => folder.deleteSync(recursive: true));
     window = GateWindow(
@@ -44,6 +45,7 @@ class WindowBench {
       policy: policy,
       onClose: onClose,
       onShown: () => shown++,
+      stripOn: stripOn,
       takeTurn: takeTurn ?? (_) async => null,
       repeat: (pause, body) {
         final beat = Beat(pause, body);

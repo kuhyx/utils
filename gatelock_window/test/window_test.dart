@@ -309,6 +309,22 @@ void main() {
       expect(ends, 1);
     });
 
+    test('is on the monitor that the app names, or on none', () async {
+      Monitor? free;
+      bench = WindowBench(stripOn: (_) => free);
+      await bench.window.open();
+      await show();
+      expect(bench.window.strip, isNull);
+      free = bench.window.monitors.last;
+      bench.tick(kStripPause);
+      expect(bench.window.stripMonitor, free);
+      expect(bench.screen.strip!.left, greaterThanOrEqualTo(free.area.left));
+      free = null;
+      bench.tick(kStripPause);
+      expect(bench.window.strip, isNull);
+      expect(ends, 0);
+    });
+
     test('never covers the lock itself', () async {
       bench.window.showStrip(() => content);
       expect(bench.window.strip, isNull);
