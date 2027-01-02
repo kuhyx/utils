@@ -35,7 +35,7 @@ readonly SCRIPT_NAME UTILS_DIR
 readonly VENV_DIR="${HOME}/.local/share/sickdays/venv"
 readonly CLI_LINK="${HOME}/.local/bin/sickdays"
 # Files no app gets from a pin: docs, lock files (pip, pub and npm resolve an
-# app's own lock, never a dependency's), tests and generators. A release for these
+# app's own lock, never a dependency's), tests, example apps and generators. A release for these
 # alone would make every pinning app update for nothing.
 readonly NOT_SHIPPED=(
     ':(exclude,glob)**/*.md'
@@ -44,6 +44,7 @@ readonly NOT_SHIPPED=(
     ':(exclude,glob)**/pnpm-lock.yaml'
     ':(exclude,glob)**/tests/**'
     ':(exclude,glob)**/test/**'
+    ':(exclude,glob)**/example/**'
     ':(exclude,glob)**/dart_test.yaml'
     ':(exclude,glob)kuhy_credit/generator/**'
     ':(exclude,glob)kuhy_credit_dart/tool/**'
