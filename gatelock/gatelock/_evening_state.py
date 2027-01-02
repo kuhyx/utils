@@ -46,16 +46,19 @@ CUTOFF: Final = time(23, 0)
 """The hard bound on :func:`cutoff_for`: never later than this, whatever the day."""
 MAX_FAILURES_IN_A_ROW: Final = 2
 
-_PYTHON: Final = "/usr/bin/python3"
 # The program that book-guard's install.sh builds.
 _BOOK_GUARD: Final = str(Path.home() / ".local/lib/book_guard/book_guard")
+# tutor's release; the script starts the lock in Dart, or in Python as a fallback.
+_TUTOR: Final = str(
+    Path.home() / ".local/lib/tutor-live/current/scripts/tutor_program.sh"
+)
 # The built Dart guard: leetcode-guard's scripts/build_dart.sh puts it there.
 _LEETCODE_GUARD: Final = str(
     Path.home() / ".local/lib/leetcode-guard/current/bin/leetcode-guard"
 )
 GATE_COMMANDS: Final[Mapping[str, tuple[str, ...]]] = {
     "reading": (_BOOK_GUARD, "lock", "--production", "--evening"),
-    "tutor": (_PYTHON, "-m", "tutor.gate", "--production", "--evening"),
+    "tutor": (_TUTOR, "gate", "--production", "--evening"),
     "leetcode": (_LEETCODE_GUARD, "--production", "--evening"),
 }
 TUTOR: Final = "tutor"

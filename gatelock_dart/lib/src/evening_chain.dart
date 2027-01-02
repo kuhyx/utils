@@ -124,8 +124,11 @@ class EveningChain {
       '--production',
       '--evening',
     ],
-    'tutor': const [
-      '/usr/bin/python3', '-m', 'tutor.gate', '--production', '--evening', //
+    'tutor': [
+      '${home.path}/.local/lib/tutor-live/current/scripts/tutor_program.sh',
+      'gate',
+      '--production',
+      '--evening',
     ],
     'leetcode': [
       '${home.path}/.local/lib/leetcode-guard/current/bin/leetcode-guard',
