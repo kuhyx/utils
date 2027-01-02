@@ -5,7 +5,7 @@ description: >-
   Dart, no Flutter dependency. The Python twin is in ../freedays and reads the
   same files.
 publish_to: 'none'
-version: 0.1.0
+version: 0.1.1
 
 environment:
   sdk: ^3.12.2
@@ -29,7 +29,7 @@ dependencies:
     git:
       url: https://github.com/kuhyx/utils.git
       path: python_compat_dart
-      ref: python_compat_dart-v0.1.0
+      ref: python_compat_dart-v0.1.1
 
 dev_dependencies:
   http: 1.7.0
