@@ -96,12 +96,12 @@ void main() {
             .join('\n'),
     ];
     const pins = [
-      'design_system-v0.15.0', 'x\n  ref: design_system-v0.14.9', //
+      'design_system-v0.16.0', 'x\n  ref: design_system-v0.15.9', //
       '# design_system-v0.13.1\n a-design_system-v1.0.0', 'name: x',
       'design_system-v0.20.0\ndesign_system-v0.6.9',
     ];
     const packages = [
-      '{"dependencies": {"svelte": "1", "x": "web_ui-v0.16.0"}}',
+      '{"dependencies": {"svelte": "1", "x": "web_ui-v0.17.0"}}',
       '{"dependencies": {"react" : "1"}}',
       '{"a": "web_ui-v0.14.12"}',
       '{}',

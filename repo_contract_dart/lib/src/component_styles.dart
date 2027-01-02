@@ -10,10 +10,11 @@ import 'package:repo_contract/src/git.dart';
 import 'package:repo_contract/src/looks.dart';
 import 'package:repo_contract/src/utils_root.dart';
 
-/// The first releases that hold WCAG 2.2 level AAA with no button in red, green or on a photo (kuhy, 2027-01-02).
+/// The first releases that hold WCAG 2.2 level AAA with no pill and no button in red, green or on a photo
+/// (kuhy, 2027-01-02).
 const Map<String, List<int>> _since = {
-  'design_system': [0, 15, 0],
-  'web_ui': [0, 16, 0],
+  'design_system': [0, 16, 0],
+  'web_ui': [0, 17, 0],
 };
 const String _doc = 'utils/unified-design-system/DOCS-components.md';
 const int _shown = 12;

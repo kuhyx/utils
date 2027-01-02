@@ -24,8 +24,9 @@ from repo_contract.component_css import companions, css_looks, page_looks
 from repo_contract.component_dart import dart_looks
 from repo_contract.sources import read_text
 
-# The first releases that hold WCAG 2.2 level AAA with no button in red, green or on a photo (kuhy, 2027-01-02).
-SINCE = {"design_system": (0, 15, 0), "web_ui": (0, 16, 0)}
+# The first releases that hold WCAG 2.2 level AAA with no pill and no button in red, green or on a photo
+# (kuhy, 2027-01-02).
+SINCE = {"design_system": (0, 16, 0), "web_ui": (0, 17, 0)}
 DOC = "utils/unified-design-system/DOCS-components.md"
 SHOWN = 12
 RELEASED = Path(__file__).resolve().parent.parent / "web_ui/released.json"
