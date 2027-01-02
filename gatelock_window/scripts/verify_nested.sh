@@ -3,6 +3,6 @@
 # Needs: Xvfb, xdotool, setxkbmap, python-xlib, and GTK as each lock does.
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
-[[ -x build/linux/x64/release/bundle/gatelock-demo ]] ||
-    flutter build linux --release
+# Each time: a build of yesterday would test the code of yesterday.
+flutter build linux --release
 exec dart run tool/verify_nested.dart "$@"

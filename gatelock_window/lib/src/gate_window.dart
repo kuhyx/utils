@@ -186,14 +186,23 @@ class GateWindow extends ChangeNotifier {
   }
 
   /// Stands the lock down: the screen, the input and the consoles are free, the
-  /// claim stays. False: the lock is still there.
-  Future<bool> suspend() async {
+  /// claim stays. With [held] another program of the app holds the screen now,
+  /// so the consoles stay shut until [freeConsoles], [resume] or the end.
+  /// False: the lock is still there.
+  Future<bool> suspend({bool held = false}) async {
     if (_closing) return false;
     _wanted = false;
     if (_stepBack.suspended) return true;
-    final gone = await guard.suspend(held: false);
+    final gone = await guard.suspend(held: held);
     if (!gone) _wanted = true;
     return gone;
+  }
+
+  /// Opens the text consoles of a lock that is stood down: what held the screen
+  /// in its place is gone. Under a stronger lock they stay shut: they are its.
+  Future<void> freeConsoles() async {
+    if (_closing || _wanted || _stepBack.suspended || !policy.disableVt) return;
+    await guard.vt.back();
   }
 
   /// Shows the strip while the lock is stood down, and asks [supply] each

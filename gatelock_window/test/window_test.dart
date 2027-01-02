@@ -112,6 +112,44 @@ void main() {
     expect(bench.arbiter.claim.grabHeld, isTrue);
   });
 
+  group('the consoles', () {
+    late WindowBench bench;
+    int changes() =>
+        bench.screen.asked.where((one) => one.startsWith('setxkbmap')).length;
+
+    setUp(() async {
+      bench = WindowBench();
+      await bench.window.open();
+    });
+
+    test('open when the lock stands down', () async {
+      final before = changes();
+      expect(await bench.window.suspend(), isTrue);
+      expect(changes(), greaterThan(before));
+    });
+
+    test('stay shut while another program holds the screen', () async {
+      final before = changes();
+      expect(await bench.window.suspend(held: true), isTrue);
+      expect(bench.screen.shown, isFalse);
+      expect(changes(), before);
+      await bench.window.freeConsoles();
+      expect(changes(), greaterThan(before));
+    });
+
+    test('are not opened under the lock, nor under a stronger one', () async {
+      var before = changes();
+      await bench.window.freeConsoles();
+      expect(changes(), before);
+      bench.claimant('strong', 200).publish();
+      await bench.window.look();
+      await bench.window.suspend(held: true);
+      before = changes();
+      await bench.window.freeConsoles();
+      expect(changes(), before);
+    });
+  });
+
   test('a lock that cannot stand down stays', () async {
     final bench = WindowBench();
     await bench.window.open();

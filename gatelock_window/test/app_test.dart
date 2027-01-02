@@ -1,5 +1,6 @@
-import 'package:flutter/services.dart';
+import 'package:design_system/design_system.dart';
 import 'package:design_system/testing.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gatelock_window/gatelock_window.dart';
 import 'package:gatelock_window/src/demo_lock.dart';
@@ -126,6 +127,35 @@ void main() {
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox());
     });
+  });
+
+  testWidgets('an app draws its own strip, and its buttons work', (
+    tester,
+  ) async {
+    final bench = WindowBench();
+    await bench.window.open(down: true);
+    var presses = 0;
+    bench.window.showStrip(
+      () => StripContent.drawn((
+        size: (theme) => Size(200, theme.sm + AppButtonSize.touch),
+        build: (_, _) => Center(
+          child: OutlinedButton(
+            onPressed: () => presses++,
+            child: const Icon(Icons.undo, semanticLabel: 'Back'),
+          ),
+        ),
+      )),
+    );
+    final area = bench.screen.strip!;
+    // FakeScreen has a 4K monitor.
+    expect(area.width, 400);
+    size(tester, Size(area.width.toDouble(), area.height.toDouble()));
+    await tester.pumpWidget(
+      GateApp(window: bench.window, surface: (_, _) => const SizedBox()),
+    );
+    await tester.tap(find.byType(OutlinedButton));
+    expect(presses, 1);
+    await expectWcagAaa(tester, reflow: false);
   });
 
   testWidgets('the strip fits the place it asks for', (tester) async {

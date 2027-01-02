@@ -21,7 +21,8 @@ void main() => runLock(errors, (run) async {
 - Tab stays on its monitor. When that one is unplugged, the keys go to the same field on another.
 - A failure never ends the lock: `window.failed` is set, and the app shows a mark.
 - `onClose` has 10 s. After that the screen is given back in any case.
-- `suspend` and `resume` are for study mode; `showStrip` shows what is left of it.
+- `suspend` and `resume` are for study mode; `showStrip` shows what is left of it. `StripContent.drawn` is for a strip with the app's own widget, such as buttons.
+- `suspend(held: true)` is for a lock whose other program takes the screen: the text consoles stay shut until `freeConsoles`.
 - `GateScroll` is the fallback for a surface that is too tall, and logs it. Every screen must fit 1366x768: check that in a widget test.
 - A surface is zoomed to its monitor (`zoomOf`: 2 on 4K, 1.33 on 1440p, 1 up to 1080p), so it always lays out for about 1080p. `GATELOCK_UI_DENSITY` turns this off and sets `GateTheme.density`.
 - Buttons, colours and headings come from `design_system`. Sizes come from `GateTheme`.
