@@ -41,7 +41,7 @@ _SWITCH = re.compile(r"(?<![\w-])role\s*=\s*(?:\{\s*)?[\"']switch[\"']")
 # Parts that kuhy took out: no banner (2026-12-30), no top bar on any page (2026-12-31).
 _GONE = {"banner": ".card with a .list-row, .toast", "top-bar": ".page-actions, .tabs"}
 # The names that the shared CSS itself reads beside a part.
-_STATE = re.compile(r"(?:is-(?:on|info|success|warning|danger|hollow)|has-tone|on-image|sticky-head|mono|actions|bare)$")
+_STATE = re.compile(r"(?:is-(?:on|info|success|warning|danger|hollow)|has-tone|sticky-head|mono|actions|bare)$")
 
 
 def _blank(text: str, pattern: str) -> str:

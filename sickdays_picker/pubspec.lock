@@ -93,11 +93,9 @@ packages:
   design_system:
     dependency: "direct main"
     description:
-      path: design_system
-      ref: "design_system-v0.14.7"
-      resolved-ref: "31b055f9adfbf034191aa2243bdaf23b759ffd27"
-      url: "https://github.com/kuhyx/utils"
-    source: git
+      path: "../design_system"
+      relative: true
+    source: path
     version: "0.14.7"
   fake_async:
     dependency: transitive

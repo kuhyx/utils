@@ -3,10 +3,11 @@
 /// Its variants are Flutter's own widgets, styled by the shared theme:
 /// `FilledButton` (the main action), `OutlinedButton` (the other actions),
 /// `TextButton` (quiet), `IconButton` (an icon alone) and
-/// `FloatingActionButton`. What Flutter lacks, `AppButton.floating` with a
-/// tone, is a constructor of `AppButton`. An app never writes its own
-/// `styleFrom`: what a theme cannot know (a dangerous action, a control over a
-/// photo) is a style of `AppButton`.
+/// `FloatingActionButton`; a key of a pad is `AppButton.floating`. An app
+/// passes no style of its own. No button has a colour for danger, for success
+/// or for a photo (kuhy, 2027-01-02: a small set). Its words and its icon say
+/// what it does, and `FilledButton` and `OutlinedButton` bring a fill that is
+/// 7:1 under the label on any photo too.
 /// Every button has the same size (kuhy, 2026-12-25): there is no other one.
 library;
 
@@ -28,43 +29,6 @@ abstract final class AppButtonSize {
 
   /// Icon beside a button's label.
   static const double icon = 20;
-}
-
-/// What a button means when it is not a plain action.
-enum AppButtonTone {
-  /// Deletes, stops or cannot be undone.
-  danger(AppPalette.danger, AppPalette.onFill),
-
-  /// Accepts, or marks something as right.
-  success(AppPalette.success, AppPalette.onFill),
-
-  /// Needs care before it is pressed.
-  warning(AppPalette.warning, AppPalette.onFill),
-
-  /// Sits on a photo, a video or the camera, whatever the theme is. Its fill is
-  /// dark enough for 7:1 (WCAG 1.4.6) on a white photo too.
-  onImage(Color(0xB8000000), AppPalette.textOnDark);
-
-  const AppButtonTone(this.fill, this.onFill);
-
-  /// Background of a filled button.
-  final Color fill;
-
-  /// Label and icon on [fill].
-  final Color onFill;
-
-  /// Icon of a button without a fill, in the dark theme.
-  Color get ink => this == onImage ? onFill : fill;
-
-  /// [ink] in the theme of [brightness].
-  Color inkOn(Brightness brightness) => brightness == Brightness.dark
-      ? ink
-      : switch (this) {
-          danger => AppPalette.dangerOnLight,
-          success => AppPalette.successOnLight,
-          warning => AppPalette.warningOnLight,
-          onImage => onFill,
-        };
 }
 
 /// Adds the button spec to [base].

@@ -1,7 +1,6 @@
-/// The regular button's special variants, and the styles a plain one may take.
+/// The floating button, and the keys of a pad.
 library;
 
-import 'package:design_system/src/buttons.dart';
 import 'package:design_system/src/tokens.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -12,11 +11,11 @@ import 'package:material_ui/material_ui.dart';
 /// [AppButton.floating]. What a slip of the finger must not do asks first:
 /// `confirmDestructive` with a `wait`.
 ///
-/// [filled] and [tinted] are the only styles an app may pass to a button.
+/// An app passes no style to a button.
 class AppButton extends StatelessWidget {
-  /// Floats over a page and may carry a [tone]: record, answer a call, end a
-  /// call. Without a tone it is the main action of the page, and a plain
-  /// `FloatingActionButton` is the same thing.
+  /// Floats over a page: record, answer a call. It is the main action of the
+  /// page, and a plain `FloatingActionButton` is the same thing. Of two side by
+  /// side the other one is [quiet]: decline a call.
   ///
   /// The keys of a pad (a calculator, a dial pad, a timer) are floating buttons
   /// too (kuhy, 2026-12-31): one with a [sign] fills its cell of the grid, so a
@@ -28,7 +27,6 @@ class AppButton extends StatelessWidget {
     this.sign,
     this.quiet = false,
     this.onLongPress,
-    this.tone,
     this.heroTag,
     super.key,
   }) : assert((icon == null) != (sign == null), 'an icon or a sign');
@@ -43,49 +41,18 @@ class AppButton extends StatelessWidget {
   /// What stands on a key of a pad, in place of [icon]: a digit, an icon.
   final Widget? sign;
 
-  /// Without the gold: most keys of a pad. The one that ends the typing
-  /// (equals, start) is not quiet.
+  /// Without the gold: most keys of a pad, and the second of two floating
+  /// buttons. The one that ends the typing (equals, start) is not quiet.
   final bool quiet;
 
   /// The second sign of a key, like the plus on a dial pad's zero.
   final VoidCallback? onLongPress;
-
-  /// Its meaning; null: the main action of the page.
-  final AppButtonTone? tone;
 
   /// What a floating button does; null: off.
   final VoidCallback? onPressed;
 
   /// Give each floating button its own tag when a page has two.
   final Object? heroTag;
-
-  /// For a `FilledButton` or an `IconButton` that carries [tone].
-  static ButtonStyle filled(AppButtonTone tone) => ButtonStyle(
-    backgroundColor: faded(tone.fill),
-    foregroundColor: faded(tone.onFill),
-    iconColor: faded(tone.onFill),
-  );
-
-  /// For an `IconButton` without a fill that carries [tone], and for any
-  /// button without a fill on a photo. A label is never coloured by a tone:
-  /// danger red as text is under 4.5:1, so a dangerous label is [filled].
-  static ButtonStyle tinted(AppButtonTone tone) => ButtonStyle(
-    foregroundColor: faded(tone.ink),
-    iconColor: faded(tone.ink),
-    // A style knows no theme, and the shade of the dark one is 1.7:1 on paper.
-    foregroundBuilder: (context, states, child) {
-      final ink = faded(
-        tone.inkOn(Theme.of(context).brightness),
-      ).resolve(states);
-      return IconTheme.merge(
-        data: IconThemeData(color: ink),
-        child: DefaultTextStyle.merge(
-          style: TextStyle(color: ink),
-          child: child ?? const SizedBox.shrink(),
-        ),
-      );
-    },
-  );
 
   @override
   Widget build(BuildContext context) {
@@ -97,8 +64,8 @@ class AppButton extends StatelessWidget {
     final button = FloatingActionButton(
       heroTag: sign == null ? heroTag ?? label : null,
       tooltip: sign == null ? label : null,
-      backgroundColor: (tone?.fill ?? fill).withValues(alpha: strength),
-      foregroundColor: (tone?.onFill ?? ink).withValues(alpha: strength),
+      backgroundColor: fill.withValues(alpha: strength),
+      foregroundColor: ink.withValues(alpha: strength),
       onPressed: onPressed,
       child: sign == null ? Icon(icon) : _Sign(label: label, child: sign),
     );

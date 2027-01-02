@@ -187,7 +187,6 @@ class _KeepPanelState extends State<KeepPanel> {
       if (_closed == null && _isSick)
         TextButton(
           key: const ValueKey('clear'),
-          style: AppButton.tinted(AppButtonTone.danger),
           onPressed: _writing ? null : _clear,
           child: const Icon(
             Icons.delete_outline,

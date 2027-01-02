@@ -129,23 +129,23 @@ void main() {
     expect(find.byType(AppPhotoViewer), findsNothing);
   });
 
-  testWidgets('a floating button takes a tone and fades when off', (
+  testWidgets('the second floating button is quiet, and one fades when off', (
     tester,
   ) async {
     Color? fill() => tester
         .widget<FloatingActionButton>(find.byType(FloatingActionButton))
         .backgroundColor;
-    for (final (tone, action, color) in [
-      (null, () {}, AppPalette.accent),
-      (AppButtonTone.danger, () {}, AppPalette.danger),
-      (AppButtonTone.danger, null, AppPalette.danger.withValues(alpha: 0.5)),
+    for (final (quiet, action, color) in [
+      (false, () {}, AppPalette.accent),
+      (true, () {}, buildDarkTheme().colorScheme.surfaceContainerHighest),
+      (false, null, AppPalette.accent.withValues(alpha: 0.5)),
     ]) {
       await tester.pumpWidget(
         page(
           AppButton.floating(
             icon: Icons.mic,
             label: 'Go',
-            tone: tone,
+            quiet: quiet,
             onPressed: action,
           ),
         ),

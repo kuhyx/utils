@@ -45,7 +45,7 @@ _GONE = {
     "ClipRRect": "AppPhoto or AppCard",
     "OutlineInputBorder": "the theme draws the field",
     "UnderlineInputBorder": "the theme draws the field",
-    "ButtonStyle": "the theme draws it, or AppButton.filled(tone)",
+    "ButtonStyle": "the theme draws it",
     # kuhy, 2026-12-30: "Remove completely and replace with checkboxes".
     "Radio": "Checkbox",
     "RadioGroup": "Checkbox or CheckboxListTile, one of them ticked",
@@ -90,7 +90,7 @@ _LINES = (
     (re.compile(rf"{_START}(?:{_THEMED})Theme(?:Data)?(?:\.of)?\("), "a theme of its own for one part"),
     (re.compile(rf"{_START}ThemeData(?:\.\w+)?\("), "a theme of its own (buildLightTheme, withAppComponents)"),
     # Without a bracket too: `(on ? FilledButton.styleFrom : OutlinedButton.styleFrom)(...)`.
-    (re.compile(r"\.styleFrom\b"), "a button style of its own (AppButton.filled(tone))"),
+    (re.compile(r"\.styleFrom\b"), "a button style of its own"),
     (re.compile(rf"{_START}AppButton\.hold\b"), "a held button (a button, then confirmDestructive(wait:))"),
     (re.compile(r"(?<![\w.])appBar\s*:(?!\s*null\b)"), "a top bar (AppPage)"),
     (re.compile(r"FilledButton\.tonal"), "a fourth kind of button (OutlinedButton)"),

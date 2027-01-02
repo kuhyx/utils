@@ -1,8 +1,6 @@
 /// Confirmation for destructive actions.
 library;
 
-import 'package:design_system/src/app_button.dart';
-import 'package:design_system/src/buttons.dart';
 import 'package:design_system/src/tokens.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
@@ -124,7 +122,6 @@ class _ConfirmDialogState extends State<_ConfirmDialog>
           AnimatedBuilder(
             animation: _waited,
             builder: (context, _) => FilledButton(
-              style: AppButton.filled(AppButtonTone.danger),
               onPressed: _waited.isCompleted
                   ? () => Navigator.of(context).pop(true)
                   : null,

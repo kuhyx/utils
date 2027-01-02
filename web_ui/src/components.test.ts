@@ -9,7 +9,7 @@ const tokens = read("tokens.css");
 
 describe("components.css", () => {
   it.each([
-    "btn", "btn-primary", "btn-quiet", "btn-danger", "icon-btn", "fab", "chip",
+    "btn", "btn-primary", "btn-quiet", "icon-btn", "fab", "chip",
     "segmented", "tabs", "card", "dialog", "sheet", "actions", "menu", "list-row", "pill",
     "badge", "toast", "progress", "field", "page-actions", "panel", "bottom-bar",
     "tap", "photo", "viewer", "well", "mono", "dot", "quote", "tooltip", "empty", "sticky-head",
@@ -21,8 +21,8 @@ describe("components.css", () => {
     expect(css).not.toMatch(/\.(?:banner|bar)\b(?!-)/);
   });
 
-  it("draws an icon alone in a tone: the fill of the button, the square of the icon", () => {
-    const [icon, ...filled] = [".icon-btn {", ".btn-primary {", ".btn-danger {"].map((rule) => css.indexOf(`\n\n${rule}`));
+  it("draws an icon alone that is the main action: the fill of the button, the square of the icon", () => {
+    const [icon, ...filled] = [".icon-btn {", ".btn-primary {"].map((rule) => css.indexOf(`\n\n${rule}`));
     expect(icon).toBeGreaterThan(0);
     for (const place of filled) expect(place).toBeGreaterThan(icon!);
   });

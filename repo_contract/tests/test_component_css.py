@@ -105,7 +105,7 @@ def test_a_button_with_only_an_icon_is_the_icon_button(page: str) -> None:
     "page",
     [
         '<button class="icon-btn" aria-label="Get"><Icon name="get" /></button>',
-        '<button class="icon-btn btn-danger" aria-label="Delete"><svg></svg></button>',
+        '<button class="icon-btn btn-primary" aria-label="Delete"><svg></svg></button>',
         '<button class="btn"><Icon name="get" /> Get</button>',
         '<button class="card"><svg></svg></button>',
         '<a href="/"><Icon name="home" /></a>',

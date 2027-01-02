@@ -76,7 +76,7 @@ dependencies:
   kuhy_credit:
     git:
       url: https://github.com/kuhyx/utils
-      ref: kuhy-credit-v0.4.26
+      ref: kuhy-credit-v0.4.27
       path: kuhy_credit/flutter
 ```
 

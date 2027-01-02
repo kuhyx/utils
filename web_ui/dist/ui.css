@@ -272,7 +272,6 @@ input:where([type="submit"], [type="button"], [type="reset"]),
 .btn,
 .btn-primary,
 .btn-quiet,
-.btn-danger,
 .icon-btn,
 .fab {
   box-sizing: border-box;
@@ -297,17 +296,17 @@ input:where([type="submit"], [type="button"], [type="reset"]),
 }
 
 /* 32 px to see, 48 px to hit: the area grows only where the button is smaller. */
-:where(button:not(.bare), .btn, .btn-primary, .btn-quiet, .btn-danger, .chip) {
+:where(button:not(.bare), .btn, .btn-primary, .btn-quiet, .chip) {
   position: relative;
 }
 
-:where(button:not(.bare), .btn, .btn-primary, .btn-quiet, .btn-danger, .chip)::after {
+:where(button:not(.bare), .btn, .btn-primary, .btn-quiet, .chip)::after {
   content: "";
   position: absolute;
   inset: min(0px, (100% - 48px) / 2);
 }
 
-/* Before the fills: .btn-danger beside it gives the square that fill. */
+/* Before the fills: .btn-primary beside it gives the square that fill. */
 .icon-btn {
   flex: none;
   width: 48px;
@@ -330,12 +329,6 @@ input:where([type="submit"], [type="button"], [type="reset"]),
   color: var(--accent-text);
 }
 
-.btn-danger {
-  border-color: transparent;
-  background-color: var(--danger);
-  color: var(--on-fill);
-}
-
 .fab {
   position: fixed;
   right: max(var(--space-3), env(safe-area-inset-right));
@@ -349,14 +342,7 @@ input:where([type="submit"], [type="button"], [type="reset"]),
   color: var(--on-fill);
 }
 
-/* A control that lies on a photo or a video. */
-.on-image {
-  border-color: transparent;
-  background-color: rgb(33 29 27 / 80%); /* 7:1 on a white photo too */
-  color: var(--on-scrim);
-}
-
-:is(button, .btn, .btn-primary, .btn-quiet, .btn-danger, .icon-btn, .fab) > :is(svg, img) {
+:is(button, .btn, .btn-primary, .btn-quiet, .icon-btn, .fab) > :is(svg, img) {
   flex: none;
   width: 20px;
   height: 20px;
@@ -1267,7 +1253,7 @@ body:has(.page-actions) {
   color: inherit;
 }
 
-:is(button, input, select, textarea, .btn, .btn-primary, .btn-quiet, .btn-danger, .chip, .card, .list-row):is(
+:is(button, input, select, textarea, .btn, .btn-primary, .btn-quiet, .chip, .card, .list-row):is(
     :disabled,
     [aria-disabled="true"]
   ) {
@@ -1278,7 +1264,7 @@ body:has(.page-actions) {
 /* Hover and press are a film of the control's own text colour. On a fill it is
  * ink in both themes: a film of paper would take the label under 7:1. What is
  * quiet or gold at rest turns to plain text beneath the film, for the same reason. */
-:is(.btn-primary, .btn-danger, .fab, .on-image) {
+:is(.btn-primary, .fab) {
   --film: rgb(33 29 27);
 }
 
@@ -1288,7 +1274,6 @@ body:has(.page-actions) {
       .btn,
       .btn-primary,
       .btn-quiet,
-      .btn-danger,
       .chip,
       a.card,
       a.list-row,
@@ -1317,7 +1302,7 @@ body:has(.page-actions) {
   }
 }
 
-:is(button:not(.bare), .btn, .btn-primary, .btn-quiet, .btn-danger, .chip, a.card, a.list-row, .tap):active:not(
+:is(button:not(.bare), .btn, .btn-primary, .btn-quiet, .chip, a.card, a.list-row, .tap):active:not(
     :disabled,
     [aria-disabled="true"]
   ) {
@@ -1329,7 +1314,7 @@ body:has(.page-actions) {
 
 /* Where the neighbours or the box would cut the ring off, it is drawn inside, in
  * the colour of the label: that one shows on the accent fill too. */
-:is(.segmented > *, .tabs > *, .bottom-bar > *, .list-row, .menu :is(button, a), .on-image):focus-visible,
+:is(.segmented > *, .tabs > *, .bottom-bar > *, .list-row, .menu :is(button, a)):focus-visible,
 .segmented > :has(> input:focus-visible) {
   outline-color: currentcolor;
   outline-offset: -3px;

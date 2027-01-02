@@ -73,18 +73,6 @@ void main() {
         expect(ring.width, greaterThanOrEqualTo(2));
         expect(_ratio(ring.color, scheme.surface), greaterThan(_edge));
       });
-
-      test('a button in a tone is 7:1 under its label', () {
-        for (final tone in AppButtonTone.values) {
-          // A fill that lets a photo through is judged on the worst one: white.
-          final fill = Color.alphaBlend(tone.fill, Colors.white);
-          expect(
-            _ratio(fill, tone.onFill),
-            greaterThan(_text),
-            reason: tone.name,
-          );
-        }
-      });
     });
   }
 }

@@ -60,7 +60,7 @@ final RegExp _switches = pythonRegExp(
   r'''(?<![\w-])role\s*=\s*(?:\{\s*)?[\"']switch[\"']''',
 );
 final RegExp _state = pythonRegExp(
-  '(?:is-(?:on|info|success|warning|danger|hollow)|has-tone|on-image'
+  '(?:is-(?:on|info|success|warning|danger|hollow)|has-tone'
   '|sticky-head'
   r'|mono|actions|bare)$',
 );

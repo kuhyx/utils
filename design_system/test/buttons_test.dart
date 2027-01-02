@@ -99,71 +99,23 @@ void main() {
     expect(material.elevation, 0);
   });
 
-  for (final tone in AppButtonTone.values) {
-    testWidgets('${tone.name} colours the fill and the label', (tester) async {
-      await pump(
-        tester,
-        FilledButton(
-          style: AppButton.filled(tone),
-          onPressed: () {},
-          child: const Text('Go'),
-        ),
-      );
-      final material = surface(tester, FilledButton);
-      expect(material.color, tone.fill);
-      expect(material.textStyle?.color, tone.onFill);
-      expect(drawn(tester, FilledButton).height, AppButtonSize.height);
-    });
-
-    testWidgets('tinted ${tone.name} colours only the icon', (tester) async {
-      await pump(
-        tester,
-        IconButton(
-          style: AppButton.tinted(tone),
-          onPressed: () {},
-          icon: const Icon(Icons.stop),
-        ),
-      );
-      expect(surface(tester, IconButton).color, Colors.transparent);
-      final icon = tester.widget<RichText>(
-        find.descendant(of: find.byType(Icon), matching: find.byType(RichText)),
-      );
-      expect(icon.text.style?.color, tone.ink);
-    });
-
-    testWidgets('tinted ${tone.name} holds AAA on a light page', (
-      tester,
-    ) async {
-      if (tone == AppButtonTone.onImage) return;
-      final semantics = tester.ensureSemantics();
-      await pump(
-        tester,
-        IconButton(
-          style: AppButton.tinted(tone),
-          tooltip: 'Stop',
-          onPressed: () {},
-          icon: const Icon(Icons.stop),
-        ),
-        theme: buildLightTheme(),
-      );
-      await expectWcagAaa(tester);
-      semantics.dispose();
-    });
-  }
-
   for (final theme in [buildLightTheme(), buildDarkTheme()]) {
-    testWidgets('an icon button holds AAA on a white photo, '
+    testWidgets('the plain buttons hold AAA on a photo, '
         '${theme.brightness.name}', (tester) async {
       final semantics = tester.ensureSemantics();
       await pump(
         tester,
         ColoredBox(
           color: Colors.white,
-          child: IconButton(
-            style: AppButton.filled(AppButtonTone.onImage),
-            tooltip: 'Back',
-            onPressed: () {},
-            icon: const Icon(Icons.arrow_back),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              OutlinedButton(
+                onPressed: () {},
+                child: const Icon(Icons.arrow_back, semanticLabel: 'Back'),
+              ),
+              FilledButton(onPressed: () {}, child: const Text('Save')),
+            ],
           ),
         ),
         theme: theme,
@@ -178,15 +130,11 @@ void main() {
   ) async {
     await pump(
       tester,
-      FilledButton(
-        style: AppButton.filled(AppButtonTone.danger),
-        onPressed: null,
-        child: const Text('Delete'),
-      ),
+      FilledButton(onPressed: null, child: const Text('Delete')),
     );
     expect(
       surface(tester, FilledButton).color,
-      AppPalette.danger.withValues(alpha: 0.5),
+      AppPalette.accent.withValues(alpha: 0.5),
     );
   });
 
@@ -271,27 +219,6 @@ void main() {
         sideOf(tester, OutlinedButton),
         BorderSide(color: buildDarkTheme().colorScheme.outline),
       );
-    });
-
-    testWidgets('every tone of AppButton keeps the ring', (tester) async {
-      drive(FocusHighlightStrategy.alwaysTraditional);
-      for (final style in [
-        AppButton.filled(AppButtonTone.danger),
-        AppButton.tinted(AppButtonTone.onImage),
-      ]) {
-        await pump(tester, const SizedBox());
-        await pump(
-          tester,
-          FilledButton(
-            autofocus: true,
-            style: style,
-            onPressed: () {},
-            child: const Text('Save'),
-          ),
-        );
-        await tester.pumpAndSettle();
-        expect(sideOf(tester, FilledButton), ring);
-      }
     });
 
     final painted = <Type, Widget Function({required bool focus})>{

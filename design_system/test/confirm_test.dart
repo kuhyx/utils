@@ -95,7 +95,7 @@ void main() {
     expect(results, [false], reason: 'Return must not delete');
   });
 
-  testWidgets('fills the destructive action with the danger color', (
+  testWidgets('the destructive action is the plain main button', (
     tester,
   ) async {
     await _pumpConfirm(tester);
@@ -105,8 +105,7 @@ void main() {
         matching: find.byType(FilledButton),
       ),
     );
-    expect(button.style?.backgroundColor?.resolve({}), AppPalette.danger);
-    expect(button.style?.foregroundColor?.resolve({}), AppPalette.onFill);
+    expect(button.style, isNull);
   });
 
   testWidgets('honours custom labels', (tester) async {

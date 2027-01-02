@@ -7,12 +7,10 @@ We draw each part in one way. You write the name from this list. The part then h
 | Button: main action | gold fill, ink label, 32 px high, 14 px label, 8 px corner | `FilledButton` | `.btn-primary` |
 | Button (other action) | surface fill with a line | `OutlinedButton` | `<button>`; a link: `.btn` |
 | Button (quiet action: Cancel, Undo) | gold label, no fill | `TextButton` | `.btn-quiet` |
-| Button (dangerous action) | danger fill, ink label | `FilledButton(style: AppButton.filled(AppButtonTone.danger))` | `.btn-danger` |
 | Button (icon alone) | 48 px square, muted icon | `IconButton` with a tooltip | `.icon-btn` with `aria-label` |
 | Button (icon that is on) | gold fill, ink icon | `IconButton.filled` | `.icon-btn` + `aria-pressed="true"` |
-| Button (icon alone, main or dangerous action) | the same square, in the fill of that button | `IconButton.filled(style: AppButton.filled(tone))` | `.icon-btn.btn-primary`, `.icon-btn.btn-danger` |
-| Button (icon on a photo) | dark scrim, light icon | `AppButton.filled(AppButtonTone.onImage)` | add `.on-image` |
-| Button (floating) | 56 px, gold or a tone, 16 px corner; one per screen | `FloatingActionButton`, `AppButton.floating(tone:)` | `.fab` |
+| Button (icon alone, main action) | the same square with the gold fill | `IconButton.filled` | `.icon-btn.btn-primary` |
+| Button (floating) | 56 px, gold, 16 px corner; of two the second is quiet | `FloatingActionButton`, `AppButton.floating(quiet:)` | `.fab` |
 | Card | one fill step, 12 px corner, no line, no shadow | `AppCard(onTap:, selected:)` | `.card` |
 | Row in a list | 56 px, 16 px sides; picked = gold fill | `ListTile` | `.list-row` |
 | Chip (filter, choice) | 32 px, 8 px corner; on = gold fill | `FilterChip`, `ChoiceChip`, `ActionChip` | `.chip` + `aria-pressed` |

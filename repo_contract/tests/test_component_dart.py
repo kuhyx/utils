@@ -83,7 +83,7 @@ def test_a_local_look_in_dart_is_found(line: str) -> None:
 @pytest.mark.parametrize(
     "code",
     [
-        "style: AppButton.filled(tone)\nFilledButton(onPressed: f)\nAppCard(",
+        "FilledButton(onPressed: f)\nAppCard(",
         "AppMenuField<int>(items: [DropdownMenuItem<int>(value: 1), DropdownMenuItem(child: a)])",
         "Mine(dense: true)",
         "ListTile(title: Mine(dense: true, color: red))",

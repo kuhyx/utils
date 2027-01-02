@@ -36,7 +36,7 @@ const Map<String, String> _gone = {
   'ClipRRect': 'AppPhoto or AppCard',
   'OutlineInputBorder': 'the theme draws the field',
   'UnderlineInputBorder': 'the theme draws the field',
-  'ButtonStyle': 'the theme draws it, or AppButton.filled(tone)',
+  'ButtonStyle': 'the theme draws it',
   'Radio': 'Checkbox',
   'RadioGroup': 'Checkbox or CheckboxListTile, one of them ticked',
   'RadioListTile': 'CheckboxListTile',
@@ -99,7 +99,7 @@ final List<(RegExp, String)> _lines = [
       r'(?<!\w)(?<!pw\.)Theme[D]ata(?:\.\w+)?\(',
       'a theme of its own (buildLightTheme, withAppComponents)',
     ),
-    (r'\.style[F]rom\b', 'a button style of its own (AppButton.filled(tone))'),
+    (r'\.style[F]rom\b', 'a button style of its own'),
     (
       r'(?<!\w)(?<!pw\.)AppButton\.hold\b',
       'a held button (a button, then confirmDestructive(wait:))',

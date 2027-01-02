@@ -402,7 +402,7 @@ body:has(.page-actions) {
   color: inherit;
 }
 
-:is(button, input, select, textarea, .btn, .btn-primary, .btn-quiet, .btn-danger, .chip, .card, .list-row):is(
+:is(button, input, select, textarea, .btn, .btn-primary, .btn-quiet, .chip, .card, .list-row):is(
     :disabled,
     [aria-disabled="true"]
   ) {
@@ -413,7 +413,7 @@ body:has(.page-actions) {
 /* Hover and press are a film of the control's own text colour. On a fill it is
  * ink in both themes: a film of paper would take the label under 7:1. What is
  * quiet or gold at rest turns to plain text beneath the film, for the same reason. */
-:is(.btn-primary, .btn-danger, .fab, .on-image) {
+:is(.btn-primary, .fab) {
   --film: rgb(33 29 27);
 }
 
@@ -423,7 +423,6 @@ body:has(.page-actions) {
       .btn,
       .btn-primary,
       .btn-quiet,
-      .btn-danger,
       .chip,
       a.card,
       a.list-row,
@@ -452,7 +451,7 @@ body:has(.page-actions) {
   }
 }
 
-:is(button:not(.bare), .btn, .btn-primary, .btn-quiet, .btn-danger, .chip, a.card, a.list-row, .tap):active:not(
+:is(button:not(.bare), .btn, .btn-primary, .btn-quiet, .chip, a.card, a.list-row, .tap):active:not(
     :disabled,
     [aria-disabled="true"]
   ) {
@@ -464,7 +463,7 @@ body:has(.page-actions) {
 
 /* Where the neighbours or the box would cut the ring off, it is drawn inside, in
  * the colour of the label: that one shows on the accent fill too. */
-:is(.segmented > *, .tabs > *, .bottom-bar > *, .list-row, .menu :is(button, a), .on-image):focus-visible,
+:is(.segmented > *, .tabs > *, .bottom-bar > *, .list-row, .menu :is(button, a)):focus-visible,
 .segmented > :has(> input:focus-visible) {
   outline-color: currentcolor;
   outline-offset: -3px;

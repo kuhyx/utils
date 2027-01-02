@@ -12,7 +12,6 @@ const controls = read("components-controls.css");
 const surfaces = read("components-surfaces.css");
 
 const INK: Rgb = [33, 29, 27];
-const WHITE: Rgb = [255, 255, 255];
 
 function rgb(hex: string): Rgb {
   const part = (at: number): number => Number.parseInt(hex.slice(at, at + 2), 16);
@@ -93,13 +92,8 @@ describe("the components, WCAG 2.2 AAA", () => {
     expect(controls.match(/1px solid var\(--border-control\)/g)).toHaveLength(6);
   });
 
-  it("reads on a white photo", () => {
-    const alpha = Number(/\.on-image \{[^}]*rgb\(33 29 27 \/ (\d+)%\)/.exec(controls)?.[1]) / 100;
-    expect(ratio(theme(darkHalf)("on-scrim"), film(INK, WHITE, alpha))).toBeGreaterThanOrEqual(7);
-  });
-
   it("films a fill with ink, and quiet text turns plain under a film or on a wash", () => {
-    expect(surfaces).toMatch(/\.btn-primary, \.btn-danger, \.fab, \.on-image\) \{\s*--film: rgb\(33 29 27\);/);
+    expect(surfaces).toMatch(/\.btn-primary, \.fab\) \{\s*--film: rgb\(33 29 27\);/);
     expect(surfaces.match(/--text-muted: var\(--text\);/g)).toHaveLength(2);
     expect(surfaces).not.toMatch(/mix\(in srgb, currentcolor/);
   });
