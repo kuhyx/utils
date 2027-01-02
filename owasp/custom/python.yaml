@@ -6,3 +6,48 @@ rules:
     message: World-writable permissions.
     metadata: {owasp: "A02:2025", cwe: "CWE-732"}
     pattern-regex: '\bchmod\([^\n]*\b0o?[0-7]{2,3}[2367]\b'
+  # A program that comes as an archive: whoever swaps the file runs code here.
+  - id: py-unpack-unchecked-download
+    languages: [python]
+    severity: ERROR
+    message: A download is unpacked with no integrity check; compare its SHA-256 with a pinned one first.
+    metadata: {owasp: "A08:2025", cwe: "CWE-494"}
+    patterns:
+      - pattern-either:
+          - pattern: urllib.request.urlretrieve(...)
+          - pattern: urllib.request.urlopen(...)
+          - pattern: requests.get(...)
+          - pattern: httpx.get(...)
+      - pattern-either:
+          - pattern-inside: |
+              def $F(...):
+                  ...
+                  zipfile.ZipFile(...)
+                  ...
+          - pattern-inside: |
+              def $F(...):
+                  ...
+                  with zipfile.ZipFile(...) as $Z:
+                      ...
+                  ...
+          - pattern-inside: |
+              def $F(...):
+                  ...
+                  tarfile.open(...)
+                  ...
+          - pattern-inside: |
+              def $F(...):
+                  ...
+                  with tarfile.open(...) as $Z:
+                      ...
+                  ...
+          - pattern-inside: |
+              def $F(...):
+                  ...
+                  $R(["tar", ...], ...)
+                  ...
+      - pattern-not-inside: |
+          def $F(...):
+              ...
+              <... hashlib.$H(...) ...>
+              ...
