@@ -1,6 +1,7 @@
 /// A page with no top bar.
 library;
 
+import 'package:design_system/src/clear_focus.dart';
 import 'package:design_system/src/tokens.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -13,6 +14,7 @@ import 'package:material_ui/material_ui.dart';
 /// the name of the thing on the page) is content and belongs in the [body].
 /// The [actions] lie over the page, in its bottom corner, in reach of a thumb.
 /// A list on a page with actions ends with [room], so its last row comes free.
+/// A control the keyboard walks to is scrolled into sight ([ClearFocus]).
 class AppPage extends StatelessWidget {
   /// Creates a page around [body].
   const AppPage({
@@ -93,14 +95,16 @@ class AppPage extends StatelessWidget {
                   ? SystemUiOverlayStyle.light
                   : SystemUiOverlayStyle.dark)
               .copyWith(statusBarColor: Colors.transparent),
-      child: name == null
-          ? page
-          : Semantics(
-              namesRoute: true,
-              explicitChildNodes: true,
-              label: name,
-              child: page,
-            ),
+      child: ClearFocus(
+        child: name == null
+            ? page
+            : Semantics(
+                namesRoute: true,
+                explicitChildNodes: true,
+                label: name,
+                child: page,
+              ),
+      ),
     );
   }
 

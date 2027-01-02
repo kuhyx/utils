@@ -27,6 +27,7 @@ export 'src/app_surfaces.dart';
 export 'src/app_tap.dart';
 export 'src/app_tip.dart';
 export 'src/buttons.dart' hide faded, withButtonThemes;
+export 'src/clear_focus.dart';
 export 'src/components.dart';
 export 'src/confirm.dart';
 export 'src/empty_state.dart';
