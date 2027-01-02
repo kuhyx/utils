@@ -1,0 +1,31 @@
+rules:
+  - id: sh-curl-insecure
+    languages: [bash]
+    severity: ERROR
+    message: curl/wget skips certificate checks.
+    metadata: {owasp: "A04:2025", cwe: "CWE-295"}
+    pattern-regex: '(?m)^[^#\n]*\b(curl\b[^\n|;]*\s(-[a-zA-Z]*k[a-zA-Z]*|--insecure)\b|wget\b[^\n|;]*--no-check-certificate)'
+  - id: sh-pipe-to-shell
+    languages: [bash]
+    severity: ERROR
+    message: A download goes straight into a shell with no integrity check.
+    metadata: {owasp: "A08:2025", cwe: "CWE-494"}
+    pattern-regex: '(?m)^[^#\n]*\b(curl|wget)\b[^\n;]*\|\s*(sudo\s+)?(ba|z)?sh\b'
+  - id: sh-world-writable
+    languages: [bash]
+    severity: ERROR
+    message: World-writable permissions.
+    metadata: {owasp: "A02:2025", cwe: "CWE-732"}
+    pattern-regex: '(?m)^[^#\n]*\bchmod\s+(-R\s+)?(0?777|0?666|a\+w|o\+w)\b'
+  - id: sh-predictable-tmp
+    languages: [bash]
+    severity: WARNING
+    message: Fixed file name in /tmp; use mktemp.
+    metadata: {owasp: "A01:2025", cwe: "CWE-377"}
+    pattern-regex: '(?m)^[^#\n]*>\s*"?/tmp/[A-Za-z0-9_.-]+"?\s*$'
+  - id: sh-sudoers-nopasswd
+    languages: [bash]
+    severity: WARNING
+    message: A sudoers rule gives root for every command with no password. Name the one command.
+    metadata: {owasp: "A01:2025", cwe: "CWE-250"}
+    pattern-regex: '(?m)^[^#\n]*NOPASSWD:\s*ALL\b'

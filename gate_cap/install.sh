@@ -4,10 +4,13 @@
 #
 # --all takes each git repo in ~/src and ~/.claude, and also installs the tools
 # of a changed .pre-commit-config.yaml: that takes minutes, so it must not
-# happen inside a commit's 10 s.
+# happen inside a commit's 10 s. The scanners of owasp/ come the same way.
 # It compiles the Dart gates of this repo for the same reason.
 # --timer runs --all now and then every hour, so a new clone or a fresh
 # `pre-commit install` gets its cap without anyone thinking of it.
+#
+# A repo of ours with no pre-commit or pre-push hook gets one that does nothing
+# itself: gate_cap.sh runs the OWASP gate next to it.
 #
 # The hook moves to <hook>.gate-cap-inner and a small wrapper takes its place.
 # Safe to run again: a wrapped hook is left alone, and a hook that
@@ -38,6 +41,16 @@ EOF
 cap_repo() { # REPO CHECK
     local repo="$1" check="$2" bad=0 dir hook f
     dir="$(git -C "$repo" rev-parse --path-format=absolute --git-path hooks)"
+    for hook in pre-commit pre-push; do
+        [[ ! -f "$dir/$hook" ]] && ours "$repo" || continue
+        if ((check)) || git -C "$repo" config core.hooksPath >/dev/null; then
+            echo "$repo: no $hook hook, so no OWASP gate"
+            bad=1
+            continue
+        fi
+        mkdir -p -- "$dir"
+        printf '#!/bin/sh\n# No hook of its own: gate_cap.sh runs the OWASP gate.\nexit 0\n' >"$dir/$hook"
+    done
     for hook in "${HOOKS[@]}"; do
         f="$dir/$hook"
         [[ -f "$f" ]] || continue
@@ -113,6 +126,7 @@ main() {
         install_tools "$repo" || bad=1
     done
     if ((all && !check)); then
+        "$(dirname "${BASH_SOURCE[0]}")/../owasp/install.sh" || bad=1
         "$(dirname "${BASH_SOURCE[0]}")/../scripts/dart_gate.sh" --warm || bad=1
     fi
     return "$bad"

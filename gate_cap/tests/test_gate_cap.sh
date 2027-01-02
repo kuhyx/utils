@@ -5,6 +5,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 readonly ROOT CAP="$ROOT/gate_cap/gate_cap.sh" INSTALL="$ROOT/gate_cap/install.sh"
 export UTILS_ROOT="$ROOT"
+export OWASP_SHARE="${OWASP_SHARE:-$HOME/.local/share/owasp}" # the real scanners, not a download per test
 TMP="$(mktemp -d)"
 trap 'rm -rf -- "$TMP"' EXIT
 fails=0

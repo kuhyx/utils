@@ -1,0 +1,22 @@
+rules:
+  - id: android-cleartext-traffic
+    languages: [generic]
+    severity: ERROR
+    message: The app allows cleartext traffic to every host.
+    metadata: {owasp: "A02:2025", cwe: "CWE-319"}
+    pattern-regex: 'usesCleartextTraffic\s*=\s*"true"|<base-config[^>]*cleartextTrafficPermitted\s*=\s*"true"'
+    paths: {include: ["*.xml"], exclude: ["**/debug/**", "**/profile/**"]}
+  - id: android-debuggable
+    languages: [generic]
+    severity: ERROR
+    message: A debuggable app ships.
+    metadata: {owasp: "A02:2025", cwe: "CWE-489"}
+    pattern-regex: 'android:debuggable\s*=\s*"true"'
+    paths: {include: ["*.xml"]}
+  - id: firebase-open-rules
+    languages: [generic]
+    severity: ERROR
+    message: The database can be read or written by anyone.
+    metadata: {owasp: "A01:2025", cwe: "CWE-284"}
+    pattern-regex: '"\.(read|write)"\s*:\s*("true"|true)|allow\s+(read|write)[^;]*:\s*if\s+true'
+    paths: {include: ["*.rules", "*rules.json", "*.rules.json"]}

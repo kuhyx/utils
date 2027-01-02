@@ -1,0 +1,10 @@
+[Unit]
+Description=OWASP Top 10 sweep of every repo, once a day
+
+[Timer]
+OnCalendar=*-*-* 05:30
+Persistent=true
+RandomizedDelaySec=10min
+
+[Install]
+WantedBy=timers.target

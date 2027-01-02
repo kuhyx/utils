@@ -1,0 +1,13 @@
+[Unit]
+Description=OWASP Top 10 sweep of every repo (utils/owasp)
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin:/bin
+ExecStart=%h/src/utils/owasp/sweep.sh
+Nice=19
+IOSchedulingClass=idle
+CPUQuota=300%
+MemoryMax=4G
+TimeoutStartSec=3h

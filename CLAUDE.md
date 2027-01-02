@@ -25,6 +25,7 @@ overwrite it with `repo_contract/templates/check_repo_contract.shim.sh`.
 
 ## Rules
 
+- Security: every repo of kuhyx, present or future, is held to the OWASP Top 10:2025 at commit, push and release, and swept daily (kuhy, 2027-01-02: "make sure that ALL PREVIOUS AND FUTURE REPOS do NOT have those issue"). `owasp/CLAUDE.md`; test: `owasp/tests/test_owasp.sh`.
 - Accessibility: every screen of every website and app, present or future, holds WCAG 2.2 level AAA after every change (kuhy, 2027-01-01). How, and who checks it: `wcag_dart/CLAUDE.md`, which is the page auditor.
 - Search: no search in any app may ever show an empty list while there is something to search (kuhy, 2026-12-24). Use `fuzzy_search` (Dart) or `ts_core` (web), never a `contains` of your own; both read `fuzzy_search/test/cases.json`.
 - Calendar: every app, present or future, that adds events hands them to kuhy's own calendar app and never to Google Calendar or Android's calendar store (kuhy, 2026-12-26: "ALL my existing AND future apps should use MY own calendar app to add events"). Use `calendar_handoff`; missing something there? Change the calendar app (`~/src/google-calendar-client`).

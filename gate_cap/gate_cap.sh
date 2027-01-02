@@ -11,6 +11,9 @@
 # that raises one: a gate that does not fit has to be made faster.
 #
 # A gate that hits a limit FAILS. It never passes unchecked.
+#
+# LABEL pre-commit and pre-push also run owasp/owasp.sh next to COMMAND, under
+# the same ceiling. Every hook goes through here, so every repo has that gate.
 # ============================================================================
 set -euo pipefail
 
@@ -30,6 +33,9 @@ main() {
     shift 2
     sec="$(lower "${GATE_CAP_SEC:-}" "$MAX_SEC")"
     mem="$(lower "${GATE_CAP_MEM_MB:-}" "$MAX_MEM_MB")"
+    if [[ "$label" == pre-commit || "$label" == pre-push ]]; then
+        set -- "$(dirname "${BASH_SOURCE[0]}")/../owasp/owasp.sh" hook "$label" -- "$@"
+    fi
     threads=$(($(nproc --all) - 1))
     ((threads > MAX_THREADS)) && threads=$MAX_THREADS
     ((threads < 1)) && threads=1

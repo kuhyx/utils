@@ -1,0 +1,8 @@
+rules:
+  # Upstream flags every innerHTML, also `${esc(x)}`. This one wants a bare value in the markup.
+  - id: js-raw-html-interpolation
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: A value goes into HTML unescaped. Use textContent, or an escape function around it.
+    metadata: {owasp: "A05:2025", cwe: "CWE-79"}
+    pattern-regex: '(\.(innerHTML|outerHTML)\s*\+?=|\.insertAdjacentHTML\(|\bdocument\.write(ln)?\()[^;]*?\$\{\s*[A-Za-z_$][\w$]*(\.[\w$]+)*\s*\}'

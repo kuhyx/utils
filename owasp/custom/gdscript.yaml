@@ -1,0 +1,22 @@
+rules:
+  - id: gd-tls-unsafe
+    languages: [generic]
+    severity: ERROR
+    message: TLS validation is switched off.
+    metadata: {owasp: "A04:2025", cwe: "CWE-295"}
+    pattern-regex: 'TLSOptions\.client_unsafe\('
+    paths: {include: ["*.gd"]}
+  - id: gd-shell-interpolation
+    languages: [generic]
+    severity: ERROR
+    message: A shell -c command is run from GDScript.
+    metadata: {owasp: "A05:2025", cwe: "CWE-78"}
+    pattern-regex: 'OS\.(execute|create_process)\(\s*"(ba|/bin/)?sh"'
+    paths: {include: ["*.gd"]}
+  - id: gd-object-deserialise
+    languages: [generic]
+    severity: ERROR
+    message: Variants with objects can run code when decoded.
+    metadata: {owasp: "A08:2025", cwe: "CWE-502"}
+    pattern-regex: 'bytes_to_var_with_objects\(|get_var\(\s*true\s*\)|str_to_var\('
+    paths: {include: ["*.gd"]}
