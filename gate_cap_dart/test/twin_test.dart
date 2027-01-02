@@ -188,6 +188,7 @@ void main() {
     final folder = Directory.systemTemp.createTempSync('fit_test.');
     addTearDown(() => folder.deleteSync(recursive: true));
     final script =
+        'readlink /proc/\$\$/fd/2 >${folder.path}/log_name; '
         'touch ${folder.path}/up; '
         'trap "touch ${folder.path}/down; exit" TERM; sleep 9 & wait';
     final run = await Process.start(
@@ -210,7 +211,10 @@ void main() {
     expect(await run.exitCode, 143);
     expect(
       folder.listSync().map((f) => f.path.split('/').last),
-      unorderedEquals(['up', 'down']),
+      unorderedEquals(['log_name', 'up', 'down']),
     );
+    final log = File('${folder.path}/log_name').readAsStringSync().trim();
+    expect(log, startsWith('/dev/shm/fit.'));
+    expect(File(log).parent.existsSync(), isFalse);
   });
 }

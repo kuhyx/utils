@@ -68,7 +68,9 @@ main() {
         ((sec > left)) && sec=$left
     fi
 
-    LOG="$(mktemp)"
+    # In memory where there is some. On a busy disk the removal alone took over
+    # a second (2027-01-02): the cap then stopped a gate that had passed.
+    LOG="$(mktemp /dev/shm/fit.XXXXXX 2>/dev/null)" || LOG="$(mktemp)"
     # One second for pytest to end its workers and print the summary.
     PYTHONPATH="$HERE${PYTHONPATH:+:$PYTHONPATH}" \
         PYTEST_ADDOPTS="${PYTEST_ADDOPTS:-} -p gate_budget --gate-budget=$((sec > 2 ? sec - 1 : 1))" \

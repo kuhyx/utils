@@ -54,7 +54,7 @@ Future<int> runFit(List<String> args) async {
 }
 
 Future<int> _inTheBox(int seconds, List<String> command) async {
-  final folder = Directory.systemTemp.createTempSync('fit.');
+  final folder = _logFolder();
   try {
     final log = File('${folder.path}/log');
     final code = await _run(r'exec "$@" >"$0" 2>&1', log.path, [
@@ -87,6 +87,17 @@ Future<int> _inTheBox(int seconds, List<String> command) async {
     return 0;
   } finally {
     folder.deleteSync(recursive: true);
+  }
+}
+
+/// A new folder for the log, in memory where there is some. On a busy disk the
+/// removal alone took over a second (2027-01-02): the cap then stopped a gate
+/// that had passed.
+Directory _logFolder() {
+  try {
+    return Directory('/dev/shm').createTempSync('fit.');
+  } on FileSystemException {
+    return Directory.systemTemp.createTempSync('fit.');
   }
 }
 
