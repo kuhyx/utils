@@ -37,6 +37,9 @@ class LiveRtdb {
   /// These requests lose their connection without an answer.
   final Set<String> broken = {};
 
+  /// These requests get this HTTP status and change nothing.
+  final Map<String, int> failing = {};
+
   /// Runs once, just before the request is served.
   final Map<String, void Function()> before = {};
 
@@ -62,14 +65,30 @@ class LiveRtdb {
 
   /// Writes [value] and tells the streams.
   void write(String path, Object? value) {
-    final resolved = _resolve(value);
+    final resolved = _pruned(_resolve(value));
     root = setAt(root, path, resolved);
+    _tell('put', path, resolved);
+  }
+
+  /// Merges [values] into the map at [path] and tells the streams.
+  void merge(String path, Map<String, Object?> values) {
+    final resolved = {
+      for (final MapEntry(:key, :value) in values.entries)
+        key: _pruned(_resolve(value)),
+    };
+    for (final MapEntry(:key, :value) in resolved.entries) {
+      root = setAt(root, '$path/$key', value);
+    }
+    _tell('patch', path, resolved);
+  }
+
+  void _tell(String event, String path, Object? data) {
     for (final listener in _listeners) {
       if (path == listener.path || path.startsWith('${listener.path}/')) {
         final rel = path.substring(listener.path.length);
-        _event(listener.out, 'put', {
+        _event(listener.out, event, {
           'path': rel.isEmpty ? '/' : rel,
-          'data': resolved,
+          'data': data,
         });
       } else if (listener.path.startsWith('$path/')) {
         _event(listener.out, 'put', {'path': '/', 'data': at(listener.path)});
@@ -99,6 +118,31 @@ class LiveRtdb {
     _ => v,
   };
 
+  /// As the database keeps it: no nulls and no empty maps.
+  static Object? _pruned(Object? value) {
+    if (value is! Map<String, dynamic>) return value;
+    final kept = {
+      for (final MapEntry(:key, value: child) in value.entries)
+        key: ?_pruned(child),
+    };
+    return kept.isEmpty ? null : kept;
+  }
+
+  /// What a read of [value] gets: the keys alone, or those from a first one.
+  static Object? _asked(Object? value, Map<String, String> query) {
+    if (value is! Map<String, dynamic>) return value;
+    if (query['shallow'] == 'true') {
+      return {for (final key in value.keys) key: true};
+    }
+    final from = query['startAt'];
+    if (from == null) return value;
+    final first = jsonDecode(from) as String;
+    return {
+      for (final MapEntry(:key, value: child) in value.entries)
+        if (key.compareTo(first) >= 0) key: child,
+    };
+  }
+
   String _etag(Object? value) =>
       value == null ? kNullEtag : base64.encode(utf8.encode(jsonEncode(value)));
 
@@ -120,11 +164,19 @@ class LiveRtdb {
       await out.close();
       return;
     }
+    if (failing[what] case final status?) {
+      out
+        ..statusCode = status
+        ..write('{"error":"made to fail"}');
+      await out.close();
+      return;
+    }
+    final query = request.uri.queryParameters;
     if (request.headers.value('accept') == 'text/event-stream') {
       out
         ..bufferOutput = false
         ..headers.set('content-type', 'text/event-stream');
-      _event(out, 'put', {'path': '/', 'data': at(path)});
+      _event(out, 'put', {'path': '/', 'data': _asked(at(path), query)});
       final listener = (path: path, out: out);
       _listeners.add(listener);
       unawaited(
@@ -146,11 +198,11 @@ class LiveRtdb {
         case 'DELETE':
           write(path, null);
           value = null;
+        case 'PATCH':
+          value = jsonDecode(body);
+          merge(path, value! as Map<String, dynamic>);
         case _:
-          if (request.uri.queryParameters['shallow'] == 'true' &&
-              value is Map<String, dynamic>) {
-            value = {for (final key in value.keys) key: true};
-          }
+          value = _asked(value, query);
       }
     }
     if (request.headers.value('x-firebase-etag') == 'true') {
