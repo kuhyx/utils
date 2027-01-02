@@ -24,7 +24,7 @@ export GIT_OPTIONAL_LOCKS=0 SEMGREP_ENABLE_VERSION_CHECK=0 SEMGREP_SEND_METRICS=
 readonly ZERO=0000000000000000000000000000000000000000
 
 # Test code and other people's code: a planted bug there is not our risk.
-readonly NOT_OURS='(^|/)(vendor|third_party|node_modules|dist|build|evidence|addons/gut|test|tests|testing|__tests__|spec|fixtures?|integration_test|testdata)/|\.min\.js$|_test\.[a-z]+$|\.(test|spec)\.[a-z]+$|(^|/)(test_[^/]*|conftest)\.py$'
+readonly NOT_OURS='(^|/)(vendor|third_party|node_modules|dist|build|evidence|addons/(gut|gdUnit4)|test|tests|testing|__tests__|spec|fixtures?|integration_test|testdata)/|\.min\.js$|\.g\.dart$|_test\.[a-z]+$|\.(test|spec)\.[a-z]+$|(^|/)(test_[^/]*|conftest)\.py$'
 # Rules of a listed file that are not worth a stop.
 readonly DENY='["insecure-hash-algorithm-sha1"]'
 # Most upstream rules name the list of 2021; this is its place in that of 2025.

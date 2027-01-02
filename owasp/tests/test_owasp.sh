@@ -140,6 +140,9 @@ git -C "$TMP/work" push -q "$TMP/github/far.git" main
 is "a second sweep runs" 0 "$(code "$SWEEP")"
 is "fixed problems close their tickets" false "$(field .open)"
 is "and the commit has a clean mark" "$(git -C "$TMP/work" rev-parse HEAD)" "$(cut -d' ' -f2 "$XDG_STATE_HOME/owasp/clean/far")"
+git -C "$HOME/src/near" rm -q run.sh && echo hi >"$HOME/src/near/a.txt"
+git -C "$HOME/src/near" add . && git -C "$HOME/src/near" commit -q -m fixed
+is "a sweep that finds nothing at all is a success" 0 "$(code "$SWEEP")"
 touch "$HOME/gh-down"
 is "a sweep that cannot list the repos fails" 1 "$(code "$SWEEP")"
 is "and asks for a repair" kuhyx/utils "$(field 'select(.open) | .repo')"

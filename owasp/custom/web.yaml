@@ -6,3 +6,16 @@ rules:
     message: A value goes into HTML unescaped. Use textContent, or an escape function around it.
     metadata: {owasp: "A05:2025", cwe: "CWE-79"}
     pattern-regex: '(\.(innerHTML|outerHTML)\s*\+?=|\.insertAdjacentHTML\(|\bdocument\.write(ln)?\()[^;]*?\$\{\s*[A-Za-z_$][\w$]*(\.[\w$]+)*\s*\}'
+  # Upstream flags each spawn() of an argument, also a list of arguments, which no shell reads.
+  - id: js-shell-command
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: A value goes into a shell command. Use execFile or spawn with a list of arguments.
+    metadata: {owasp: "A05:2025", cwe: "CWE-78"}
+    pattern-regex: '(?<![.\w])(child_process\.|cp\.)?exec(Sync)?\(\s*(`[^`]*\$\{|[''"][^''"\n]*[''"]\s*\+)|\bspawn(Sync)?\([^;]{0,200}?\bshell:\s*true'
+  - id: js-cleartext-http
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: Cleartext HTTP to a remote host.
+    metadata: {owasp: "A04:2025", cwe: "CWE-319"}
+    pattern-regex: '\b(fetch|axios(\.\w+)?|WebSocket|EventSource)\(\s*[`''"](http|ws)://(?!localhost|127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|100\.|0\.0\.0\.0|\[::1\]|\$)'

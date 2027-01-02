@@ -1,0 +1,8 @@
+rules:
+  # Upstream also flags 0o700, which is the strict one.
+  - id: py-world-writable
+    languages: [python]
+    severity: ERROR
+    message: World-writable permissions.
+    metadata: {owasp: "A02:2025", cwe: "CWE-732"}
+    pattern-regex: '\bchmod\([^\n]*\b0o?[0-7]{2,3}[2367]\b'

@@ -49,7 +49,8 @@ scan_repo() {
         jq -c --rawfile allow <(git -C "$dir" show "$sha:.gitleaksignore" 2>/dev/null || true) \
             --arg repo "$name" --argjson local "$([[ "$rev" == HEAD ]] && echo true || echo false)" '
             select(.tool != "secret" or (.id as $id | $allow | split("\n") | index($id) | not))
-            | . + {repo: $repo, local: $local}' | sort -u >"$TMP/found"
+            | . + {repo: $repo, local: $local}' | sort -u >"$TMP/found" ||
+        { echo "$name: the findings could not be read" >&2; return 1; }
     mv -f -- "$TMP/found" "$FOUND/$name.jsonl"
     echo "$sha" >"$STATE/secrets/$name"
     if [[ -s "$FOUND/$name.jsonl" ]]; then rm -f -- "$mark"; else echo "$GATE_ID $sha" >"$mark"; fi
@@ -143,7 +144,7 @@ main() {
     report "$broken"
     status "$broken"
     cat "$STATE/status"
-    name="$(grep 'no ticket' "$STATE/status" | cut -d' ' -f1 | paste -sd' ')"
+    name="$(grep 'no ticket' "$STATE/status" | cut -d' ' -f1 | paste -sd' ' || true)"
     if ((all)) && [[ -n "$name" ]]; then
         notify-send -a owasp "OWASP" "$name" 2>/dev/null || true
     fi

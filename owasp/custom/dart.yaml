@@ -14,9 +14,9 @@ rules:
   - id: dart-weak-hash
     languages: [dart]
     severity: WARNING
-    message: MD5/SHA-1 is not fit for security use.
+    message: MD5/SHA-1 guards a secret. Use SHA-256, or a password hash.
     metadata: {owasp: "A04:2025", cwe: "CWE-327"}
-    pattern-regex: '\b(md5|sha1)\.(convert|bind|startChunkedConversion)\('
+    pattern-regex: '(?i)(password|passwd|secret|token|signature|hmac|credential|\bpin)\w*[^;\n]{0,80}\b(md5|sha1)\.(convert|bind|startChunkedConversion)\(|\b(md5|sha1)\.(convert|bind)\([^;\n]{0,80}(password|passwd|secret|token|credential)'
   - id: dart-run-in-shell
     languages: [dart]
     severity: WARNING
@@ -46,7 +46,7 @@ rules:
     severity: WARNING
     message: Cleartext HTTP to a remote host.
     metadata: {owasp: "A04:2025", cwe: "CWE-319"}
-    pattern-regex: '[''"]http://(?!localhost|127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|100\.|0\.0\.0\.0|\[::1\]|www\.w3\.org|schemas\.|ns\.|example\.|\$)[a-z0-9-]+\.[a-z]'
+    pattern-regex: '[''"]http://(?!localhost|127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|100\.|0\.0\.0\.0|\[::1\]|www\.w3\.org|[a-z0-9.-]+/xmlschemas/|schemas\.|ns\.|example\.|\$)[a-z0-9-]+\.[a-z]'
   - id: dart-empty-catch
     languages: [dart]
     severity: INFO
