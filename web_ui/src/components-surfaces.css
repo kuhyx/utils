@@ -144,18 +144,6 @@ dialog::backdrop,
 
 /* Messages and marks ------------------------------------------------------ */
 
-.pill {
-  display: inline-flex;
-  gap: var(--space-1);
-  align-items: center;
-  padding: 2px var(--space-2);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  background-color: var(--surface-2);
-  color: var(--text);
-  font: 400 var(--text-label) / 1.4 var(--font-sans);
-}
-
 .badge {
   box-sizing: border-box;
   display: inline-grid;
@@ -208,13 +196,13 @@ dialog::backdrop,
   --tone: var(--danger);
 }
 
-:is(.pill, .toast):is(.has-tone, .is-info, .is-success, .is-warning, .is-danger) {
+.toast:is(.has-tone, .is-info, .is-success, .is-warning, .is-danger) {
   border-color: color-mix(in srgb, var(--tone) 40%, transparent);
   background-color: color-mix(in srgb, var(--tone) 16%, var(--surface-1));
   --text-muted: var(--text); /* the quiet colour is under 7:1 on a wash */
 }
 
-:is(.pill, .toast, .list-row):is(.has-tone, .is-info, .is-success, .is-warning, .is-danger) > svg {
+:is(.toast, .list-row):is(.has-tone, .is-info, .is-success, .is-warning, .is-danger) > svg {
   color: var(--tone);
 }
 

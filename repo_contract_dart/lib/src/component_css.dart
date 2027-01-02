@@ -117,7 +117,7 @@ List<String> _picks(String selector) {
 
 String? _look(String body) {
   if (_corner.hasMatch(body) && _box.hasMatch(body)) {
-    return 'is a box of its own (.card, .pill, .well)';
+    return 'is a box of its own (.card, .well)';
   }
   if (_shadow.hasMatch(body)) return 'casts a shadow';
   return _pointer.hasMatch(body)

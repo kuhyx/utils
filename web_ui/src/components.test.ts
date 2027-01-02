@@ -10,7 +10,7 @@ const tokens = read("tokens.css");
 describe("components.css", () => {
   it.each([
     "btn", "btn-primary", "btn-quiet", "icon-btn", "fab", "chip",
-    "segmented", "tabs", "card", "dialog", "sheet", "actions", "menu", "list-row", "pill",
+    "segmented", "tabs", "card", "dialog", "sheet", "actions", "menu", "list-row",
     "badge", "toast", "progress", "field", "page-actions", "panel", "bottom-bar",
     "tap", "photo", "viewer", "well", "mono", "dot", "quote", "tooltip", "empty", "sticky-head",
   ])("styles .%s, which DOCS-components.md promises", (name) => {
@@ -24,7 +24,7 @@ describe("components.css", () => {
       "actions", "badge", "bare", "bottom-bar", "btn", "btn-primary", "btn-quiet", "card", "chip", "dialog", "dot",
       "empty", "fab", "field", "has-tone", "icon-btn", "is-danger", "is-hollow", "is-info", "is-on", "is-small",
       "is-success", "is-warning",
-      "list-row", "menu", "mono", "page-actions", "panel", "photo", "pill", "progress", "quote", "scrim", "segmented",
+      "list-row", "menu", "mono", "page-actions", "panel", "photo", "progress", "quote", "scrim", "segmented",
       "sheet", "sticky-head", "tabs", "tap", "toast", "tooltip", "viewer", "well",
     ]);
     const now = css.matchAll(/\.([a-z][\w-]*)/g).map(([, name]) => name!).toArray();

@@ -14,8 +14,8 @@ _DROP = re.compile(
 )
 _READER_ONLY = re.compile(r"""<(\w+)\b[^<>]*\bclass(?:Name)?=["'][^"'<>]*\b(?:sr-only|visually-hidden)\b[^<>]*>.*?</\1\s*>""", re.DOTALL)
 _INLINE = re.compile(r"</?(?:b|i|em|strong|span|a|small|mark|u|br|kbd|sup|sub|wbr)\b[^<>]*>", re.IGNORECASE)
-# Tabs, pills, and a name beside its live value are things of their own, not one sentence
-_APART = re.compile(r"</a\s*>(?=\s*<a\b)|</span\s*>(?=\s*<span\b[^<>]*\b(?:pill|chip|badge)\b|\s*<span\b[^<>]*>\{[^{}]*\}[^<>\s]*</span)", re.IGNORECASE)
+# Tabs, a status with its dot, and a name beside its live value are things of their own, not one sentence
+_APART = re.compile(r"</a\s*>(?=\s*<a\b)|</span\s*>(?=\s*<span\b[^<>]*\b(?:pill|chip|badge)\b|\s*<span\b[^<>]*>\s*<i\b[^<>]*\bdot\b|\s*<span\b[^<>]*>\{[^{}]*\}[^<>\s]*</span)", re.IGNORECASE)
 _TEXT = re.compile(r">([^<>]+)(?=<)")
 _ATTRIBUTE = re.compile(r"""\s(?:title|placeholder|data-tip|data-tooltip|label)=(["'])(.*?)\1""", re.DOTALL)
 _ANDROID = re.compile(r'\bandroid:(?:text|hint|title|summary|description|label)\s*=\s*"(?!@)([^"]+)"')

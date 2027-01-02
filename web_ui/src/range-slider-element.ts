@@ -102,14 +102,16 @@ export class RangeSliderElement extends HTMLElement {
     if (this.#parts !== undefined) return this.#parts;
     const parts = this.querySelector(".slider") === null ? this.#build() : adoptParts(this);
 
-    for (const thumb of ["lo", "hi"] as const) {
+    const listen = (thumb: "hi" | "lo"): void => {
       parts[thumb].addEventListener("keydown", (event) => {
         const target = keyTarget(event.key, this.#values, thumb === "lo" ? this.lo : this.hi);
         if (target === undefined) return;
         event.preventDefault();
         this.#apply(thumb, target);
       });
-    }
+    };
+    listen("lo");
+    listen("hi");
 
     const valueAt = (event: PointerEvent): number => {
       return quantileValue(

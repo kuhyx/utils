@@ -168,7 +168,7 @@ void main() {
           AppDayCell(
             '7',
             label: '7 May, met',
-            tone: AppPillTone.success,
+            tone: AppTone.success,
             icon: Icons.check,
             selected: selected,
             today: today,
@@ -284,8 +284,7 @@ void main() {
             AppPanel(child: Text('panel')),
             AppWell(child: Text('well')),
             AppWell.code('select 1'),
-            AppQuote(tone: AppPillTone.info, child: Text('quote')),
-            AppPill('L4', color: Color(0xFF00AA00), icon: Icons.tram),
+            AppQuote(tone: AppTone.info, child: Text('quote')),
           ],
         ),
       ),
@@ -300,10 +299,6 @@ void main() {
         )
         .where((dot) => dot.color == AppPalette.accent);
     expect(on, hasLength(2));
-    expect(
-      boxOf(tester, AppPill).color,
-      const Color(0xFF00AA00).withValues(alpha: 0.16),
-    );
     expect(find.text('select 1'), findsOneWidget);
     expect(
       DefaultTextStyle.of(tester.element(find.text('7'))).style.color,

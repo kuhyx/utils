@@ -1,7 +1,7 @@
 /// The plain surfaces: a panel, a well, a quote.
 library;
 
-import 'package:design_system/src/app_pill.dart';
+import 'package:design_system/src/app_tone.dart';
 import 'package:design_system/src/tokens.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -66,7 +66,7 @@ class AppQuote extends StatelessWidget {
   final Widget child;
 
   /// Colour meaning.
-  final AppPillTone? tone;
+  final AppTone? tone;
 
   /// The colour of a category, when the colour is the content.
   final Color? color;

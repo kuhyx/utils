@@ -150,9 +150,10 @@ Codec(commit_message="app: update pool")
     assert _long("a.py", src) == []
 
 
-def test_tabs_and_pills_side_by_side_are_not_one_sentence() -> None:
+def test_tabs_and_statuses_side_by_side_are_not_one_sentence() -> None:
     assert _long("a.html", '<nav><a href="#">Files</a> <a href="#">Shared</a></nav>') == []
-    assert _long("a.html", '<p><span class="pill">Done</span><span class="pill is-on">Due</span></p>') == []
+    dot = '<span><i class="dot is-success"></i> %s</span>'
+    assert _long("a.html", f"<p>{dot % 'Done'}{dot % 'Due'}</p>") == []
     assert _long("a.html", "<p>Read <a href='#'>this</a></p><p><span>Two</span> <span>words</span></p>") == ["Read this", "Two words"]
 
 

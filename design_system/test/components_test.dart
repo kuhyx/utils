@@ -184,21 +184,22 @@ void main() {
         }
       });
 
-      for (final tone in AppPillTone.values) {
-        testWidgets('a ${tone.name} pill reads in the text colour', (
+      for (final tone in AppTone.values) {
+        testWidgets('an icon in ${tone.name} has the tone of the theme', (
           tester,
         ) async {
           await tester.pumpWidget(
             MaterialApp(
               theme: theme,
               home: Scaffold(
-                body: AppPill('Due', tone: tone, icon: Icons.schedule),
+                body: Builder(
+                  builder: (context) => Icon(
+                    Icons.schedule,
+                    color: tone.iconColor(Theme.of(context).colorScheme),
+                  ),
+                ),
               ),
             ),
-          );
-          expect(
-            tester.widget<Text>(find.text('Due')).style?.color,
-            scheme.onSurface,
           );
           expect(
             tester.widget<Icon>(find.byType(Icon)).color,

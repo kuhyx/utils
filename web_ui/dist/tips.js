@@ -167,12 +167,12 @@ document.addEventListener("pointerdown", (event) => {
     if (target !== null && event.pointerType !== "mouse")
         tips.wait(target, PRESS_MS, true);
 });
-for (const end of ["pointerup", "pointercancel"]) {
-    document.addEventListener(end, (event) => {
-        if (event.pointerType !== "mouse")
-            tips.hide();
-    });
-}
+const letGo = (event) => {
+    if (event.pointerType !== "mouse")
+        tips.hide();
+};
+document.addEventListener("pointerup", letGo);
+document.addEventListener("pointercancel", letGo);
 // A long press only names the control: no menu opens over it.
 document.addEventListener("contextmenu", (event) => {
     if (tips.shown !== null && tipOf(event) === tips.shown)

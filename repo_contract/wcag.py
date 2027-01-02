@@ -53,7 +53,7 @@ _CODE = [
     (r"TextAlign\.justify", "justified text"),
     (r"MaterialTapTargetSize\.shrinkWrap", "a target under 44 px"),
     (
-        r"AppPalette\.(?:accent|info|success|warning|danger)\b|AppPillTone\.\w+\.color\b",
+        r"AppPalette\.(?:accent|info|success|warning|danger)\b|AppTone\.\w+\.color\b",
         "a colour of the dark theme; take Theme.of(context).colorScheme or context.statusColors",
     ),
 ]

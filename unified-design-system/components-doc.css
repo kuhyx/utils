@@ -26,7 +26,7 @@
 
   /* WCAG 2.2 AAA: 44 px to hit, 80 characters on a line, nothing wider than a phone. */
   nav.toc .btn { min-width: 44px; min-height: 44px; }
-  p, .pill { overflow-wrap: anywhere; }
+  p { overflow-wrap: anywhere; }
   section > p:not([class]), .page > p:not([class]) { max-width: 34rem; }
   nav.toc { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0 0 var(--space-6); }
 

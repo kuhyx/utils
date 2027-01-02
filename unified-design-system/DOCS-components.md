@@ -14,7 +14,8 @@ We draw each part in one way. You write the name from this list. The part then h
 | Card | one fill step, 12 px corner, no line, no shadow | `AppCard(onTap:, selected:)` | `.card` |
 | Row in a list | 56 px, 16 px sides; picked = gold fill | `ListTile` | `.list-row` |
 | Chip (filter, choice) | 32 px, 8 px corner; on = gold fill | `FilterChip`, `ChoiceChip`, `ActionChip` | `.chip` + `aria-pressed` |
-| Status or count beside a thing | 16 % wash of the tone, normal text | `AppPill(label, tone:, icon:)`, `AppPill.icon(icon, label:)` | `.pill` + `.is-success` … |
+| Status beside a thing | a dot or an icon in the tone, plain words | `AppDot(tone:)` or `Icon(color: tone.iconColor(scheme))`, then `Text` | `<i class="dot is-success"></i>` … and the words |
+| Count, type or date beside a thing | plain text, a " · " between two | `Text` | text |
 | Unread count on an icon | danger dot with ink digits | `Badge` | `.badge` |
 | One of 2 to 4 | segments, on = gold fill | `SegmentedButton` | `.segmented` |
 | One of many | a plain button with an arrow; a form puts its name above it | `AppMenuField(tooltip:, showsLabel:)` | `<select>` |
@@ -126,7 +127,7 @@ These draw no ring: `ListTile`, `Slider` and `TabBar`.
 
 | In the code now | Use |
 | --- | --- |
-| `Container` with a fill and a corner | `AppCard`, or `AppPill` for a small label |
+| `Container` with a fill and a corner | `AppCard`; a small label is plain text |
 | `InkWell` or `GestureDetector` around such a box | `AppCard(onTap:)`, `ListTile` or a button |
 | `styleFrom`, `ButtonStyle`, `shape:`, `elevation:`, a local fill | nothing: the theme has it |
 | a CSS rule with a colour, corner, height, font or shadow for a part | nothing: `components.css` has it |
@@ -135,7 +136,7 @@ These draw no ring: `ListTile`, `Slider` and `TabBar`.
 ## You can set the `color:` of some parts
 
 A chart, a map line or a group can have its own `color:`.
-You set it on `AppPill`, `AppDot`, `AppQuote`, `AppPin` or `AppDayCell`.
+You set it on `AppDot`, `AppQuote`, `AppPin` or `AppDayCell`.
 You use `--tone` and `.has-tone` on the web.
 A client can set the shared names in `:root`.
 You can draw a chart or a game board with `CustomPaint` or `<canvas>`.

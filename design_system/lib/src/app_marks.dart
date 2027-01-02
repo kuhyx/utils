@@ -1,7 +1,7 @@
 /// The small marks: a dot, a row of page dots, a pin.
 library;
 
-import 'package:design_system/src/app_pill.dart';
+import 'package:design_system/src/app_tone.dart';
 import 'package:design_system/src/tokens.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -10,7 +10,7 @@ import 'package:material_ui/material_ui.dart';
 class AppDot extends StatelessWidget {
   /// Creates a dot in [tone], or in [color] when the colour is the content.
   const AppDot({
-    this.tone = AppPillTone.neutral,
+    this.tone = AppTone.neutral,
     this.color,
     this.hollow = false,
     this.label,
@@ -18,7 +18,7 @@ class AppDot extends StatelessWidget {
   });
 
   /// Colour meaning.
-  final AppPillTone tone;
+  final AppTone tone;
 
   /// The colour of the thing itself: a category, a person.
   final Color? color;

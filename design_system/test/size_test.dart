@@ -11,7 +11,7 @@ import 'package:flutter_test/flutter_test.dart';
 const _widgets = {
   'AppBubble', 'AppButton', 'AppCard', 'AppDayCell', 'AppDemoView', //
   'AppDot', 'AppMenuField', 'AppPage', 'AppPageDots', 'AppPanel', 'AppPhoto',
-  'AppPhotoViewer', 'AppPill', 'AppPin', 'AppPlaces', 'AppProgress',
+  'AppPhotoViewer', 'AppPin', 'AppPlaces', 'AppProgress',
   'AppQuote', 'AppTap', 'AppTip', 'AppWell', 'ClearFocus', 'EmptyState',
   'FitGrid', 'FocusRingBox', 'KLogo', 'KLogoLarge', 'KLogoMedium',
   'KLogoSmall', 'KLogoXLarge', 'SectionHeader',

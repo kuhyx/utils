@@ -1,8 +1,8 @@
 /// One cell of a grid the user picks from: a day, an hour, a number, a tile.
 library;
 
-import 'package:design_system/src/app_pill.dart';
 import 'package:design_system/src/app_tap.dart';
+import 'package:design_system/src/app_tone.dart';
 import 'package:design_system/src/tokens.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -16,7 +16,7 @@ class AppDayCell extends StatelessWidget {
     this.text, {
     required this.onTap,
     this.label,
-    this.tone = AppPillTone.neutral,
+    this.tone = AppTone.neutral,
     this.color,
     this.icon,
     this.selected = false,
@@ -40,7 +40,7 @@ class AppDayCell extends StatelessWidget {
   final String? label;
 
   /// How it went. [icon] must say it too.
-  final AppPillTone tone;
+  final AppTone tone;
 
   /// The colour of a kind of day, when [tone] has none for it.
   final Color? color;

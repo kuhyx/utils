@@ -20,11 +20,12 @@ final RegExp _inline = pythonRegExp(
   ignoreCase: true,
 );
 
-/// Tabs, pills, and a name beside its live value are things of their own, not
-/// one sentence.
+/// Tabs, a status with its dot, and a name beside its live value are things of
+/// their own, not one sentence.
 final RegExp _apart = pythonRegExp(
   r'</a\s*>(?=\s*<a\b)|</span\s*>(?=\s*<span\b[^<>]*\b(?:pill|chip'
-  r'|badge)\b|\s*<span\b[^<>]*>\{[^{}]*\}[^<>\s]*</span)',
+  r'|badge)\b|\s*<span\b[^<>]*>\s*<i\b[^<>]*\bdot\b'
+  r'|\s*<span\b[^<>]*>\{[^{}]*\}[^<>\s]*</span)',
   ignoreCase: true,
 );
 final RegExp _text = pythonRegExp('>([^<>]+)(?=<)');

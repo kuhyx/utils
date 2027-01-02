@@ -70,7 +70,7 @@ final List<_Rule> _code = [
   (
     pythonRegExp(
       r'AppPalette\.(?:accent|info|success|warning|danger)\b'
-      r'|AppPillTone\.\w+\.color\b',
+      r'|AppTone\.\w+\.color\b',
     ),
     'a colour of the dark theme; take Theme.of(context).colorScheme or '
         'context.statusColors',

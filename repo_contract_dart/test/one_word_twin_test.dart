@@ -40,7 +40,9 @@ const List<String> _own = [
   r'{"title": "Zażółć \"gęślą\" jaźń", "@title": "a b", "l": ["c d"]}',
   r'text = "Press \"start\" now"', 'notify-send -u low "Two words" \'\$x y\'',
   '<string name="a">Two {x} words</string>', 'android:text="Two words"',
-  '<span>Ab cd</span> <span class="pill">ef gh</span>', '5 kg of p/a_th &nbsp;',
+  '<span>Ab cd</span> <span class="badge">ef gh</span>',
+  '<span>Ab</span> <span><i class="dot is-info"></i> ef</span>',
+  '5 kg of p/a_th &nbsp;',
   'switch (x) { case 1 => "a b" }', 'when(x) { 1 -> "a b" "c d" }', r'\',
 ];
 

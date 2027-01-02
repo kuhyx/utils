@@ -8,7 +8,7 @@ version = "0.1.0"
 description = "Offload easy LLM work to free models behind the local OmniRoute gateway"
 requires-python = ">=3.14"
 dependencies = [
-    "kuhy-credit @ git+https://github.com/kuhyx/utils@kuhy-credit-v0.4.27#subdirectory=kuhy_credit",
+    "kuhy-credit @ git+https://github.com/kuhyx/utils@kuhy-credit-v0.4.28#subdirectory=kuhy_credit",
 ]
 
 [project.scripts]

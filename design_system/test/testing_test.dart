@@ -30,8 +30,13 @@ void main() {
       _app(
         ListView(
           children: [
-            const AppPill('Late', tone: AppPillTone.danger, icon: Icons.error),
-            for (final tone in AppPillTone.values) ...[
+            for (final tone in AppTone.values) ...[
+              Row(
+                children: [
+                  AppDot(tone: tone),
+                  const Text('Late'),
+                ],
+              ),
               AppDayCell('7', tone: tone, icon: Icons.check, onTap: () {}),
               AppDayCell('8', tone: tone, muted: true, onTap: () {}),
               AppDayCell('9', tone: tone, selected: true, onTap: () {}),
@@ -77,26 +82,6 @@ void main() {
       ),
       '"7" is',
     );
-  });
-
-  testWidgets('the line of a pill is not the background of its words', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      _app(
-        Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            for (final tone in AppPillTone.values)
-              Padding(
-                padding: const EdgeInsets.only(top: 0.5),
-                child: AppPill('+64h 00m', tone: tone),
-              ),
-          ],
-        ),
-      ),
-    );
-    await expectWcagAaa(tester);
   });
 
   testWidgets('the icon of a chip is seen when it is on and off', (

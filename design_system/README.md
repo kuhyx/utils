@@ -23,7 +23,7 @@ dependencies:
   design_system:
     git:
       url: https://github.com/kuhyx/utils
-      ref: design_system-v0.15.0
+      ref: design_system-v0.16.0
       path: design_system
 ```
 
@@ -47,7 +47,7 @@ MaterialApp(
 | `AppSpacing` / `AppRadius` / `AppTextSize` | the six-repo consensus scales, transcribed per repo |
 | `buildLightTheme()` / `buildDarkTheme()` | 10 divergent `theme.dart` copies (2 byte-identical, 8 drifted) |
 | `AppStatusColors` | 4 hand-rolled `ThemeExtension`s with inconsistent field sets |
-| `AppButton`, `AppCard`, `AppPill`, `AppMenuField` | local `styleFrom` calls and homemade boxes; the whole set is in [`DOCS-components.md`](../unified-design-system/DOCS-components.md) |
+| `AppButton`, `AppCard`, `AppDot`, `AppMenuField` | local `styleFrom` calls and homemade boxes; the whole set is in [`DOCS-components.md`](../unified-design-system/DOCS-components.md) |
 | `drawSmoothly()` (the theme builders call it) | frames of 2 s, dark dialog layers and pictures of stripes in LibreWolf, without WebGL |
 | `withAppComponents()` | the same shapes for an app whose colours are a client's brand |
 | `confirmDestructive()` | ~35 inlined `AlertDialog`s |

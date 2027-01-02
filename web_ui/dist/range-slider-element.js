@@ -74,7 +74,7 @@ export class RangeSliderElement extends HTMLElement {
         if (this.#parts !== undefined)
             return this.#parts;
         const parts = this.querySelector(".slider") === null ? this.#build() : adoptParts(this);
-        for (const thumb of ["lo", "hi"]) {
+        const listen = (thumb) => {
             parts[thumb].addEventListener("keydown", (event) => {
                 const target = keyTarget(event.key, this.#values, thumb === "lo" ? this.lo : this.hi);
                 if (target === undefined)
@@ -82,7 +82,9 @@ export class RangeSliderElement extends HTMLElement {
                 event.preventDefault();
                 this.#apply(thumb, target);
             });
-        }
+        };
+        listen("lo");
+        listen("hi");
         const valueAt = (event) => {
             return quantileValue(this.#values, fractionFromPointer(parts.track.getBoundingClientRect(), event.clientX));
         };

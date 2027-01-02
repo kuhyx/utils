@@ -63,7 +63,7 @@ def _picks(selector: str) -> list[str]:
 
 def _look(body: str) -> str | None:
     if _CORNER.search(body) and _BOX.search(body):
-        return "is a box of its own (.card, .pill, .well)"
+        return "is a box of its own (.card, .well)"
     if _SHADOW.search(body):
         return "casts a shadow"
     return "is a homemade button (.tap, <button>)" if _POINTER.search(body) else None

@@ -58,22 +58,4 @@ void main() {
       expect(hover, isNot(scheme.surfaceContainer));
     });
   }
-
-  testWidgets('an icon pill is even on both sides and has a name', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      MaterialApp(
-        theme: buildDarkTheme(),
-        home: const Scaffold(
-          body: Center(child: AppPill.icon(Icons.check, label: 'Read')),
-        ),
-      ),
-    );
-    final pill = tester.getRect(find.byType(AppPill));
-    final icon = tester.getRect(find.byType(Icon));
-    expect(icon.left - pill.left, pill.right - icon.right);
-    expect(find.byType(Text), findsNothing);
-    expect(find.bySemanticsLabel('Read'), findsOneWidget);
-  });
 }
