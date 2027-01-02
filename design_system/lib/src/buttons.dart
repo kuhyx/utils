@@ -41,8 +41,9 @@ enum AppButtonTone {
   /// Needs care before it is pressed.
   warning(AppPalette.warning, AppPalette.onFill),
 
-  /// Sits on a photo, a video or the camera, whatever the theme is.
-  onImage(Color(0x8A000000), AppPalette.textOnDark);
+  /// Sits on a photo, a video or the camera, whatever the theme is. Its fill is
+  /// dark enough for 7:1 (WCAG 1.4.6) on a white photo too.
+  onImage(Color(0xB8000000), AppPalette.textOnDark);
 
   const AppButtonTone(this.fill, this.onFill);
 

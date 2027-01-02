@@ -151,6 +151,28 @@ void main() {
     });
   }
 
+  for (final theme in [buildLightTheme(), buildDarkTheme()]) {
+    testWidgets('an icon button holds AAA on a white photo, '
+        '${theme.brightness.name}', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await pump(
+        tester,
+        ColoredBox(
+          color: Colors.white,
+          child: IconButton(
+            style: AppButton.filled(AppButtonTone.onImage),
+            tooltip: 'Back',
+            onPressed: () {},
+            icon: const Icon(Icons.arrow_back),
+          ),
+        ),
+        theme: theme,
+      );
+      await expectWcagAaa(tester);
+      semantics.dispose();
+    });
+  }
+
   testWidgets('a disabled button is the same one at half strength', (
     tester,
   ) async {

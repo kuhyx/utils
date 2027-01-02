@@ -76,11 +76,10 @@ void main() {
 
       test('a button in a tone is 7:1 under its label', () {
         for (final tone in AppButtonTone.values) {
-          if (tone == AppButtonTone.onImage) {
-            continue; // its fill is a scrim: the photo below decides
-          }
+          // A fill that lets a photo through is judged on the worst one: white.
+          final fill = Color.alphaBlend(tone.fill, Colors.white);
           expect(
-            _ratio(tone.fill, tone.onFill),
+            _ratio(fill, tone.onFill),
             greaterThan(_text),
             reason: tone.name,
           );
