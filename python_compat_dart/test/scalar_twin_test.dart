@@ -168,6 +168,17 @@ void main() {
     expect(wrong.take(20), isEmpty, reason: '${wrong.length} differ');
   });
 
+  test('strip takes off what the regex class of a space has', () {
+    final space = RegExp('^[$pythonSpaceClass]\$');
+    for (var unit = 0; unit <= 0xffff; unit++) {
+      final char = String.fromCharCode(unit);
+      final kept = space.hasMatch(char) ? '' : char;
+      expect(pythonStrip(char), kept, reason: '$unit');
+    }
+    expect(pythonStrip(' \n a\u3000b \x1f'), 'a\u3000b');
+    expect(pythonStrip(''), '');
+  });
+
   test('days count, compare and end as dates do', () {
     const day = Day(2026, 12, 31);
     expect(day + 1, const Day(2027, 1, 1));

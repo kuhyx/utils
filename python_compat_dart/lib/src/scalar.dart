@@ -2,10 +2,30 @@ import 'package:python_compat/src/day.dart';
 import 'package:python_compat/src/text.dart';
 import 'package:python_compat/src/write.dart';
 
-final RegExp _edges = RegExp('^[$pythonSpaceClass]+|[$pythonSpaceClass]+\$');
-
 /// Python's `text.strip()`.
-String pythonStrip(String text) => text.replaceAll(_edges, '');
+///
+/// It reads code units: a log has thousands of lines, and a regex takes far
+/// longer for each of them.
+String pythonStrip(String text) {
+  var from = 0;
+  var to = text.length;
+  while (from < to && _isSpace(text.codeUnitAt(from))) {
+    from++;
+  }
+  while (from < to && _isSpace(text.codeUnitAt(to - 1))) {
+    to--;
+  }
+  return text.substring(from, to);
+}
+
+// The same characters as `pythonSpaceClass`.
+bool _isSpace(int unit) => switch (unit) {
+  <= 0x20 => unit >= 0x1c || (unit >= 0x09 && unit <= 0x0d),
+  < 0x85 => false,
+  0x85 || 0xa0 || 0x1680 || 0x2028 || 0x2029 || 0x202f || 0x205f => true,
+  0x3000 => true,
+  _ => unit >= 0x2000 && unit <= 0x200a,
+};
 
 // All that `str.isprintable` refuses; the plain space is the exception.
 final RegExp _unprintable = RegExp(r'[\p{C}\p{Zl}\p{Zp}\p{Zs}]', unicode: true);
