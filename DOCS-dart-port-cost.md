@@ -74,6 +74,20 @@ You find the rules in `DOCS-dart-port.md`.
 | Tokens put in the cache | 3.8 M |
 | Tokens read from the cache | 59 M |
 
+## This table shows the cost of `tutor` on 2027-01-02
+
+| What | tutor, and the first part of `todoImplementer` |
+|---|---|
+| Python lines replaced in `tutor` | 50200, and 62600 of tests |
+| Dart lines written in `tutor` | 50300, and 18700 of tests |
+| Hours of work | 8.1, and a part of the 2.8 hours above |
+| Sessions | 51 |
+| Turns (answers of the model) | 1460 |
+| Tool calls | 3200 |
+| Tokens written by the model | 2.0 M |
+| Tokens put in the cache | 8.1 M |
+| Tokens read from the cache | 125 M |
+
 ## This table says how to read the cost
 
 | Word | What it means |
@@ -131,6 +145,14 @@ You find the rules in `DOCS-dart-port.md`.
 | new | a program started while a lock file was open kept its lock | a test found it, fixed in `gatelock_dart` 0.1.5 |
 | changed | with no screen, the lock of `remont-guard` waits for one | on purpose |
 
+## This table lists the bugs of `tutor`
+
+| Code | Bug | State |
+|---|---|---|
+| old | the server refused each task of the kind `sql_generate` | fixed |
+| old | a SQL answer with wrong rows passed as right | fixed |
+| tests | one test connected to the real relay for a moment | it wrote nothing; fixed |
+
 ## This table shows what we do not know yet
 
 | Thing | State |
@@ -156,12 +178,12 @@ You find the rules in `DOCS-dart-port.md`.
 | Group | Lines | Hours of work | Tokens read from the cache |
 |---|---|---|---|
 | Lock apps: home-guard 3700, if he wants it back | 4000 | 0.4 to 2 | 0.01 to 0.1 billion |
-| todoImplementer 72100, tutor 62400, signal-bot 49300, foss-audit 26400, digital-wellbeing 14700 | 225000 | 23 to 107 | 0.4 to 3.4 billion |
+| todoImplementer 72100, signal-bot 49300, foss-audit 26400, digital-wellbeing 14700 | 163000 | 16 to 77 | 0.3 to 2.5 billion |
 | Rest of `~/src`: about 50 repos, cs2-coach 43500 and ksiegowosc 20000 the largest | 194000 | 19 to 92 | 0.3 to 2.9 billion |
 | Go: unified-messenger 9000, diskmap 3900, foss-phone-suite 900, mail-client 400 | 14000 | 1 to 7 | 0.02 to 0.2 billion |
 | Games to Godot: margin-call 8800, mahjong-teacher 6000, parody-factory-builder 1900 | 17000 | 2 to 8 | 0.03 to 0.3 billion |
 | testsAndMisc, before pruning | 26000 | 3 to 12 | 0.04 to 0.4 billion |
-| Sum | 480000 | 48 to 228 | 0.8 to 7.3 billion |
+| Sum | 418000 | 42 to 198 | 0.7 to 6.4 billion |
 
 ## This table says how to read the next moves
 
@@ -174,6 +196,7 @@ You find the rules in `DOCS-dart-port.md`.
 | Speed of `leetcode-guard` | 2400 lines per hour: its checks run a real browser |
 | Speed of `wake-alarm` | 3400 lines per hour |
 | Speed of `remont-guard` and `book-guard` | 6500 lines per hour, with the work on `tutor` in the same hours |
+| Speed of `tutor` | about 5500 lines per hour, with the work on `todoImplementer` in the same hours |
 | TypeScript and games | take the high number: nobody has measured their speed yet |
 | mautrix bridges | not in the sum: the note for unified-messenger measures their size first |
 | Shell | not in the sum: 140000 lines, and most of them stay |
