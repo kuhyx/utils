@@ -17,6 +17,21 @@ describe("components.css", () => {
     expect(css).toMatch(new RegExp(String.raw`\.${name}\b`));
   });
 
+  // kuhy, 2027-01-02: "after wcag changes I do not want to have MORE components AND variants".
+  // A new need is met by a part that is here. A name may only go away from this list.
+  it("has no class that was not there", () => {
+    const known = new Set([
+      "actions", "badge", "bare", "bottom-bar", "btn", "btn-primary", "btn-quiet", "card", "chip", "dialog", "dot",
+      "empty", "fab", "field", "has-tone", "icon-btn", "is-danger", "is-hollow", "is-info", "is-on", "is-small",
+      "is-success", "is-warning",
+      "list-row", "menu", "mono", "page-actions", "panel", "photo", "pill", "progress", "quote", "scrim", "segmented",
+      "sheet", "sticky-head", "tabs", "tap", "toast", "tooltip", "viewer", "well",
+    ]);
+    const now = css.matchAll(/\.([a-z][\w-]*)/g).map(([, name]) => name!).toArray();
+    expect(now).toContain("btn-primary");
+    expect(now.filter((name) => !known.has(name))).toEqual([]);
+  });
+
   it("has no banner, and no bar in the color of a group", () => {
     expect(css).not.toMatch(/\.(?:banner|bar)\b(?!-)/);
   });
