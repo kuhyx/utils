@@ -147,9 +147,9 @@ class LiveRtdb {
       value == null ? kNullEtag : base64.encode(utf8.encode(jsonEncode(value)));
 
   Future<void> _serve(HttpRequest request) async {
-    final path = request.uri.path
-        .replaceFirst(RegExp(r'\.json$'), '')
-        .substring(1);
+    final path = request.uri.pathSegments
+        .join('/')
+        .replaceFirst(RegExp(r'\.json$'), '');
     final what = '${request.method} $path';
     final body = await utf8.decodeStream(request);
     log.add(what);

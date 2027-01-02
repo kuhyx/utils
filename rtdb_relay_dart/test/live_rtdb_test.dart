@@ -60,4 +60,12 @@ void main() {
     );
     expect(live.root, isNull);
   });
+
+  test('a name that the address has to quote is stored as it is', () async {
+    await client.put('a/żuk', {'b': 1});
+    expect(live.at('a'), {
+      'żuk': {'b': 1},
+    });
+    expect(await client.get('a/żuk/b'), 1);
+  });
 }
