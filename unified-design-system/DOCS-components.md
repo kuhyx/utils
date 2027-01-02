@@ -21,11 +21,11 @@ We draw each part in one way. You write the name from this list. The part then h
 | One of many | a plain button with an arrow; a form puts its name above it | `AppMenuField(tooltip:, showsLabel:)` | `<select>` |
 | Text field | 48 px, 8 px corner, raised fill with a line | `TextField` | `<input>`, `.field` around it |
 | On or off; a tick in a list; one of a few | 20 px box, on = gold with an ink tick | `Checkbox`, `CheckboxListTile` | `<input type="checkbox">` |
-| Face or first letter of a person | circle | `CircleAvatar` | none |
+| Face or first letter of a person; a place on a map | circle | `CircleAvatar` | none |
 | Slider: number on a line | 4 px track, 20 px gold thumb | `Slider` | `<input type="range">` |
 | Progress | 4 px bar; beneath it the step, how many there are, and the times | `AppProgress(steps:, at:)` | `<app-progress steps="" at="">` |
 | Progress (in a button or a row) | the same bar, 24 px wide | `AppProgress.small()` | `<progress class="is-small">` |
-| Progress (a part of a whole) | the same gold bar, with no time | `LinearProgressIndicator(value:)` | `<progress value="" max="">` |
+| Progress (a part of a whole, a step of a few) | the same gold bar, with no time | `LinearProgressIndicator(value:)` | `<progress value="" max="">` |
 | Table | muted 14 px heads, one line under each row | `DataTable` | `<table>` |
 | Dialog | 16 px corner, no shadow; quiet way out first, action last | `AlertDialog`, `confirmDestructive()` | `<dialog>` + `.actions` |
 | Sheet | 16 px top corners, drag handle | `showModalBottomSheet` | `<dialog class="sheet">` |
@@ -43,8 +43,6 @@ We draw each part in one way. You write the name from this list. The part then h
 | Code, a log, a result set | raised fill, 8 px corner, monospace | `AppWell`, `AppWell.code()` | `<pre>`, `.well`, `.mono` |
 | Quote | 3 px line at the start, gold or the colour of the category | `AppQuote(tone:, color:)` | `<blockquote>`, `.quote`, `.card.has-tone` |
 | Dot | 8 px | `AppDot(tone:, color:, hollow:)` | `.dot` + `.is-hollow` |
-| Dots of a few pages or steps | gold = on | `AppPageDots(upTo:)` | none |
-| Pin on a map | 2 px line, digits or an icon | `AppPin(color:)` | none |
 | Day of a calendar, tile of a wall or a floor | colour of the day; picked = gold; a tile has a line | `AppDayCell` | none |
 | Key of a pad | floating button that fills its cell; the last key is gold | `AppButton.floating(sign:, quiet:)` | none |
 | Chat message | gold = mine, 16 px corner | `AppBubble(mine:)` | none |
@@ -136,7 +134,7 @@ These draw no ring: `ListTile`, `Slider` and `TabBar`.
 ## You can set the `color:` of some parts
 
 A chart, a map line or a group can have its own `color:`.
-You set it on `AppDot`, `AppQuote`, `AppPin` or `AppDayCell`.
+You set it on `AppDot`, `AppQuote` or `AppDayCell`.
 You use `--tone` and `.has-tone` on the web.
 A client can set the shared names in `:root`.
 You can draw a chart or a game board with `CustomPaint` or `<canvas>`.

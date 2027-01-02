@@ -257,30 +257,12 @@ void main() {
     expect(menus, 2);
   });
 
-  testWidgets('a pin takes the ink that reads best on its colour', (
-    tester,
-  ) async {
-    Future<Color?> inkOn(int fill) async {
-      await tester.pumpWidget(
-        page(AppPin(color: Color(fill), child: const Icon(Icons.home))),
-      );
-      return IconTheme.of(tester.element(find.byIcon(Icons.home))).color;
-    }
-
-    expect(await inkOn(0xFF102030), AppPalette.textOnDark);
-    // A light ink would be 2.97:1 here, under the 3:1 of a sign.
-    expect(await inkOn(0xFF4285F4), AppPalette.onFill);
-  });
-
-  testWidgets('dots, pins and surfaces draw their one look', (tester) async {
+  testWidgets('dots and surfaces draw their one look', (tester) async {
     await tester.pumpWidget(
       page(
         const Column(
           children: [
             AppDot(hollow: true, label: 'Weekend'),
-            AppPageDots(count: 3, current: 1, upTo: true),
-            AppPin(color: Color(0xFF102030), child: Text('7')),
-            AppPin(child: Icon(Icons.home)),
             AppPanel(child: Text('panel')),
             AppWell(child: Text('well')),
             AppWell.code('select 1'),
@@ -290,19 +272,6 @@ void main() {
       ),
     );
     expect(boxOf(tester, AppDot).color, isNull);
-    final on = tester
-        .widgetList<AppDot>(
-          find.descendant(
-            of: find.byType(AppPageDots),
-            matching: find.byType(AppDot),
-          ),
-        )
-        .where((dot) => dot.color == AppPalette.accent);
-    expect(on, hasLength(2));
     expect(find.text('select 1'), findsOneWidget);
-    expect(
-      DefaultTextStyle.of(tester.element(find.text('7'))).style.color,
-      AppPalette.textOnDark,
-    );
   });
 }

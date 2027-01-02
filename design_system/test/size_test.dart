@@ -10,8 +10,8 @@ import 'package:flutter_test/flutter_test.dart';
 /// is here. A name may only go away from this list.
 const _widgets = {
   'AppBubble', 'AppButton', 'AppCard', 'AppDayCell', 'AppDemoView', //
-  'AppDot', 'AppMenuField', 'AppPage', 'AppPageDots', 'AppPanel', 'AppPhoto',
-  'AppPhotoViewer', 'AppPin', 'AppPlaces', 'AppProgress',
+  'AppDot', 'AppMenuField', 'AppPage', 'AppPanel', 'AppPhoto',
+  'AppPhotoViewer', 'AppPlaces', 'AppProgress',
   'AppQuote', 'AppTap', 'AppTip', 'AppWell', 'ClearFocus', 'EmptyState',
   'FitGrid', 'FocusRingBox', 'KLogo', 'KLogoLarge', 'KLogoMedium',
   'KLogoSmall', 'KLogoXLarge', 'SectionHeader',
